@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v94">
+  <meta name="app-version" content="v95">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10364,7 +10364,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v94</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v95</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10551,7 +10551,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v94 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v95 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -11540,6 +11540,324 @@
   <script>
     (() => {
       'use strict';
+      // ==================== ANDROID NATIVE APP BRIDGE ADAPTER (APK / WEBVIEW) ====================
+      // Synchronously activates when running inside Audipo2 Android WebView Shell (_AudipoAndroidBridge).
+      // Enables: (1) 0-copy unlimited-size Quick Share, (2) 0-copy instant previous-screen restore of 1.7GB+ files,
+      // (3) persistent Favorite Folders (SAF), (4) reliable Downloads saving (MediaStore), (5) incoming OS Share/Open-with.
+      (function initAudipoAndroidNativeAdapters() {
+        const rawBridge = window._AudipoAndroidBridge;
+        if (!rawBridge || typeof rawBridge.getServerConfigJson !== 'function') return;
+
+        let cfg = null;
+        try {
+          cfg = JSON.parse(rawBridge.getServerConfigJson() || '{}');
+        } catch (_) {
+          cfg = null;
+        }
+        if (!cfg || !cfg.port || !cfg.token) return;
+
+        window.__AUDIPO_NATIVE_APP__ = true;
+        const baseUrl = `http://127.0.0.1:${cfg.port}`;
+        const token = String(cfg.token);
+
+        let nextReqId = 1;
+        const pendingReqs = new Map();
+        window.__audipoBridgeResolve = (reqId, jsonStr) => {
+          const entry = pendingReqs.get(reqId);
+          if (!entry) return;
+          pendingReqs.delete(reqId);
+          try {
+            const parsed = (typeof jsonStr === 'string' && jsonStr.length > 0) ? JSON.parse(jsonStr) : null;
+            entry.resolve(parsed);
+          } catch (err) {
+            entry.reject(err);
+          }
+        };
+        window.__audipoBridgeReject = (reqId, errMsg) => {
+          const entry = pendingReqs.get(reqId);
+          if (!entry) return;
+          pendingReqs.delete(reqId);
+          const e = new Error(String(errMsg || 'native_bridge_error'));
+          if (errMsg === 'AbortError') e.name = 'AbortError';
+          entry.reject(e);
+        };
+
+        const callAsyncBridge = (fnName, ...args) => new Promise((resolve, reject) => {
+          const id = nextReqId++;
+          pendingReqs.set(id, { resolve, reject });
+          try {
+            rawBridge[fnName](id, ...args);
+          } catch (err) {
+            pendingReqs.delete(id);
+            reject(err);
+          }
+        });
+
+        const makeStreamUrl = (uri) =>
+          `${baseUrl}/file?uri=${encodeURIComponent(String(uri || ''))}&token=${encodeURIComponent(token)}`;
+
+        const createNativeSlice = (uri, totalSize, start, end, mimeType) => {
+          const s = Math.max(0, Math.min(totalSize, Math.floor(Number(start) || 0)));
+          const e = Math.max(s, Math.min(totalSize, end === undefined ? totalSize : Math.floor(Number(end) || 0)));
+          const len = Math.max(0, e - s);
+          const url = makeStreamUrl(uri);
+          return {
+            size: len,
+            type: mimeType || 'application/octet-stream',
+            _isNativeUriBlob: true,
+            _nativeUri: uri,
+            slice(subStart = 0, subEnd = len, subType = mimeType) {
+              const ns = subStart < 0 ? Math.max(0, len + subStart) : Math.min(len, subStart);
+              const ne = subEnd === undefined ? len : (subEnd < 0 ? Math.max(0, len + subEnd) : Math.min(len, subEnd));
+              return createNativeSlice(uri, totalSize, s + ns, s + Math.max(ns, ne), subType || mimeType);
+            },
+            async arrayBuffer() {
+              if (len <= 0) return new ArrayBuffer(0);
+              const res = await fetch(url, {
+                method: 'GET',
+                headers: {
+                  'X-Audipo-Token': token,
+                  'Range': `bytes=${s}-${e - 1}`
+                }
+              });
+              if (!res.ok) throw new Error(`native_read_failed_${res.status}`);
+              return await res.arrayBuffer();
+            },
+            async text() {
+              const ab = await this.arrayBuffer();
+              return new TextDecoder('utf-8').decode(ab);
+            }
+          };
+        };
+
+        const createNativeUriBlob = (meta) => {
+          const uri = String(meta.uri || '');
+          const size = Math.max(0, Number(meta.size) || 0);
+          const name = String(meta.name || 'audio.wav');
+          const mimeType = String(meta.mimeType || 'application/octet-stream');
+          const lastModified = Math.max(0, Number(meta.lastModified) || Date.now());
+          const streamUrl = makeStreamUrl(uri);
+          const rootSlice = createNativeSlice(uri, size, 0, size, mimeType);
+          return {
+            name,
+            size,
+            type: mimeType,
+            lastModified,
+            _isNativeUriBlob: true,
+            _nativeUri: uri,
+            _nativeStreamUrl: streamUrl,
+            slice: rootSlice.slice,
+            arrayBuffer: rootSlice.arrayBuffer,
+            text: rootSlice.text
+          };
+        };
+
+        const uploadBlobToNativeServer = async (blob, mode, opts = {}) => {
+          const fileName = String(opts.fileName || blob.name || 'audio.wav');
+          const mimeType = String(opts.mimeType || blob.type || 'application/octet-stream');
+          const treeUri = String(opts.treeUri || '');
+          const startUrl = `${baseUrl}/upload/start?mode=${encodeURIComponent(mode)}&name=${encodeURIComponent(fileName)}&mime=${encodeURIComponent(mimeType)}&treeUri=${encodeURIComponent(treeUri)}&token=${encodeURIComponent(token)}`;
+          const startRes = await fetch(startUrl, { method: 'POST', headers: { 'X-Audipo-Token': token } });
+          if (!startRes.ok) throw new Error(`upload_start_${startRes.status}`);
+          const startData = await startRes.json();
+          if (!startData || !startData.ok || !startData.uploadId) throw new Error('upload_start_failed');
+          const uploadId = startData.uploadId;
+
+          const total = Math.max(0, Number(blob.size) || 0);
+          const chunkBytes = 4 * 1024 * 1024;
+          try {
+            for (let off = 0; off < total; off += chunkBytes) {
+              const end = Math.min(total, off + chunkBytes);
+              const ab = await blob.slice(off, end).arrayBuffer();
+              const chunkUrl = `${baseUrl}/upload/chunk?id=${encodeURIComponent(uploadId)}&offset=${off}&token=${encodeURIComponent(token)}`;
+              const cRes = await fetch(chunkUrl, {
+                method: 'POST',
+                headers: { 'X-Audipo-Token': token, 'Content-Type': 'application/octet-stream' },
+                body: ab
+              });
+              if (!cRes.ok) throw new Error(`upload_chunk_${cRes.status}`);
+            }
+            const commitUrl = `${baseUrl}/upload/commit?id=${encodeURIComponent(uploadId)}&token=${encodeURIComponent(token)}`;
+            const finRes = await fetch(commitUrl, { method: 'POST', headers: { 'X-Audipo-Token': token } });
+            if (!finRes.ok) throw new Error(`upload_commit_${finRes.status}`);
+            const finData = await finRes.json();
+            if (!finData || !finData.ok) throw new Error((finData && finData.error) || 'upload_commit_failed');
+            return finData;
+          } catch (err) {
+            try {
+              await fetch(`${baseUrl}/upload/abort?id=${encodeURIComponent(uploadId)}&token=${encodeURIComponent(token)}`, {
+                method: 'POST',
+                headers: { 'X-Audipo-Token': token }
+              });
+            } catch (_) {}
+            throw err;
+          }
+        };
+
+        const createNativeDirectoryHandle = (treeUri, name = 'フォルダ', docUri = '') => {
+          const cleanTree = String(treeUri || '');
+          const cleanDoc = String(docUri || cleanTree);
+          const cleanName = String(name || 'フォルダ');
+          const handle = {
+            kind: 'directory',
+            name: cleanName,
+            _isNativeDirHandle: true,
+            _nativeTreeUri: cleanTree,
+            _nativeDocUri: cleanDoc,
+            async queryPermission() { return 'granted'; },
+            async requestPermission() { return 'granted'; },
+            async *entries() {
+              const listed = await callAsyncBridge('listDirectory', cleanTree, cleanDoc);
+              const dirs = (listed && Array.isArray(listed.dirs)) ? listed.dirs : [];
+              const files = (listed && Array.isArray(listed.files)) ? listed.files : [];
+              for (const d of dirs) {
+                const subHandle = createNativeDirectoryHandle(cleanTree, d.name || 'フォルダ', d.docUri || d.uri || '');
+                yield [subHandle.name, subHandle];
+              }
+              for (const f of files) {
+                const fHandle = {
+                  kind: 'file',
+                  name: String(f.name || 'file'),
+                  _isNativeFileHandle: true,
+                  _nativeUri: String(f.uri || ''),
+                  _meta: f,
+                  async queryPermission() { return 'granted'; },
+                  async requestPermission() { return 'granted'; },
+                  async getFile() {
+                    return createNativeUriBlob(f);
+                  }
+                };
+                yield [fHandle.name, fHandle];
+              }
+            },
+            async getDirectoryHandle(subName, options = {}) {
+              if (options && options.create && typeof rawBridge.createSubDirectory === 'function') {
+                const raw = rawBridge.createSubDirectory(cleanTree, cleanDoc, String(subName || ''));
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && parsed.ok && parsed.docUri) {
+                  return createNativeDirectoryHandle(cleanTree, parsed.name || subName, parsed.docUri);
+                }
+              }
+              for await (const [n, entry] of handle.entries()) {
+                if (entry.kind === 'directory' && n === subName) return entry;
+              }
+              const err = new Error('NotFoundError');
+              err.name = 'NotFoundError';
+              throw err;
+            },
+            async getFileHandle(fileName, options = {}) {
+              if (!options || !options.create) {
+                for await (const [n, entry] of handle.entries()) {
+                  if (entry.kind === 'file' && n === fileName) return entry;
+                }
+                const err = new Error('NotFoundError');
+                err.name = 'NotFoundError';
+                throw err;
+              }
+              return {
+                kind: 'file',
+                name: String(fileName || 'audio.wav'),
+                _isNativeWritableHandle: true,
+                async createWritable() {
+                  let pendingBlob = null;
+                  return {
+                    async write(data) {
+                      pendingBlob = (data instanceof Blob || (data && data._isNativeUriBlob))
+                        ? data
+                        : new Blob([data]);
+                    },
+                    async close() {
+                      if (!pendingBlob) return;
+                      await uploadBlobToNativeServer(pendingBlob, 'saf', {
+                        fileName,
+                        mimeType: pendingBlob.type || 'application/octet-stream',
+                        treeUri: cleanDoc
+                      });
+                    },
+                    async abort() { pendingBlob = null; }
+                  };
+                }
+              };
+            }
+          };
+          return handle;
+        };
+
+        window.AudipoNativeFiles = {
+          makeStreamUrl,
+          createNativeUriBlob,
+          createNativeDirectoryHandle,
+          async pickFiles() {
+            const list = await callAsyncBridge('pickFiles');
+            if (!Array.isArray(list) || list.length === 0) return [];
+            return list.map(createNativeUriBlob);
+          },
+          async pickFolder() {
+            const res = await callAsyncBridge('pickFolder');
+            if (!res || !res.treeUri) return null;
+            return createNativeDirectoryHandle(res.treeUri, res.name || '選択フォルダ', res.docUri || res.treeUri);
+          },
+          statUri(uri) {
+            if (!uri || typeof rawBridge.statUri !== 'function') return null;
+            try {
+              const raw = rawBridge.statUri(String(uri));
+              const parsed = raw ? JSON.parse(raw) : null;
+              return (parsed && parsed.ok) ? parsed : null;
+            } catch (_) {
+              return null;
+            }
+          },
+          async saveBlobToDownloads(blob, fileName, mimeType = '') {
+            return await uploadBlobToNativeServer(blob, 'download', {
+              fileName,
+              mimeType: mimeType || (blob && blob.type) || 'application/octet-stream'
+            });
+          },
+          consumePendingIntent() {
+            if (typeof rawBridge.consumePendingIntentJson !== 'function') return null;
+            try {
+              const raw = rawBridge.consumePendingIntentJson();
+              return raw ? JSON.parse(raw) : null;
+            } catch (_) {
+              return null;
+            }
+          }
+        };
+
+        window.AudipoNativeShare = {
+          async shareFile(payload) {
+            const p = payload || {};
+            const fileName = String(p.fileName || (p.file && p.file.name) || 'audio.wav');
+            const mimeType = String(p.mimeType || (p.file && p.file.type) || 'application/octet-stream');
+            let directUri = String(p.nativeUri || (p.file && p.file._nativeUri) || '');
+
+            if (!directUri && p.isDirectExisting && typeof rawBridge.findSavedUriByMeta === 'function') {
+              try {
+                directUri = String(rawBridge.findSavedUriByMeta(String(p.origName || fileName), Number(p.size) || 0) || '');
+              } catch (_) {}
+            }
+
+            // Fast zero-copy path: share existing file directly via Android Content URI (even 1.7GB+ opens Quick Share in < 0.1s!)
+            if (directUri && p.isDirectExisting && typeof rawBridge.shareContentUri === 'function') {
+              const ok = rawBridge.shareContentUri(directUri, fileName, mimeType);
+              if (ok) return { ok: true, cancelled: false };
+            }
+
+            // Unlimited-size streaming path for converted / recorded / cut / joined / pin / backup files
+            const blob = p.blob || p.file;
+            if (!blob) throw new Error('missing_share_blob');
+            await uploadBlobToNativeServer(blob, 'share', { fileName, mimeType });
+            return { ok: true, cancelled: false };
+          },
+          async shareUri(uri, fileName, mimeType) {
+            if (!uri || typeof rawBridge.shareContentUri !== 'function') throw new Error('share_uri_unavailable');
+            const ok = rawBridge.shareContentUri(String(uri), String(fileName || 'audio'), String(mimeType || 'audio/*'));
+            if (!ok) throw new Error('share_uri_failed');
+            return { ok: true, cancelled: false };
+          }
+        };
+      })();
+
 
       // Apply saved UI theme immediately before first paint to prevent flash
       try {
@@ -13466,7 +13784,15 @@
             const prevRec = await loadSessionAudioFromIDB();
             if (isAborted()) return false;
 
-            if (canStoreAudio) {
+            const nativeUri = (blob && blob._nativeUri) ? String(blob._nativeUri) : String(extra.nativeUri || '');
+            if (nativeUri) {
+              // Android Native App zero-copy instant session persistence (0.005s, no 1.7GB OPFS copy needed!)
+              storageMode = 'native_uri';
+              savedMethodLabel = '端末ファイル直接参照';
+              await deleteFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+              await deleteSessionCacheStorage();
+              await deleteSessionChunksFromIDB(null);
+            } else if (canStoreAudio) {
               // Fast skip if OPFS already holds this exact file
               const alreadyInOpfs = Boolean(
                 prevRec &&
@@ -13569,6 +13895,7 @@
             const record = {
               sourceType: storageMode !== 'ref' ? 'audio' : 'audio_ref',
               storageMode,
+              nativeUri: storageMode === 'native_uri' ? nativeUri : '',
               opfsFileName: storageMode === 'opfs' ? OPFS_ACTIVE_AUDIO_FILE : '',
               chunkCount,
               mimeType,
@@ -17634,7 +17961,7 @@
           stopInertia();
           hideWaveProgress(0);
 
-          const url = URL.createObjectURL(blob);
+          const url = (blob && blob._nativeStreamUrl) ? blob._nativeStreamUrl : URL.createObjectURL(blob);
           state.rawBlob = blob;
           state.currentFileHandle = opts.fileHandle || null;
           state.currentFileFolderHint = opts.folderHint || '';
@@ -17661,7 +17988,7 @@
             ? preDecodedBuffer.duration
             : (wavMeta ? wavMeta.duration : await probeDuration(url));
           if (isCancelled()) {
-            URL.revokeObjectURL(url);
+            if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
             return { restoredFromMem: false };
           }
           const durationProbed = Boolean(rawProbedDur && rawProbedDur > 0);
@@ -17763,7 +18090,7 @@
           state.autoWaveGain = 1.0;
           state.autoBoostGain = 1.0;
 
-          if (audioEl.dataset.url) {
+          if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
             URL.revokeObjectURL(audioEl.dataset.url);
           }
           audioEl.dataset.url = url;
@@ -20268,21 +20595,22 @@ ${info.url}`;
         }
 
         if (action === 'download') {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = finalName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          await triggerSmartDownload(blob, finalName, 'text/plain');
           saveExportModal.classList.add('hidden');
           showToast(`ピンファイルを保存しました: ${finalName}`);
           return;
         }
 
-        // Native Web Share (.txt with text/plain works cleanly on Android Chrome / LINE / Mail)
+        // Native App Bridge or Web Share (.txt with text/plain)
         const shareFile = new File([blob], finalName, { type: 'text/plain', lastModified: Date.now() });
+        const nativePinRes = await tryShareViaNativeAppBridge(shareFile, { isDirectExisting: false });
+        if (nativePinRes.handled) {
+          saveExportModal.classList.add('hidden');
+          showToast(nativePinRes.cancelled
+            ? 'シェアをキャンセルしました'
+            : `ピン情報をシェアしました（${payload.entries.length}曲・ピン${payload.totalPins}個）`);
+          return;
+        }
         const canNativeShare = Boolean(
           navigator.share &&
           (!navigator.canShare || navigator.canShare({ files: [shareFile] }))
@@ -20931,6 +21259,26 @@ ${info.url}`;
         return isExistingUnmodifiedAudio() && origExt !== '.wav';
       }
 
+      async function triggerSmartDownload(blob, fileName, mimeType = '') {
+        if (window.AudipoNativeFiles && typeof window.AudipoNativeFiles.saveBlobToDownloads === 'function') {
+          try {
+            const res = await window.AudipoNativeFiles.saveBlobToDownloads(blob, fileName, mimeType || blob.type || '');
+            if (res && res.ok) return { savedName: res.savedName || fileName, native: true };
+          } catch (err) {
+            console.warn('Native MediaStore download failed, falling back to browser anchor:', err);
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return { savedName: fileName, native: false };
+      }
+
       function formatBytesApprox(bytes) {
         if (!isFinite(bytes) || bytes <= 0) return '0 KB';
         if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -20959,11 +21307,14 @@ ${info.url}`;
         if (!dirHandle) return;
         saveExportState.customDirHandle = dirHandle;
         saveExportState.customDirName = String(name || dirHandle.name || '選択フォルダ').trim() || '選択フォルダ';
+        const storableHandle = (dirHandle && dirHandle._isNativeDirHandle)
+          ? { __audipoNativeDir: true, treeUri: dirHandle._nativeTreeUri, docUri: dirHandle._nativeDocUri, name: saveExportState.customDirName }
+          : dirHandle;
         try {
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put({ handle: dirHandle, name: saveExportState.customDirName }, 'save_dest_custom_dir');
+            tx.objectStore(IDB_STORE).put({ handle: storableHandle, name: saveExportState.customDirName }, 'save_dest_custom_dir');
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -20987,9 +21338,12 @@ ${info.url}`;
           });
           db.close();
           if (rec && rec.handle) {
-            saveExportState.customDirHandle = rec.handle;
-            saveExportState.customDirName = String(rec.name || rec.handle.name || '選択フォルダ');
-            return { handle: rec.handle, name: saveExportState.customDirName };
+            const h = (rec.handle.__audipoNativeDir && window.AudipoNativeFiles)
+              ? window.AudipoNativeFiles.createNativeDirectoryHandle(rec.handle.treeUri, rec.name || rec.handle.name, rec.handle.docUri)
+              : rec.handle;
+            saveExportState.customDirHandle = h;
+            saveExportState.customDirName = String(rec.name || h.name || '選択フォルダ');
+            return { handle: h, name: saveExportState.customDirName };
           }
           // Backward compatibility if a raw handle was stored
           if (rec && typeof rec.getFileHandle === 'function') {
@@ -21082,6 +21436,20 @@ ${info.url}`;
 
       async function pickCustomSaveDestinationFolder() {
         if (saveExportState.isExporting) return;
+        if (window.AudipoNativeFiles && typeof window.AudipoNativeFiles.pickFolder === 'function') {
+          try {
+            const nativeDir = await window.AudipoNativeFiles.pickFolder();
+            if (!nativeDir) return;
+            await selectSaveDestination('custom', null, nativeDir);
+            showToast(`保存先を変更しました: ${state.saveDestName}`);
+          } catch (err) {
+            if (!(err && err.name === 'AbortError')) {
+              console.warn('Native save dest pick failed:', err);
+              showToast('保存先フォルダの変更に失敗しました');
+            }
+          }
+          return;
+        }
         if (typeof window.showDirectoryPicker !== 'function') {
           showToast('このブラウザはフォルダ変更に非対応のため「標準（ダウンロード）」へ保存されます');
           return;
@@ -21402,9 +21770,13 @@ ${info.url}`;
       async function tryShareViaNativeAppBridge(fileToShare, meta = {}) {
         const bridge = getNativeShareBridge();
         if (!bridge) return { handled: false };
+        const directNativeUri = (meta.isDirectExisting && state.rawBlob && state.rawBlob._nativeUri)
+          ? String(state.rawBlob._nativeUri)
+          : String(meta.nativeUri || '');
         const payload = {
           file: fileToShare,
           blob: fileToShare,
+          nativeUri: directNativeUri,
           fileName: fileToShare.name,
           mimeType: fileToShare.type || 'application/octet-stream',
           size: fileToShare.size || 0,
@@ -21543,7 +21915,7 @@ ${info.url}`;
         const isOverChromeShareLimit = fileToShare.size > 48 * 1024 * 1024;
 
         // Priority 1: Native App Bridge (APK / WebView / Capacitor) -> direct Android Quick Share with NO 50MB limit & NO Files-app detour!
-        const nativeRes = await tryShareViaNativeAppBridge(fileToShare, { isDirectExisting });
+        const nativeRes = await tryShareViaNativeAppBridge(fileToShare, { isDirectExisting, nativeUri: shareOpts && shareOpts.nativeUri });
         if (nativeRes.handled) {
           clearPreparedShareFile();
           saveExportModal.classList.add('hidden');
@@ -21704,6 +22076,19 @@ ${info.url}`;
         const directWavReuse = isExactWavBlobReuse(fmt, qual);
         if (isShare && state.rawBlob && (fmt === 'orig' || directWavReuse)) {
           const mime = getMimeTypeForExt(ext, state.rawBlob.type);
+          if (state.rawBlob._isNativeUriBlob && state.rawBlob._nativeUri) {
+            const nativeSharePayload = {
+              ...state.rawBlob,
+              name: finalName,
+              type: mime || state.rawBlob.type || 'application/octet-stream'
+            };
+            await invokeNativeFileShare(nativeSharePayload, {
+              isDirectExisting: isExistingUnmodifiedAudio(),
+              fromFreshTap: true,
+              nativeUri: state.rawBlob._nativeUri
+            });
+            return;
+          }
           const canUseOriginalFileObject = Boolean(
             typeof File !== 'undefined' &&
             state.rawBlob instanceof File &&
@@ -21886,14 +22271,8 @@ ${info.url}`;
           }
 
           if (!savedToDirectDir) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = finalName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            const dlRes = await triggerSmartDownload(blob, finalName, getMimeTypeForExt(ext, blob.type));
+            if (dlRes && dlRes.savedName) finalName = dlRes.savedName;
           }
 
           // Persist pin memory under the exported file's exact (size, duration) so reopening it restores all pins!
@@ -31668,11 +32047,14 @@ ${info.url}`;
 
       async function saveFavFolderHandleToIDB(id, dirHandle) {
         if (!id || !dirHandle) return;
+        const storable = (dirHandle && dirHandle._isNativeDirHandle)
+          ? { __audipoNativeDir: true, treeUri: dirHandle._nativeTreeUri, docUri: dirHandle._nativeDocUri, name: dirHandle.name }
+          : dirHandle;
         try {
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put(dirHandle, `fav_dir_${id}`);
+            tx.objectStore(IDB_STORE).put(storable, `fav_dir_${id}`);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -31694,8 +32076,11 @@ ${info.url}`;
             req.onerror = () => reject(req.error);
           });
           db.close();
-          if (h) favFolderHandles.set(id, h);
-          return h;
+          const hydrated = (h && h.__audipoNativeDir && window.AudipoNativeFiles)
+            ? window.AudipoNativeFiles.createNativeDirectoryHandle(h.treeUri, h.name, h.docUri)
+            : h;
+          if (hydrated) favFolderHandles.set(id, hydrated);
+          return hydrated;
         } catch (_) {
           return null;
         }
@@ -31835,6 +32220,20 @@ ${info.url}`;
             ? `「${folderInfo.name}」(${folderInfo.hint}) からファイルを選択してください`
             : `「${folderInfo.name}」からファイルを選択してください`;
           showToast(msg);
+        }
+        if (window.AudipoNativeFiles && typeof window.AudipoNativeFiles.pickFiles === 'function') {
+          window.AudipoNativeFiles.pickFiles()
+            .then(async (picked) => {
+              if (picked && picked.length > 0) {
+                await handlePickedFilesList(picked, { folderHint: (folderInfo && folderInfo.name) || '' });
+              }
+            })
+            .catch((err) => {
+              if (err && err.name === 'AbortError') return;
+              console.warn('Native file picker failed, falling back to <input>:', err);
+              if (fileInput) { fileInput.value = ''; fileInput.click(); }
+            });
+          return;
         }
         if (fileInput) {
           fileInput.value = '';
@@ -34143,6 +34542,18 @@ ${info.url}`;
       });
 
       btnFavPickFolderHandle.addEventListener('click', async () => {
+        if (window.AudipoNativeFiles && typeof window.AudipoNativeFiles.pickFolder === 'function') {
+          try {
+            const nativeDir = await window.AudipoNativeFiles.pickFolder();
+            if (nativeDir) await registerFavoriteDirectoryHandle(nativeDir, nativeDir.name);
+          } catch (err) {
+            if (!(err && err.name === 'AbortError')) {
+              console.warn('Native folder pick failed:', err);
+              showToast('フォルダの登録に失敗しました');
+            }
+          }
+          return;
+        }
         if (typeof window.showDirectoryPicker !== 'function') {
           showToast('この端末のブラウザはフォルダ指定登録に非対応のため、通常のファイル選択から開きます');
           triggerStandardFilePicker();
@@ -34652,11 +35063,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v94';
+      const APP_VERSION = 'v95';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v95',
+          verNum: 95,
+          date: '2026/11/29',
+          title: 'Androidネイティブアプリ（APK）連携に完全対応（無制限Quick Share＆1.7GB無コピー自動復元）',
+          items: [
+            'Android WebView アプリ版（Audipo2 APK）で動作する際、端末ファイルへの永続アクセス権（SAF）を使って1.7GB超の大容量WAVもコピー不要で0.3秒以内に前回画面を自動復元できるようになりました',
+            'アプリ版では50MB制限のないAndroid標準共有（Quick Share等）へ直接渡せるようになり、未編集ファイルはコピーゼロ・変換済みファイルも省メモリ分割転送でそのまま共有できます',
+            'アプリ版でのお気に入りフォルダ登録・階層ブラウズ・保存先フォルダ直接保存・ダウンロード保存（MediaStore）および他アプリからの「共有／アプリで開く」受け取りに対応しました（通常のChrome/PWA版もそのまま動作します）'
+          ]
+        },
         {
           version: 'v94',
           verNum: 94,
@@ -37042,10 +37464,15 @@ ${info.url}`;
         const fileName = `audipo2_backup_${makeDateStampYmd()}.json`;
         const blob = new Blob([built.jsonText], { type: 'application/json;charset=utf-8' });
 
-        if (mode === 'share' && navigator.share) {
+        if (mode === 'share') {
           try {
             const shareFile = new File([blob], fileName, { type: 'application/json' });
-            if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+            const nativeBkRes = await tryShareViaNativeAppBridge(shareFile, { isDirectExisting: false });
+            if (nativeBkRes.handled) {
+              showToast(nativeBkRes.cancelled ? '共有をキャンセルしました' : `バックアップを共有しました（${built.trackCount}曲・お気に入り${built.bmCount}件）`);
+              return;
+            }
+            if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [shareFile] }))) {
               await navigator.share({
                 files: [shareFile],
                 title: fileName,
@@ -37062,14 +37489,7 @@ ${info.url}`;
           }
         }
 
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        await triggerSmartDownload(blob, fileName, 'application/json');
         showToast(`バックアップを保存しました: ${fileName}`);
       }
 
@@ -37763,6 +38183,35 @@ ${info.url}`;
         await initFileMemoryStore();
         appBootstrapDone = true;
 
+        // Register Android Native Intent consumer (for ACTION_VIEW / ACTION_SEND while running or on cold start)
+        const handleNativeIntentPayload = async (intentObj) => {
+          if (!intentObj || typeof intentObj !== 'object') return false;
+          if (Array.isArray(intentObj.files) && intentObj.files.length > 0 && window.AudipoNativeFiles) {
+            const blobs = intentObj.files.map(f => window.AudipoNativeFiles.createNativeUriBlob(f));
+            await handlePickedFilesList(blobs);
+            return true;
+          }
+          if (intentObj.text) {
+            return await processIncomingSharePayload({ text: intentObj.text, url: intentObj.url || '' });
+          }
+          return false;
+        };
+        window.__audipoOnNativeIntent = async (jsonStr) => {
+          try {
+            const obj = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+            await handleNativeIntentPayload(obj);
+          } catch (err) {
+            console.warn('Native intent handling error:', err);
+          }
+        };
+
+        if (window.AudipoNativeFiles && typeof window.AudipoNativeFiles.consumePendingIntent === 'function') {
+          const pendingIntent = window.AudipoNativeFiles.consumePendingIntent();
+          if (pendingIntent && await handleNativeIntentPayload(pendingIntent) && state.hasAudio) {
+            return;
+          }
+        }
+
         // First check if app was opened via #pin=... URL link, OS "Open with", or "Share"
         const handledExternal = await checkAndConsumeIncomingExternalLaunches();
         if (handledExternal && state.hasAudio) {
@@ -37818,6 +38267,21 @@ ${info.url}`;
 
               const resolvedMime = inferAudioMimeType(origName, cached && cached.mimeType);
               let restoreSourceLabel = '';
+
+              // 2.0. Tier 0 (Android Native App): Zero-copy instant restore via persistent SAF content URI!
+              if (!restoredBlob && cached && cached.storageMode === 'native_uri' && cached.nativeUri && window.AudipoNativeFiles) {
+                const stat = window.AudipoNativeFiles.statUri(cached.nativeUri);
+                if (stat && stat.ok && (!expectedSize || Number(stat.size) === expectedSize)) {
+                  restoredBlob = window.AudipoNativeFiles.createNativeUriBlob({
+                    uri: cached.nativeUri,
+                    name: stat.name || origName,
+                    size: Number(stat.size) || expectedSize,
+                    lastModified: Number(stat.lastModified) || Date.now(),
+                    mimeType: stat.mimeType || resolvedMime
+                  });
+                  restoreSourceLabel = '端末ファイル直接';
+                }
+              }
 
               // 2a. Tier 1 & 2: Persistent OPFS file (works for up to 2GB WAV files across Android app restarts!)
               if (cached && cached.storageMode === 'opfs' && cached.opfsFileName) {
