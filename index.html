@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v92">
+  <meta name="app-version" content="v93">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -4834,6 +4834,12 @@
       font-size: 11px;
       line-height: 1.5;
       color: #bbf7d0;
+    }
+
+    .save-share-notice.is-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(250, 204, 21, 0.58);
+      color: #fde68a;
     }
 
     .whats-new-ok-btn.share-ready {
@@ -10262,7 +10268,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v92</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v93</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10449,7 +10455,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v92 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v93 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -18296,6 +18302,42 @@
       }
 
       // ==================== MULTI-FORMAT OFFLINE AUDIO ENCODER (WAV / M4A-AAC / OGG-OPUS) ====================
+      function packByteArraysIntoSlabs(arrays, slabBytes = 4 * 1024 * 1024) {
+        const slabs = [];
+        let batch = [];
+        let batchLen = 0;
+        const flushBatch = () => {
+          if (batch.length === 0) return;
+          if (batch.length === 1) {
+            slabs.push(batch[0]);
+          } else {
+            const merged = new Uint8Array(batchLen);
+            let off = 0;
+            for (let k = 0; k < batch.length; k++) {
+              merged.set(batch[k], off);
+              off += batch[k].length;
+            }
+            slabs.push(merged);
+          }
+          batch = [];
+          batchLen = 0;
+        };
+        for (let i = 0; i < arrays.length; i++) {
+          const a = arrays[i];
+          if (!a || a.length === 0) continue;
+          if (batchLen > 0 && batchLen + a.length > slabBytes) {
+            flushBatch();
+          }
+          if (a.length >= slabBytes) {
+            slabs.push(a);
+          } else {
+            batch.push(a);
+            batchLen += a.length;
+          }
+        }
+        flushBatch();
+        return slabs;
+      }
       const OGG_CRC_TABLE = (() => {
         const tbl = new Uint32Array(256);
         for (let i = 0; i < 256; i++) {
@@ -18427,7 +18469,8 @@
           pages.push(makeOggPage(curPkts, finalGranule, serial, seqNo++, 0x04));
         }
 
-        return new Blob(pages, { type: 'audio/ogg; codecs=opus' });
+        const slabs = packByteArraysIntoSlabs(pages, 4 * 1024 * 1024);
+        return new Blob(slabs, { type: 'audio/ogg; codecs=opus' });
       }
 
       // ---------- Lightweight Spec-Compliant Faststart ISO BMFF M4A (AAC-LC) Muxer ----------
@@ -18663,7 +18706,10 @@
         mdatDv.setUint32(0, 8 + mdatBodySize, false);
         mdatHdr[4] = 0x6d; mdatHdr[5] = 0x64; mdatHdr[6] = 0x61; mdatHdr[7] = 0x74; // 'mdat'
 
-        return new Blob([ftyp, moov, mdatHdr, ...frames], { type: 'audio/mp4' });
+        const mdatSlabs = packByteArraysIntoSlabs(frames, 4 * 1024 * 1024);
+        const outParts = [ftyp, moov, mdatHdr];
+        for (let i = 0; i < mdatSlabs.length; i++) outParts.push(mdatSlabs[i]);
+        return new Blob(outParts, { type: 'audio/mp4' });
       }
 
       async function resampleAudioBufferIfNeeded(srcBuffer, targetSampleRate, targetChannels) {
@@ -18781,6 +18827,540 @@
           : muxAacToM4a(chunks, targetSr, channels, bitrateBps, description);
         if (onProgress) onProgress(100, '完了');
         return outBlob;
+      }
+      // ---------- Zero-OOM Streaming Resampler & Transcoders (Supports 1.7GB+ WAV & Long Compressed Audio) ----------
+      function createStreamingLinearResampler(srcSr, dstSr, channels) {
+        const ch = Math.min(2, Math.max(1, channels));
+        if (srcSr === dstSr) {
+          return {
+            process(c0, c1, n) {
+              return { ch0: c0.subarray(0, n), ch1: ch > 1 ? (c1 || c0).subarray(0, n) : null, length: n };
+            }
+          };
+        }
+        const step = srcSr / dstSr;
+        let phase = 0;
+        let hasPrev = false;
+        let prev0 = 0;
+        let prev1 = 0;
+        return {
+          process(c0, c1, n) {
+            if (n <= 0) return { ch0: new Float32Array(0), ch1: ch > 1 ? new Float32Array(0) : null, length: 0 };
+            const src1 = ch > 1 ? (c1 || c0) : null;
+            const estOut = Math.max(1, Math.ceil((n - phase) / step) + 4);
+            const o0 = new Float32Array(estOut);
+            const o1 = ch > 1 ? new Float32Array(estOut) : null;
+            let outLen = 0;
+            let pos = phase;
+            while (pos < n - 1e-9) {
+              const i0 = Math.floor(pos);
+              const frac = pos - i0;
+              const i1 = Math.min(n - 1, i0 + 1);
+              const a0 = i0 < 0 ? (hasPrev ? prev0 : c0[0]) : c0[i0];
+              const b0 = c0[i1];
+              o0[outLen] = a0 + (b0 - a0) * frac;
+              if (o1 && src1) {
+                const a1 = i0 < 0 ? (hasPrev ? prev1 : src1[0]) : src1[i0];
+                const b1 = src1[i1];
+                o1[outLen] = a1 + (b1 - a1) * frac;
+              }
+              outLen++;
+              pos += step;
+            }
+            phase = pos - n;
+            prev0 = c0[n - 1];
+            if (src1) prev1 = src1[n - 1];
+            hasPrev = true;
+            return {
+              ch0: o0.subarray(0, outLen),
+              ch1: o1 ? o1.subarray(0, outLen) : null,
+              length: outLen
+            };
+          }
+        };
+      }
+
+      function decodeWavChunkToPlanarFloat(ab, wavMeta, outCh, fCount) {
+        const { audioFormat, numChannels, blockAlign, bitsPerSample } = wavMeta;
+        const dv = new DataView(ab);
+        const u8 = new Uint8Array(ab);
+        const bytesPerSample = bitsPerSample >> 3;
+        const is16 = audioFormat === 1 && bitsPerSample === 16;
+        const is24 = audioFormat === 1 && bitsPerSample === 24;
+        const is32i = audioFormat === 1 && bitsPerSample === 32;
+        const is8 = audioFormat === 1 && bitsPerSample === 8;
+        const is32f = audioFormat === 3 && bitsPerSample === 32;
+        const is64f = audioFormat === 3 && bitsPerSample === 64;
+
+        const ch0 = new Float32Array(fCount);
+        const ch1 = outCh > 1 ? new Float32Array(fCount) : null;
+        const readSample = (p) => {
+          if (is16) return dv.getInt16(p, true) * 0.000030517578125;
+          if (is24) {
+            let s24 = u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16);
+            if (s24 & 0x800000) s24 -= 0x1000000;
+            return s24 * 1.1920928955078125e-7;
+          }
+          if (is32f) return dv.getFloat32(p, true);
+          if (is32i) return dv.getInt32(p, true) * 4.656612873077393e-10;
+          if (is8) return (u8[p] - 128) * 0.0078125;
+          if (is64f) return dv.getFloat64(p, true);
+          return 0;
+        };
+
+        for (let f = 0; f < fCount; f++) {
+          const base = f * blockAlign;
+          const v0 = readSample(base);
+          if (outCh === 1) {
+            if (numChannels >= 2) {
+              const v1 = readSample(base + bytesPerSample);
+              ch0[f] = (v0 + v1) * 0.5;
+            } else {
+              ch0[f] = v0;
+            }
+          } else {
+            ch0[f] = v0;
+            ch1[f] = numChannels >= 2 ? readSample(base + bytesPerSample) : v0;
+          }
+        }
+        return { ch0, ch1 };
+      }
+
+      async function encodeWavBlobStreaming(blob, wavMeta, bitDepth = 16, forceMono = false, onProgress, isCancelled) {
+        const bits = (bitDepth === 24) ? 24 : 16;
+        const outBps = bits >> 3;
+        const outCh = forceMono ? 1 : Math.min(2, Math.max(1, wavMeta.numChannels));
+        const sr = wavMeta.sampleRate;
+        const totalFrames = wavMeta.totalFrames;
+        const outBlockAlign = outCh * outBps;
+        const outDataSize = totalFrames * outBlockAlign;
+
+        const hdr = new Uint8Array(44);
+        const hv = new DataView(hdr.buffer);
+        const wStr = (off, s) => { for (let i = 0; i < s.length; i++) hv.setUint8(off + i, s.charCodeAt(i)); };
+        wStr(0, 'RIFF');
+        hv.setUint32(4, (36 + outDataSize) >>> 0, true);
+        wStr(8, 'WAVE');
+        wStr(12, 'fmt ');
+        hv.setUint32(16, 16, true);
+        hv.setUint16(20, 1, true);
+        hv.setUint16(22, outCh, true);
+        hv.setUint32(24, sr, true);
+        hv.setUint32(28, sr * outBlockAlign, true);
+        hv.setUint16(32, outBlockAlign, true);
+        hv.setUint16(34, bits, true);
+        wStr(36, 'data');
+        hv.setUint32(40, outDataSize >>> 0, true);
+
+        const parts = [hdr];
+        const framesPerChunk = Math.max(8192, Math.floor((2 * 1024 * 1024) / Math.max(1, wavMeta.blockAlign)));
+        let frameCursor = 0;
+
+        while (frameCursor < totalFrames) {
+          if (isCancelled && isCancelled()) throw new Error('cancelled');
+          const take = Math.min(framesPerChunk, totalFrames - frameCursor);
+          const byteStart = wavMeta.dataOffset + frameCursor * wavMeta.blockAlign;
+          const ab = await blob.slice(byteStart, byteStart + take * wavMeta.blockAlign).arrayBuffer();
+          const { ch0, ch1 } = decodeWavChunkToPlanarFloat(ab, wavMeta, outCh, take);
+
+          const outChunk = new Uint8Array(take * outBlockAlign);
+          const ov = new DataView(outChunk.buffer);
+          let off = 0;
+          if (bits === 24) {
+            for (let i = 0; i < take; i++) {
+              for (let c = 0; c < outCh; c++) {
+                const s = Math.max(-1, Math.min(1, c === 0 ? ch0[i] : ch1[i]));
+                let val = Math.round(s * 8388607);
+                if (val < -8388608) val = -8388608;
+                else if (val > 8388607) val = 8388607;
+                outChunk[off] = val & 0xff;
+                outChunk[off + 1] = (val >> 8) & 0xff;
+                outChunk[off + 2] = (val >> 16) & 0xff;
+                off += 3;
+              }
+            }
+          } else {
+            for (let i = 0; i < take; i++) {
+              for (let c = 0; c < outCh; c++) {
+                const dither = (Math.random() - Math.random()) / 32768;
+                const s = Math.max(-1, Math.min(1, (c === 0 ? ch0[i] : ch1[i]) + dither));
+                const iv = Math.round(s * 32767);
+                ov.setInt16(off, Math.max(-32768, Math.min(32767, iv)), true);
+                off += 2;
+              }
+            }
+          }
+          parts.push(outChunk);
+          frameCursor += take;
+          if (onProgress) {
+            onProgress(Math.min(98, Math.round((frameCursor / Math.max(1, totalFrames)) * 98)), `WAV (${bits}bit) 変換中...`);
+          }
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        if (onProgress) onProgress(100, '完了');
+        return new Blob(parts, { type: 'audio/wav' });
+      }
+
+      async function encodeWavBlobWithWebCodecs(blob, wavMeta, format, bitrateBps, onProgress, isCancelled) {
+        if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
+          throw new Error('お使いのブラウザは高速エンコード機能(WebCodecs)に対応していません');
+        }
+        const isOpus = format === 'ogg';
+        const channels = Math.min(2, Math.max(1, wavMeta.numChannels));
+        const targetSr = isOpus
+          ? 48000
+          : ((wavMeta.sampleRate === 44100 || wavMeta.sampleRate === 48000) ? wavMeta.sampleRate : 48000);
+
+        const codecStr = isOpus ? 'opus' : 'mp4a.40.2';
+        const encConfig = {
+          codec: codecStr,
+          sampleRate: targetSr,
+          numberOfChannels: channels,
+          bitrate: bitrateBps
+        };
+        if (!isOpus) encConfig.aac = { format: 'aac' };
+
+        const chunks = [];
+        let description = null;
+        let encError = null;
+        const encoder = new AudioEncoder({
+          output: (chunk, meta) => {
+            if (!description && meta && meta.decoderConfig && meta.decoderConfig.description) {
+              const desc = meta.decoderConfig.description;
+              description = desc instanceof ArrayBuffer
+                ? new Uint8Array(desc.slice(0))
+                : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
+            }
+            const buf = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(buf);
+            chunks.push({ data: buf, duration: chunk.duration || 0 });
+          },
+          error: (err) => { encError = err; }
+        });
+
+        try {
+          encoder.configure(encConfig);
+          const resampler = createStreamingLinearResampler(wavMeta.sampleRate, targetSr, channels);
+          const framesPerRead = Math.max(8192, Math.floor((1 * 1024 * 1024) / Math.max(1, wavMeta.blockAlign)));
+          const blockFrames = 4096;
+          let frameCursor = 0;
+          let outFrameTotal = 0;
+          let lastProgPerf = 0;
+
+          while (frameCursor < wavMeta.totalFrames) {
+            if (encError) throw encError;
+            if (isCancelled && isCancelled()) throw new Error('cancelled');
+
+            const take = Math.min(framesPerRead, wavMeta.totalFrames - frameCursor);
+            const byteStart = wavMeta.dataOffset + frameCursor * wavMeta.blockAlign;
+            const ab = await blob.slice(byteStart, byteStart + take * wavMeta.blockAlign).arrayBuffer();
+            if (isCancelled && isCancelled()) throw new Error('cancelled');
+
+            const dec = decodeWavChunkToPlanarFloat(ab, wavMeta, channels, take);
+            const res = resampler.process(dec.ch0, dec.ch1, take);
+
+            for (let off = 0; off < res.length; off += blockFrames) {
+              if (encError) throw encError;
+              if (isCancelled && isCancelled()) throw new Error('cancelled');
+              const n = Math.min(blockFrames, res.length - off);
+              const planar = new Float32Array(n * channels);
+              planar.set(res.ch0.subarray(off, off + n), 0);
+              if (channels > 1 && res.ch1) {
+                planar.set(res.ch1.subarray(off, off + n), n);
+              }
+              const audioData = new AudioData({
+                format: 'f32-planar',
+                sampleRate: targetSr,
+                numberOfFrames: n,
+                numberOfChannels: channels,
+                timestamp: Math.round((outFrameTotal / targetSr) * 1e6),
+                data: planar
+              });
+              encoder.encode(audioData);
+              audioData.close();
+              outFrameTotal += n;
+
+              if (encoder.encodeQueueSize > 16) {
+                while (encoder.encodeQueueSize > 8 && !encError && !(isCancelled && isCancelled())) {
+                  await new Promise(r => setTimeout(r, 2));
+                }
+              }
+            }
+
+            frameCursor += take;
+            const now = performance.now();
+            if (onProgress && (now - lastProgPerf >= 120 || frameCursor >= wavMeta.totalFrames)) {
+              lastProgPerf = now;
+              const pct = 2 + Math.min(90, Math.round((frameCursor / Math.max(1, wavMeta.totalFrames)) * 90));
+              onProgress(pct, isOpus ? '省メモリ OGG (Opus) 変換中...' : '省メモリ M4A (AAC) 変換中...');
+            }
+            await new Promise(r => setTimeout(r, 0));
+          }
+
+          if (onProgress) onProgress(95, 'ファイル組み立て中...');
+          await encoder.flush();
+          if (encError) throw encError;
+          if (chunks.length === 0) throw new Error('エンコード出力が空でした');
+
+          const outBlob = isOpus
+            ? muxOpusToOgg(chunks, channels, outFrameTotal, description)
+            : muxAacToM4a(chunks, targetSr, channels, bitrateBps, description);
+          if (onProgress) onProgress(100, '完了');
+          return outBlob;
+        } finally {
+          try { encoder.close(); } catch (_) {}
+        }
+      }
+
+      function extractAudioDataToPlanarF32(audioData) {
+        const frames = audioData.numberOfFrames;
+        const chs = Math.max(1, audioData.numberOfChannels);
+        const outCh = Math.min(2, chs);
+        const fmt = String(audioData.format || 'f32-planar');
+        const isPlanar = fmt.endsWith('-planar');
+        const baseType = isPlanar ? fmt.slice(0, -7) : fmt;
+        const scale = baseType === 'f32' ? 1.0
+          : (baseType === 's16' ? 0.000030517578125
+          : (baseType === 's32' ? 4.656612873077393e-10 : 0.0078125));
+        const offsetU8 = baseType === 'u8' ? 128 : 0;
+
+        const ch0 = new Float32Array(frames);
+        const ch1 = outCh > 1 ? new Float32Array(frames) : null;
+
+        if (isPlanar) {
+          const readPlane = (idx, dest) => {
+            if (baseType === 'f32') {
+              audioData.copyTo(dest, { planeIndex: idx });
+              return;
+            }
+            const tmp = baseType === 's16' ? new Int16Array(frames)
+              : (baseType === 's32' ? new Int32Array(frames) : new Uint8Array(frames));
+            audioData.copyTo(tmp, { planeIndex: idx });
+            for (let i = 0; i < frames; i++) dest[i] = (tmp[i] - offsetU8) * scale;
+          };
+          readPlane(0, ch0);
+          if (ch1) readPlane(1, ch1);
+        } else {
+          const totalVals = frames * chs;
+          const tmp = baseType === 'f32' ? new Float32Array(totalVals)
+            : (baseType === 's16' ? new Int16Array(totalVals)
+            : (baseType === 's32' ? new Int32Array(totalVals) : new Uint8Array(totalVals)));
+          audioData.copyTo(tmp, { planeIndex: 0 });
+          for (let i = 0; i < frames; i++) {
+            const p = i * chs;
+            ch0[i] = (tmp[p] - offsetU8) * scale;
+            if (ch1) ch1[i] = (tmp[p + 1] - offsetU8) * scale;
+          }
+        }
+        return { ch0, ch1, frames, channels: outCh, sampleRate: audioData.sampleRate };
+      }
+
+      async function encodeCompressedBlobStreaming(blob, origName, durationHint, format, qual, onProgress, isCancelled) {
+        const isWav = format === 'wav';
+        const isOpus = format === 'ogg';
+        const wavBits = qual === '24bit' ? 24 : 16;
+        const wavMono = qual === '16bit_mono';
+        const bitrateBps = (parseInt(qual, 10) || (isOpus ? 128 : 192)) * 1000;
+
+        let encoder = null;
+        let encError = null;
+        let description = null;
+        const encChunks = [];
+        const wavParts = [];
+        let resampler = null;
+        let configured = false;
+        let outSr = 48000;
+        let outCh = 2;
+        let outFramesTotal = 0;
+
+        const resetPipeline = () => {
+          if (encoder) { try { encoder.close(); } catch (_) {} encoder = null; }
+          encError = null;
+          description = null;
+          encChunks.length = 0;
+          wavParts.length = 0;
+          resampler = null;
+          configured = false;
+          outFramesTotal = 0;
+        };
+
+        const ensureConfigured = (srcSr, srcCh) => {
+          if (configured) return;
+          configured = true;
+          const cleanSr = Math.max(8000, Math.round(Number(srcSr) || 48000));
+          const cleanCh = Math.min(2, Math.max(1, srcCh || 2));
+          if (isWav) {
+            outSr = cleanSr;
+            outCh = wavMono ? 1 : cleanCh;
+            return;
+          }
+          if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') {
+            throw new Error('お使いのブラウザは高速エンコード機能(WebCodecs)に対応していません');
+          }
+          outCh = cleanCh;
+          outSr = isOpus ? 48000 : ((cleanSr === 44100 || cleanSr === 48000) ? cleanSr : 48000);
+          resampler = createStreamingLinearResampler(cleanSr, outSr, outCh);
+          const encConfig = {
+            codec: isOpus ? 'opus' : 'mp4a.40.2',
+            sampleRate: outSr,
+            numberOfChannels: outCh,
+            bitrate: bitrateBps
+          };
+          if (!isOpus) encConfig.aac = { format: 'aac' };
+          encoder = new AudioEncoder({
+            output: (chunk, meta) => {
+              if (!description && meta && meta.decoderConfig && meta.decoderConfig.description) {
+                const desc = meta.decoderConfig.description;
+                description = desc instanceof ArrayBuffer
+                  ? new Uint8Array(desc.slice(0))
+                  : new Uint8Array(desc.buffer.slice(desc.byteOffset, desc.byteOffset + desc.byteLength));
+              }
+              const buf = new Uint8Array(chunk.byteLength);
+              chunk.copyTo(buf);
+              encChunks.push({ data: buf, duration: chunk.duration || 0 });
+            },
+            error: (err) => { encError = err; }
+          });
+          encoder.configure(encConfig);
+        };
+
+        const pushPlanar = (c0, c1, frames, srcSr, srcCh) => {
+          if (frames <= 0 || encError) return;
+          ensureConfigured(srcSr, srcCh);
+          if (isWav) {
+            const bps = wavBits >> 3;
+            const outChunk = new Uint8Array(frames * outCh * bps);
+            const dv = new DataView(outChunk.buffer);
+            let off = 0;
+            for (let i = 0; i < frames; i++) {
+              if (wavMono) {
+                const raw = c1 ? (c0[i] + c1[i]) * 0.5 : c0[i];
+                const dither = (Math.random() - Math.random()) / 32768;
+                const s = Math.max(-1, Math.min(1, raw + dither));
+                dv.setInt16(off, Math.max(-32768, Math.min(32767, Math.round(s * 32767))), true);
+                off += 2;
+              } else if (wavBits === 24) {
+                for (let c = 0; c < outCh; c++) {
+                  const s = Math.max(-1, Math.min(1, c === 0 ? c0[i] : (c1 ? c1[i] : c0[i])));
+                  let val = Math.round(s * 8388607);
+                  if (val < -8388608) val = -8388608;
+                  else if (val > 8388607) val = 8388607;
+                  outChunk[off] = val & 0xff;
+                  outChunk[off + 1] = (val >> 8) & 0xff;
+                  outChunk[off + 2] = (val >> 16) & 0xff;
+                  off += 3;
+                }
+              } else {
+                for (let c = 0; c < outCh; c++) {
+                  const dither = (Math.random() - Math.random()) / 32768;
+                  const s = Math.max(-1, Math.min(1, (c === 0 ? c0[i] : (c1 ? c1[i] : c0[i])) + dither));
+                  dv.setInt16(off, Math.max(-32768, Math.min(32767, Math.round(s * 32767))), true);
+                  off += 2;
+                }
+              }
+            }
+            wavParts.push(outChunk);
+            outFramesTotal += frames;
+            return;
+          }
+          const res = resampler.process(c0, c1, frames);
+          const blockFrames = 4096;
+          for (let off = 0; off < res.length; off += blockFrames) {
+            const n = Math.min(blockFrames, res.length - off);
+            const planar = new Float32Array(n * outCh);
+            planar.set(res.ch0.subarray(off, off + n), 0);
+            if (outCh > 1 && res.ch1) planar.set(res.ch1.subarray(off, off + n), n);
+            const ad = new AudioData({
+              format: 'f32-planar',
+              sampleRate: outSr,
+              numberOfFrames: n,
+              numberOfChannels: outCh,
+              timestamp: Math.round((outFramesTotal / outSr) * 1e6),
+              data: planar
+            });
+            encoder.encode(ad);
+            ad.close();
+            outFramesTotal += n;
+          }
+        };
+
+        const sink = {
+          reset: resetPipeline,
+          pushAudioData: (audioData) => {
+            const ext = extractAudioDataToPlanarF32(audioData);
+            pushPlanar(ext.ch0, ext.ch1, ext.frames, ext.sampleRate, ext.channels);
+          },
+          pushAudioBuffer: (audioBuf) => {
+            const c0 = audioBuf.getChannelData(0);
+            const c1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
+            pushPlanar(c0, c1, audioBuf.length, audioBuf.sampleRate, audioBuf.numberOfChannels);
+          }
+        };
+
+        try {
+          const labelStr = isWav ? `省メモリ WAV (${wavBits}bit) 変換中...`
+            : (isOpus ? '省メモリ OGG (Opus) 変換中...' : '省メモリ M4A (AAC) 変換中...');
+          const streamOk = await buildCompressedStreamPyramidAsync(
+            blob,
+            origName,
+            durationHint,
+            (frac) => {
+              if (onProgress) onProgress(2 + Math.min(90, Math.round(frac * 90)), labelStr);
+            },
+            null,
+            isCancelled,
+            sink,
+            true
+          );
+          if (isCancelled && isCancelled()) throw new Error('cancelled');
+          if (!streamOk || outFramesTotal === 0) {
+            // Fallback for <= 90MB uncommon containers via decodeAudioData
+            if (blob.size <= 90 * 1024 * 1024) {
+              initAudioGraph();
+              const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+              if (isCancelled && isCancelled()) throw new Error('cancelled');
+              if (isWav) return encodeWavFromAudioBuffer(decoded, wavBits, wavMono);
+              return await encodeWithWebCodecs(decoded, format, bitrateBps, onProgress, isCancelled);
+            }
+            throw new Error('この大容量ファイル形式のストリーミング変換に対応できませんでした');
+          }
+          if (isWav) {
+            const bps = wavBits >> 3;
+            const outBlockAlign = outCh * bps;
+            const outDataSize = outFramesTotal * outBlockAlign;
+            const hdr = new Uint8Array(44);
+            const hv = new DataView(hdr.buffer);
+            const wStr = (off, s) => { for (let i = 0; i < s.length; i++) hv.setUint8(off + i, s.charCodeAt(i)); };
+            wStr(0, 'RIFF');
+            hv.setUint32(4, (36 + outDataSize) >>> 0, true);
+            wStr(8, 'WAVE');
+            wStr(12, 'fmt ');
+            hv.setUint32(16, 16, true);
+            hv.setUint16(20, 1, true);
+            hv.setUint16(22, outCh, true);
+            hv.setUint32(24, outSr, true);
+            hv.setUint32(28, outSr * outBlockAlign, true);
+            hv.setUint16(32, outBlockAlign, true);
+            hv.setUint16(34, wavBits, true);
+            wStr(36, 'data');
+            hv.setUint32(40, outDataSize >>> 0, true);
+            const slabs = packByteArraysIntoSlabs(wavParts, 4 * 1024 * 1024);
+            if (onProgress) onProgress(100, '完了');
+            return new Blob([hdr, ...slabs], { type: 'audio/wav' });
+          }
+          if (onProgress) onProgress(95, 'ファイル組み立て中...');
+          await encoder.flush();
+          if (encError) throw encError;
+          if (encChunks.length === 0) throw new Error('エンコード出力が空でした');
+          const outBlob = isOpus
+            ? muxOpusToOgg(encChunks, outCh, outFramesTotal, description)
+            : muxAacToM4a(encChunks, outSr, outCh, bitrateBps, description);
+          if (onProgress) onProgress(100, '完了');
+          return outBlob;
+        } finally {
+          if (encoder) { try { encoder.close(); } catch (_) {} }
+        }
       }
 
       // ==================== SAVE / EXPORT OPTIONS MODAL CONTROLLER ====================
@@ -20468,6 +21048,7 @@ ${info.url}`;
         const fmt = saveExportState.selectedFormat;
         const meta = SAVE_FORMAT_META[fmt] || SAVE_FORMAT_META.wav;
         const hasBuf = Boolean(state.audioBuffer);
+        const canTranscode = Boolean(hasBuf || (state.wavMeta && state.rawBlob) || state.rawBlob);
         const showOrig = canShowOrigCopyFormat();
 
         shareModalTabBar.classList.toggle('hidden', !isShare);
@@ -20491,18 +21072,14 @@ ${info.url}`;
         }
 
         const origExtUpper = getOrigFileExt().replace('.', '').toUpperCase();
-        const isDirectOrigShare = Boolean(isShare && (fmt === 'orig' || !hasBuf || isExactWavBlobReuse(fmt, saveExportState.selectedQuality)));
+        const isDirectOrigShare = Boolean(isShare && (fmt === 'orig' || isExactWavBlobReuse(fmt, saveExportState.selectedQuality)));
 
         saveExportTitle.textContent = isShare ? '音声ファイルをシェア' : '音声ファイルを保存';
         saveExportSub.textContent = isShare
           ? (isDirectOrigShare ? '既存ファイルを新規作成せずそのまま共有' : 'LINE・メール等へ送る形式・音質を選択')
           : '形式・音質・ファイル名を選択';
         saveShareNotice.classList.toggle('hidden', !isShare);
-        if (isShare) {
-          saveShareNotice.textContent = isDirectOrigShare
-            ? `変更していない既存ファイル（${origExtUpper}）を新規作成・再変換せず、そのまま共有します。軽量化して送りたい場合のみ M4A / OGG を選んでください。`
-            : '共有用の一時ファイルを作成して送ります。ここで変換しても、元の音声・ファイル名・記憶済みピン・保存設定には一切影響しません。';
-        }
+        saveShareNotice.classList.remove('is-warn');
         renderSaveDestSelectorUI();
 
         if (!saveExportState.isExporting) {
@@ -20524,19 +21101,19 @@ ${info.url}`;
           saveFmtOrigSub.textContent = isShare ? `既存${origExtUpper} そのまま` : `${origExtUpper} 無劣化`;
         }
 
-        // Update format buttons enabled/active states
+        // Update format buttons enabled/active states (Zero-OOM streaming unlocks WAV/M4A/OGG even for 1.7GB+ files!)
         saveFormatGrid.querySelectorAll('[data-save-fmt]').forEach((btn) => {
           const f = btn.dataset.saveFmt;
           let disabled = false;
           let subEl = btn.querySelector('.save-fmt-sub');
           if (f === 'wav') {
-            disabled = !hasBuf && !state.wavMeta;
+            disabled = !canTranscode;
           } else if (f === 'm4a') {
-            disabled = !hasBuf || !saveExportState.supportM4a;
-            if (subEl) subEl.textContent = !saveExportState.supportM4a ? 'ブラウザ非対応' : (!hasBuf ? '解析完了後に対応' : '★4 共有向き・定番');
+            disabled = !canTranscode || !saveExportState.supportM4a;
+            if (subEl) subEl.textContent = !saveExportState.supportM4a ? 'ブラウザ非対応' : (!hasBuf ? '★4 省メモリ変換可' : '★4 共有向き・定番');
           } else if (f === 'ogg') {
-            disabled = !hasBuf || !saveExportState.supportOgg;
-            if (subEl) subEl.textContent = !saveExportState.supportOgg ? 'ブラウザ非対応' : (!hasBuf ? '解析完了後に対応' : '★4 超軽量・高効率');
+            disabled = !canTranscode || !saveExportState.supportOgg;
+            if (subEl) subEl.textContent = !saveExportState.supportOgg ? 'ブラウザ非対応' : (!hasBuf ? '★4 省メモリ変換可' : '★4 超軽量・高効率');
           }
           btn.disabled = disabled;
           btn.classList.toggle('active', f === fmt);
@@ -20544,12 +21121,10 @@ ${info.url}`;
 
         saveFileExtBadge.textContent = getSelectedExportExt();
         saveFormatLabel.textContent = fmt === 'orig' ? `元のまま (${origExtUpper})` : meta.label;
-        saveFormatHint.textContent = (!hasBuf && state.isAnalyzingWave)
-          ? (isShare
-            ? '波形解析中のため現在は「元のまま」そのままシェアできます（完了後にM4A/OGG等へ変換可能）。'
-            : '波形解析中のため現在は「元のまま」保存できます（完了後にM4A/OGG等へ変換可能）。')
-          : (fmt === 'orig' && isShare
-            ? '再変換も一時ファイル生成も行わず、端末内の既存ファイルをそのまま共有メニューへ渡します。'
+        saveFormatHint.textContent = (fmt === 'orig' && isShare)
+          ? '再変換も一時ファイル生成も行わず、端末内の既存ファイルをそのまま共有メニューへ渡します。'
+          : ((!hasBuf && fmt !== 'orig')
+            ? `${meta.hint}（大容量ファイルのため省メモリ・ストリーミングで変換します）`
             : meta.hint);
 
         // Hide quality picker cleanly when sending/copying original file untouched
@@ -20606,17 +21181,17 @@ ${info.url}`;
         let specText = '';
 
         if (fmt === 'wav') {
-          if (hasBuf) {
-            const is24 = activeQual.id === '24bit';
-            const isMono = activeQual.id === '16bit_mono';
-            const outCh = isMono ? 1 : srcCh;
-            const bps = is24 ? 3 : 2;
-            estBytes = state.audioBuffer.length * outCh * bps + 44;
-            specText = `WAV • ${is24 ? '24bit' : '16bit'} PCM • ${(srcSr / 1000).toFixed(1).replace(/\.0$/, '')}kHz ${outCh === 1 ? 'モノラル' : 'ステレオ'}`;
-          } else {
-            estBytes = state.rawBlob ? state.rawBlob.size : 0;
-            specText = `WAV • 原音そのまま • ${(srcSr / 1000).toFixed(1).replace(/\.0$/, '')}kHz`;
-          }
+          const is24 = activeQual.id === '24bit';
+          const isMono = activeQual.id === '16bit_mono';
+          const outCh = isMono ? 1 : srcCh;
+          const bps = is24 ? 3 : 2;
+          const totalFramesEst = hasBuf
+            ? state.audioBuffer.length
+            : (state.wavMeta ? state.wavMeta.totalFrames : Math.round(dur * srcSr));
+          estBytes = isExactWavBlobReuse(fmt, activeQual.id) && state.rawBlob
+            ? state.rawBlob.size
+            : (totalFramesEst * outCh * bps + 44);
+          specText = `WAV • ${is24 ? '24bit' : '16bit'} PCM • ${(srcSr / 1000).toFixed(1).replace(/\.0$/, '')}kHz ${outCh === 1 ? 'モノラル' : 'ステレオ'}`;
         } else if (fmt === 'm4a') {
           const kbps = parseInt(activeQual.id, 10) || 192;
           const outSr = (srcSr === 44100 || srcSr === 48000) ? srcSr : 48000;
@@ -20642,6 +21217,20 @@ ${info.url}`;
         savePreviewSize.textContent = fmt === 'orig'
           ? `ファイルサイズ: ${formatBytesApprox(estBytes)}（既存ファイル）`
           : `予想ファイルサイズ: 約 ${formatBytesApprox(estBytes)}${ratioNote}`;
+
+        if (isShare) {
+          const overChromeLimit = estBytes > 48 * 1024 * 1024;
+          saveShareNotice.classList.toggle('is-warn', overChromeLimit);
+          if (overChromeLimit) {
+            saveShareNotice.textContent = isDirectOrigShare
+              ? `⚠ 約 ${formatBytesApprox(estBytes)} — Android Chrome の直接共有は約50MBが上限です。下の「M4A」「OGG」で軽量化するか、端末のファイル管理アプリから直接共有してください。`
+              : `⚠ 変換後も約 ${formatBytesApprox(estBytes)} になります（Chrome直接共有の上限は約50MB）。共有上限を超えた場合は変換済みファイルを端末へ保存します。`;
+          } else {
+            saveShareNotice.textContent = isDirectOrigShare
+              ? `変更していない既存ファイル（${origExtUpper}）を新規作成・再変換せず、そのまま共有します。形式を変えたい場合は下の WAV / M4A / OGG を選べます。`
+              : '共有用の一時ファイルを作成して送ります。ここで変換しても、元の音声・ファイル名・記憶済みピン・保存設定には一切影響しません。';
+          }
+        }
       }
 
       async function openSaveExportModal(mode = 'save', opts = {}) {
@@ -20681,14 +21270,11 @@ ${info.url}`;
 
         // Choose default format independently for Save vs Share:
         // In Share mode, if the file is an existing unmodified file, ALWAYS default to 'orig' (send existing file directly without creating a new file!)
-        const hasBuf = Boolean(state.audioBuffer);
         const canOrig = canShowOrigCopyFormat(targetMode === 'share');
         let prefFmt = (targetMode === 'share' && canOrig)
           ? 'orig'
           : (targetMode === 'share' ? (state.shareFormat || 'm4a') : (state.exportFormat || 'wav'));
-        if (!hasBuf) {
-          prefFmt = canOrig ? 'orig' : 'wav';
-        } else if (prefFmt === 'm4a' && !saveExportState.supportM4a) {
+        if (prefFmt === 'm4a' && !saveExportState.supportM4a) {
           prefFmt = saveExportState.supportOgg && targetMode === 'share' ? 'ogg' : 'wav';
         } else if (prefFmt === 'ogg' && !saveExportState.supportOgg) {
           prefFmt = 'wav';
@@ -20715,8 +21301,24 @@ ${info.url}`;
 
       async function invokeNativeFileShare(shareFile, shareOpts = {}) {
         const isDirectExisting = Boolean(shareOpts && shareOpts.isDirectExisting);
+        const fromFreshTap = Boolean(shareOpts && shareOpts.fromFreshTap);
         let fileToShare = shareFile;
         const sizeStr = formatBytesApprox(fileToShare.size);
+        const isOverChromeShareLimit = fileToShare.size > 48 * 1024 * 1024;
+
+        const downloadConvertedFallback = (msgText) => {
+          const url = URL.createObjectURL(fileToShare);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileToShare.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          clearPreparedShareFile();
+          saveExportModal.classList.add('hidden');
+          showToast(msgText);
+        };
 
         const checkCanShare = (f) => {
           if (!navigator.share) return false;
@@ -20745,22 +21347,15 @@ ${info.url}`;
         }
 
         if (!canNativeShare) {
-          clearPreparedShareFile();
-          saveExportModal.classList.add('hidden');
           if (isDirectExisting) {
-            showToast('このブラウザはファイル直接共有に非対応です（元のファイルをそのままお使いください）');
+            clearPreparedShareFile();
+            updateSaveExportModalUI();
+            showToast(isOverChromeShareLimit
+              ? `約50MB超 (${sizeStr}) のためChrome直接共有できません。M4A/OGGへ変換するかファイルアプリから共有してください`
+              : 'このブラウザはファイル直接共有に非対応です（元のファイルをそのままお使いください）');
             return;
           }
-          // Graceful non-destructive fallback for converted temporary files on desktop browsers
-          const url = URL.createObjectURL(fileToShare);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileToShare.name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast(`ファイル直接共有に非対応のため共有用ファイルを保存しました (${sizeStr}・元データ影響なし)`);
+          downloadConvertedFallback(`ファイル直接共有に非対応のため共有用ファイルを保存しました (${sizeStr}・元データ影響なし)`);
           return;
         }
 
@@ -20779,28 +21374,32 @@ ${info.url}`;
             clearPreparedShareFile();
             saveExportModal.classList.add('hidden');
             showToast('シェアをキャンセルしました');
-          } else if (shareErr && shareErr.name === 'NotAllowedError') {
-            // User gesture expired during long encoding: cache File so one fresh tap opens share sheet immediately
-            saveExportState.preparedShareFile = fileToShare;
+          } else if (shareErr && shareErr.name === 'NotAllowedError' && !fromFreshTap) {
+            // User gesture genuinely expired during async encoding: allow ONE fresh tap to open Share Sheet!
+            saveExportState.preparedShareFile = { file: fileToShare, isDirectExisting };
             updateSaveExportModalUI();
             showToast('変換完了！「共有メニューを開く」をもう一度タップしてください');
           } else {
-            console.warn('Web Share file failed:', shareErr);
+            // Fresh tap was rejected by OS/Chrome (most commonly Android Chrome's ~50MB Web Share file-size cap!)
+            // NEVER loop back to "tap again"!
+            console.warn('Web Share file failed on fresh tap:', shareErr);
             clearPreparedShareFile();
-            saveExportModal.classList.add('hidden');
             if (isDirectExisting) {
-              showToast('共有メニューを開けませんでした（元のファイルから直接共有してください）');
+              updateSaveExportModalUI();
+              if (isOverChromeShareLimit) {
+                saveShareNotice.classList.remove('hidden');
+                saveShareNotice.classList.add('is-warn');
+                saveShareNotice.textContent = `⚠ Chrome の直接共有は約50MBが上限のため、${sizeStr} のファイルは共有メニューへ渡せませんでした。下の「M4A」「OGG」で軽量化するか、端末のファイルアプリから直接共有してください。`;
+                showToast(`Chromeの共有上限(約50MB)超過のため直接送れません (${sizeStr})`);
+              } else {
+                saveExportModal.classList.add('hidden');
+                showToast('共有メニューを開けませんでした（端末のファイルアプリから直接共有してください）');
+              }
               return;
             }
-            const url = URL.createObjectURL(fileToShare);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileToShare.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast(`直接共有できなかったため共有用ファイルを保存しました (${sizeStr}・元データ影響なし)`);
+            downloadConvertedFallback(isOverChromeShareLimit
+              ? `約50MB超 (${sizeStr}) のためChrome直接共有の上限を超えました。変換済みファイルを保存しましたのでファイルアプリ等から共有してください`
+              : `直接共有できなかったため変換済みファイルを保存しました (${sizeStr}・元データ影響なし)`);
           }
         }
       }
@@ -20819,9 +21418,12 @@ ${info.url}`;
 
         const isShare = saveExportState.mode === 'share';
 
-        // If a share file was already encoded and waiting for a fresh user tap, share immediately!
+        // If a share file was already encoded and waiting for a fresh user tap, share immediately (with fromFreshTap: true so it never loops!)
         if (isShare && saveExportState.preparedShareFile) {
-          await invokeNativeFileShare(saveExportState.preparedShareFile);
+          const prep = saveExportState.preparedShareFile;
+          const prepFile = prep && prep.file ? prep.file : prep;
+          const prepDirect = Boolean(prep && prep.isDirectExisting);
+          await invokeNativeFileShare(prepFile, { isDirectExisting: prepDirect, fromFreshTap: true });
           return;
         }
 
@@ -20835,7 +21437,7 @@ ${info.url}`;
         // pass the existing File/Blob directly to navigator.share() synchronously inside the tap gesture
         // with NO re-encoding, NO progress bar, and NO new file creation!
         const directWavReuse = isExactWavBlobReuse(fmt, qual);
-        if (isShare && state.rawBlob && (fmt === 'orig' || !state.audioBuffer || directWavReuse)) {
+        if (isShare && state.rawBlob && (fmt === 'orig' || directWavReuse)) {
           const mime = getMimeTypeForExt(ext, state.rawBlob.type);
           const canUseOriginalFileObject = Boolean(
             typeof File !== 'undefined' &&
@@ -20849,7 +21451,7 @@ ${info.url}`;
                 type: mime || 'application/octet-stream',
                 lastModified: state.rawBlob.lastModified || Date.now()
               });
-          await invokeNativeFileShare(shareFile, { isDirectExisting: isExistingUnmodifiedAudio() });
+          await invokeNativeFileShare(shareFile, { isDirectExisting: isExistingUnmodifiedAudio(), fromFreshTap: true });
           return;
         }
 
@@ -20911,36 +21513,77 @@ ${info.url}`;
           saveProgressBar.style.width = `${p}%`;
         };
 
+        const exportStartPerf = performance.now();
         try {
           let blob = null;
 
-          if (fmt === 'orig' || !state.audioBuffer) {
+          if (fmt === 'orig') {
             setProgress(60, '元データを準備中...');
             await new Promise(r => setTimeout(r, 20));
             blob = state.rawBlob;
             setProgress(100, '完了');
           } else if (fmt === 'wav') {
+            const bitDepth = qual === '24bit' ? 24 : 16;
+            const forceMono = qual === '16bit_mono';
             if (directWavReuse && state.rawBlob) {
               setProgress(80, '既存WAVデータをそのまま使用中...');
               blob = state.rawBlob;
               setProgress(100, '完了');
-            } else {
+            } else if (state.audioBuffer) {
               setProgress(35, 'WAVファイルを生成中...');
               await new Promise(r => setTimeout(r, 25));
-              const bitDepth = qual === '24bit' ? 24 : 16;
-              const forceMono = qual === '16bit_mono';
               blob = encodeWavFromAudioBuffer(state.audioBuffer, bitDepth, forceMono);
               setProgress(100, '完了');
+            } else if (state.wavMeta && state.rawBlob) {
+              blob = await encodeWavBlobStreaming(
+                state.rawBlob,
+                state.wavMeta,
+                bitDepth,
+                forceMono,
+                setProgress,
+                () => saveExportState.cancelled
+              );
+            } else if (state.rawBlob) {
+              blob = await encodeCompressedBlobStreaming(
+                state.rawBlob,
+                state.currentFileOrigName || finalName,
+                state.duration || 60,
+                'wav',
+                qual,
+                setProgress,
+                () => saveExportState.cancelled
+              );
             }
           } else if (fmt === 'm4a' || fmt === 'ogg') {
             const kbps = parseInt(qual, 10) || (fmt === 'm4a' ? 192 : 128);
-            blob = await encodeWithWebCodecs(
-              state.audioBuffer,
-              fmt,
-              kbps * 1000,
-              setProgress,
-              () => saveExportState.cancelled
-            );
+            if (state.audioBuffer) {
+              blob = await encodeWithWebCodecs(
+                state.audioBuffer,
+                fmt,
+                kbps * 1000,
+                setProgress,
+                () => saveExportState.cancelled
+              );
+            } else if (state.wavMeta && state.rawBlob) {
+              blob = await encodeWavBlobWithWebCodecs(
+                state.rawBlob,
+                state.wavMeta,
+                fmt,
+                kbps * 1000,
+                setProgress,
+                () => saveExportState.cancelled
+              );
+            } else if (state.rawBlob) {
+              blob = await encodeCompressedBlobStreaming(
+                state.rawBlob,
+                state.currentFileOrigName || finalName,
+                state.duration || 60,
+                fmt,
+                qual,
+                setProgress,
+                () => saveExportState.cancelled
+              );
+            }
           }
 
           if (saveExportState.cancelled || !blob) {
@@ -20957,7 +21600,8 @@ ${info.url}`;
             btnSaveExportRun.disabled = false;
             saveFileNameInput.disabled = false;
             saveProgressBox.classList.add('hidden');
-            await invokeNativeFileShare(shareFile);
+            const elapsedMs = performance.now() - exportStartPerf;
+            await invokeNativeFileShare(shareFile, { isDirectExisting: false, fromFreshTap: elapsedMs < 900 });
             return;
           }
 
@@ -33722,11 +34366,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v92';
+      const APP_VERSION = 'v93';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v93',
+          verNum: 93,
+          date: '2026/11/29',
+          title: '共有画面が遷移しないループを解消＆大容量省メモリファイルでもM4A/OGG/WAV形式変換に対応',
+          items: [
+            'Android Chrome の直接共有上限（約50MB）を超えるファイルをシェアした際に「もう一度タップしてください」が無限ループして画面から遷移しなくなる不具合を修正しました（50MB超時は上限案内を表示し、変換済みファイルの場合は端末へ安全に保存します）',
+            '大容量WAV（1.7GB超など）や長時間ファイルの「省メモリ」モード中でも、M4A / OGG / WAV（16bit・モノラル等）を選んで変換・保存・シェアできるよう Zero-OOM ストリーミング変換エンジンを実装しました',
+            '2時間超の長時間ファイルを M4A / OGG へ変換してもメモリ負荷やスタック溢れが起きないよう、4MBブロック梱包方式へ改善しました'
+          ]
+        },
         {
           version: 'v92',
           verNum: 92,
