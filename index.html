@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v86">
+  <meta name="app-version" content="v87">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -4060,9 +4060,9 @@
     }
 
     .modal-update-btn.up-to-date {
-      background: #1d2220;
-      border-color: rgba(34, 197, 94, 0.35);
-      color: #86efac;
+      background: #1b1b21;
+      border-color: var(--border-subtle);
+      color: #8b8b96;
     }
 
     .modal-update-btn svg.spin {
@@ -8577,6 +8577,7 @@
 
     body.theme-light #clearPinMemoryTitle,
     body.theme-light #clearPinsConfirmTitle,
+    body.theme-light #clearOpenHistoryConfirmTitle,
     body.theme-light #deletePinConfirmTitle,
     body.theme-light #cutConfirmModal .mark-edit-title {
       color: #dc2626 !important;
@@ -8584,9 +8585,16 @@
 
     body.theme-light #clearPinMemoryDesc,
     body.theme-light #clearPinsConfirmDesc,
+    body.theme-light #clearOpenHistoryConfirmDesc,
     body.theme-light #deletePinConfirmDesc,
     body.theme-light #cutConfirmModal p {
       color: var(--lt-ink) !important;
+    }
+
+    body.theme-light #btnClearOpenHistory {
+      background: #fef2f2 !important;
+      border-color: rgba(220, 38, 38, 0.32) !important;
+      color: #dc2626 !important;
     }
 
     body.theme-light #cutConfirmRangeText {
@@ -8925,6 +8933,20 @@
       background: #ffffff;
       border-color: #ced4da;
       color: #111111;
+    }
+
+    body.theme-light .modal-update-btn.up-to-date {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border);
+      color: #7c828d;
+    }
+
+    body.theme-light .modal-update-btn.has-update {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-color: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35);
     }
 
     body.theme-light .whats-new-ver-card.is-latest {
@@ -10220,7 +10242,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v86</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v87</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10407,7 +10429,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v86 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v87 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -11023,6 +11045,20 @@
       <div class="modal-footer-row" style="margin-top:11px;">
         <button id="btnClearOpenHistory" type="button" class="danger-btn-safe" style="height:41px;border-radius:11px;color:#fca5a5;border-color:rgba(239,68,68,0.42);">履歴をクリア</button>
         <button id="btnCloseOpenHistoryOk" type="button" class="whats-new-ok-btn" style="height:41px;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 14.6 CLEAR OPEN HISTORY CONFIRMATION MODAL ==================== -->
+  <div id="clearOpenHistoryConfirmModal" class="modal-backdrop hidden" style="z-index:86;">
+    <div class="mark-edit-card" role="dialog" aria-modal="true" aria-labelledby="clearOpenHistoryConfirmTitle">
+      <h3 id="clearOpenHistoryConfirmTitle" class="mark-edit-title" style="color:#fca5a5;">履歴をすべて消去しますか？</h3>
+      <p id="clearOpenHistoryConfirmDesc" style="margin:0 0 16px;font-size:12.5px;line-height:1.58;color:#d4d4d8;">
+        最近開いた履歴をすべて消去します。記憶済みのピン情報やお気に入りブックマークはそのまま残ります。この操作は元に戻せません。
+      </p>
+      <div class="mark-edit-footer">
+        <button id="btnClearOpenHistCancel" type="button" class="mark-dialog-btn" style="color:#a1a1aa;">キャンセル</button>
+        <button id="btnClearOpenHistExecute" type="button" class="mark-dialog-btn" style="color:#f87171;">すべて消去する</button>
       </div>
     </div>
   </div>
@@ -31741,6 +31777,10 @@ ${info.url}`;
         const audioCount = list.filter(it => it.type === 'audio').length;
         const ytCount = list.filter(it => it.type === 'youtube').length;
         if (openHistoryModalSub) openHistoryModalSub.textContent = `全 ${list.length}件`;
+        if (btnClearOpenHistory) {
+          btnClearOpenHistory.disabled = list.length === 0;
+          btnClearOpenHistory.style.opacity = list.length === 0 ? '0.4' : '1';
+        }
 
         if (openHistoryFilterRow) {
           const showFilters = audioCount > 0 && ytCount > 0;
@@ -31814,7 +31854,32 @@ ${info.url}`;
         openHistoryModal.classList.remove('hidden');
       }
 
+      const clearOpenHistoryConfirmModal = document.getElementById('clearOpenHistoryConfirmModal');
+      const clearOpenHistoryConfirmDesc = document.getElementById('clearOpenHistoryConfirmDesc');
+      const btnClearOpenHistory = document.getElementById('btnClearOpenHistory');
+
+      function closeClearOpenHistoryConfirmModal() {
+        if (clearOpenHistoryConfirmModal) clearOpenHistoryConfirmModal.classList.add('hidden');
+      }
+
+      function requestClearAllOpenHistory() {
+        const list = readOpenHistoryList();
+        if (list.length === 0) {
+          showToast('消去する履歴はありません');
+          return;
+        }
+        if (!clearOpenHistoryConfirmModal) {
+          clearAllOpenHistory();
+          return;
+        }
+        if (clearOpenHistoryConfirmDesc) {
+          clearOpenHistoryConfirmDesc.textContent = `最近開いた履歴（全 ${list.length}件）をすべて消去します。記憶済みのピン情報やお気に入りブックマークはそのまま残ります。この操作は元に戻せません。`;
+        }
+        clearOpenHistoryConfirmModal.classList.remove('hidden');
+      }
+
       function closeOpenHistoryModal() {
+        closeClearOpenHistoryConfirmModal();
         if (openHistoryModal) openHistoryModal.classList.add('hidden');
       }
 
@@ -31824,8 +31889,21 @@ ${info.url}`;
       if (btnCloseOpenHistoryX) btnCloseOpenHistoryX.addEventListener('click', closeOpenHistoryModal);
       const btnCloseOpenHistoryOk = document.getElementById('btnCloseOpenHistoryOk');
       if (btnCloseOpenHistoryOk) btnCloseOpenHistoryOk.addEventListener('click', closeOpenHistoryModal);
-      const btnClearOpenHistory = document.getElementById('btnClearOpenHistory');
-      if (btnClearOpenHistory) btnClearOpenHistory.addEventListener('click', clearAllOpenHistory);
+      if (btnClearOpenHistory) btnClearOpenHistory.addEventListener('click', requestClearAllOpenHistory);
+      const btnClearOpenHistCancel = document.getElementById('btnClearOpenHistCancel');
+      if (btnClearOpenHistCancel) btnClearOpenHistCancel.addEventListener('click', closeClearOpenHistoryConfirmModal);
+      const btnClearOpenHistExecute = document.getElementById('btnClearOpenHistExecute');
+      if (btnClearOpenHistExecute) {
+        btnClearOpenHistExecute.addEventListener('click', async () => {
+          closeClearOpenHistoryConfirmModal();
+          await clearAllOpenHistory();
+        });
+      }
+      if (clearOpenHistoryConfirmModal) {
+        clearOpenHistoryConfirmModal.addEventListener('click', (e) => {
+          if (e.target === clearOpenHistoryConfirmModal) closeClearOpenHistoryConfirmModal();
+        });
+      }
       if (openHistoryModal) {
         openHistoryModal.addEventListener('click', (e) => {
           if (e.target === openHistoryModal) closeOpenHistoryModal();
@@ -32794,11 +32872,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v86';
+      const APP_VERSION = 'v87';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v87',
+          verNum: 87,
+          date: '2026/11/29',
+          title: '「履歴をクリア」に確認ダイアログを追加＆設定画面の「最新です」表示を落ち着いた灰色に変更',
+          items: [
+            '「最近開いた履歴」の「履歴をクリア」ボタンを押したときに確認ダイアログを表示し、誤操作で一括消去しないようにしました（記憶済みのピンやブックマークは保持されます）',
+            '設定画面の更新確認ボタンで最新版がないとき（「最新です」）の配色を落ち着いた灰色に変更し、新しいバージョンが公開されたときの緑色ハイライトがひと目で目立つようにしました'
+          ]
+        },
         {
           version: 'v86',
           verNum: 86,
@@ -35400,6 +35488,8 @@ ${info.url}`;
           closeFullBackupRestoreModal();
         } else if (joinAudioModal && !joinAudioModal.classList.contains('hidden')) {
           closeJoinAudioModal();
+        } else if (clearOpenHistoryConfirmModal && !clearOpenHistoryConfirmModal.classList.contains('hidden')) {
+          closeClearOpenHistoryConfirmModal();
         } else if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
           closeOpenHistoryModal();
         } else if (favFileActionModal && !favFileActionModal.classList.contains('hidden')) {
