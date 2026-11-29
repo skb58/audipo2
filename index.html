@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v96">
+  <meta name="app-version" content="v97">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10356,15 +10356,15 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v96</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v97</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
 
-        <!-- Share App URL -->
+        <!-- Share App URL (Browser Edition) -->
         <div class="modal-section">
           <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">このアプリをシェア</span>
+            <span class="sec-title">このアプリをシェア（ブラウザ版）</span>
             <span class="engine-desc">LINE・メールで共有</span>
           </div>
           <div class="app-share-url-box mono">https://skb58.github.io/audipo2/</div>
@@ -10382,6 +10382,33 @@
             <button id="btnShareAppLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
             <button id="btnShareAppMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
             <button id="btnCopyAppUrl" type="button" class="app-share-btn">URLコピー</button>
+          </div>
+        </div>
+
+        <!-- Share Android App Edition (APK on Google Drive) -->
+        <div class="modal-section">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-title">Androidアプリ版（APK）をシェア</span>
+            <span class="engine-desc">Googleドライブ配布</span>
+          </div>
+          <div class="engine-desc" style="margin-bottom:7px;">
+            50MB超の直接Quick Shareや大容量ファイルの無コピー自動復元に対応したAndroidアプリ版です。
+          </div>
+          <div class="app-share-url-box mono">https://drive.google.com/file/d/1rqTpSpEqMGeCx7jYwq5a8hnsKqhSPSfr/view?usp=drivesdk</div>
+          <button id="btnShareApkNative" type="button" class="app-share-primary-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>共有メニューで送る（LINE・メール等）</span>
+          </button>
+          <div class="app-share-grid">
+            <button id="btnShareApkLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
+            <button id="btnShareApkMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
+            <button id="btnCopyApkUrl" type="button" class="app-share-btn">URLコピー</button>
           </div>
         </div>
       </div>
@@ -10543,7 +10570,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v96 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v97 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -34964,10 +34991,14 @@ ${info.url}`;
       btnSaveWav.addEventListener('click', () => openSaveExportModal('save'));
       btnShareAudio.addEventListener('click', () => openSaveExportModal('share'));
 
-      // ==================== APP URL SHARE (LINE / MAIL / WEB SHARE / COPY) ====================
+      // ==================== APP URL SHARE (BROWSER & ANDROID APK: LINE / MAIL / WEB SHARE / COPY) ====================
       const APP_PUBLIC_URL = 'https://skb58.github.io/audipo2/';
-      const APP_SHARE_TITLE = 'Audipo風 練習プレイヤー＆レコーダー';
+      const APP_SHARE_TITLE = 'Audipo風 練習プレイヤー＆レコーダー（ブラウザ版）';
       const APP_SHARE_TEXT = '高音質スロー再生・区間リピート・24bit録音・チューナー＆メトロノームが使える練習アプリです。';
+
+      const APP_ANDROID_APK_URL = 'https://drive.google.com/file/d/1rqTpSpEqMGeCx7jYwq5a8hnsKqhSPSfr/view?usp=drivesdk';
+      const APP_ANDROID_APK_TITLE = 'Audipo風 練習プレイヤー＆レコーダー（Androidアプリ版 APK）';
+      const APP_ANDROID_APK_TEXT = '50MB超の直接Quick Shareや大容量ファイルの無コピー自動復元に対応したAndroidアプリ版（APK）です。Googleドライブからダウンロードしてインストールできます。';
 
       async function copyTextToClipboard(text) {
         try {
@@ -34992,38 +35023,61 @@ ${info.url}`;
         }
       }
 
-      document.getElementById('btnShareAppNative').addEventListener('click', async () => {
+      async function shareAppLinkNative(title, text, url, copiedToast) {
         if (navigator.share) {
           try {
-            await navigator.share({
-              title: APP_SHARE_TITLE,
-              text: APP_SHARE_TEXT,
-              url: APP_PUBLIC_URL
-            });
+            await navigator.share({ title, text, url });
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
           }
         }
-        const ok = await copyTextToClipboard(APP_PUBLIC_URL);
-        showToast(ok ? '共有URLをコピーしました' : APP_PUBLIC_URL);
-      });
+        const ok = await copyTextToClipboard(url);
+        showToast(ok ? copiedToast : url);
+      }
 
-      document.getElementById('btnShareAppLine').addEventListener('click', () => {
-        const msg = `${APP_SHARE_TITLE}\n${APP_SHARE_TEXT}\n${APP_PUBLIC_URL}`;
+      function shareAppLinkLine(title, text, url) {
+        const msg = `${title}\n${text}\n${url}`;
         const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(msg)}`;
-        window.open(lineUrl, '_blank', 'noopener,noreferrer');
-      });
+        if (isNativeAppWrapperRuntime()) {
+          window.location.href = lineUrl;
+        } else {
+          window.open(lineUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
 
-      document.getElementById('btnShareAppMail').addEventListener('click', () => {
-        const subject = encodeURIComponent(APP_SHARE_TITLE);
-        const body = encodeURIComponent(`${APP_SHARE_TEXT}\n\n${APP_PUBLIC_URL}`);
+      function shareAppLinkMail(title, text, url) {
+        const subject = encodeURIComponent(title);
+        const body = encodeURIComponent(`${text}\n\n${url}`);
         window.location.href = `mailto:?subject=${subject}&body=${body}`;
-      });
+      }
 
+      document.getElementById('btnShareAppNative').addEventListener('click', () => {
+        shareAppLinkNative(APP_SHARE_TITLE, APP_SHARE_TEXT, APP_PUBLIC_URL, 'ブラウザ版のURLをコピーしました');
+      });
+      document.getElementById('btnShareAppLine').addEventListener('click', () => {
+        shareAppLinkLine(APP_SHARE_TITLE, APP_SHARE_TEXT, APP_PUBLIC_URL);
+      });
+      document.getElementById('btnShareAppMail').addEventListener('click', () => {
+        shareAppLinkMail(APP_SHARE_TITLE, APP_SHARE_TEXT, APP_PUBLIC_URL);
+      });
       document.getElementById('btnCopyAppUrl').addEventListener('click', async () => {
         const ok = await copyTextToClipboard(APP_PUBLIC_URL);
-        showToast(ok ? 'アプリURLをコピーしました' : 'コピーに失敗しました');
+        showToast(ok ? 'ブラウザ版のURLをコピーしました' : 'コピーに失敗しました');
+      });
+
+      document.getElementById('btnShareApkNative').addEventListener('click', () => {
+        shareAppLinkNative(APP_ANDROID_APK_TITLE, APP_ANDROID_APK_TEXT, APP_ANDROID_APK_URL, 'Androidアプリ版(APK)のURLをコピーしました');
+      });
+      document.getElementById('btnShareApkLine').addEventListener('click', () => {
+        shareAppLinkLine(APP_ANDROID_APK_TITLE, APP_ANDROID_APK_TEXT, APP_ANDROID_APK_URL);
+      });
+      document.getElementById('btnShareApkMail').addEventListener('click', () => {
+        shareAppLinkMail(APP_ANDROID_APK_TITLE, APP_ANDROID_APK_TEXT, APP_ANDROID_APK_URL);
+      });
+      document.getElementById('btnCopyApkUrl').addEventListener('click', async () => {
+        const ok = await copyTextToClipboard(APP_ANDROID_APK_URL);
+        showToast(ok ? 'Androidアプリ版(APK)のURLをコピーしました' : 'コピーに失敗しました');
       });
 
       // Fullscreen state helper (used by 2-octave landscape keyboard mode)
@@ -35052,11 +35106,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v96';
+      const APP_VERSION = 'v97';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v97',
+          verNum: 97,
+          date: '2026/11/29',
+          title: '設定画面に「Androidアプリ版（APK）をシェア」を追加',
+          items: [
+            '設定画面の「このアプリをシェア」をブラウザ版とAndroidアプリ版（APK・Googleドライブ配布リンク）の2つに分け、共有メニュー・LINE・メール・URLコピーからどちらも手軽に送れるようにしました',
+            'Androidアプリ版（WebView）内で「LINEで送る」を押した際も確実にLINEアプリへ切り替わるよう改善しました'
+          ]
+        },
         {
           version: 'v96',
           verNum: 96,
