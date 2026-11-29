@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v97">
+  <meta name="app-version" content="v98">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -9197,7 +9197,7 @@
         <span>開く</span>
       </button>
 
-      <button id="btnSaveWav" type="button" disabled class="hdr-btn hdr-btn-save" title="形式・音質・ファイル名を選んで保存">
+      <button id="btnSaveWav" type="button" disabled class="hdr-btn hdr-btn-save" title="音声ファイルやピン情報を保存">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="hdr-save-icon" stroke="#60b8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3v12"/>
           <path d="m7 11 5 5 5-5"/>
@@ -10315,18 +10315,18 @@
             </span>
             <span id="modalMemoryCount" class="sec-value mono" style="color:#fde047;">0曲 記憶中</span>
           </div>
-          <div class="engine-desc" style="margin-bottom:6px;">
+          <div class="engine-desc" style="margin-bottom:9px;">
             再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を端末内データベース（IndexedDB）へ件数制限なく自動記憶します（ファイル名を変えても引き継がれます）。
           </div>
-          <div id="modalSessionCacheStatus" class="engine-desc mono" style="margin-bottom:9px;color:#93c5fd;">前回復元キャッシュ: 確認中...</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+            <button id="btnExportCurrentPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">この曲のピンを保存</button>
+            <button id="btnExportAllPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.45);color:#bbf7d0;">全曲のピンを保存</button>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
             <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
             <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button id="btnClearSessionCache" type="button" class="step-btn" style="flex:1;">一時音源キャッシュ削除</button>
-            <button id="btnClearPinMemory" type="button" class="step-btn" style="color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
-          </div>
+          <button id="btnClearPinMemory" type="button" class="step-btn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
         </div>
 
         <!-- App Full Backup & Restore -->
@@ -10356,7 +10356,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v97</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v98</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10570,7 +10570,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v97 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v98 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10791,7 +10791,7 @@
         <!-- Scope Selector -->
         <div class="modal-section">
           <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">共有するピン情報の範囲</span>
+            <span id="pinScopeSectionTitle" class="sec-title">共有するピン情報の範囲</span>
           </div>
           <div class="pin-scope-grid">
             <button id="btnPinScopeCurrent" type="button" data-pin-scope="current" class="pin-scope-btn active">
@@ -10801,6 +10801,28 @@
             <button id="btnPinScopeAll" type="button" data-pin-scope="all" class="pin-scope-btn">
               <span class="pin-scope-title">すべてのファイル</span>
               <span id="pinScopeAllSub" class="pin-scope-sub mono">0ファイル • 0個</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pin Save Destination (Save Mode Only, shares destination with Audio Save) -->
+        <div id="pinSaveDestSection" class="modal-section hidden">
+          <div class="sec-head" style="margin-bottom:6px;">
+            <span class="sec-title">保存先</span>
+            <button id="btnPinSaveDestReset" type="button" class="step-btn hidden" style="padding:2px 8px;font-size:10px;">標準に戻す</button>
+          </div>
+          <div class="save-dest-row">
+            <div id="pinSaveDestPathBox" class="save-dest-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+              </svg>
+              <span id="pinSaveDestPathText" class="save-dest-text">標準（ダウンロード）</span>
+            </div>
+            <button id="btnPinSaveDestChange" type="button" class="save-dest-change-btn" title="保存先フォルダを選択して変更">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+              </svg>
+              <span>変更</span>
             </button>
           </div>
         </div>
@@ -13316,25 +13338,9 @@
             updatedAt: Date.now()
           }));
         } catch (_) {}
-        const el = document.getElementById('modalSessionCacheStatus');
-        if (el) el.textContent = `前回復元キャッシュ: ${statusText || 'なし'}`;
       }
 
-      function updateSessionCacheStatusUI() {
-        const el = document.getElementById('modalSessionCacheStatus');
-        if (!el) return;
-        try {
-          const raw = localStorage.getItem(LS_SESSION_DIAG_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && p.status) {
-              el.textContent = `前回復元キャッシュ: ${p.status}`;
-              return;
-            }
-          }
-        } catch (_) {}
-        el.textContent = '前回復元キャッシュ: 未作成';
-      }
+      function updateSessionCacheStatusUI() {}
 
       async function requestPersistentStorageBestEffort() {
         try {
@@ -13993,16 +13999,26 @@
       }
 
       function updateShareButtonState() {
-        if (!btnShareAudio) return;
         const memCount = Object.keys(readAllFileMemories()).length;
-        btnShareAudio.disabled = !(state.hasAudio || memCount > 0);
+        const canPinOrAudio = Boolean(state.hasAudio || memCount > 0);
+        if (btnShareAudio) btnShareAudio.disabled = !canPinOrAudio;
+        if (btnSaveWav) btnSaveWav.disabled = !canPinOrAudio;
+        const btnExpCur = document.getElementById('btnExportCurrentPins');
+        const btnExpAll = document.getElementById('btnExportAllPins');
+        if (btnExpCur) {
+          btnExpCur.disabled = !state.hasAudio;
+          btnExpCur.style.opacity = state.hasAudio ? '1' : '0.42';
+        }
+        if (btnExpAll) {
+          btnExpAll.disabled = !canPinOrAudio;
+          btnExpAll.style.opacity = canPinOrAudio ? '1' : '0.42';
+        }
       }
 
       function updateMemoryCountBadge() {
         const el = document.getElementById('modalMemoryCount');
         const count = Object.keys(readAllFileMemories()).length;
         if (el) el.textContent = `${count}曲 記憶中`;
-        updateSessionCacheStatusUI();
         updateShareButtonState();
       }
 
@@ -19910,6 +19926,12 @@
       const tabSharePins = document.getElementById('tabSharePins');
       const saveAudioPanel = document.getElementById('saveAudioPanel');
       const sharePinsPanel = document.getElementById('sharePinsPanel');
+      const pinScopeSectionTitle = document.getElementById('pinScopeSectionTitle');
+      const pinSaveDestSection = document.getElementById('pinSaveDestSection');
+      const pinSaveDestPathBox = document.getElementById('pinSaveDestPathBox');
+      const pinSaveDestPathText = document.getElementById('pinSaveDestPathText');
+      const btnPinSaveDestChange = document.getElementById('btnPinSaveDestChange');
+      const btnPinSaveDestReset = document.getElementById('btnPinSaveDestReset');
       const btnPinScopeCurrent = document.getElementById('btnPinScopeCurrent');
       const btnPinScopeAll = document.getElementById('btnPinScopeAll');
       const pinScopeCurrentSub = document.getElementById('pinScopeCurrentSub');
@@ -20372,39 +20394,65 @@ ${info.url}`;
         pinSharePreviewSpec.textContent = `対象: ${payload.entries.length}ファイル • 黄色ピン合計 ${payload.totalPins}個`;
         pinSharePreviewSize.textContent = `ファイルサイズ: 約 ${formatBytesApprox(byteSize)} • 形式: .txt (JSONデータ)`;
 
+        const isSaveMode = saveExportState.mode === 'save';
         const isAllScope = saveExportState.pinScope === 'all';
         const canExport = payload.entries.length > 0;
+        renderSaveDestSelectorUI();
+
+        if (pinScopeSectionTitle) {
+          pinScopeSectionTitle.textContent = isSaveMode ? '保存するピン情報の範囲' : '共有するピン情報の範囲';
+        }
         if (btnPinShareTxt) {
           btnPinShareTxt.disabled = !canExport;
-          btnPinShareTxt.classList.toggle('hidden', isAllScope);
+          btnPinShareTxt.classList.toggle('hidden', !isSaveMode && isAllScope);
+        }
+        if (btnPinDownloadTxt) {
+          btnPinDownloadTxt.disabled = !canExport;
+          btnPinDownloadTxt.classList.toggle('hidden', isSaveMode);
         }
         if (pinSubActionsRow) {
-          pinSubActionsRow.classList.toggle('cols-3', !isAllScope);
+          pinSubActionsRow.classList.toggle('cols-3', !isSaveMode && !isAllScope);
         }
         if (btnPinDownloadTxtLabel) {
           btnPinDownloadTxtLabel.textContent = isAllScope ? 'ファイル保存 (.txt)' : '保存 (.txt)';
         }
         if (btnPinCopyTextLabel) {
-          btnPinCopyTextLabel.textContent = isAllScope ? 'テキストコピー' : 'JSONコピー';
+          btnPinCopyTextLabel.textContent = (isSaveMode || isAllScope) ? 'JSONコピー' : 'JSONコピー';
         }
         if (pinFileSectionTitle) {
-          pinFileSectionTitle.textContent = isAllScope ? 'ピンファイル名' : 'ファイル保存・バックアップ (.txt)';
+          pinFileSectionTitle.textContent = isSaveMode
+            ? '保存するピンファイル名'
+            : (isAllScope ? 'ピンファイル名' : 'ファイル保存・バックアップ (.txt)');
         }
         if (pinShareNotice) {
-          if (isAllScope) {
+          if (isSaveMode) {
+            pinShareNotice.textContent = isAllScope
+              ? '記憶している全ファイル分のピン・名前・メモ・区間スキップ設定を1つの .txt ファイルへ保存します。「開く」または設定の「ピンを読込」からいつでも復元できます。'
+              : 'このファイルのピン・名前・メモ・区間スキップ設定を .txt ファイルへ保存します（共有タブと完全互換の形式です）。';
+          } else if (isAllScope) {
             pinShareNotice.textContent = '黄色ピン・マーク名・区間スキップ設定を共有用ファイル（.txt）として書き出します。受け取った側は「開く」または設定の「ピンを読込」から取り込めます。';
           } else {
             pinShareNotice.innerHTML = '<strong>おすすめ：URLリンク共有</strong> — LINEやメールで送ったリンクを<strong>1タップするだけ</strong>で、受け取り側でAudipo2とYouTube動画＋ピンが自動で開きます。';
           }
         }
         if (pinLinkCard) {
-          pinLinkCard.classList.toggle('hidden', isAllScope);
+          pinLinkCard.classList.toggle('hidden', isSaveMode || isAllScope);
         }
 
-        btnPinDownloadTxt.disabled = !canExport;
         btnPinCopyText.disabled = !canExport;
 
         const tok = ++pinLinkBuildToken;
+
+        // Save mode: primary action is saving .txt file (supports custom save destination folder!)
+        if (isSaveMode) {
+          cachedPinShareLink = { scope: saveExportState.pinScope, url: '', tooLong: false, entriesCount: 0, totalPins: 0, titleLabel: '' };
+          if (saveExportState.shareTab === 'pins') {
+            btnSaveExportRun.disabled = !canExport;
+            btnSaveExportRun.textContent = 'ピンファイルを保存 (.txt)';
+            btnSaveExportRun.classList.remove('share-ready');
+          }
+          return;
+        }
 
         // When sharing ALL files, never use URL link sharing — keep classic .txt file sharing identically to before
         if (isAllScope) {
@@ -20614,9 +20662,41 @@ ${info.url}`;
         }
 
         if (action === 'download') {
-          await triggerSmartDownload(blob, finalName, 'text/plain');
+          let savedName = finalName;
+          let savedToDirectDir = false;
+          let savedDirLabel = '';
+          if (saveExportState.mode === 'save' && state.saveDestMode !== 'download') {
+            let dirHandle = saveExportState.resolvedDirHandle;
+            let dirLabel = saveExportState.resolvedDirName || state.saveDestName || '';
+            if (!dirHandle) {
+              const res = await resolveActiveSaveDestination({ persistFallback: true });
+              dirHandle = res.handle;
+              dirLabel = res.name;
+            }
+            if (dirHandle && typeof dirHandle.getFileHandle === 'function') {
+              const okPerm = await ensureDirWritePermission(dirHandle);
+              if (!okPerm) {
+                showToast('保存先フォルダへの書き込み許可が必要です（許可するか「標準（ダウンロード）」を選んでください）');
+                return;
+              }
+              try {
+                const written = await writeBlobToDirectorySafe(dirHandle, finalName, blob);
+                savedName = written.savedName || finalName;
+                savedToDirectDir = true;
+                savedDirLabel = dirLabel || dirHandle.name || '選択フォルダ';
+              } catch (dirWriteErr) {
+                console.warn('Pin direct folder save failed, falling back to download:', dirWriteErr);
+              }
+            }
+          }
+          if (!savedToDirectDir) {
+            const dlRes = await triggerSmartDownload(blob, finalName, 'text/plain');
+            if (dlRes && dlRes.savedName) savedName = dlRes.savedName;
+          }
           saveExportModal.classList.add('hidden');
-          showToast(`ピンファイルを保存しました: ${finalName}`);
+          showToast(savedToDirectDir
+            ? `「${savedDirLabel}」へピンを保存しました: ${savedName}`
+            : `ピンファイルを保存しました: ${savedName}`);
           return;
         }
 
@@ -21510,25 +21590,39 @@ ${info.url}`;
       }
 
       function renderSaveDestSelectorUI() {
-        if (!saveDestSection || !saveDestPathText || !saveDestPathBox) return;
         const isShare = saveExportState.mode === 'share';
-        saveDestSection.classList.toggle('hidden', isShare);
-        if (isShare) return;
-
         const isCustom = state.saveDestMode !== 'download' && Boolean(saveExportState.resolvedDirHandle || state.saveDestName);
         const label = isCustom
           ? (saveExportState.resolvedDirName || state.saveDestName || saveExportState.customDirName || '選択フォルダ')
           : '標準（ダウンロード）';
 
-        saveDestPathText.textContent = label;
-        saveDestPathBox.classList.toggle('is-custom', isCustom);
-
-        if (btnSaveDestReset) {
-          btnSaveDestReset.classList.toggle('hidden', !isCustom);
-          btnSaveDestReset.disabled = saveExportState.isExporting;
+        if (saveDestSection && saveDestPathText && saveDestPathBox) {
+          saveDestSection.classList.toggle('hidden', isShare);
+          if (!isShare) {
+            saveDestPathText.textContent = label;
+            saveDestPathBox.classList.toggle('is-custom', isCustom);
+            if (btnSaveDestReset) {
+              btnSaveDestReset.classList.toggle('hidden', !isCustom);
+              btnSaveDestReset.disabled = saveExportState.isExporting;
+            }
+            if (btnSaveDestChange) {
+              btnSaveDestChange.disabled = saveExportState.isExporting;
+            }
+          }
         }
-        if (btnSaveDestChange) {
-          btnSaveDestChange.disabled = saveExportState.isExporting;
+        if (pinSaveDestSection && pinSaveDestPathText && pinSaveDestPathBox) {
+          pinSaveDestSection.classList.toggle('hidden', isShare);
+          if (!isShare) {
+            pinSaveDestPathText.textContent = label;
+            pinSaveDestPathBox.classList.toggle('is-custom', isCustom);
+            if (btnPinSaveDestReset) {
+              btnPinSaveDestReset.classList.toggle('hidden', !isCustom);
+              btnPinSaveDestReset.disabled = saveExportState.isExporting;
+            }
+            if (btnPinSaveDestChange) {
+              btnPinSaveDestChange.disabled = saveExportState.isExporting;
+            }
+          }
         }
       }
 
@@ -21556,17 +21650,18 @@ ${info.url}`;
 
       function updateSaveExportModalUI() {
         const isShare = saveExportState.mode === 'share';
-        const isPinTab = isShare && saveExportState.shareTab === 'pins';
+        const isPinTab = saveExportState.shareTab === 'pins';
+        const hasAudioData = Boolean(state.hasAudio && !state.isYouTubeMode && (state.audioBuffer || state.rawBlob));
         const fmt = saveExportState.selectedFormat;
         const meta = SAVE_FORMAT_META[fmt] || SAVE_FORMAT_META.wav;
         const hasBuf = Boolean(state.audioBuffer);
         const canTranscode = Boolean(hasBuf || (state.wavMeta && state.rawBlob) || state.rawBlob);
         const showOrig = canShowOrigCopyFormat();
 
-        shareModalTabBar.classList.toggle('hidden', !isShare);
-        tabShareAudio.disabled = !state.hasAudio;
-        tabShareAudio.classList.toggle('active', isShare && !isPinTab);
-        tabShareAudio.setAttribute('aria-selected', String(isShare && !isPinTab));
+        shareModalTabBar.classList.remove('hidden');
+        tabShareAudio.disabled = !hasAudioData;
+        tabShareAudio.classList.toggle('active', !isPinTab);
+        tabShareAudio.setAttribute('aria-selected', String(!isPinTab));
         tabSharePins.classList.toggle('active-pin', isPinTab);
         tabSharePins.setAttribute('aria-selected', String(isPinTab));
 
@@ -21577,8 +21672,10 @@ ${info.url}`;
         saveExportIconShare.classList.toggle('hidden', !isShare);
 
         if (isPinTab) {
-          saveExportTitle.textContent = 'ピン情報をシェア';
-          saveExportSub.textContent = '現在の曲または全曲のピンを書き出して共有';
+          saveExportTitle.textContent = isShare ? 'ピン情報をシェア' : 'ピン情報を保存';
+          saveExportSub.textContent = isShare
+            ? '現在の曲または全曲のピンを書き出して共有'
+            : '現在の曲または全曲のピンを .txt ファイルで保存';
           updatePinSharePanelUI();
           return;
         }
@@ -21864,9 +21961,9 @@ ${info.url}`;
         const targetMode = mode === 'share' ? 'share' : 'save';
         const hasAudioData = Boolean(state.hasAudio && !state.isYouTubeMode && (state.audioBuffer || state.rawBlob));
         const memCount = Object.keys(readAllFileMemories()).length;
-        if (targetMode === 'save' && !hasAudioData) return;
-        if (targetMode === 'share' && !hasAudioData && memCount === 0) {
-          showToast('共有できる音声またはピン情報がありません');
+        const hasAnyPinData = Boolean(state.hasAudio || memCount > 0);
+        if (!hasAudioData && !hasAnyPinData) {
+          showToast(targetMode === 'share' ? '共有できる音声またはピン情報がありません' : '保存できる音声またはピン情報がありません');
           return;
         }
         await probeWebCodecsExportSupport();
@@ -21875,10 +21972,14 @@ ${info.url}`;
         }
 
         saveExportState.mode = targetMode;
-        saveExportState.shareTab = targetMode === 'share'
-          ? (opts.initialTab === 'pins' || !hasAudioData ? 'pins' : 'audio')
-          : 'audio';
-        saveExportState.pinScope = state.hasAudio ? 'current' : 'all';
+        saveExportState.shareTab = (opts.initialTab === 'pins' || !hasAudioData) ? 'pins' : 'audio';
+        if (opts.pinScope === 'all') {
+          saveExportState.pinScope = 'all';
+        } else if (opts.pinScope === 'current' && state.hasAudio) {
+          saveExportState.pinScope = 'current';
+        } else {
+          saveExportState.pinScope = state.hasAudio ? 'current' : 'all';
+        }
         saveExportState.pinNameEdited = false;
         saveExportState.isExporting = false;
         saveExportState.cancelled = false;
@@ -22062,8 +22163,10 @@ ${info.url}`;
 
       async function executeSaveExport() {
         if (saveExportState.isExporting) return;
-        if (saveExportState.mode === 'share' && saveExportState.shareTab === 'pins') {
-          if (saveExportState.pinScope === 'all' || (cachedPinShareLink.scope === saveExportState.pinScope && cachedPinShareLink.tooLong)) {
+        if (saveExportState.shareTab === 'pins') {
+          if (saveExportState.mode === 'save') {
+            await executeShareOrDownloadPins('download');
+          } else if (saveExportState.pinScope === 'all' || (cachedPinShareLink.scope === saveExportState.pinScope && cachedPinShareLink.tooLong)) {
             await executeShareOrDownloadPins('share');
           } else {
             await executeSharePinLink('native');
@@ -22474,6 +22577,42 @@ ${info.url}`;
       btnPinConflictOverwrite.addEventListener('click', () => closePinConflictModal({ action: 'overwrite', applyAll: Boolean(chkPinApplyAll.checked) }));
       btnPinConflictSkip.addEventListener('click', () => closePinConflictModal({ action: 'skip', applyAll: Boolean(chkPinApplyAll.checked) }));
       btnPinConflictCancel.addEventListener('click', () => closePinConflictModal({ action: 'cancel', applyAll: false }));
+
+      if (btnPinSaveDestChange) {
+        btnPinSaveDestChange.addEventListener('click', pickCustomSaveDestinationFolder);
+      }
+      if (btnPinSaveDestReset) {
+        btnPinSaveDestReset.addEventListener('click', async () => {
+          if (saveExportState.isExporting) return;
+          await selectSaveDestination('download');
+          showToast('保存先を「標準（ダウンロード）」に戻しました');
+        });
+      }
+
+      // Pin Export (Save) from Settings -> opens unified Save modal on Pins tab with matching scope!
+      const btnExportCurrentPinsEl = document.getElementById('btnExportCurrentPins');
+      if (btnExportCurrentPinsEl) {
+        btnExportCurrentPinsEl.addEventListener('click', async () => {
+          if (!state.hasAudio) {
+            showToast('現在開いている曲がないため、この曲のピンを保存できません');
+            return;
+          }
+          settingsModal.classList.add('hidden');
+          await openSaveExportModal('save', { initialTab: 'pins', pinScope: 'current' });
+        });
+      }
+      const btnExportAllPinsEl = document.getElementById('btnExportAllPins');
+      if (btnExportAllPinsEl) {
+        btnExportAllPinsEl.addEventListener('click', async () => {
+          const allEntries = collectPinExportEntries('all');
+          if (allEntries.length === 0) {
+            showToast('保存できるピン情報がありません');
+            return;
+          }
+          settingsModal.classList.add('hidden');
+          await openSaveExportModal('save', { initialTab: 'pins', pinScope: 'all' });
+        });
+      }
 
       // Pin Import from Settings (File & Text Paste)
       document.getElementById('btnImportPinsFile').addEventListener('click', () => {
@@ -27148,7 +27287,7 @@ ${info.url}`;
           state.markers = [];
           state.tempMarker = null;
           state.startSectionEnabled = true;
-          btnSaveWav.disabled = true;
+          updateShareButtonState();
           trackTitleEl.textContent = 'Audipo風 練習プレイヤー';
           updatePlayUI();
           updateVocoderUI();
@@ -27499,7 +27638,7 @@ ${info.url}`;
         if (ytLoadingText) ytLoadingText.textContent = 'YouTube公式プレイヤーを読み込み中...';
         if (linkYtExternal) linkYtExternal.href = ytUrl;
 
-        btnSaveWav.disabled = true;
+        btnSaveWav.disabled = false;
         btnShareAudio.disabled = false;
         btnToggleSectionSkip.disabled = false;
         btnCutYellowSection.disabled = true;
@@ -35106,11 +35245,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v97';
+      const APP_VERSION = 'v98';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v98',
+          verNum: 98,
+          date: '2026/11/29',
+          title: '設定画面にピン出力（この曲／全曲）を追加＆保存・共有ボタンと完全統一',
+          items: [
+            '設定画面の「一時音源キャッシュ削除」ボタンを削除し、代わりに「この曲のピンを保存」「全曲のピンを保存」ボタンを追加しました',
+            'ヘッダーの「保存」ボタンにも「シェア（転送）」ボタンと同じ「音声ファイル / ピン情報」タブを追加し、設定画面・保存ボタン・シェアボタンのどこからでも同じ形式（.txt）＆同じ画面でピンを保存・共有できるよう整合させました',
+            'ピンの保存モードでは音声保存と共通の「保存先フォルダ」指定にも対応し、YouTube再生中や音声未読込時でもヘッダーの「保存」からピンを書き出せるようになりました'
+          ]
+        },
         {
           version: 'v97',
           verNum: 97,
@@ -36371,8 +36521,7 @@ ${info.url}`;
                 ['件数制限なしの自動記憶（IndexedDB）', '保存先を端末内の大容量データベース（IndexedDB）にしているため、曲数の上限を気にせず使い続けられます。これまでの記憶データも自動で引き継がれます。'],
                 ['時間とサイズで自動判別', 'ファイル名ではなく「再生時間＋ファイルサイズ」で音源を判別するため、スマホ側でファイル名を変更してもピンが引き継がれます。区間削除後の新しいサイズ・ピン位置にも追従します。'],
                 ['未保存の録音について', '録音直後の未保存データは一時キャッシュ枠にのみ保持され、「保存」すると正式にピン記憶へ登録されます。'],
-                ['ピンの共有・読込（バックアップ）', '右上の共有ボタンの「ピン情報」タブから、現在の曲だけ・または全曲分のピンを .txt ファイルやテキストとして書き出せます。取り込みは普段の「開く」ボタン（音源との同時選択も可）またはここの「ピンを読込」「テキスト貼付で読込」から行え、同じファイルが既にある場合はファイルごと／すべてに適用で「マージ・上書き・スキップ」を選べます。'],
-                ['一時音源キャッシュ削除', '次回起動時に前回の音源を自動で開き直す一時データだけを削除します（記憶済みのピン情報は消えません）。'],
+                ['ピンの保存・共有・読込', 'ここの「この曲のピンを保存」「全曲のピンを保存」、または右上の「保存」「シェア」ボタンの「ピン情報」タブから、共通の .txt 形式で保存・共有できます（保存モードでは保存先フォルダの指定にも対応）。取り込みは普段の「開く」ボタン（音源との同時選択も可）またはここの「ピンを読込」「テキスト貼付で読込」から行え、同じファイルが既にある場合は「マージ・上書き・スキップ」を選べます。'],
                 ['全ピン記憶を初期化', 'これまで記憶したすべてのファイル分のピン情報を消去します。']
               ]
             }
@@ -37317,15 +37466,6 @@ ${info.url}`;
       document.getElementById('btnRefreshMics').addEventListener('click', async () => {
         await refreshMicDeviceList();
         showToast('マイク一覧を更新しました');
-      });
-
-      document.getElementById('btnClearSessionCache').addEventListener('click', async () => {
-        await clearSessionAudioFromIDB();
-        if (typeof clearOpenHistoryBlobCachesOnly === 'function') {
-          await clearOpenHistoryBlobCachesOnly();
-        }
-        clearTempSessionState();
-        showToast('一時音源・未保存ピンキャッシュを削除しました（記憶済みのピン情報は保持されます）');
       });
 
       const clearPinMemoryConfirmModal = document.getElementById('clearPinMemoryConfirmModal');
