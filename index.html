@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v93">
+  <meta name="app-version" content="v94">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -4842,6 +4842,77 @@
       color: #fde68a;
     }
 
+    .save-files-helper {
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .save-files-helper-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .save-files-helper-desc {
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: #e4e4e7;
+    }
+
+    .save-files-helper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-files-helper-name {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .save-files-copy-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.22);
+      border: 1px solid rgba(250, 204, 21, 0.72);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .save-files-copy-btn:active {
+      transform: scale(0.95);
+      background: rgba(250, 204, 21, 0.34);
+    }
+
     .whats-new-ok-btn.share-ready {
       background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       border-color: #86efac;
@@ -8344,6 +8415,31 @@
       color: var(--lt-accent-text);
     }
 
+    body.theme-light .save-files-helper {
+      background: #fffbeb;
+      border-color: rgba(217, 119, 6, 0.42);
+    }
+
+    body.theme-light .save-files-helper-title {
+      color: #92400e;
+    }
+
+    body.theme-light .save-files-helper-desc {
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .save-files-helper-name {
+      background: #ffffff;
+      border-color: var(--lt-border);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .save-files-copy-btn {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
     body.theme-light .save-rank-guide,
     body.theme-light .save-share-notice,
     body.theme-light .fav-move-note,
@@ -10268,7 +10364,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v93</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v94</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10455,7 +10551,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v93 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v94 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10632,6 +10728,27 @@
         <div class="save-preview-box">
           <div id="savePreviewSpec" class="save-preview-spec mono">WAV • 24bit PCM • 48kHz ステレオ</div>
           <div id="savePreviewSize" class="save-preview-size mono">予想サイズ: 計算中...</div>
+        </div>
+
+        <!-- Option 2: Files App -> Quick Share Helper (shown ONLY on Web/Chrome when >50MB share is blocked; NEVER shown in Native App mode) -->
+        <div id="saveFilesHelperCard" class="save-files-helper hidden">
+          <div class="save-files-helper-title">
+            <span>Filesアプリから Quick Share で送る補助</span>
+            <span id="saveFilesHelperFolder" class="mono" style="font-size:10px;opacity:0.85;"></span>
+          </div>
+          <div id="saveFilesHelperDesc" class="save-files-helper-desc">
+            Chrome の直接共有は約50MBが上限です。下のファイル名をコピーして、Filesアプリの検索欄に貼り付けるとすぐ Quick Share で送れます。
+          </div>
+          <div class="save-files-helper-row">
+            <div id="saveFilesHelperName" class="save-files-helper-name mono"></div>
+            <button id="btnCopyShareFileName" type="button" class="save-files-copy-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>ファイル名をコピー</span>
+            </button>
+          </div>
         </div>
 
         <!-- Progress bar while encoding -->
@@ -19428,6 +19545,11 @@
       const saveQualityGrid = document.getElementById('saveQualityGrid');
       const savePreviewSpec = document.getElementById('savePreviewSpec');
       const savePreviewSize = document.getElementById('savePreviewSize');
+      const saveFilesHelperCard = document.getElementById('saveFilesHelperCard');
+      const saveFilesHelperFolder = document.getElementById('saveFilesHelperFolder');
+      const saveFilesHelperDesc = document.getElementById('saveFilesHelperDesc');
+      const saveFilesHelperName = document.getElementById('saveFilesHelperName');
+      const btnCopyShareFileName = document.getElementById('btnCopyShareFileName');
       const saveProgressBox = document.getElementById('saveProgressBox');
       const saveProgressLabel = document.getElementById('saveProgressLabel');
       const saveProgressPct = document.getElementById('saveProgressPct');
@@ -19507,11 +19629,14 @@
         selectedQuality: '24bit',
         isExporting: false,
         cancelled: false,
-        preparedShareFile: null
+        preparedShareFile: null,
+        filesHelperOverride: null // { fileName, folderLabel, descText } set only when Web Share actually fails
       };
 
       function clearPreparedShareFile() {
         saveExportState.preparedShareFile = null;
+        saveExportState.filesHelperOverride = null;
+        saveExportState.filesHelperOverride = null;
         btnSaveExportRun.classList.remove('share-ready');
         if (!saveExportState.isExporting) {
           if (saveExportState.mode === 'share') {
@@ -21219,17 +21344,128 @@ ${info.url}`;
           : `予想ファイルサイズ: 約 ${formatBytesApprox(estBytes)}${ratioNote}`;
 
         if (isShare) {
-          const overChromeLimit = estBytes > 48 * 1024 * 1024;
+          const isNativeApp = isNativeAppWrapperRuntime();
+          const overChromeLimit = !isNativeApp && estBytes > 48 * 1024 * 1024;
           saveShareNotice.classList.toggle('is-warn', overChromeLimit);
           if (overChromeLimit) {
             saveShareNotice.textContent = isDirectOrigShare
-              ? `⚠ 約 ${formatBytesApprox(estBytes)} — Android Chrome の直接共有は約50MBが上限です。下の「M4A」「OGG」で軽量化するか、端末のファイル管理アプリから直接共有してください。`
-              : `⚠ 変換後も約 ${formatBytesApprox(estBytes)} になります（Chrome直接共有の上限は約50MB）。共有上限を超えた場合は変換済みファイルを端末へ保存します。`;
+              ? `約 ${formatBytesApprox(estBytes)} — Chrome の直接共有上限（約50MB）を超えています。軽量化して送るなら下の「M4A / OGG」、無劣化のまま Quick Share で送るなら下の補助から Files アプリ経由で送れます。`
+              : `変換後も約 ${formatBytesApprox(estBytes)} になります（Chrome直接共有の上限は約50MB）。変換後に共有上限を超えた場合はダウンロードへ保存します。`;
           } else {
             saveShareNotice.textContent = isDirectOrigShare
-              ? `変更していない既存ファイル（${origExtUpper}）を新規作成・再変換せず、そのまま共有します。形式を変えたい場合は下の WAV / M4A / OGG を選べます。`
-              : '共有用の一時ファイルを作成して送ります。ここで変換しても、元の音声・ファイル名・記憶済みピン・保存設定には一切影響しません。';
+              ? `変更していない既存ファイル（${origExtUpper}）を新規作成・再変換せず、そのまま Android の共有メニュー（Quick Share 等）へ渡します。形式を変えたい場合は下の WAV / M4A / OGG を選べます。`
+              : '共有用の一時ファイルを作成して Android の共有メニュー（Quick Share 等）へ渡します。元の音声・記憶済みピン・保存設定には一切影響しません。';
           }
+        }
+        renderSaveFilesHelperUI(isShare, isDirectOrigShare, estBytes);
+      }
+
+      // ==================== NATIVE APP DIRECT SHARE BRIDGE (FUTURE APK / WEBVIEW ZERO-DETOUR) ====================
+      function getNativeShareBridge() {
+        if (window.AudipoNativeShare && (
+          typeof window.AudipoNativeShare.shareFile === 'function' ||
+          typeof window.AudipoNativeShare.shareBlob === 'function' ||
+          typeof window.AudipoNativeShare.shareUri === 'function'
+        )) {
+          return { kind: 'audipo', api: window.AudipoNativeShare };
+        }
+        if (window.AndroidShareBridge && (
+          typeof window.AndroidShareBridge.shareFile === 'function' ||
+          typeof window.AndroidShareBridge.shareBlob === 'function'
+        )) {
+          return { kind: 'android', api: window.AndroidShareBridge };
+        }
+        if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+          const capShare = window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+          if (capShare && typeof capShare.share === 'function') {
+            return { kind: 'capacitor', api: capShare };
+          }
+        }
+        return null;
+      }
+
+      function hasNativeUnlimitedShareBridge() {
+        return Boolean(getNativeShareBridge());
+      }
+
+      function isNativeAppWrapperRuntime() {
+        if (hasNativeUnlimitedShareBridge()) return true;
+        try {
+          if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return true;
+          if (window.cordova || window.__AUDIPO_NATIVE_APP__) return true;
+          const ua = navigator.userAgent || '';
+          if (/; wv\)/i.test(ua) && /Android/i.test(ua)) return true;
+        } catch (_) {}
+        return false;
+      }
+
+      async function tryShareViaNativeAppBridge(fileToShare, meta = {}) {
+        const bridge = getNativeShareBridge();
+        if (!bridge) return { handled: false };
+        const payload = {
+          file: fileToShare,
+          blob: fileToShare,
+          fileName: fileToShare.name,
+          mimeType: fileToShare.type || 'application/octet-stream',
+          size: fileToShare.size || 0,
+          origName: state.currentFileOrigName || fileToShare.name,
+          folderHint: state.currentFileFolderHint || '',
+          isDirectExisting: Boolean(meta.isDirectExisting)
+        };
+        try {
+          if (bridge.kind === 'audipo' || bridge.kind === 'android') {
+            if (typeof bridge.api.shareFile === 'function') {
+              const res = await bridge.api.shareFile(payload);
+              return { handled: true, cancelled: Boolean(res && res.cancelled) };
+            }
+            if (typeof bridge.api.shareBlob === 'function') {
+              const res = await bridge.api.shareBlob(fileToShare, fileToShare.name, payload.mimeType);
+              return { handled: true, cancelled: Boolean(res && res.cancelled) };
+            }
+            if (typeof bridge.api.shareUri === 'function' && meta.nativeUri) {
+              const res = await bridge.api.shareUri(meta.nativeUri, fileToShare.name, payload.mimeType);
+              return { handled: true, cancelled: Boolean(res && res.cancelled) };
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return { handled: true, cancelled: true };
+          }
+          console.warn('Native app share bridge failed, falling back to Web Share API:', err);
+        }
+        return { handled: false };
+      }
+
+      function renderSaveFilesHelperUI(isShare, isDirectOrigShare, estBytes) {
+        if (!saveFilesHelperCard) return;
+        const override = saveExportState.filesHelperOverride;
+        // In Native App mode (APK / WebView), NEVER proactively detour through Files app!
+        // Only show the helper if a browser actually failed/hit Chrome's ~50MB Web Share cap.
+        const isNativeApp = isNativeAppWrapperRuntime();
+        const overBrowserCap = !isNativeApp && isShare && estBytes > 48 * 1024 * 1024;
+        const shouldShow = Boolean(isShare && (override || overBrowserCap));
+
+        saveFilesHelperCard.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        const baseName = sanitizeExportBaseName(saveFileNameInput.value);
+        const ext = getSelectedExportExt();
+        const defaultTargetName = (isDirectOrigShare && state.currentFileOrigName)
+          ? state.currentFileOrigName
+          : `${baseName}${ext}`;
+        const displayFileName = (override && override.fileName) ? override.fileName : defaultTargetName;
+        const folderLabel = (override && override.folderLabel !== undefined)
+          ? override.folderLabel
+          : (state.currentFileFolderHint ? `フォルダ: ${state.currentFileFolderHint}` : '');
+
+        saveFilesHelperName.textContent = displayFileName;
+        saveFilesHelperFolder.textContent = folderLabel;
+        if (override && override.descText) {
+          saveFilesHelperDesc.textContent = override.descText;
+        } else if (isDirectOrigShare) {
+          saveFilesHelperDesc.textContent = `Chrome の直接共有は約50MBが上限です。元の高音質のまま Quick Share で送る場合は、下のファイル名をコピーして Files アプリの検索欄に貼るとすぐ見つかります。`;
+        } else {
+          saveFilesHelperDesc.textContent = `変換後も約50MBを超えるため、下の「変換してシェア」を押すとダウンロードへ保存されます。保存後に下のファイル名をコピーして Files アプリから Quick Share できます。`;
         }
       }
 
@@ -21306,7 +21542,20 @@ ${info.url}`;
         const sizeStr = formatBytesApprox(fileToShare.size);
         const isOverChromeShareLimit = fileToShare.size > 48 * 1024 * 1024;
 
-        const downloadConvertedFallback = (msgText) => {
+        // Priority 1: Native App Bridge (APK / WebView / Capacitor) -> direct Android Quick Share with NO 50MB limit & NO Files-app detour!
+        const nativeRes = await tryShareViaNativeAppBridge(fileToShare, { isDirectExisting });
+        if (nativeRes.handled) {
+          clearPreparedShareFile();
+          saveExportModal.classList.add('hidden');
+          showToast(nativeRes.cancelled
+            ? 'シェアをキャンセルしました'
+            : (isDirectExisting
+              ? `既存ファイルをそのままシェアしました: ${fileToShare.name} (${sizeStr})`
+              : `シェアしました: ${fileToShare.name} (${sizeStr})`));
+          return;
+        }
+
+        const downloadConvertedFallback = (msgText, keepFilesHelper = false) => {
           const url = URL.createObjectURL(fileToShare);
           const a = document.createElement('a');
           a.href = url;
@@ -21316,7 +21565,16 @@ ${info.url}`;
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 4000);
           clearPreparedShareFile();
-          saveExportModal.classList.add('hidden');
+          if (keepFilesHelper) {
+            saveExportState.filesHelperOverride = {
+              fileName: fileToShare.name,
+              folderLabel: '保存先: ダウンロード',
+              descText: `変換済みファイル (${sizeStr}) をダウンロードへ保存しました。下のファイル名をコピーして Files アプリから Quick Share で送れます。`
+            };
+            updateSaveExportModalUI();
+          } else {
+            saveExportModal.classList.add('hidden');
+          }
           showToast(msgText);
         };
 
@@ -21385,21 +21643,28 @@ ${info.url}`;
             console.warn('Web Share file failed on fresh tap:', shareErr);
             clearPreparedShareFile();
             if (isDirectExisting) {
+              saveExportState.filesHelperOverride = {
+                fileName: state.currentFileOrigName || fileToShare.name,
+                folderLabel: state.currentFileFolderHint ? `フォルダ: ${state.currentFileFolderHint}` : '',
+                descText: isOverChromeShareLimit
+                  ? `Chrome の直接共有上限（約50MB）を超えたため、${sizeStr} のファイルは直接渡せませんでした。下のファイル名をコピーして Files アプリの検索欄に貼ると、そのまま Quick Share で送れます。`
+                  : 'この環境では直接共有メニューを開けませんでした。下のファイル名をコピーして Files アプリから Quick Share で送れます。'
+              };
               updateSaveExportModalUI();
-              if (isOverChromeShareLimit) {
-                saveShareNotice.classList.remove('hidden');
-                saveShareNotice.classList.add('is-warn');
-                saveShareNotice.textContent = `⚠ Chrome の直接共有は約50MBが上限のため、${sizeStr} のファイルは共有メニューへ渡せませんでした。下の「M4A」「OGG」で軽量化するか、端末のファイルアプリから直接共有してください。`;
-                showToast(`Chromeの共有上限(約50MB)超過のため直接送れません (${sizeStr})`);
-              } else {
-                saveExportModal.classList.add('hidden');
-                showToast('共有メニューを開けませんでした（端末のファイルアプリから直接共有してください）');
+              if (saveFilesHelperCard) {
+                saveFilesHelperCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               }
+              showToast(isOverChromeShareLimit
+                ? `Chrome共有上限(約50MB)超過: ファイル名をコピーして Files アプリから Quick Share できます`
+                : '直接共有できなかったため、下の補助から Files アプリで共有できます');
               return;
             }
-            downloadConvertedFallback(isOverChromeShareLimit
-              ? `約50MB超 (${sizeStr}) のためChrome直接共有の上限を超えました。変換済みファイルを保存しましたのでファイルアプリ等から共有してください`
-              : `直接共有できなかったため変換済みファイルを保存しました (${sizeStr}・元データ影響なし)`);
+            downloadConvertedFallback(
+              isOverChromeShareLimit
+                ? `約50MB超 (${sizeStr}) のためダウンロードへ保存しました。ファイル名をコピーして Files アプリから Quick Share できます`
+                : `直接共有できなかったため変換済みファイルを保存しました (${sizeStr}・元データ影響なし)`,
+              isOverChromeShareLimit
+            );
           }
         }
       }
@@ -21730,10 +21995,31 @@ ${info.url}`;
       }
 
       saveFileNameInput.addEventListener('input', () => {
-        if (saveExportState.preparedShareFile) {
+        if (saveExportState.preparedShareFile || saveExportState.filesHelperOverride) {
           clearPreparedShareFile();
         }
+        if (saveExportState.mode === 'share' && saveFilesHelperCard && !saveFilesHelperCard.classList.contains('hidden')) {
+          const baseName = sanitizeExportBaseName(saveFileNameInput.value);
+          const ext = getSelectedExportExt();
+          const isDirect = saveExportState.selectedFormat === 'orig';
+          saveFilesHelperName.textContent = (isDirect && state.currentFileOrigName) ? state.currentFileOrigName : `${baseName}${ext}`;
+        }
       });
+
+      if (btnCopyShareFileName) {
+        btnCopyShareFileName.addEventListener('click', async () => {
+          const nameToCopy = (saveFilesHelperName && saveFilesHelperName.textContent.trim())
+            || state.currentFileOrigName
+            || `${sanitizeExportBaseName(saveFileNameInput.value)}${getSelectedExportExt()}`;
+          if (!nameToCopy) return;
+          const ok = await copyTextToClipboard(nameToCopy);
+          if (ok) {
+            showToast(`コピーしました: ${nameToCopy}（Filesアプリの検索に貼付できます）`);
+          } else {
+            showToast('コピーできませんでした。ファイル名を長押ししてコピーしてください');
+          }
+        });
+      }
 
       saveFileNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -34366,11 +34652,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v93';
+      const APP_VERSION = 'v94';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v94',
+          verNum: 94,
+          date: '2026/11/29',
+          title: '50MB超のQuick Share補助（ファイル名1タップコピー）＆将来のアプリ化時の直接共有ブリッジ対応',
+          items: [
+            'ブラウザ版の直接共有上限（約50MB）を超えるファイルでは、Filesアプリからすぐ検索して Quick Share で送れる「ファイル名をコピー」補助パネルを表示するようにしました（フォルダ名も併記します）',
+            '将来の Android アプリ化（APK / WebView / Capacitor）時に別アプリ（Files等）を経由せず直接 Quick Share を開けるネイティブ共有ブリッジ（AudipoNativeShare / AndroidShareBridge）を先行組み込みしました。アプリ環境では50MB制限の案内やFiles経由の補助を自動で非表示にし、OSの共有メニューを直接呼び出します',
+            'ブラウザ版でも共有ボタンは常にOS直接共有を最優先で試行するため、将来ブラウザ側の上限が緩和された場合もそのまま直接共有されます'
+          ]
+        },
         {
           version: 'v93',
           verNum: 93,
