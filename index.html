@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v84">
+  <meta name="app-version" content="v85">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -5405,6 +5405,225 @@
       gap: 9px;
     }
 
+    .fav-add-compact-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.56);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .fav-add-compact-btn:active {
+      transform: scale(0.95);
+      background: rgba(250, 204, 21, 0.28);
+    }
+
+    /* Pinned Recent Open History Dock (above Close button, never scrolls Close off-screen) */
+    .open-history-dock {
+      flex-shrink: 0;
+      margin-top: 8px;
+      padding: 8px 9px 7px;
+      border-radius: 12px;
+      background: #14141a;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .open-history-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .open-history-dock-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .open-history-dock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .open-history-mini-row {
+      width: 100%;
+      height: 31px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: #1c1c24;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+    }
+
+    .open-history-mini-row:active {
+      transform: scale(0.985);
+      background: #252735;
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+
+    .open-history-mini-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f4f4f6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .open-history-mini-meta {
+      font-size: 10px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .open-history-more-btn {
+      width: 100%;
+      height: 27px;
+      margin-top: 1px;
+      border-radius: 7px;
+      background: rgba(66, 165, 245, 0.13);
+      border: 1px solid rgba(96, 165, 250, 0.42);
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .open-history-more-btn:active {
+      transform: scale(0.97);
+      background: rgba(66, 165, 245, 0.24);
+    }
+
+    .open-history-manage-link {
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: #a1a1aa;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .open-history-manage-link:active {
+      transform: scale(0.95);
+    }
+
+    .open-history-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+
+    .open-history-filter-chip {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #1a1a22;
+      border: 1px solid var(--border-subtle);
+      color: #a1a1aa;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .open-history-filter-chip.active {
+      background: rgba(66, 165, 245, 0.22);
+      border-color: var(--accent-blue);
+      color: #e0f2fe;
+    }
+
+    .open-history-full-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 11px;
+      background: #141419;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .open-history-full-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 7px 8px 10px;
+      text-align: left;
+      background: transparent;
+    }
+
+    .open-history-full-main:active {
+      background: #1c1e2a;
+    }
+
+    .open-history-full-del {
+      width: 34px;
+      align-self: stretch;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fca5a5;
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(239, 68, 68, 0.06);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .open-history-full-del:active {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    @media (max-height: 640px) {
+      .open-history-dock {
+        padding: 6px 8px 6px;
+        gap: 4px;
+      }
+      .open-history-mini-row {
+        height: 28px;
+      }
+    }
+
     .fav-primary-picker-btn {
       width: 100%;
       min-height: 46px;
@@ -7762,6 +7981,85 @@
       box-shadow: 0 20px 56px rgba(157, 23, 77, 0.14);
     }
 
+    body.theme-light .fav-add-compact-btn {
+      background: var(--lt-card);
+      border-color: rgba(17, 17, 17, 0.16);
+      color: var(--lt-ink);
+    }
+
+    body.theme-clean .fav-add-compact-btn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    body.theme-light .open-history-dock {
+      background: var(--lt-card);
+      border-color: var(--lt-border);
+      box-shadow: var(--lt-card-shadow);
+    }
+
+    body.theme-light .open-history-dock-head {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .open-history-mini-row {
+      background: var(--lt-subtle-bg);
+      border-color: transparent;
+    }
+
+    body.theme-light .open-history-mini-row:active {
+      background: var(--lt-btn-active);
+      border-color: var(--lt-accent);
+    }
+
+    body.theme-light .open-history-mini-title {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .open-history-more-btn {
+      background: var(--lt-accent-soft);
+      border-color: rgba(17, 17, 17, 0.12);
+      color: var(--lt-accent);
+    }
+
+    body.theme-clean .open-history-more-btn {
+      border-color: #f6cde0;
+    }
+
+    body.theme-light .open-history-manage-link {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border);
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .open-history-filter-chip {
+      background: var(--lt-subtle-bg);
+      border-color: transparent;
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .open-history-filter-chip.active {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
+    body.theme-light .open-history-full-row {
+      background: var(--lt-card);
+      border-color: rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .open-history-full-main:active {
+      background: var(--lt-subtle-bg);
+    }
+
+    body.theme-light .open-history-full-del {
+      border-left-color: rgba(17, 17, 17, 0.07);
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
     body.theme-light .modal-section,
     body.theme-light .whats-new-ver-card,
     body.theme-light .help-sec-card,
@@ -9879,7 +10177,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v84</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v85</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10066,7 +10364,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v84 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v85 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10462,8 +10760,14 @@
 
               <div>
                 <div class="fav-section-label">
-                  <span>★ お気に入りフォルダ</span>
-                  <span id="favFolderCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
+                  <span>★ お気に入りフォルダ <span id="favFolderCountBadge" class="mono" style="color:#a1a1aa;font-weight:700;margin-left:3px;">0件</span></span>
+                  <button id="btnFavPickFolderHandle" type="button" class="fav-add-compact-btn" title="端末のフォルダを指定してお気に入り登録">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+                      <path d="M12 11v6M9 14h6"/>
+                    </svg>
+                    <span>＋ フォルダ追加</span>
+                  </button>
                 </div>
                 <div id="favFolderListWrap" class="fav-list"></div>
               </div>
@@ -10473,19 +10777,6 @@
                   <span style="color:#93c5fd;">最近使ったフォルダ（ワンタップで★登録可）</span>
                 </div>
                 <div id="favRecentListWrap" class="fav-list"></div>
-              </div>
-
-              <div class="fav-add-form">
-                <div class="fav-section-label" style="margin:0;">
-                  <span>＋ お気に入りフォルダを登録</span>
-                </div>
-                <button id="btnFavPickFolderHandle" type="button" class="fav-pick-big-btn">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
-                    <path d="M12 11v6M9 14h6"/>
-                  </svg>
-                  <span>フォルダ指定で追加</span>
-                </button>
               </div>
             </div>
 
@@ -10601,6 +10892,23 @@
         </div>
       </div>
 
+      <!-- Pinned Recent Open History Dock (above Close button, never scrolls Close off-screen) -->
+      <div id="openRecentHistoryDock" class="open-history-dock hidden">
+        <div class="open-history-dock-head">
+          <span class="open-history-dock-title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15.5 14"/>
+            </svg>
+            <span>最近開いた履歴</span>
+            <span id="openHistoryDockCount" class="mono" style="opacity:0.75;">0件</span>
+          </span>
+          <button id="btnOpenHistoryManage" type="button" class="open-history-manage-link">一覧</button>
+        </div>
+        <div id="openHistoryDockList" class="open-history-dock-list"></div>
+        <button id="btnOpenHistoryMore" type="button" class="open-history-more-btn hidden">他の履歴も見る</button>
+      </div>
+
       <!-- Context-Aware Footer (switches per active tab) -->
       <div id="openFooterFiles" class="fav-footer-stack">
         <button id="btnFavLoadAllTracks" type="button" class="fav-primary-picker-btn hidden" style="min-height:40px;font-size:12.5px;">
@@ -10625,6 +10933,40 @@
           <span id="bmSaveCurBtnLabel">お気に入りに追加</span>
         </button>
         <button id="btnCloseBookmarksOk" type="button" class="whats-new-ok-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 14.5 FULL OPEN HISTORY MODAL ==================== -->
+  <div id="openHistoryModal" class="modal-backdrop hidden" style="z-index:84;">
+    <div class="fav-act-card" role="dialog" aria-modal="true" aria-labelledby="openHistoryModalTitle">
+      <div class="whats-new-head" style="margin-bottom:9px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15.5 14"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="openHistoryModalTitle" class="whats-new-title">最近開いた履歴</h3>
+            <p id="openHistoryModalSub" class="whats-new-sub mono">全 0件</p>
+          </div>
+        </div>
+        <button id="btnCloseOpenHistoryX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div id="openHistoryFilterRow" class="open-history-filter-row hidden" role="group" aria-label="履歴の種類で絞り込み">
+        <button type="button" data-hist-filter="all" class="open-history-filter-chip active">すべて</button>
+        <button type="button" data-hist-filter="audio" class="open-history-filter-chip">音声ファイル</button>
+        <button type="button" data-hist-filter="youtube" class="open-history-filter-chip">YouTube</button>
+      </div>
+
+      <div id="openHistoryFullListWrap" class="modal-body" style="gap:6px;"></div>
+
+      <div class="modal-footer-row" style="margin-top:11px;">
+        <button id="btnClearOpenHistory" type="button" class="danger-btn-safe" style="height:41px;border-radius:11px;color:#fca5a5;border-color:rgba(239,68,68,0.42);">履歴をクリア</button>
+        <button id="btnCloseOpenHistoryOk" type="button" class="whats-new-ok-btn" style="height:41px;">閉じる</button>
       </div>
     </div>
   </div>
@@ -11631,6 +11973,7 @@
       const LS_GEMINI_API_KEY = 'audipo2_gemini_api_key_v1';
       const LS_TRANSCRIPTS_KEY = 'audipo2_transcripts_v1';
       const LS_FAV_FOLDERS_KEY = 'audipo2_fav_folders_v1';
+      const LS_OPEN_HISTORY_KEY = 'audipo2_open_history_v1';
       const LS_TRACK_META_CACHE_KEY = 'audipo2_track_meta_cache_v1';
       const MAX_TRACK_META_CACHE = 1000;
       const IDB_NAME = 'audipo2_session_db_v1';
@@ -16559,6 +16902,9 @@
               updateSectionBarUI();
               renderAllCanvases();
               saveCurrentFileMemory(true);
+              if (!state.isUnsavedRecording && typeof updateOpenHistoryMeta === 'function') {
+                updateOpenHistoryMeta({ type: 'audio', size: state.currentFileSize, origName: state.currentFileOrigName }, { duration: d });
+              }
             }
           };
           audioEl.addEventListener('loadedmetadata', onAudioElMetaOrDur, { once: true });
@@ -16604,6 +16950,18 @@
 
           // Persist current file memory immediately (skipped automatically if unsaved recording)
           saveCurrentFileMemory(true);
+          if (!isUnsavedRec && typeof recordOpenHistoryEntry === 'function') {
+            recordOpenHistoryEntry({
+              type: 'audio',
+              title: finalDisplayName,
+              origName,
+              size: blob.size || 0,
+              duration: durationProbed ? resolvedDuration : 0,
+              folderHint: state.currentFileFolderHint || '',
+              fileHandle: state.currentFileHandle || null,
+              blob
+            });
+          }
           if (opts.persistSession !== false) {
             saveSessionAudioToIDB(blob, origName, finalDisplayName, isUnsavedRec);
           }
@@ -19732,6 +20090,18 @@ ${info.url}`;
           }
           saveCurrentFileMemory(true);
           saveSessionAudioToIDB(blob, finalName, finalName, false, state.duration);
+          if (typeof recordOpenHistoryEntry === 'function') {
+            recordOpenHistoryEntry({
+              type: 'audio',
+              title: finalName,
+              origName: finalName,
+              size: blob.size || 0,
+              duration: state.duration || 0,
+              folderHint: savedToDirectDir ? targetSaveDirLabel : (state.currentFileFolderHint || ''),
+              fileHandle: state.currentFileHandle || null,
+              blob
+            });
+          }
           updateHeaderSubInfo();
           updateMemoryCountBadge();
 
@@ -24567,6 +24937,9 @@ ${info.url}`;
               }
             }
             saveCurrentFileMemory(true);
+            if (typeof updateOpenHistoryMeta === 'function') {
+              updateOpenHistoryMeta({ type: 'youtube', ytVideoId: videoId }, { title: trackTitleEl.textContent.trim(), origName: fetchedTitle });
+            }
             renderYouTubeHistoryList();
           }
         } catch (_) {}
@@ -24894,6 +25267,16 @@ ${info.url}`;
         renderTranscriptList();
         renderAllCanvases();
 
+        if (typeof recordOpenHistoryEntry === 'function') {
+          recordOpenHistoryEntry({
+            type: 'youtube',
+            title: displayName,
+            origName,
+            duration: state.durationProbed ? state.duration : 0,
+            ytVideoId: vid,
+            ytUrl
+          });
+        }
         const metaTok = ++ytMetaFetchToken;
         fetchYouTubeOembedTitle(vid, metaTok);
 
@@ -24970,6 +25353,9 @@ ${info.url}`;
                 updateSectionBarUI();
                 renderAllCanvases();
                 saveCurrentFileMemory(true);
+                if (typeof updateOpenHistoryMeta === 'function') {
+                  updateOpenHistoryMeta({ type: 'youtube', ytVideoId: vid }, { title: trackTitleEl.textContent.trim(), origName: state.currentFileOrigName, duration: state.durationProbed ? state.duration : 0 });
+                }
                 const pinNote = state.markers.length > 0 ? `（記憶済みピン ${state.markers.length}個を復元）` : '';
                 showToast(`YouTube読込完了${pinNote}`);
               },
@@ -29915,6 +30301,7 @@ ${info.url}`;
         if (favFooterBottomRow) {
           favFooterBottomRow.style.gridTemplateColumns = isBrowser ? '1fr 1fr' : '1fr';
         }
+        if (typeof renderOpenHistoryDock === 'function') renderOpenHistoryDock();
       }
 
       async function goUpParentFolderInBrowser() {
@@ -30742,7 +31129,7 @@ ${info.url}`;
         favFolderListWrap.innerHTML = '';
 
         if (favs.length === 0) {
-          favFolderListWrap.innerHTML = '<div class="fav-empty-hint">お気に入りフォルダはまだ登録されていません。<br>下の「フォルダ指定で追加」からよく使うフォルダを登録できます。</div>';
+          favFolderListWrap.innerHTML = '<div class="fav-empty-hint">お気に入りフォルダはまだ登録されていません。<br>右上の「＋ フォルダ追加」からよく使うフォルダを登録できます。</div>';
         } else {
           const frag = document.createDocumentFragment();
           favs.forEach((item) => {
@@ -30811,6 +31198,590 @@ ${info.url}`;
         } else if (favRecentFoldersSection) {
           favRecentFoldersSection.classList.add('hidden');
         }
+      }
+
+
+      // ==================== RECENT OPEN HISTORY (FILES & YOUTUBE — DOCK + FULL MODAL) ====================
+      const MAX_OPEN_HISTORY_ITEMS = 60;
+      const MAX_HIST_BLOB_BYTES = 25 * 1024 * 1024;
+      const MAX_HIST_CACHED_BLOBS = 5;
+
+      const openRecentHistoryDock = document.getElementById('openRecentHistoryDock');
+      const openHistoryDockCount = document.getElementById('openHistoryDockCount');
+      const openHistoryDockList = document.getElementById('openHistoryDockList');
+      const btnOpenHistoryMore = document.getElementById('btnOpenHistoryMore');
+      const btnOpenHistoryManage = document.getElementById('btnOpenHistoryManage');
+      const openHistoryModal = document.getElementById('openHistoryModal');
+      const openHistoryModalSub = document.getElementById('openHistoryModalSub');
+      const openHistoryFilterRow = document.getElementById('openHistoryFilterRow');
+      const openHistoryFullListWrap = document.getElementById('openHistoryFullListWrap');
+
+      let openHistoryFilter = 'all'; // 'all' | 'audio' | 'youtube'
+
+      function readOpenHistoryList() {
+        try {
+          const raw = localStorage.getItem(LS_OPEN_HISTORY_KEY);
+          if (raw === null) {
+            // Seed once from existing IndexedDB/localStorage file memory so past tracks appear immediately
+            const memMap = readAllFileMemories();
+            const seeded = Object.entries(memMap)
+              .filter(([, rec]) => rec && typeof rec === 'object')
+              .sort((a, b) => (Number(b[1].updatedAt) || 0) - (Number(a[1].updatedAt) || 0))
+              .slice(0, 30)
+              .map(([k, rec], idx) => {
+                const isYt = Boolean(k.startsWith('yt:') || rec.ytVideoId);
+                const vid = isYt ? String(rec.ytVideoId || k.replace(/^yt:/, '')).trim() : '';
+                const title = String(rec.displayName || rec.origName || (isYt ? `YouTube (${vid})` : '音声ファイル')).trim();
+                return {
+                  id: `hist_seed_${Date.now().toString(36)}_${idx}`,
+                  type: isYt ? 'youtube' : 'audio',
+                  title,
+                  origName: String(rec.origName || title),
+                  size: isYt ? 0 : Math.max(0, Number(rec.size) || 0),
+                  duration: Math.max(0, Number(rec.duration) || 0),
+                  folderHint: '',
+                  ytVideoId: vid,
+                  ytUrl: isYt ? (rec.ytUrl || `https://www.youtube.com/watch?v=${vid}`) : '',
+                  hasFileHandle: false,
+                  hasCachedBlob: false,
+                  openedAt: Number(rec.updatedAt) || Date.now()
+                };
+              })
+              .filter(it => it.type === 'youtube' ? Boolean(it.ytVideoId) : Boolean(it.origName || it.size > 0));
+            if (seeded.length > 0) {
+              writeOpenHistoryList(seeded);
+            }
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.filter(it => it && typeof it === 'object' && it.id) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeOpenHistoryList(list) {
+        try {
+          const trimmed = Array.isArray(list) ? list.slice(0, MAX_OPEN_HISTORY_ITEMS) : [];
+          localStorage.setItem(LS_OPEN_HISTORY_KEY, JSON.stringify(trimmed));
+        } catch (err) {
+          console.warn('Open history write failed:', err);
+        }
+      }
+
+      async function saveOpenHistoryAssetToIDB(id, kind, value) {
+        if (!id || !value) return false;
+        try {
+          const db = await openSessionDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(value, `hist_${kind}_${id}`);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadOpenHistoryAssetFromIDB(id, kind) {
+        if (!id) return null;
+        try {
+          const db = await openSessionDB();
+          const val = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(`hist_${kind}_${id}`);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return val;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function deleteOpenHistoryAssetsFromIDB(ids, kinds = ['handle', 'blob']) {
+        const idList = Array.isArray(ids) ? ids.filter(Boolean) : (ids ? [ids] : []);
+        if (idList.length === 0) return;
+        try {
+          const db = await openSessionDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const st = tx.objectStore(IDB_STORE);
+            idList.forEach((id) => {
+              kinds.forEach((k) => st.delete(`hist_${k}_${id}`));
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch (_) {}
+      }
+
+      async function clearOpenHistoryBlobCachesOnly() {
+        const list = readOpenHistoryList();
+        const blobIds = list.filter(it => it.hasCachedBlob).map(it => it.id);
+        if (blobIds.length > 0) {
+          await deleteOpenHistoryAssetsFromIDB(blobIds, ['blob']);
+          list.forEach((it) => { it.hasCachedBlob = false; });
+          writeOpenHistoryList(list);
+        }
+      }
+
+      function formatHistoryDateTime(ts) {
+        if (!ts || !isFinite(ts)) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        if (sameDay) return `今日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function getHistoryLivePinCount(item) {
+        if (!item) return 0;
+        if (item.type === 'youtube' && item.ytVideoId) {
+          const hit = lookupYouTubeMemory(item.ytVideoId);
+          return hit && hit.rec && Array.isArray(hit.rec.markers) ? hit.rec.markers.length : 0;
+        }
+        if (item.size > 0) {
+          const mem = lookupFileMemory(item.size, item.duration > 0 ? item.duration : null);
+          return mem && Array.isArray(mem.markers) ? mem.markers.length : 0;
+        }
+        return 0;
+      }
+
+      async function recordOpenHistoryEntry(entry) {
+        if (!entry || !entry.type) return;
+        const list = readOpenHistoryList();
+        const now = Date.now();
+        let matchIdx = -1;
+
+        if (entry.type === 'youtube' && entry.ytVideoId) {
+          matchIdx = list.findIndex(it => it.type === 'youtube' && it.ytVideoId === entry.ytVideoId);
+        } else if (entry.type === 'audio') {
+          const sz = Math.max(0, Number(entry.size) || 0);
+          const dur = Math.max(0, Number(entry.duration) || 0);
+          const orig = String(entry.origName || '').trim();
+          matchIdx = list.findIndex((it) => {
+            if (it.type !== 'audio') return false;
+            if (sz > 0 && it.size === sz) {
+              if (dur > 0 && it.duration > 0) return Math.abs(it.duration - dur) <= 0.85;
+              return true;
+            }
+            return Boolean(orig && it.origName === orig && sz === 0);
+          });
+        }
+
+        const prev = matchIdx >= 0 ? list.splice(matchIdx, 1)[0] : null;
+        const id = prev ? prev.id : `hist_${now.toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+        let hasFileHandle = Boolean(prev && prev.hasFileHandle);
+        let hasCachedBlob = Boolean(prev && prev.hasCachedBlob);
+
+        if (entry.type === 'audio') {
+          if (entry.fileHandle && typeof entry.fileHandle.getFile === 'function') {
+            const okH = await saveOpenHistoryAssetToIDB(id, 'handle', entry.fileHandle);
+            if (okH) {
+              hasFileHandle = true;
+              if (hasCachedBlob) {
+                await deleteOpenHistoryAssetsFromIDB(id, ['blob']);
+                hasCachedBlob = false;
+              }
+            }
+          } else if (!hasFileHandle && entry.blob && entry.blob.size > 0 && entry.blob.size <= MAX_HIST_BLOB_BYTES) {
+            const okB = await saveOpenHistoryAssetToIDB(id, 'blob', entry.blob);
+            if (okB) hasCachedBlob = true;
+          }
+        }
+
+        const item = {
+          id,
+          type: entry.type,
+          title: String(entry.title || (prev && prev.title) || entry.origName || '音声ファイル').trim(),
+          origName: String(entry.origName || (prev && prev.origName) || entry.title || '').trim(),
+          size: entry.type === 'youtube' ? 0 : Math.max(0, Number(entry.size) || (prev ? prev.size : 0) || 0),
+          duration: Math.max(0, Number(entry.duration) || (prev ? prev.duration : 0) || 0),
+          folderHint: String(entry.folderHint || (prev && prev.folderHint) || '').trim(),
+          ytVideoId: entry.type === 'youtube' ? String(entry.ytVideoId || '').trim() : '',
+          ytUrl: entry.type === 'youtube' ? String(entry.ytUrl || `https://www.youtube.com/watch?v=${entry.ytVideoId || ''}`).trim() : '',
+          hasFileHandle,
+          hasCachedBlob,
+          openedAt: now
+        };
+
+        list.unshift(item);
+
+        // Prune items beyond max history length
+        const droppedIds = [];
+        while (list.length > MAX_OPEN_HISTORY_ITEMS) {
+          const dropped = list.pop();
+          if (dropped && dropped.id) droppedIds.push(dropped.id);
+        }
+        if (droppedIds.length > 0) {
+          deleteOpenHistoryAssetsFromIDB(droppedIds, ['handle', 'blob']);
+        }
+
+        // Keep cached audio blobs bounded to most recent MAX_HIST_CACHED_BLOBS entries
+        let cachedBlobCount = 0;
+        const pruneBlobIds = [];
+        list.forEach((it) => {
+          if (it.hasCachedBlob) {
+            cachedBlobCount++;
+            if (cachedBlobCount > MAX_HIST_CACHED_BLOBS) {
+              it.hasCachedBlob = false;
+              pruneBlobIds.push(it.id);
+            }
+          }
+        });
+        if (pruneBlobIds.length > 0) {
+          deleteOpenHistoryAssetsFromIDB(pruneBlobIds, ['blob']);
+        }
+
+        writeOpenHistoryList(list);
+        if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
+          renderOpenHistoryDock();
+        }
+        if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
+          renderOpenHistoryFullModal();
+        }
+      }
+
+      function updateOpenHistoryMeta(criteria, patch) {
+        if (!criteria || !patch) return;
+        const list = readOpenHistoryList();
+        let target = null;
+        if (criteria.type === 'youtube' && criteria.ytVideoId) {
+          target = list.find(it => it.type === 'youtube' && it.ytVideoId === criteria.ytVideoId);
+        } else if (criteria.type === 'audio' && criteria.size > 0) {
+          target = list.find(it => it.type === 'audio' && it.size === criteria.size && (!criteria.origName || it.origName === criteria.origName));
+        }
+        if (!target) return;
+        let changed = false;
+        if (patch.title && patch.title !== target.title) {
+          target.title = String(patch.title).trim();
+          changed = true;
+        }
+        if (patch.origName && patch.origName !== target.origName) {
+          target.origName = String(patch.origName).trim();
+          changed = true;
+        }
+        if (typeof patch.duration === 'number' && isFinite(patch.duration) && patch.duration > 0 && Math.abs((target.duration || 0) - patch.duration) > 0.2) {
+          target.duration = patch.duration;
+          changed = true;
+        }
+        if (changed) {
+          writeOpenHistoryList(list);
+          if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
+            renderOpenHistoryDock();
+          }
+          if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
+            renderOpenHistoryFullModal();
+          }
+        }
+      }
+
+      async function removeOpenHistoryItem(id) {
+        if (!id) return;
+        const list = readOpenHistoryList();
+        const next = list.filter(it => it.id !== id);
+        writeOpenHistoryList(next);
+        await deleteOpenHistoryAssetsFromIDB(id, ['handle', 'blob']);
+        renderOpenHistoryDock();
+        if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
+          renderOpenHistoryFullModal();
+        }
+        showToast('履歴から削除しました');
+      }
+
+      async function clearAllOpenHistory() {
+        const list = readOpenHistoryList();
+        const ids = list.map(it => it.id);
+        writeOpenHistoryList([]);
+        if (ids.length > 0) {
+          await deleteOpenHistoryAssetsFromIDB(ids, ['handle', 'blob']);
+        }
+        renderOpenHistoryDock();
+        if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
+          renderOpenHistoryFullModal();
+        }
+        showToast('開いた履歴をクリアしました（ピン記憶は保持されます）');
+      }
+
+      async function openHistoryEntry(item) {
+        if (!item) return;
+        closeOpenHistoryModal();
+
+        if (item.type === 'youtube' && item.ytVideoId) {
+          closeFavoriteFoldersModal();
+          await loadYouTubeVideo(item.ytVideoId, {
+            ytUrl: item.ytUrl || `https://www.youtube.com/watch?v=${item.ytVideoId}`,
+            displayName: item.title,
+            autoPlay: false
+          });
+          return;
+        }
+
+        // 1. Check if already in current session playlist (instant switch, any file size)
+        const plIdx = state.playlist.findIndex((tr) => {
+          if (!tr || tr.isYouTube || !tr.blob) return false;
+          if (item.size > 0 && tr.blob.size === item.size) return true;
+          return Boolean(item.origName && (tr.origName || tr.name) === item.origName);
+        });
+        if (plIdx >= 0) {
+          closeFavoriteFoldersModal();
+          await switchTrack(plIdx, false);
+          return;
+        }
+
+        // 2. Try saved FileSystemFileHandle from history IDB
+        if (item.hasFileHandle) {
+          const fh = await loadOpenHistoryAssetFromIDB(item.id, 'handle');
+          if (fh && typeof fh.getFile === 'function') {
+            try {
+              if (typeof fh.queryPermission === 'function') {
+                let perm = await fh.queryPermission({ mode: 'read' });
+                if (perm !== 'granted' && typeof fh.requestPermission === 'function') {
+                  perm = await fh.requestPermission({ mode: 'read' });
+                }
+                if (perm !== 'granted') {
+                  showToast('ファイルへのアクセス許可が必要です');
+                  return;
+                }
+              }
+              const f = await fh.getFile();
+              closeFavoriteFoldersModal();
+              await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '' });
+              return;
+            } catch (err) {
+              console.warn('History FileHandle read failed, trying fallbacks:', err);
+            }
+          }
+        }
+
+        // 3. Try cached audio blob from history IDB
+        if (item.hasCachedBlob) {
+          const cachedBlob = await loadOpenHistoryAssetFromIDB(item.id, 'blob');
+          if (cachedBlob) {
+            closeFavoriteFoldersModal();
+            const fName = item.origName || item.title || 'audio.wav';
+            state.playlist.push({
+              name: item.title || fName,
+              origName: fName,
+              blob: cachedBlob,
+              folderHint: item.folderHint || '',
+              markers: [],
+              startSectionEnabled: true
+            });
+            state.currentTrackIndex = state.playlist.length - 1;
+            await loadAudioBlob(cachedBlob, item.title || fName, [], false, null, true, {
+              origName: fName,
+              restoreFromMemory: true,
+              persistSession: true,
+              folderHint: item.folderHint || ''
+            });
+            showToast(`履歴から読み込みました: ${item.title}`);
+            return;
+          }
+        }
+
+        // 4. Try matching Bookmark asset (FileHandle or cached Blob) if user also bookmarked this track
+        try {
+          const bmStore = readBookmarksStore();
+          const bmMatches = findAllMatchingBookmarks(bmStore, {
+            type: 'audio',
+            size: item.size,
+            duration: item.duration,
+            origName: item.origName
+          });
+          for (const bmItem of bmMatches) {
+            if (bmItem.hasFileHandle || bmItem.hasCachedBlob) {
+              await openBookmarkedItem(bmItem);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        // 5. Try active_track cache in IDB if exact size matches
+        try {
+          const activeSess = await loadSessionAudioFromIDB();
+          if (activeSess && activeSess.blob && item.size > 0 && activeSess.blob.size === item.size) {
+            closeFavoriteFoldersModal();
+            const fName = item.origName || activeSess.origName || item.title || 'audio.wav';
+            state.playlist.push({
+              name: item.title || fName,
+              origName: fName,
+              blob: activeSess.blob,
+              folderHint: item.folderHint || '',
+              markers: [],
+              startSectionEnabled: true
+            });
+            state.currentTrackIndex = state.playlist.length - 1;
+            await loadAudioBlob(activeSess.blob, item.title || fName, [], false, null, true, {
+              origName: fName,
+              restoreFromMemory: true,
+              persistSession: true,
+              folderHint: item.folderHint || ''
+            });
+            showToast(`履歴から読み込みました: ${item.title}`);
+            return;
+          }
+        } catch (_) {}
+
+        // 6. Fallback: guide user to re-select local file (for >25MB files opened without FileHandle)
+        const hintPart = item.folderHint ? `（フォルダ: ${item.folderHint}）` : '';
+        showToast(`ファイル「${item.origName || item.title}」を選択して開いてください${hintPart}`);
+        closeFavoriteFoldersModal();
+        triggerStandardFilePicker();
+      }
+
+      function renderOpenHistoryDock() {
+        if (!openRecentHistoryDock || !openHistoryDockList) return;
+        const isFilesBrowser = Boolean(favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden'));
+        const list = readOpenHistoryList();
+        const shouldShow = (activeOpenHubTab === 'files' && !isFilesBrowser && list.length > 0);
+        openRecentHistoryDock.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+
+        if (openHistoryDockCount) openHistoryDockCount.textContent = `${list.length}件`;
+        const maxInline = 3;
+        const visibleItems = list.slice(0, maxInline);
+        openHistoryDockList.innerHTML = '';
+
+        const frag = document.createDocumentFragment();
+        visibleItems.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'open-history-mini-row';
+          const pillHtml = item.type === 'youtube'
+            ? '<span class="bm-type-pill yt">YT</span>'
+            : '<span class="bm-type-pill audio">音声</span>';
+          const pinCount = getHistoryLivePinCount(item);
+          const metaParts = [];
+          if (item.duration > 0) metaParts.push(formatTime(item.duration));
+          if (pinCount > 0) metaParts.push(`ピン${pinCount}`);
+          const metaText = metaParts.join(' • ');
+          btn.innerHTML = `${pillHtml}<span class="open-history-mini-title">${escapeHtml(item.title)}</span>${metaText ? `<span class="open-history-mini-meta mono">${escapeHtml(metaText)}</span>` : ''}`;
+          btn.addEventListener('click', () => openHistoryEntry(item));
+          frag.appendChild(btn);
+        });
+        openHistoryDockList.appendChild(frag);
+
+        const remain = list.length - visibleItems.length;
+        if (btnOpenHistoryMore) {
+          btnOpenHistoryMore.classList.toggle('hidden', remain <= 0);
+          if (remain > 0) {
+            btnOpenHistoryMore.textContent = `他の履歴も見る（他 ${remain}件・全 ${list.length}件）`;
+          }
+        }
+      }
+
+      function renderOpenHistoryFullModal() {
+        if (!openHistoryFullListWrap) return;
+        const list = readOpenHistoryList();
+        const audioCount = list.filter(it => it.type === 'audio').length;
+        const ytCount = list.filter(it => it.type === 'youtube').length;
+        if (openHistoryModalSub) openHistoryModalSub.textContent = `全 ${list.length}件`;
+
+        if (openHistoryFilterRow) {
+          const showFilters = audioCount > 0 && ytCount > 0;
+          openHistoryFilterRow.classList.toggle('hidden', !showFilters);
+          if (!showFilters) openHistoryFilter = 'all';
+          openHistoryFilterRow.querySelectorAll('.open-history-filter-chip').forEach((chip) => {
+            chip.classList.toggle('active', chip.dataset.histFilter === openHistoryFilter);
+          });
+        }
+
+        const filtered = openHistoryFilter === 'all'
+          ? list
+          : list.filter(it => it.type === openHistoryFilter);
+
+        openHistoryFullListWrap.innerHTML = '';
+        if (filtered.length === 0) {
+          openHistoryFullListWrap.innerHTML = '<div class="fav-empty-hint">まだ開いた履歴はありません。<br>音声ファイルやYouTubeを開くとここに自動で記録されます。</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'open-history-full-row';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'open-history-full-main';
+
+          const pillHtml = item.type === 'youtube'
+            ? '<span class="bm-type-pill yt">YouTube</span>'
+            : '<span class="bm-type-pill audio">音声</span>';
+          const pinCount = getHistoryLivePinCount(item);
+          const metaParts = [];
+          if (item.duration > 0) metaParts.push(formatTime(item.duration));
+          if (pinCount > 0) metaParts.push(`黄色ピン ${pinCount}個`);
+          if (item.type === 'audio') {
+            if (item.hasFileHandle) metaParts.push('直リンク');
+            else if (item.hasCachedBlob) metaParts.push('キャッシュ');
+            else metaParts.push('再選択');
+          }
+          if (item.folderHint) metaParts.push(item.folderHint);
+          const dtStr = formatHistoryDateTime(item.openedAt);
+          if (dtStr) metaParts.push(dtStr);
+
+          mainBtn.innerHTML = `<div class="bm-row-title-line">${pillHtml}<span class="bm-row-title">${escapeHtml(item.title)}</span></div><div class="bm-row-meta mono">${escapeHtml(metaParts.join(' • '))}</div>`;
+          mainBtn.addEventListener('click', () => openHistoryEntry(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'open-history-full-del';
+          delBtn.title = 'この履歴を削除';
+          delBtn.setAttribute('aria-label', 'この履歴を削除');
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeOpenHistoryItem(item.id);
+          });
+
+          row.appendChild(mainBtn);
+          row.appendChild(delBtn);
+          frag.appendChild(row);
+        });
+        openHistoryFullListWrap.appendChild(frag);
+      }
+
+      function openFullHistoryModal() {
+        if (!openHistoryModal) return;
+        openHistoryFilter = 'all';
+        renderOpenHistoryFullModal();
+        openHistoryModal.classList.remove('hidden');
+      }
+
+      function closeOpenHistoryModal() {
+        if (openHistoryModal) openHistoryModal.classList.add('hidden');
+      }
+
+      if (btnOpenHistoryMore) btnOpenHistoryMore.addEventListener('click', openFullHistoryModal);
+      if (btnOpenHistoryManage) btnOpenHistoryManage.addEventListener('click', openFullHistoryModal);
+      const btnCloseOpenHistoryX = document.getElementById('btnCloseOpenHistoryX');
+      if (btnCloseOpenHistoryX) btnCloseOpenHistoryX.addEventListener('click', closeOpenHistoryModal);
+      const btnCloseOpenHistoryOk = document.getElementById('btnCloseOpenHistoryOk');
+      if (btnCloseOpenHistoryOk) btnCloseOpenHistoryOk.addEventListener('click', closeOpenHistoryModal);
+      const btnClearOpenHistory = document.getElementById('btnClearOpenHistory');
+      if (btnClearOpenHistory) btnClearOpenHistory.addEventListener('click', clearAllOpenHistory);
+      if (openHistoryModal) {
+        openHistoryModal.addEventListener('click', (e) => {
+          if (e.target === openHistoryModal) closeOpenHistoryModal();
+        });
+      }
+      if (openHistoryFilterRow) {
+        openHistoryFilterRow.querySelectorAll('.open-history-filter-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            openHistoryFilter = chip.dataset.histFilter || 'all';
+            renderOpenHistoryFullModal();
+          });
+        });
       }
 
       const OPEN_HUB_TABS = ['files', 'youtube', 'bookmarks'];
@@ -30900,6 +31871,7 @@ ${info.url}`;
         if (openFooterFiles) openFooterFiles.classList.toggle('hidden', next !== 'files');
         if (openFooterYouTube) openFooterYouTube.classList.toggle('hidden', next !== 'youtube');
         if (openFooterBookmarks) openFooterBookmarks.classList.toggle('hidden', next !== 'bookmarks');
+        renderOpenHistoryDock();
 
         if (next === 'files') {
           renderFavoriteFoldersModal();
@@ -31766,11 +32738,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v84';
+      const APP_VERSION = 'v85';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v85',
+          verNum: 85,
+          date: '2026/11/29',
+          title: '「フォルダ追加」ボタンをコンパクト化＆「開く」画面下部に「最近開いた履歴」を追加',
+          items: [
+            '「ファイル」タブの下にあった大きな「フォルダ指定で追加」枠を廃止し、「★ お気に入りフォルダ」見出しの右側にすっきりした小型ボタン「＋ フォルダ追加」として配置しました',
+            '「開く」画面の「閉じる」ボタンのすぐ上に、過去に開いた音声ファイル・YouTubeの「最近開いた履歴」（直近3件）を固定表示するようにしました。「閉じる」ボタンはスクロール不要で常に画面下からすぐ押せます',
+            '履歴が4件以上あるときは「他の履歴も見る」ボタンが表示され、全履歴（最大60件・種類絞り込み／個別削除／一括クリア対応）からワンタップで再オープンできます'
+          ]
+        },
         {
           version: 'v84',
           verNum: 84,
@@ -33851,6 +34834,9 @@ ${info.url}`;
 
       document.getElementById('btnClearSessionCache').addEventListener('click', async () => {
         await clearSessionAudioFromIDB();
+        if (typeof clearOpenHistoryBlobCachesOnly === 'function') {
+          await clearOpenHistoryBlobCachesOnly();
+        }
         clearTempSessionState();
         showToast('一時音源・未保存ピンキャッシュを削除しました（記憶済みのピン情報は保持されます）');
       });
@@ -34348,6 +35334,8 @@ ${info.url}`;
           closeFullBackupRestoreModal();
         } else if (joinAudioModal && !joinAudioModal.classList.contains('hidden')) {
           closeJoinAudioModal();
+        } else if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
+          closeOpenHistoryModal();
         } else if (favFileActionModal && !favFileActionModal.classList.contains('hidden')) {
           closeFavFileActionModal();
         } else if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
