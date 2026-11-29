@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v91">
+  <meta name="app-version" content="v92">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10262,7 +10262,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v91</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v92</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10449,7 +10449,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v91 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v92 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10587,6 +10587,10 @@
             <span id="saveFormatLabel" class="sec-value mono">WAV</span>
           </div>
           <div id="saveFormatGrid" class="save-fmt-grid">
+            <button type="button" data-save-fmt="orig" id="btnSaveFmtOrig" class="save-fmt-btn hidden">
+              <span class="save-fmt-main">元のまま</span>
+              <span id="saveFmtOrigSub" class="save-fmt-sub mono">既存ファイル</span>
+            </button>
             <button type="button" data-save-fmt="wav" class="save-fmt-btn active">
               <span class="save-fmt-main mono">WAV</span>
               <span class="save-fmt-sub">★5 無圧縮・最高</span>
@@ -10599,16 +10603,12 @@
               <span class="save-fmt-main mono">OGG</span>
               <span class="save-fmt-sub">★4 超軽量・高効率</span>
             </button>
-            <button type="button" data-save-fmt="orig" id="btnSaveFmtOrig" class="save-fmt-btn hidden">
-              <span class="save-fmt-main">元のまま</span>
-              <span id="saveFmtOrigSub" class="save-fmt-sub mono">無劣化コピー</span>
-            </button>
           </div>
           <div id="saveFormatHint" class="engine-desc" style="margin-top:7px;"></div>
         </div>
 
         <!-- Quality Selector -->
-        <div class="modal-section">
+        <div id="saveQualitySection" class="modal-section">
           <div class="sec-head" style="margin-bottom:6px;">
             <span class="sec-title-group">
               <span class="sec-title">音質（全形式の順位つき）</span>
@@ -18844,6 +18844,7 @@
       const saveFormatLabel = document.getElementById('saveFormatLabel');
       const saveFormatHint = document.getElementById('saveFormatHint');
       const saveQualityLabel = document.getElementById('saveQualityLabel');
+      const saveQualitySection = document.getElementById('saveQualitySection');
       const saveQualityGrid = document.getElementById('saveQualityGrid');
       const savePreviewSpec = document.getElementById('savePreviewSpec');
       const savePreviewSize = document.getElementById('savePreviewSize');
@@ -18934,7 +18935,14 @@
         btnSaveExportRun.classList.remove('share-ready');
         if (!saveExportState.isExporting) {
           if (saveExportState.mode === 'share') {
-            btnSaveExportRun.textContent = saveExportState.shareTab === 'pins' ? 'ピンファイルをシェア' : 'この設定でシェア';
+            if (saveExportState.shareTab === 'pins') {
+              btnSaveExportRun.textContent = 'ピンファイルをシェア';
+            } else if (saveExportState.selectedFormat === 'orig') {
+              btnSaveExportRun.textContent = '既存ファイルをそのままシェア';
+              btnSaveExportRun.classList.add('share-ready');
+            } else {
+              btnSaveExportRun.textContent = '変換してシェア';
+            }
           } else {
             btnSaveExportRun.textContent = 'この設定で保存';
           }
@@ -20186,19 +20194,36 @@ ${info.url}`;
       function getMimeTypeForExt(ext, fallbackType = '') {
         const e = String(ext || '').toLowerCase();
         if (e === '.wav') return 'audio/wav';
-        if (e === '.m4a') return 'audio/mp4';
+        if (e === '.m4a' || e === '.mp4') return 'audio/mp4';
         if (e === '.ogg' || e === '.opus') return 'audio/ogg';
         if (e === '.mp3') return 'audio/mpeg';
         if (e === '.flac') return 'audio/flac';
+        if (e === '.aac') return 'audio/aac';
         if (e === '.webm') return 'audio/webm';
+        if (e === '.aif' || e === '.aiff') return 'audio/aiff';
         return fallbackType || 'application/octet-stream';
       }
 
-      function canShowOrigCopyFormat() {
+      function isExistingUnmodifiedAudio() {
+        return Boolean(state.rawBlob && !state.isUnsavedRecording && !state.ephemeralCutMemoryKey);
+      }
+
+      function isExactWavBlobReuse(fmt, qual) {
+        if (fmt !== 'wav' || !state.rawBlob || !state.wavMeta) return false;
+        const bits = state.wavMeta.bitsPerSample;
+        const ch = state.wavMeta.numChannels;
+        if (qual === '24bit') return bits === 24 && ch <= 2;
+        if (qual === '16bit') return bits === 16 && ch <= 2;
+        if (qual === '16bit_mono') return bits === 16 && ch === 1;
+        return false;
+      }
+
+      function canShowOrigCopyFormat(forShare = (saveExportState.mode === 'share')) {
         if (!state.rawBlob) return false;
         if (!state.audioBuffer) return true;
+        if (forShare) return isExistingUnmodifiedAudio();
         const origExt = getOrigFileExt();
-        return !state.isUnsavedRecording && !state.ephemeralCutMemoryKey && origExt !== '.wav';
+        return isExistingUnmodifiedAudio() && origExt !== '.wav';
       }
 
       function formatBytesApprox(bytes) {
@@ -20465,17 +20490,30 @@ ${info.url}`;
           return;
         }
 
+        const origExtUpper = getOrigFileExt().replace('.', '').toUpperCase();
+        const isDirectOrigShare = Boolean(isShare && (fmt === 'orig' || !hasBuf || isExactWavBlobReuse(fmt, saveExportState.selectedQuality)));
+
         saveExportTitle.textContent = isShare ? '音声ファイルをシェア' : '音声ファイルを保存';
-        saveExportSub.textContent = isShare ? 'LINE・メール等へ送る形式・音質を選択' : '形式・音質・ファイル名を選択';
+        saveExportSub.textContent = isShare
+          ? (isDirectOrigShare ? '既存ファイルを新規作成せずそのまま共有' : 'LINE・メール等へ送る形式・音質を選択')
+          : '形式・音質・ファイル名を選択';
         saveShareNotice.classList.toggle('hidden', !isShare);
+        if (isShare) {
+          saveShareNotice.textContent = isDirectOrigShare
+            ? `変更していない既存ファイル（${origExtUpper}）を新規作成・再変換せず、そのまま共有します。軽量化して送りたい場合のみ M4A / OGG を選んでください。`
+            : '共有用の一時ファイルを作成して送ります。ここで変換しても、元の音声・ファイル名・記憶済みピン・保存設定には一切影響しません。';
+        }
         renderSaveDestSelectorUI();
 
         if (!saveExportState.isExporting) {
           if (isShare && saveExportState.preparedShareFile) {
             btnSaveExportRun.textContent = '共有メニューを開く（準備完了）';
             btnSaveExportRun.classList.add('share-ready');
+          } else if (isShare && isDirectOrigShare) {
+            btnSaveExportRun.textContent = '既存ファイルをそのままシェア';
+            btnSaveExportRun.classList.add('share-ready');
           } else {
-            btnSaveExportRun.textContent = isShare ? 'この設定でシェア' : 'この設定で保存';
+            btnSaveExportRun.textContent = isShare ? '変換してシェア' : 'この設定で保存';
             btnSaveExportRun.classList.remove('share-ready');
           }
         }
@@ -20483,7 +20521,7 @@ ${info.url}`;
         btnSaveFmtOrig.classList.toggle('hidden', !showOrig);
         saveFormatGrid.classList.toggle('has-orig', showOrig);
         if (showOrig) {
-          saveFmtOrigSub.textContent = `${getOrigFileExt().replace('.', '').toUpperCase()} 無劣化`;
+          saveFmtOrigSub.textContent = isShare ? `既存${origExtUpper} そのまま` : `${origExtUpper} 無劣化`;
         }
 
         // Update format buttons enabled/active states
@@ -20505,12 +20543,19 @@ ${info.url}`;
         });
 
         saveFileExtBadge.textContent = getSelectedExportExt();
-        saveFormatLabel.textContent = meta.label;
+        saveFormatLabel.textContent = fmt === 'orig' ? `元のまま (${origExtUpper})` : meta.label;
         saveFormatHint.textContent = (!hasBuf && state.isAnalyzingWave)
           ? (isShare
-            ? '波形解析中のため現在は「元のまま」シェアできます（完了後にM4A/OGG等へ変換可能）。'
+            ? '波形解析中のため現在は「元のまま」そのままシェアできます（完了後にM4A/OGG等へ変換可能）。'
             : '波形解析中のため現在は「元のまま」保存できます（完了後にM4A/OGG等へ変換可能）。')
-          : meta.hint;
+          : (fmt === 'orig' && isShare
+            ? '再変換も一時ファイル生成も行わず、端末内の既存ファイルをそのまま共有メニューへ渡します。'
+            : meta.hint);
+
+        // Hide quality picker cleanly when sending/copying original file untouched
+        if (saveQualitySection) {
+          saveQualitySection.classList.toggle('hidden', fmt === 'orig');
+        }
 
         // Render quality options for selected format
         const quals = meta.qualities;
@@ -20583,7 +20628,9 @@ ${info.url}`;
           specText = `OGG (Opus) • ${kbps} kbps • 48kHz ${srcCh === 1 ? 'モノラル' : 'ステレオ'}`;
         } else {
           estBytes = state.rawBlob ? state.rawBlob.size : 0;
-          specText = `元の形式 (${getOrigFileExt().toUpperCase()}) • 無劣化コピー`;
+          specText = isShare
+            ? `既存ファイルそのまま (${getOrigFileExt().toUpperCase()}) • 変換・新規作成なし`
+            : `元の形式 (${getOrigFileExt().toUpperCase()}) • 無劣化コピー`;
         }
 
         savePreviewSpec.textContent = specText;
@@ -20592,7 +20639,9 @@ ${info.url}`;
           const savedPct = Math.round((1 - estBytes / refWav24Bytes) * 100);
           ratioNote = `（24bit WAV比 約${savedPct}%軽量）`;
         }
-        savePreviewSize.textContent = `予想ファイルサイズ: 約 ${formatBytesApprox(estBytes)}${ratioNote}`;
+        savePreviewSize.textContent = fmt === 'orig'
+          ? `ファイルサイズ: ${formatBytesApprox(estBytes)}（既存ファイル）`
+          : `予想ファイルサイズ: 約 ${formatBytesApprox(estBytes)}${ratioNote}`;
       }
 
       async function openSaveExportModal(mode = 'save', opts = {}) {
@@ -20624,20 +20673,26 @@ ${info.url}`;
         btnSaveExportRun.classList.remove('share-ready');
         saveFileNameInput.disabled = false;
 
-        // Pre-fill base name without extension
-        const currentTitle = trackTitleEl.textContent.trim() || makeRecordingFilename();
-        saveFileNameInput.value = currentTitle.replace(/\.(wav|m4a|mp3|ogg|opus|flac|aac|webm)$/i, '');
+        // Pre-fill base name without extension (prefer original filename when sharing unmodified existing file)
+        const currentTitle = (targetMode === 'share' && isExistingUnmodifiedAudio() && state.currentFileOrigName)
+          ? state.currentFileOrigName
+          : (trackTitleEl.textContent.trim() || makeRecordingFilename());
+        saveFileNameInput.value = currentTitle.replace(/\.(wav|m4a|mp3|ogg|opus|flac|aac|webm|aif|aiff)$/i, '');
 
-        // Choose default format independently for Save vs Share
+        // Choose default format independently for Save vs Share:
+        // In Share mode, if the file is an existing unmodified file, ALWAYS default to 'orig' (send existing file directly without creating a new file!)
         const hasBuf = Boolean(state.audioBuffer);
-        let prefFmt = targetMode === 'share' ? (state.shareFormat || 'm4a') : (state.exportFormat || 'wav');
+        const canOrig = canShowOrigCopyFormat(targetMode === 'share');
+        let prefFmt = (targetMode === 'share' && canOrig)
+          ? 'orig'
+          : (targetMode === 'share' ? (state.shareFormat || 'm4a') : (state.exportFormat || 'wav'));
         if (!hasBuf) {
-          prefFmt = canShowOrigCopyFormat() ? 'orig' : 'wav';
+          prefFmt = canOrig ? 'orig' : 'wav';
         } else if (prefFmt === 'm4a' && !saveExportState.supportM4a) {
           prefFmt = saveExportState.supportOgg && targetMode === 'share' ? 'ogg' : 'wav';
         } else if (prefFmt === 'ogg' && !saveExportState.supportOgg) {
           prefFmt = 'wav';
-        } else if (prefFmt === 'orig' && !canShowOrigCopyFormat()) {
+        } else if (prefFmt === 'orig' && !canOrig) {
           prefFmt = targetMode === 'share' && saveExportState.supportM4a ? 'm4a' : 'wav';
         }
 
@@ -20658,37 +20713,67 @@ ${info.url}`;
         saveExportModal.classList.add('hidden');
       }
 
-      async function invokeNativeFileShare(shareFile) {
-        const sizeStr = formatBytesApprox(shareFile.size);
-        const canNativeShare = Boolean(
-          navigator.share &&
-          (!navigator.canShare || navigator.canShare({ files: [shareFile] }))
-        );
+      async function invokeNativeFileShare(shareFile, shareOpts = {}) {
+        const isDirectExisting = Boolean(shareOpts && shareOpts.isDirectExisting);
+        let fileToShare = shareFile;
+        const sizeStr = formatBytesApprox(fileToShare.size);
+
+        const checkCanShare = (f) => {
+          if (!navigator.share) return false;
+          if (!navigator.canShare) return true;
+          try { return Boolean(navigator.canShare({ files: [f] })); } catch (_) { return false; }
+        };
+
+        let canNativeShare = checkCanShare(fileToShare);
+        if (!canNativeShare && navigator.share) {
+          // Try alternate audio MIME aliases accepted by Android Chrome Web Share allowlist
+          const lower = String(fileToShare.name || '').toLowerCase();
+          const altMimes = [];
+          if (lower.endsWith('.m4a')) altMimes.push('audio/x-m4a', 'audio/mp4');
+          else if (lower.endsWith('.wav')) altMimes.push('audio/wav', 'audio/x-wav');
+          else if (lower.endsWith('.mp3')) altMimes.push('audio/mpeg', 'audio/mp3');
+          else if (lower.endsWith('.ogg') || lower.endsWith('.opus')) altMimes.push('audio/ogg');
+          for (const altMime of altMimes) {
+            if (altMime === fileToShare.type) continue;
+            const candidate = new File([fileToShare], fileToShare.name, { type: altMime, lastModified: fileToShare.lastModified || Date.now() });
+            if (checkCanShare(candidate)) {
+              fileToShare = candidate;
+              canNativeShare = true;
+              break;
+            }
+          }
+        }
 
         if (!canNativeShare) {
-          // Graceful non-destructive fallback when browser doesn't support Web Share file payloads
-          const url = URL.createObjectURL(shareFile);
+          clearPreparedShareFile();
+          saveExportModal.classList.add('hidden');
+          if (isDirectExisting) {
+            showToast('このブラウザはファイル直接共有に非対応です（元のファイルをそのままお使いください）');
+            return;
+          }
+          // Graceful non-destructive fallback for converted temporary files on desktop browsers
+          const url = URL.createObjectURL(fileToShare);
           const a = document.createElement('a');
           a.href = url;
-          a.download = shareFile.name;
+          a.download = fileToShare.name;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          clearPreparedShareFile();
-          saveExportModal.classList.add('hidden');
           showToast(`ファイル直接共有に非対応のため共有用ファイルを保存しました (${sizeStr}・元データ影響なし)`);
           return;
         }
 
         try {
           await navigator.share({
-            files: [shareFile],
-            title: shareFile.name
+            files: [fileToShare],
+            title: fileToShare.name
           });
           clearPreparedShareFile();
           saveExportModal.classList.add('hidden');
-          showToast(`シェアしました: ${shareFile.name} (${sizeStr})`);
+          showToast(isDirectExisting
+            ? `既存ファイルをそのままシェアしました: ${fileToShare.name} (${sizeStr})`
+            : `シェアしました: ${fileToShare.name} (${sizeStr})`);
         } catch (shareErr) {
           if (shareErr && shareErr.name === 'AbortError') {
             clearPreparedShareFile();
@@ -20696,21 +20781,25 @@ ${info.url}`;
             showToast('シェアをキャンセルしました');
           } else if (shareErr && shareErr.name === 'NotAllowedError') {
             // User gesture expired during long encoding: cache File so one fresh tap opens share sheet immediately
-            saveExportState.preparedShareFile = shareFile;
+            saveExportState.preparedShareFile = fileToShare;
             updateSaveExportModalUI();
             showToast('変換完了！「共有メニューを開く」をもう一度タップしてください');
           } else {
-            console.warn('Web Share file failed, falling back to non-destructive download:', shareErr);
-            const url = URL.createObjectURL(shareFile);
+            console.warn('Web Share file failed:', shareErr);
+            clearPreparedShareFile();
+            saveExportModal.classList.add('hidden');
+            if (isDirectExisting) {
+              showToast('共有メニューを開けませんでした（元のファイルから直接共有してください）');
+              return;
+            }
+            const url = URL.createObjectURL(fileToShare);
             const a = document.createElement('a');
             a.href = url;
-            a.download = shareFile.name;
+            a.download = fileToShare.name;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            clearPreparedShareFile();
-            saveExportModal.classList.add('hidden');
             showToast(`直接共有できなかったため共有用ファイルを保存しました (${sizeStr}・元データ影響なし)`);
           }
         }
@@ -20741,6 +20830,28 @@ ${info.url}`;
         const baseName = sanitizeExportBaseName(saveFileNameInput.value);
         const ext = getSelectedExportExt();
         let finalName = `${baseName}${ext}`;
+
+        // Zero-generation direct share path: when sharing an unmodified file ('orig') or bit-exact existing WAV,
+        // pass the existing File/Blob directly to navigator.share() synchronously inside the tap gesture
+        // with NO re-encoding, NO progress bar, and NO new file creation!
+        const directWavReuse = isExactWavBlobReuse(fmt, qual);
+        if (isShare && state.rawBlob && (fmt === 'orig' || !state.audioBuffer || directWavReuse)) {
+          const mime = getMimeTypeForExt(ext, state.rawBlob.type);
+          const canUseOriginalFileObject = Boolean(
+            typeof File !== 'undefined' &&
+            state.rawBlob instanceof File &&
+            state.rawBlob.name === finalName &&
+            (!mime || state.rawBlob.type === mime)
+          );
+          const shareFile = canUseOriginalFileObject
+            ? state.rawBlob
+            : new File([state.rawBlob], finalName, {
+                type: mime || 'application/octet-stream',
+                lastModified: state.rawBlob.lastModified || Date.now()
+              });
+          await invokeNativeFileShare(shareFile, { isDirectExisting: isExistingUnmodifiedAudio() });
+          return;
+        }
 
         // Request folder write permission BEFORE encoding while the user's button-tap gesture is still fresh!
         let targetSaveDirHandle = null;
@@ -20809,12 +20920,18 @@ ${info.url}`;
             blob = state.rawBlob;
             setProgress(100, '完了');
           } else if (fmt === 'wav') {
-            setProgress(35, 'WAVファイルを生成中...');
-            await new Promise(r => setTimeout(r, 25));
-            const bitDepth = qual === '24bit' ? 24 : 16;
-            const forceMono = qual === '16bit_mono';
-            blob = encodeWavFromAudioBuffer(state.audioBuffer, bitDepth, forceMono);
-            setProgress(100, '完了');
+            if (directWavReuse && state.rawBlob) {
+              setProgress(80, '既存WAVデータをそのまま使用中...');
+              blob = state.rawBlob;
+              setProgress(100, '完了');
+            } else {
+              setProgress(35, 'WAVファイルを生成中...');
+              await new Promise(r => setTimeout(r, 25));
+              const bitDepth = qual === '24bit' ? 24 : 16;
+              const forceMono = qual === '16bit_mono';
+              blob = encodeWavFromAudioBuffer(state.audioBuffer, bitDepth, forceMono);
+              setProgress(100, '完了');
+            }
           } else if (fmt === 'm4a' || fmt === 'ogg') {
             const kbps = parseInt(qual, 10) || (fmt === 'm4a' ? 192 : 128);
             blob = await encodeWithWebCodecs(
@@ -33605,11 +33722,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v91';
+      const APP_VERSION = 'v92';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v92',
+          verNum: 92,
+          date: '2026/11/29',
+          title: '未編集の曲を共有するときに新規ファイルを作らず既存ファイルをそのまま即シェアするよう改善',
+          items: [
+            '端末から開いた未編集の音声ファイル（WAV / M4A / MP3 / OGG / FLAC等）をシェアするとき、デフォルトで「元のまま」が選ばれるようにしました',
+            '「既存ファイルをそのままシェア」をタップすると、再変換や一時ファイル作成の待ち時間ゼロでそのままOSの共有メニューが開きます（軽量化したいときだけM4AやOGGを選んで変換できます）',
+            '万一ブラウザが直接共有に非対応の環境でも、未編集ファイルの重複ダウンロードを行わないよう整理しました'
+          ]
+        },
         {
           version: 'v91',
           verNum: 91,
