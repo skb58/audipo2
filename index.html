@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v90">
+  <meta name="app-version" content="v91">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -2319,6 +2319,19 @@
     .start-btn-local {
       background: var(--accent-blue);
       color: #09131d;
+    }
+
+    .start-btn-resume {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #052e16;
+      border: 1px solid #86efac;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
+    }
+
+    .start-btn-resume span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .start-btn-rec {
@@ -9394,6 +9407,13 @@
                   高音質スロー再生・区間リピート・24bit録音・メトロノームがスマホ単体で完結します。
                 </p>
                 <div class="startup-btn-stack">
+                  <button id="btnResumeLastHandle" type="button" class="start-btn start-btn-resume hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;">
+                      <path d="M6.8 5.2v13.6a1.6 1.6 0 0 0 2.42 1.37l11.1-6.8a1.6 1.6 0 0 0 0-2.74l-11.1-6.8A1.6 1.6 0 0 0 6.8 5.2Z"/>
+                    </svg>
+                    <span id="btnResumeLastHandleLabel">前回の曲を再開</span>
+                  </button>
+
                   <button id="btnOpenFromStartup" type="button" class="start-btn start-btn-local">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
@@ -10242,7 +10262,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v90</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v91</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10429,7 +10449,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v90 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v91 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12865,54 +12885,67 @@
         } catch (_) {}
       }
 
-      // Tier 1 (Android Chrome / Safari / Desktop): Dedicated Web Worker using OPFS createSyncAccessHandle().
-      // Android Chrome does NOT expose fh.createWritable() on main thread, but DOES support createSyncAccessHandle() in Workers!
-      // Streams 4MB Transferable ArrayBuffers directly to disk (zero 2x swap overhead, 4MB peak RAM, up to 2GB).
+      // Tier 1 (Android Chrome / Safari / Desktop): Autonomous Web Worker using OPFS createSyncAccessHandle().
+      // Hands the File/Blob to the Worker ONCE so it streams 16MB chunks via FileReaderSync directly to disk
+      // on a separate CPU thread with ZERO main-thread ping-pong — never slowed down by waveform analysis!
       async function writeBlobToOpfsWorker(fileName, blob, isAbortedFn, onProgress) {
         if (!blob || typeof Worker === 'undefined' || !(navigator.storage && typeof navigator.storage.getDirectory === 'function')) {
           return { ok: false, reason: 'worker_unavailable' };
         }
         const workerCode = [
-          'let accessHandle = null;',
           'self.onmessage = async (ev) => {',
           '  const msg = ev.data || {};',
+          '  if (msg.cmd !== "copy") return;',
+          '  let accessHandle = null;',
           '  try {',
-          '    if (msg.cmd === "open") {',
-          '      const root = await navigator.storage.getDirectory();',
-          '      const fh = await root.getFileHandle(msg.fileName, { create: true });',
-          '      if (typeof fh.createSyncAccessHandle !== "function") {',
-          '        self.postMessage({ id: msg.id, ok: false, reason: "no_sync_handle" });',
-          '        return;',
-          '      }',
-          '      accessHandle = await fh.createSyncAccessHandle();',
-          '      accessHandle.truncate(0);',
-          '      self.postMessage({ id: msg.id, ok: true });',
-          '    } else if (msg.cmd === "write") {',
-          '      if (!accessHandle) throw new Error("handle_closed");',
-          '      const u8 = new Uint8Array(msg.buf);',
-          '      accessHandle.write(u8, { at: msg.offset });',
-          '      self.postMessage({ id: msg.id, ok: true });',
-          '    } else if (msg.cmd === "close") {',
-          '      if (accessHandle) {',
-          '        if (typeof msg.finalSize === "number") accessHandle.truncate(msg.finalSize);',
-          '        accessHandle.flush();',
-          '        accessHandle.close();',
-          '        accessHandle = null;',
-          '      }',
-          '      self.postMessage({ id: msg.id, ok: true });',
-          '    } else if (msg.cmd === "abort") {',
-          '      if (accessHandle) {',
-          '        try { accessHandle.close(); } catch (_) {}',
-          '        accessHandle = null;',
-          '      }',
-          '      self.postMessage({ id: msg.id, ok: true });',
+          '    const blob = msg.blob;',
+          '    if (!blob || !blob.size) throw new Error("empty_blob");',
+          '    const root = await navigator.storage.getDirectory();',
+          '    const fh = await root.getFileHandle(msg.fileName, { create: true });',
+          '    if (typeof fh.createSyncAccessHandle !== "function") {',
+          '      self.postMessage({ type: "done", ok: false, reason: "no_sync_handle" });',
+          '      return;',
           '    }',
+          '    accessHandle = await fh.createSyncAccessHandle();',
+          '    accessHandle.truncate(0);',
+          '    const total = blob.size;',
+          '    const chunkBytes = 16 * 1024 * 1024;',
+          '    const syncReader = (typeof FileReaderSync !== "undefined") ? new FileReaderSync() : null;',
+          '    let lastProgAt = 0;',
+          '    for (let off = 0; off < total; off += chunkBytes) {',
+          '      const end = Math.min(total, off + chunkBytes);',
+          '      const slice = blob.slice(off, end);',
+          '      let ab = null;',
+          '      if (syncReader) {',
+          '        try { ab = syncReader.readAsArrayBuffer(slice); } catch (_) { ab = null; }',
+          '      }',
+          '      if (!ab) {',
+          '        ab = await slice.arrayBuffer();',
+          '      }',
+          '      const u8 = new Uint8Array(ab);',
+          '      let written = 0;',
+          '      while (written < u8.byteLength) {',
+          '        const n = accessHandle.write(u8.subarray(written), { at: off + written });',
+          '        if (!n || n <= 0) throw new Error("zero_write");',
+          '        written += n;',
+          '      }',
+          '      const now = Date.now();',
+          '      if (now - lastProgAt >= 180 || end >= total) {',
+          '        lastProgAt = now;',
+          '        self.postMessage({ type: "progress", frac: end / total });',
+          '      }',
+          '    }',
+          '    accessHandle.truncate(total);',
+          '    accessHandle.flush();',
+          '    accessHandle.close();',
+          '    accessHandle = null;',
+          '    self.postMessage({ type: "done", ok: true, reason: "" });',
           '  } catch (err) {',
           '    if (accessHandle) {',
           '      try { accessHandle.close(); } catch (_) {}',
           '      accessHandle = null;',
           '    }',
-          '    self.postMessage({ id: msg.id, ok: false, reason: (err && (err.name || err.message)) ? String(err.name || err.message) : "worker_err" });',
+          '    self.postMessage({ type: "done", ok: false, reason: (err && (err.name || err.message)) ? String(err.name || err.message) : "worker_err" });',
           '  }',
           '};'
         ].join('\n');
@@ -12927,59 +12960,46 @@
           return { ok: false, reason: (err && err.name) || 'worker_init_fail' };
         }
 
-        let reqId = 0;
-        const callWorker = (payload, transfers = []) => new Promise((resolve) => {
-          const id = ++reqId;
-          const cleanup = () => {
-            worker.removeEventListener('message', onMsg);
-            worker.removeEventListener('error', onErr);
+        return await new Promise((resolve) => {
+          let settled = false;
+          let abortPoll = null;
+          const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            if (abortPoll) { clearInterval(abortPoll); abortPoll = null; }
+            try { worker.terminate(); } catch (_) {}
+            if (workerUrl) URL.revokeObjectURL(workerUrl);
+            resolve(res);
           };
-          const onMsg = (e) => {
-            if (e.data && e.data.id === id) {
-              cleanup();
-              resolve(e.data);
-            }
-          };
-          const onErr = (e) => {
-            cleanup();
-            resolve({ ok: false, reason: (e && e.message) || 'worker_runtime_err' });
-          };
-          worker.addEventListener('message', onMsg);
-          worker.addEventListener('error', onErr);
-          worker.postMessage({ ...payload, id }, transfers);
-        });
 
-        try {
-          const openRes = await callWorker({ cmd: 'open', fileName });
-          if (!openRes.ok) {
-            return { ok: false, reason: openRes.reason || 'open_failed' };
-          }
-          const chunkBytes = 4 * 1024 * 1024;
-          for (let off = 0; off < blob.size; off += chunkBytes) {
-            if (isAbortedFn && isAbortedFn()) {
-              await callWorker({ cmd: 'abort' });
-              return { ok: false, reason: 'aborted' };
+          worker.onmessage = (e) => {
+            const d = e.data || {};
+            if (d.type === 'progress') {
+              if (isAbortedFn && isAbortedFn()) {
+                finish({ ok: false, reason: 'aborted' });
+                return;
+              }
+              if (onProgress) onProgress(Number(d.frac) || 0);
+            } else if (d.type === 'done') {
+              finish({ ok: Boolean(d.ok), reason: d.reason || '' });
             }
-            const end = Math.min(blob.size, off + chunkBytes);
-            const ab = await blob.slice(off, end).arrayBuffer();
-            const wRes = await callWorker({ cmd: 'write', offset: off, buf: ab }, [ab]);
-            if (!wRes.ok) {
-              return { ok: false, reason: wRes.reason || 'write_failed' };
-            }
-            if (onProgress) onProgress(end / Math.max(1, blob.size));
+          };
+          worker.onerror = (e) => {
+            finish({ ok: false, reason: (e && e.message) || 'worker_runtime_err' });
+          };
+
+          if (isAbortedFn) {
+            abortPoll = setInterval(() => {
+              if (isAbortedFn()) finish({ ok: false, reason: 'aborted' });
+            }, 150);
           }
-          const closeRes = await callWorker({ cmd: 'close', finalSize: blob.size });
-          if (!closeRes.ok) {
-            return { ok: false, reason: closeRes.reason || 'close_failed' };
+
+          try {
+            worker.postMessage({ cmd: 'copy', fileName, blob });
+          } catch (postErr) {
+            finish({ ok: false, reason: (postErr && postErr.name) || 'post_blob_fail' });
           }
-          return { ok: true, reason: '' };
-        } catch (err) {
-          try { await callWorker({ cmd: 'abort' }); } catch (_) {}
-          return { ok: false, reason: (err && (err.name || err.message)) || 'opfs_worker_exc' };
-        } finally {
-          try { worker.terminate(); } catch (_) {}
-          if (workerUrl) URL.revokeObjectURL(workerUrl);
-        }
+        });
       }
 
       // Tier 2: Main-thread OPFS createWritable() (Desktop Chrome / Edge)
@@ -13291,6 +13311,35 @@
             let diagErrors = [];
             let savedMethodLabel = '';
 
+            const putActiveTrackRec = async (recObj) => {
+              const db = await openSessionDB();
+              if (isAborted()) { db.close(); return; }
+              try {
+                await new Promise((resolve, reject) => {
+                  const tx = db.transaction(IDB_STORE, 'readwrite');
+                  tx.objectStore(IDB_STORE).put(recObj, 'active_track');
+                  tx.oncomplete = () => resolve();
+                  tx.onerror = () => reject(tx.error);
+                  tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
+                });
+              } catch (putErr) {
+                if (recObj.fileHandle) {
+                  const noHandleRec = { ...recObj, fileHandle: null };
+                  await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(noHandleRec, 'active_track');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
+                  });
+                } else {
+                  throw putErr;
+                }
+              } finally {
+                db.close();
+              }
+            };
+
             const prevRec = await loadSessionAudioFromIDB();
             if (isAborted()) return false;
 
@@ -13311,7 +13360,31 @@
                 }
               }
 
-              // Tier 1 & 2: OPFS (Worker createSyncAccessHandle -> main-thread createWritable)
+              // Instant Stage 0 (0.01s): Persist track metadata & FileHandle immediately BEFORE copying bytes,
+              // so even if the user closes the app within 1 second, the track & FileHandle are already recorded!
+              if (storageMode !== 'opfs') {
+                try {
+                  await putActiveTrackRec({
+                    sourceType: 'audio_ref',
+                    storageMode: 'saving',
+                    opfsFileName: '',
+                    chunkCount: 0,
+                    mimeType,
+                    blob: null,
+                    fileHandle: fileHandle || null,
+                    folderHint,
+                    origName: origName || displayName,
+                    displayName: displayName || origName,
+                    size: blob.size,
+                    duration: Number(duration) || 0,
+                    isUnsavedRecording: Boolean(isUnsavedRecording),
+                    savedAt: Date.now()
+                  });
+                  saveSessionDiag(`保存中... (${sizeMb}MB)`);
+                } catch (_) {}
+              }
+
+              // Tier 1 & 2: OPFS (Autonomous 16MB Worker createSyncAccessHandle -> main-thread createWritable)
               if (storageMode !== 'opfs') {
                 const opfsRes = await writeBlobToOpfs(OPFS_ACTIVE_AUDIO_FILE, blob, isAborted, reportSaveProgress);
                 if (isAborted()) return false;
@@ -13387,32 +13460,7 @@
               savedAt: Date.now()
             };
 
-            const db = await openSessionDB();
-            if (isAborted()) { db.close(); return false; }
-            try {
-              await new Promise((resolve, reject) => {
-                const tx = db.transaction(IDB_STORE, 'readwrite');
-                tx.objectStore(IDB_STORE).put(record, 'active_track');
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
-              });
-            } catch (putErr) {
-              if (record.fileHandle) {
-                record.fileHandle = null;
-                await new Promise((resolve, reject) => {
-                  const tx = db.transaction(IDB_STORE, 'readwrite');
-                  tx.objectStore(IDB_STORE).put(record, 'active_track');
-                  tx.oncomplete = () => resolve();
-                  tx.onerror = () => reject(tx.error);
-                  tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
-                });
-              } else {
-                throw putErr;
-              }
-            } finally {
-              db.close();
-            }
+            await putActiveTrackRec(record);
 
             if (storageMode !== 'ref') {
               saveSessionDiag(`${savedMethodLabel} 保存済 (${sizeMb}MB)`);
@@ -17651,6 +17699,7 @@
 
           state.hasAudio = true;
           startupOverlay.classList.add('hidden');
+          const _btnResH = document.getElementById('btnResumeLastHandle'); if (_btnResH) _btnResH.classList.add('hidden');
           btnSaveWav.disabled = false;
           btnShareAudio.disabled = false;
           btnToggleSectionSkip.disabled = false;
@@ -33556,11 +33605,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v90';
+      const APP_VERSION = 'v91';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v91',
+          verNum: 91,
+          date: '2026/11/29',
+          title: 'バックアップ書込を独立スレッド16MB高速化＆開いた瞬間の0.01秒先行記録に対応',
+          items: [
+            '次回復元用の音声バックアップ処理をメインスレッドから完全に切り離し、Web Worker 内で 16MB 単位の連続同期書込（FileReaderSync + OPFS）を行う方式へ刷新しました。波形解析の進み具合に邪魔されず、曲を開いた直後から別スレッドで一気に高速保存が完了します',
+            '曲を開いた瞬間（0.01秒時点）に曲情報・再生位置・フォルダ参照（FileHandle）をまず先行保存するよう改善し、万一バックアップ完了前にアプリを閉じてしまってもお気に入りフォルダ経由の曲なら次回ワンタップで即座に再開できます'
+          ]
+        },
         {
           version: 'v90',
           verNum: 90,
@@ -36805,6 +36864,63 @@ ${info.url}`;
                 const modeNote = cached ? (cached.storageMode || (cached.blob ? 'old_file_expired' : 'no_blob')) : 'no_idb_rec';
                 const mbNote = expectedSize > 0 ? `${(expectedSize / (1024 * 1024)).toFixed(0)}MB` : '?MB';
                 saveSessionDiag(`未復元 (${modeNote} / ${mbNote})`);
+
+                // If a FileHandle was saved at 0.01s (e.g. from Favorite Folder) and only needs 1-tap OS read permission,
+                // show a direct 1-tap Resume button on the startup card so user never has to search for the file again.
+                const btnResume = document.getElementById('btnResumeLastHandle');
+                const btnResumeLabel = document.getElementById('btnResumeLastHandleLabel');
+                if (btnResume && resolvedHandle && typeof resolvedHandle.getFile === 'function') {
+                  if (btnResumeLabel) btnResumeLabel.textContent = `前回の曲を再開: ${dispName}`;
+                  btnResume.classList.remove('hidden');
+                  btnResume.onclick = async () => {
+                    try {
+                      if (typeof resolvedHandle.requestPermission === 'function') {
+                        const p = await resolvedHandle.requestPermission({ mode: 'read' });
+                        if (p !== 'granted') {
+                          showToast('ファイルの読み取り権限が許可されませんでした');
+                          return;
+                        }
+                      }
+                      const f = await resolvedHandle.getFile();
+                      if (!await isBlobReadable(f)) {
+                        showToast('元ファイルを読み込めませんでした（移動・削除された可能性があります）');
+                        return;
+                      }
+                      btnResume.classList.add('hidden');
+                      const cachedPyr = await loadActivePyramidFromIDB(f.size);
+                      const mem = isUnsaved
+                        ? loadTempSessionState(f.size, audioMeta.duration || null)
+                        : lookupFileMemory(f.size, audioMeta.duration || null);
+                      state.playlist = [{
+                        name: mem?.displayName || dispName,
+                        origName,
+                        blob: f,
+                        fileHandle: resolvedHandle,
+                        folderHint,
+                        markers: mem ? cloneMarkerList(mem.markers) : [],
+                        startSectionEnabled: mem ? (mem.startSectionEnabled !== false) : true,
+                        isUnsavedRecording: isUnsaved
+                      }];
+                      state.currentTrackIndex = 0;
+                      await loadAudioBlob(f, dispName, [], false, null, true, {
+                        origName,
+                        fileHandle: resolvedHandle,
+                        folderHint,
+                        precomputedPyramid: cachedPyr || null,
+                        restoreFromMemory: !isUnsaved,
+                        restoreFromTempCache: isUnsaved,
+                        persistSession: true,
+                        silentRestoreToast: true,
+                        isUnsavedRecording: isUnsaved
+                      });
+                      const pinNote = state.markers.length > 0 ? `・黄色ピン ${state.markers.length}個` : '';
+                      showToast(`前回の画面を再開しました (${formatTime(state.currentTime)}${pinNote})`);
+                    } catch (e) {
+                      console.warn('1-tap FileHandle resume failed:', e);
+                      showToast('前回のファイルを開けませんでした');
+                    }
+                  };
+                }
               }
             }
           }
