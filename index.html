@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v89">
+  <meta name="app-version" content="v90">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10201,9 +10201,10 @@
             </span>
             <span id="modalMemoryCount" class="sec-value mono" style="color:#fde047;">0曲 記憶中</span>
           </div>
-          <div class="engine-desc" style="margin-bottom:9px;">
+          <div class="engine-desc" style="margin-bottom:6px;">
             再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を端末内データベース（IndexedDB）へ件数制限なく自動記憶します（ファイル名を変えても引き継がれます）。
           </div>
+          <div id="modalSessionCacheStatus" class="engine-desc mono" style="margin-bottom:9px;color:#93c5fd;">前回復元キャッシュ: 確認中...</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
             <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
             <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
@@ -10241,7 +10242,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v89</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v90</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10428,7 +10429,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v89 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v90 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12806,8 +12807,54 @@
       }
 
       const OPFS_ACTIVE_AUDIO_FILE = 'active_track_audio.bin';
+      const SESSION_AUDIO_CACHE_NAME = 'audipo2_session_audio_v1';
+      const SESSION_AUDIO_CACHE_URL = './__audipo2_active_audio_cache__';
       const IDB_ACTIVE_PYRAMID_KEY = 'active_track_pyramid';
       const IDB_CHUNK_PREFIX = 'active_track_chunk_';
+      const LS_SESSION_DIAG_KEY = 'audipo2_session_diag_v1';
+
+      function inferAudioMimeType(fileName, fallbackType = '') {
+        const ft = String(fallbackType || '').trim();
+        if (ft && ft !== 'application/octet-stream') return ft;
+        const lower = String(fileName || '').toLowerCase();
+        if (lower.endsWith('.wav')) return 'audio/wav';
+        if (lower.endsWith('.m4a') || lower.endsWith('.mp4')) return 'audio/mp4';
+        if (lower.endsWith('.mp3')) return 'audio/mpeg';
+        if (lower.endsWith('.ogg')) return 'audio/ogg';
+        if (lower.endsWith('.opus')) return 'audio/opus';
+        if (lower.endsWith('.flac')) return 'audio/flac';
+        if (lower.endsWith('.aac')) return 'audio/aac';
+        if (lower.endsWith('.webm')) return 'audio/webm';
+        if (lower.endsWith('.aif') || lower.endsWith('.aiff')) return 'audio/aiff';
+        return 'audio/wav';
+      }
+
+      function saveSessionDiag(statusText) {
+        try {
+          localStorage.setItem(LS_SESSION_DIAG_KEY, JSON.stringify({
+            status: String(statusText || ''),
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+        const el = document.getElementById('modalSessionCacheStatus');
+        if (el) el.textContent = `前回復元キャッシュ: ${statusText || 'なし'}`;
+      }
+
+      function updateSessionCacheStatusUI() {
+        const el = document.getElementById('modalSessionCacheStatus');
+        if (!el) return;
+        try {
+          const raw = localStorage.getItem(LS_SESSION_DIAG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.status) {
+              el.textContent = `前回復元キャッシュ: ${p.status}`;
+              return;
+            }
+          }
+        } catch (_) {}
+        el.textContent = '前回復元キャッシュ: 未作成';
+      }
 
       async function requestPersistentStorageBestEffort() {
         try {
@@ -12818,46 +12865,175 @@
         } catch (_) {}
       }
 
-      // OPFS (Origin Private File System): Streams up to 1.8GB audio directly to app-private disk in 4MB chunks.
-      // Never expires when Android Chrome/PWA is closed, uses only 4MB RAM, and returns a seekable File on startup.
-      async function writeBlobToOpfs(fileName, blob, isAbortedFn) {
-        if (!blob || !(navigator.storage && typeof navigator.storage.getDirectory === 'function')) return false;
+      // Tier 1 (Android Chrome / Safari / Desktop): Dedicated Web Worker using OPFS createSyncAccessHandle().
+      // Android Chrome does NOT expose fh.createWritable() on main thread, but DOES support createSyncAccessHandle() in Workers!
+      // Streams 4MB Transferable ArrayBuffers directly to disk (zero 2x swap overhead, 4MB peak RAM, up to 2GB).
+      async function writeBlobToOpfsWorker(fileName, blob, isAbortedFn, onProgress) {
+        if (!blob || typeof Worker === 'undefined' || !(navigator.storage && typeof navigator.storage.getDirectory === 'function')) {
+          return { ok: false, reason: 'worker_unavailable' };
+        }
+        const workerCode = [
+          'let accessHandle = null;',
+          'self.onmessage = async (ev) => {',
+          '  const msg = ev.data || {};',
+          '  try {',
+          '    if (msg.cmd === "open") {',
+          '      const root = await navigator.storage.getDirectory();',
+          '      const fh = await root.getFileHandle(msg.fileName, { create: true });',
+          '      if (typeof fh.createSyncAccessHandle !== "function") {',
+          '        self.postMessage({ id: msg.id, ok: false, reason: "no_sync_handle" });',
+          '        return;',
+          '      }',
+          '      accessHandle = await fh.createSyncAccessHandle();',
+          '      accessHandle.truncate(0);',
+          '      self.postMessage({ id: msg.id, ok: true });',
+          '    } else if (msg.cmd === "write") {',
+          '      if (!accessHandle) throw new Error("handle_closed");',
+          '      const u8 = new Uint8Array(msg.buf);',
+          '      accessHandle.write(u8, { at: msg.offset });',
+          '      self.postMessage({ id: msg.id, ok: true });',
+          '    } else if (msg.cmd === "close") {',
+          '      if (accessHandle) {',
+          '        if (typeof msg.finalSize === "number") accessHandle.truncate(msg.finalSize);',
+          '        accessHandle.flush();',
+          '        accessHandle.close();',
+          '        accessHandle = null;',
+          '      }',
+          '      self.postMessage({ id: msg.id, ok: true });',
+          '    } else if (msg.cmd === "abort") {',
+          '      if (accessHandle) {',
+          '        try { accessHandle.close(); } catch (_) {}',
+          '        accessHandle = null;',
+          '      }',
+          '      self.postMessage({ id: msg.id, ok: true });',
+          '    }',
+          '  } catch (err) {',
+          '    if (accessHandle) {',
+          '      try { accessHandle.close(); } catch (_) {}',
+          '      accessHandle = null;',
+          '    }',
+          '    self.postMessage({ id: msg.id, ok: false, reason: (err && (err.name || err.message)) ? String(err.name || err.message) : "worker_err" });',
+          '  }',
+          '};'
+        ].join('\n');
+
+        let workerUrl = '';
+        let worker = null;
+        try {
+          workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+          worker = new Worker(workerUrl);
+        } catch (err) {
+          if (workerUrl) URL.revokeObjectURL(workerUrl);
+          return { ok: false, reason: (err && err.name) || 'worker_init_fail' };
+        }
+
+        let reqId = 0;
+        const callWorker = (payload, transfers = []) => new Promise((resolve) => {
+          const id = ++reqId;
+          const cleanup = () => {
+            worker.removeEventListener('message', onMsg);
+            worker.removeEventListener('error', onErr);
+          };
+          const onMsg = (e) => {
+            if (e.data && e.data.id === id) {
+              cleanup();
+              resolve(e.data);
+            }
+          };
+          const onErr = (e) => {
+            cleanup();
+            resolve({ ok: false, reason: (e && e.message) || 'worker_runtime_err' });
+          };
+          worker.addEventListener('message', onMsg);
+          worker.addEventListener('error', onErr);
+          worker.postMessage({ ...payload, id }, transfers);
+        });
+
+        try {
+          const openRes = await callWorker({ cmd: 'open', fileName });
+          if (!openRes.ok) {
+            return { ok: false, reason: openRes.reason || 'open_failed' };
+          }
+          const chunkBytes = 4 * 1024 * 1024;
+          for (let off = 0; off < blob.size; off += chunkBytes) {
+            if (isAbortedFn && isAbortedFn()) {
+              await callWorker({ cmd: 'abort' });
+              return { ok: false, reason: 'aborted' };
+            }
+            const end = Math.min(blob.size, off + chunkBytes);
+            const ab = await blob.slice(off, end).arrayBuffer();
+            const wRes = await callWorker({ cmd: 'write', offset: off, buf: ab }, [ab]);
+            if (!wRes.ok) {
+              return { ok: false, reason: wRes.reason || 'write_failed' };
+            }
+            if (onProgress) onProgress(end / Math.max(1, blob.size));
+          }
+          const closeRes = await callWorker({ cmd: 'close', finalSize: blob.size });
+          if (!closeRes.ok) {
+            return { ok: false, reason: closeRes.reason || 'close_failed' };
+          }
+          return { ok: true, reason: '' };
+        } catch (err) {
+          try { await callWorker({ cmd: 'abort' }); } catch (_) {}
+          return { ok: false, reason: (err && (err.name || err.message)) || 'opfs_worker_exc' };
+        } finally {
+          try { worker.terminate(); } catch (_) {}
+          if (workerUrl) URL.revokeObjectURL(workerUrl);
+        }
+      }
+
+      // Tier 2: Main-thread OPFS createWritable() (Desktop Chrome / Edge)
+      async function writeBlobToOpfsWritable(fileName, blob, isAbortedFn, onProgress) {
+        if (!blob || !(navigator.storage && typeof navigator.storage.getDirectory === 'function')) {
+          return { ok: false, reason: 'no_opfs' };
+        }
         let writable = null;
         try {
           const root = await navigator.storage.getDirectory();
           const fh = await root.getFileHandle(fileName, { create: true });
-          if (typeof fh.createWritable !== 'function') return false;
+          if (typeof fh.createWritable !== 'function') {
+            return { ok: false, reason: 'no_createWritable' };
+          }
           writable = await fh.createWritable();
           const chunkBytes = 4 * 1024 * 1024;
           for (let off = 0; off < blob.size; off += chunkBytes) {
             if (isAbortedFn && isAbortedFn()) {
               try { await writable.abort(); } catch (_) {}
-              return false;
+              return { ok: false, reason: 'aborted' };
             }
             const end = Math.min(blob.size, off + chunkBytes);
             const ab = await blob.slice(off, end).arrayBuffer();
             await writable.write(ab);
+            if (onProgress) onProgress(end / Math.max(1, blob.size));
           }
           await writable.close();
           writable = null;
-          return true;
+          return { ok: true, reason: '' };
         } catch (err) {
           if (writable) {
             try { await writable.abort(); } catch (_) {}
           }
-          console.warn('OPFS audio write fallback:', err);
-          return false;
+          return { ok: false, reason: (err && (err.name || err.message)) || 'writable_err' };
         }
       }
 
-      async function readBlobFromOpfs(fileName) {
+      async function writeBlobToOpfs(fileName, blob, isAbortedFn, onProgress) {
+        const wRes = await writeBlobToOpfsWorker(fileName, blob, isAbortedFn, onProgress);
+        if (wRes.ok) return { ok: true, method: 'OPFS(Worker)', reason: '' };
+        if (wRes.reason === 'aborted') return { ok: false, method: '', reason: 'aborted' };
+        const wrRes = await writeBlobToOpfsWritable(fileName, blob, isAbortedFn, onProgress);
+        if (wrRes.ok) return { ok: true, method: 'OPFS', reason: '' };
+        return { ok: false, method: '', reason: `${wRes.reason}/${wrRes.reason}` };
+      }
+
+      async function readBlobFromOpfs(fileName, mimeType = '') {
         if (!(navigator.storage && typeof navigator.storage.getDirectory === 'function')) return null;
         try {
           const root = await navigator.storage.getDirectory();
           const fh = await root.getFileHandle(fileName);
           const f = await fh.getFile();
           if (f && f.size > 0 && await isBlobReadable(f)) {
-            return f;
+            return mimeType ? f.slice(0, f.size, mimeType) : f;
           }
           return null;
         } catch (_) {
@@ -12870,6 +13046,44 @@
         try {
           const root = await navigator.storage.getDirectory();
           await root.removeEntry(fileName);
+        } catch (_) {}
+      }
+
+      // Tier 3: Cache Storage API (streams directly to disk on ALL Android Chrome versions, preserved across app updates!)
+      async function writeBlobToSessionCacheStorage(blob, mimeType) {
+        if (!blob || !('caches' in window)) return { ok: false, reason: 'no_cache_api' };
+        try {
+          const cache = await caches.open(SESSION_AUDIO_CACHE_NAME);
+          const headers = new Headers();
+          headers.set('Content-Type', mimeType || 'application/octet-stream');
+          headers.set('Content-Length', String(blob.size));
+          await cache.put(SESSION_AUDIO_CACHE_URL, new Response(blob, { status: 200, headers }));
+          return { ok: true, reason: '' };
+        } catch (err) {
+          return { ok: false, reason: (err && (err.name || err.message)) || 'cache_put_err' };
+        }
+      }
+
+      async function readBlobFromSessionCacheStorage(mimeType = '') {
+        if (!('caches' in window)) return null;
+        try {
+          const cache = await caches.open(SESSION_AUDIO_CACHE_NAME);
+          const res = await cache.match(SESSION_AUDIO_CACHE_URL);
+          if (!res) return null;
+          const b = await res.blob();
+          if (b && b.size > 0 && await isBlobReadable(b)) {
+            return mimeType && !b.type ? b.slice(0, b.size, mimeType) : b;
+          }
+          return null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function deleteSessionCacheStorage() {
+        if (!('caches' in window)) return;
+        try {
+          await caches.delete(SESSION_AUDIO_CACHE_NAME);
         } catch (_) {}
       }
 
@@ -12897,8 +13111,8 @@
         } catch (_) {}
       }
 
-      async function saveBlobChunkedToIDB(blob, isAbortedFn) {
-        if (!blob || blob.size <= 0 || blob.size > 500 * 1024 * 1024) return 0;
+      async function saveBlobChunkedToIDB(blob, isAbortedFn, onProgress) {
+        if (!blob || blob.size <= 0 || blob.size > 1200 * 1024 * 1024) return 0;
         const chunkBytes = 8 * 1024 * 1024;
         const totalChunks = Math.ceil(blob.size / chunkBytes);
         try {
@@ -12921,6 +13135,7 @@
               tx.onabort = () => reject(tx.error || new Error('Chunk write aborted'));
             });
             db.close();
+            if (onProgress) onProgress(end / Math.max(1, blob.size));
           }
           return totalChunks;
         } catch (err) {
@@ -12949,7 +13164,7 @@
             parts.push(part);
           }
           db.close();
-          const merged = new Blob(parts, { type: mimeType || 'application/octet-stream' });
+          const merged = new Blob(parts, { type: mimeType || 'audio/wav' });
           return (await isBlobReadable(merged)) ? merged : null;
         } catch (_) {
           return null;
@@ -13024,9 +13239,11 @@
             updatedAt: record.savedAt
           }));
         } catch (_) {}
+        saveSessionDiag(`YouTube保存済 (${vid})`);
         return enqueueSessionTrackWrite(async (mySeq) => {
           try {
             await deleteFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+            await deleteSessionCacheStorage();
             const db = await openSessionDB();
             if (mySeq !== sessionTrackWriteSeq) { db.close(); return false; }
             await deleteSessionChunksFromIDB(db);
@@ -13051,36 +13268,34 @@
         if (!blob) return Promise.resolve(false);
         const fileHandle = extra.fileHandle || state.currentFileHandle || null;
         const folderHint = String(extra.folderHint !== undefined ? extra.folderHint : (state.currentFileFolderHint || ''));
-        const mimeType = blob.type || 'application/octet-stream';
+        const mimeType = inferAudioMimeType(origName || displayName, blob.type);
+        const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
+        const isLargeSave = blob.size >= 30 * 1024 * 1024;
         return enqueueSessionTrackWrite(async (mySeq) => {
           const isAborted = () => mySeq !== sessionTrackWriteSeq;
+          let showedSavePill = false;
+          const reportSaveProgress = (frac) => {
+            if (!isLargeSave || isAborted() || state.isAnalyzingWave) return;
+            showedSavePill = true;
+            showWaveProgress(Math.max(1, Math.min(99, frac * 100)), '次回復元用に保存中', null);
+          };
           try {
             requestPersistentStorageBestEffort();
-            const maxSafeBytes = 1800 * 1024 * 1024; // Up to 1.8GB via streaming OPFS!
-            let canStoreAudio = blob.size > 0 && blob.size <= maxSafeBytes;
-            if (canStoreAudio && navigator.storage && navigator.storage.estimate) {
-              try {
-                const est = await navigator.storage.estimate();
-                if (est && est.quota && est.usage !== undefined) {
-                  const avail = Math.max(0, est.quota - est.usage);
-                  if (avail > 0 && blob.size > avail * 0.85) {
-                    console.warn('Skipping persistent audio cache due to low storage quota');
-                    canStoreAudio = false;
-                  }
-                }
-              } catch (_) {}
-            }
+            const maxSafeBytes = 2000 * 1024 * 1024; // Up to 2GB
+            const canStoreAudio = blob.size > 0 && blob.size <= maxSafeBytes;
             if (isAborted()) return false;
 
-            // Check if OPFS already holds the exact same file to avoid redundant disk writes
             let storageMode = 'ref';
             let storedBlob = null;
             let chunkCount = 0;
+            let diagErrors = [];
+            let savedMethodLabel = '';
 
             const prevRec = await loadSessionAudioFromIDB();
             if (isAborted()) return false;
 
             if (canStoreAudio) {
+              // Fast skip if OPFS already holds this exact file
               const alreadyInOpfs = Boolean(
                 prevRec &&
                 prevRec.storageMode === 'opfs' &&
@@ -13089,43 +13304,69 @@
                 String(prevRec.origName || '') === String(origName || displayName || '')
               );
               if (alreadyInOpfs) {
-                const existingOpfs = await readBlobFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+                const existingOpfs = await readBlobFromOpfs(OPFS_ACTIVE_AUDIO_FILE, mimeType);
                 if (existingOpfs && existingOpfs.size === blob.size) {
                   storageMode = 'opfs';
+                  savedMethodLabel = 'OPFS(既存)';
                 }
               }
 
-              // Primary path: Stream into OPFS in 4MB chunks (handles 100MB~1.8GB WAV with ~4MB RAM!)
+              // Tier 1 & 2: OPFS (Worker createSyncAccessHandle -> main-thread createWritable)
               if (storageMode !== 'opfs') {
-                const opfsOk = await writeBlobToOpfs(OPFS_ACTIVE_AUDIO_FILE, blob, isAborted);
+                const opfsRes = await writeBlobToOpfs(OPFS_ACTIVE_AUDIO_FILE, blob, isAborted, reportSaveProgress);
                 if (isAborted()) return false;
-                if (opfsOk) {
+                if (opfsRes.ok) {
                   storageMode = 'opfs';
+                  savedMethodLabel = opfsRes.method || 'OPFS';
+                  await deleteSessionCacheStorage();
                   await deleteSessionChunksFromIDB(null);
+                } else {
+                  diagErrors.push(`OPFS:${opfsRes.reason}`);
                 }
               }
 
-              // Fallback path 1: Chunked standalone Blobs in IndexedDB (handles browsers without OPFS)
-              if (storageMode !== 'opfs' && blob.size <= 500 * 1024 * 1024) {
+              // Tier 3: Cache Storage API (streams directly to disk on Android Chrome!)
+              if (storageMode === 'ref') {
+                reportSaveProgress(0.25);
+                const cacheRes = await writeBlobToSessionCacheStorage(blob, mimeType);
+                if (isAborted()) return false;
+                if (cacheRes.ok) {
+                  storageMode = 'cache_api';
+                  savedMethodLabel = 'CacheStorage';
+                  await deleteFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+                  await deleteSessionChunksFromIDB(null);
+                } else {
+                  diagErrors.push(`Cache:${cacheRes.reason}`);
+                }
+              }
+
+              // Tier 4: IndexedDB standalone/chunked Blobs (up to 1.2GB)
+              if (storageMode === 'ref' && blob.size <= 1200 * 1024 * 1024) {
                 if (blob.size <= 24 * 1024 * 1024) {
                   const standalone = await materializeStandaloneBlob(blob, 24 * 1024 * 1024);
                   if (isAborted()) return false;
                   if (standalone) {
                     storageMode = 'idb_blob';
                     storedBlob = standalone;
+                    savedMethodLabel = 'IDB';
                     await deleteSessionChunksFromIDB(null);
                   }
                 } else {
-                  const nChunks = await saveBlobChunkedToIDB(blob, isAborted);
+                  const nChunks = await saveBlobChunkedToIDB(blob, isAborted, reportSaveProgress);
                   if (isAborted()) return false;
                   if (nChunks > 0) {
                     storageMode = 'idb_chunks';
                     chunkCount = nChunks;
+                    savedMethodLabel = `IDB(${nChunks}分割)`;
+                  } else {
+                    diagErrors.push('IDB:chunk_fail');
                   }
                 }
               }
             } else {
+              diagErrors.push(`size_over:${sizeMb}MB`);
               await deleteFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+              await deleteSessionCacheStorage();
               await deleteSessionChunksFromIDB(null);
             }
 
@@ -13172,9 +13413,22 @@
             } finally {
               db.close();
             }
+
+            if (storageMode !== 'ref') {
+              saveSessionDiag(`${savedMethodLabel} 保存済 (${sizeMb}MB)`);
+            } else {
+              saveSessionDiag(`保存失敗 (${sizeMb}MB / ${diagErrors.join(', ') || 'unknown'})`);
+            }
+            if (showedSavePill && !state.isAnalyzingWave) {
+              showWaveProgress(100, '次回復元用に保存完了', 0);
+              hideWaveProgress(500);
+            }
             return storageMode !== 'ref';
           } catch (err) {
-            console.warn('IDB/OPFS session save skipped:', err);
+            const errMsg = (err && (err.name || err.message)) || 'save_err';
+            console.warn('IDB/OPFS/Cache session save skipped:', err);
+            saveSessionDiag(`保存エラー (${sizeMb}MB / ${errMsg})`);
+            if (showedSavePill && !state.isAnalyzingWave) hideWaveProgress(0);
             return false;
           }
         });
@@ -13200,6 +13454,7 @@
         return enqueueSessionTrackWrite(async () => {
           try {
             await deleteFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+            await deleteSessionCacheStorage();
             const db = await openSessionDB();
             await deleteSessionChunksFromIDB(db);
             await new Promise((resolve, reject) => {
@@ -13210,6 +13465,7 @@
               tx.onerror = () => reject(tx.error);
             });
             db.close();
+            saveSessionDiag('削除済');
           } catch (_) {}
           return true;
         });
@@ -13229,6 +13485,7 @@
         const el = document.getElementById('modalMemoryCount');
         const count = Object.keys(readAllFileMemories()).length;
         if (el) el.textContent = `${count}曲 記憶中`;
+        updateSessionCacheStatusUI();
         updateShareButtonState();
       }
 
@@ -32115,10 +32372,13 @@ ${info.url}`;
           const activeSess = await loadSessionAudioFromIDB();
           let activeBlob = null;
           if (activeSess && item.size > 0 && Number(activeSess.size) === item.size) {
+            const resolvedHistMime = inferAudioMimeType(item.origName || activeSess.origName, activeSess.mimeType);
             if (activeSess.storageMode === 'opfs' && activeSess.opfsFileName) {
-              activeBlob = await readBlobFromOpfs(activeSess.opfsFileName);
+              activeBlob = await readBlobFromOpfs(activeSess.opfsFileName, resolvedHistMime);
+            } else if (activeSess.storageMode === 'cache_api') {
+              activeBlob = await readBlobFromSessionCacheStorage(resolvedHistMime);
             } else if (activeSess.storageMode === 'idb_chunks' && activeSess.chunkCount > 0) {
-              activeBlob = await loadBlobChunkedFromIDB(activeSess.chunkCount, activeSess.mimeType);
+              activeBlob = await loadBlobChunkedFromIDB(activeSess.chunkCount, resolvedHistMime);
             } else if (activeSess.blob && await isBlobReadable(activeSess.blob)) {
               activeBlob = activeSess.blob;
             }
@@ -33296,11 +33556,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v89';
+      const APP_VERSION = 'v90';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v90',
+          verNum: 90,
+          date: '2026/11/29',
+          title: 'Android Chrome対応のWeb Worker OPFS＆Cache Storage保存を実装し、大容量WAVの前回画面自動復元を根本修正',
+          items: [
+            'Android ChromeではメインスレッドのOPFS書込（createWritable）が非対応だった問題を特定し、Android Chromeでネイティブ動作するWeb Worker専用OPFS書込（createSyncAccessHandle）を実装しました（4MBずつ高速ストリーミング・最大2GB対応・メモリ消費最小）',
+            'さらにCache Storage API（アプリ更新時も消えない専用領域）とIndexedDB分割保存（最大1.2GB）を多段フォールバックとして追加し、どの端末・ブラウザ環境でも確実に前回再生していた曲へ復帰できるようにしました',
+            '30MB以上の大容量ファイルを開いた際は「次回復元用に保存中」の進捗を右上に小さく表示し、保存完了が確認できるようにしました（設定画面の「ピン記憶・セッション自動復元」でも保存状態を確認できます）'
+          ]
+        },
         {
           version: 'v89',
           verNum: 89,
@@ -34876,7 +35147,7 @@ ${info.url}`;
 
           if ('caches' in window) {
             const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
+            await Promise.all(keys.filter(k => k !== SESSION_AUDIO_CACHE_NAME).map(k => caches.delete(k)));
           }
 
           if ('serviceWorker' in navigator) {
@@ -36406,35 +36677,51 @@ ${info.url}`;
               let restoredBlob = null;
               let needsSelfHealSave = false;
 
-              // 2a. Primary: Persistent OPFS file (works for up to 1.8GB WAV files across Android app restarts!)
+              const resolvedMime = inferAudioMimeType(origName, cached && cached.mimeType);
+              let restoreSourceLabel = '';
+
+              // 2a. Tier 1 & 2: Persistent OPFS file (works for up to 2GB WAV files across Android app restarts!)
               if (cached && cached.storageMode === 'opfs' && cached.opfsFileName) {
-                const opfsFile = await readBlobFromOpfs(cached.opfsFileName);
+                const opfsFile = await readBlobFromOpfs(cached.opfsFileName, resolvedMime);
                 if (opfsFile && (!expectedSize || opfsFile.size === expectedSize)) {
                   restoredBlob = opfsFile;
+                  restoreSourceLabel = 'OPFS';
                 }
               }
               if (!restoredBlob) {
-                const opfsDirect = await readBlobFromOpfs(OPFS_ACTIVE_AUDIO_FILE);
+                const opfsDirect = await readBlobFromOpfs(OPFS_ACTIVE_AUDIO_FILE, resolvedMime);
                 if (opfsDirect && (!expectedSize || opfsDirect.size === expectedSize)) {
                   restoredBlob = opfsDirect;
+                  restoreSourceLabel = 'OPFS';
                 }
               }
 
-              // 2b. Fallback: Chunked standalone Blobs in IndexedDB
+              // 2b. Tier 3: Persistent Cache Storage API
+              if (!restoredBlob) {
+                const cacheBlob = await readBlobFromSessionCacheStorage(resolvedMime);
+                if (cacheBlob && (!expectedSize || cacheBlob.size === expectedSize)) {
+                  restoredBlob = cacheBlob;
+                  restoreSourceLabel = 'CacheStorage';
+                }
+              }
+
+              // 2c. Tier 4: Chunked standalone Blobs in IndexedDB
               if (!restoredBlob && cached && cached.storageMode === 'idb_chunks' && cached.chunkCount > 0) {
-                const chunkedBlob = await loadBlobChunkedFromIDB(cached.chunkCount, cached.mimeType);
-                if (chunkedBlob) {
+                const chunkedBlob = await loadBlobChunkedFromIDB(cached.chunkCount, resolvedMime);
+                if (chunkedBlob && (!expectedSize || chunkedBlob.size === expectedSize)) {
                   restoredBlob = chunkedBlob;
+                  restoreSourceLabel = 'IDB分割';
                 }
               }
 
-              // 2c. Fallback: Single Blob stored in IndexedDB (verify readable against expired Android File refs)
+              // 2d. Legacy: Single Blob stored in IndexedDB (verify readable against expired Android File refs)
               if (!restoredBlob && cached && cached.blob && await isBlobReadable(cached.blob)) {
                 restoredBlob = cached.blob;
-                needsSelfHealSave = true; // Upgrade into OPFS so large files survive future restarts
+                restoreSourceLabel = 'IDB';
+                needsSelfHealSave = true;
               }
 
-              // 2d. Fallback: Re-read via saved FileSystemFileHandle if read permission is already granted
+              // 2e. Fallback: Re-read via saved FileSystemFileHandle if read permission is already granted
               if (!restoredBlob && resolvedHandle && typeof resolvedHandle.getFile === 'function') {
                 try {
                   const perm = typeof resolvedHandle.queryPermission === 'function'
@@ -36444,13 +36731,14 @@ ${info.url}`;
                     const f = await resolvedHandle.getFile();
                     if (await isBlobReadable(f)) {
                       restoredBlob = f;
+                      restoreSourceLabel = 'Handle';
                       needsSelfHealSave = true;
                     }
                   }
                 } catch (_) {}
               }
 
-              // 2e. Fallback: Try matching readable Blob in Open History or Bookmarks IDB cache
+              // 2f. Fallback: Try matching readable Blob in Open History or Bookmarks IDB cache
               if (!restoredBlob && expectedSize > 0) {
                 try {
                   const histList = readOpenHistoryList();
@@ -36459,6 +36747,7 @@ ${info.url}`;
                     const hb = await loadOpenHistoryAssetFromIDB(hHit.id, 'blob');
                     if (hb && await isBlobReadable(hb)) {
                       restoredBlob = hb;
+                      restoreSourceLabel = '履歴キャッシュ';
                       needsSelfHealSave = true;
                     }
                   }
@@ -36472,6 +36761,7 @@ ${info.url}`;
                     const bb = await loadBookmarkAssetFromIDB(bHit.id, 'blob');
                     if (bb && await isBlobReadable(bb)) {
                       restoredBlob = bb;
+                      restoreSourceLabel = 'BMキャッシュ';
                       needsSelfHealSave = true;
                     }
                   }
@@ -36506,9 +36796,15 @@ ${info.url}`;
                   isUnsavedRecording: isUnsaved
                 });
                 restoredAny = true;
+                const sizeMbShow = (restoredBlob.size / (1024 * 1024)).toFixed(1);
+                saveSessionDiag(`${restoreSourceLabel}復元済 (${sizeMbShow}MB)`);
                 const pinNote = state.markers.length > 0 ? `・黄色ピン ${state.markers.length}個` : '';
                 const unsavedNote = isUnsaved ? ' • 未保存録音' : '';
                 showToast(`前回の画面を復元しました (${formatTime(state.currentTime)}${pinNote}${unsavedNote})`);
+              } else if (!restoredBlob && audioMeta) {
+                const modeNote = cached ? (cached.storageMode || (cached.blob ? 'old_file_expired' : 'no_blob')) : 'no_idb_rec';
+                const mbNote = expectedSize > 0 ? `${(expectedSize / (1024 * 1024)).toFixed(0)}MB` : '?MB';
+                saveSessionDiag(`未復元 (${modeNote} / ${mbNote})`);
               }
             }
           }
