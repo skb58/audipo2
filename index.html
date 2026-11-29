@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v85">
+  <meta name="app-version" content="v86">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -325,6 +325,7 @@
 
     .bm-row {
       width: 100%;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -2540,6 +2541,7 @@
     }
 
     .yt-hist-item {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -3694,7 +3696,9 @@
 
     .modal-body {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding-right: 2px;
       display: flex;
       flex-direction: column;
@@ -5572,6 +5576,8 @@
 
     .open-history-full-row {
       width: 100%;
+      flex-shrink: 0;
+      min-height: 52px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -5586,10 +5592,35 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
+      justify-content: center;
       gap: 3px;
-      padding: 8px 7px 8px 10px;
+      padding: 9px 8px 9px 11px;
       text-align: left;
       background: transparent;
+    }
+
+    .yt-open-app-btn {
+      width: 100%;
+      height: 36px;
+      margin-top: 8px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.56);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .yt-open-app-btn:active {
+      transform: scale(0.97);
+      background: rgba(239, 68, 68, 0.28);
     }
 
     .open-history-full-main:active {
@@ -8060,6 +8091,18 @@
       color: #dc2626;
     }
 
+    body.theme-light .yt-open-app-btn {
+      background: #fef2f2;
+      border-color: rgba(220, 38, 38, 0.36);
+      color: #b91c1c;
+    }
+
+    body.theme-clean .yt-open-app-btn {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #e11d48;
+    }
+
     body.theme-light .modal-section,
     body.theme-light .whats-new-ver-card,
     body.theme-light .help-sec-card,
@@ -10177,7 +10220,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v85</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v86</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10364,7 +10407,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v85 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v86 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10820,8 +10863,20 @@
               <div class="yt-url-row">
                 <input type="text" id="inputYtUrl" class="text-input mono" placeholder="https://youtu.be/... または watch?v=..." autocomplete="off" spellcheck="false">
               </div>
+              <a id="btnOpenYouTubeApp" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="yt-open-app-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="4"/>
+                  <polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>YouTubeアプリを開く</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <polyline points="15 3 21 3 21 9"/>
+                  <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+              </a>
               <div class="engine-desc" style="margin-top:6px;">
-                通常動画・共有リンク（youtu.be）・Shorts・Live・11文字の動画IDに対応しています。
+                YouTubeで動画を探し「共有 → Audipo2」または「リンクをコピー → 貼付」で開けます。
               </div>
             </div>
 
@@ -10871,6 +10926,7 @@
               <div class="fav-add-row">
                 <input type="text" id="inputBmAddYtUrl" class="text-input mono" style="height:34px;font-size:12px;" placeholder="YouTube URL または動画ID" autocomplete="off" spellcheck="false">
                 <button id="btnBmPasteYtUrl" type="button" class="fav-icon-btn" style="height:34px;">貼付</button>
+                <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="fav-icon-btn" style="height:34px;text-decoration:none;color:#fca5a5;border-color:rgba(248,113,113,0.45);" title="YouTubeアプリを開く">YT開く</a>
               </div>
               <div class="fav-add-row">
                 <input type="text" id="inputBmAddYtTitle" class="text-input" style="height:34px;font-size:12.5px;" placeholder="タイトル（空欄なら自動取得）" autocomplete="off">
@@ -32738,11 +32794,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v85';
+      const APP_VERSION = 'v86';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v86',
+          verNum: 86,
+          date: '2026/11/29',
+          title: '「最近開いた履歴」一覧の行潰れ修正＆YouTube入力画面に「YouTubeアプリを開く」ボタンを追加',
+          items: [
+            '「最近開いた履歴」一覧で件数が多いときに各行が縦に圧縮されて文字が読めなくなっていたレイアウト不具合を修正し、1件ずつはっきり表示してスムーズにスクロールできるようにしました',
+            '「開く → YouTube」タブのURL入力欄の下（およびブックマークのYouTube URL追加欄）に「YouTubeアプリを開く」ボタンを追加しました。YouTubeアプリで動画を探してそのまま共有またはリンクコピー→貼付できます'
+          ]
+        },
         {
           version: 'v85',
           verNum: 85,
