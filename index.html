@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v87">
+  <meta name="app-version" content="v88">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10242,7 +10242,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v87</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v88</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10429,7 +10429,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v87 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v88 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12428,6 +12428,20 @@
             saveActiveMemoryFallbackSync(ytKey, ytSnapshot);
             writeAllFileMemories(map);
             updateShareButtonState();
+            try {
+              localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
+                sourceType: 'youtube',
+                ytVideoId: state.ytVideoId,
+                ytUrl: ytSnapshot.ytUrl,
+                origName: ytOrig,
+                displayName: ytDisp,
+                size: 0,
+                duration: ytSnapshot.duration,
+                markerCount: state.markers.length,
+                currentTime: ytSnapshot.currentTime,
+                updatedAt: ytSnapshot.updatedAt
+              }));
+            } catch (_) {}
             return;
           }
 
@@ -12514,10 +12528,12 @@
 
           try {
             localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
+              sourceType: 'audio',
               origName,
               displayName,
               size,
               duration: snapshot.duration,
+              folderHint: state.currentFileFolderHint || '',
               markerCount: state.markers.length,
               currentTime: snapshot.currentTime,
               updatedAt: snapshot.updatedAt
@@ -12747,46 +12763,169 @@
         });
       }
 
-      async function saveSessionAudioToIDB(blob, origName, displayName, isUnsavedRecording = false, duration = state.duration) {
-        if (!blob) return false;
-        try {
-          // Guard against exceeding device browser storage quota
-          const maxSafeBytes = 550 * 1024 * 1024;
-          if (blob.size > maxSafeBytes) return false;
-          if (navigator.storage && navigator.storage.estimate) {
-            const est = await navigator.storage.estimate();
-            if (est && est.quota && est.usage !== undefined) {
-              const avail = est.quota - est.usage;
-              if (blob.size > avail * 0.65) {
-                console.warn('Skipping IDB audio cache due to low storage quota');
-                return false;
-              }
-            }
-          }
+      let sessionTrackWriteSeq = 0;
+      let sessionTrackIdbQueue = Promise.resolve();
 
-          const db = await openSessionDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            const store = tx.objectStore(IDB_STORE);
-            store.put({
-              blob,
+      // Android Chrome/PWA invalidates OS-backed File references stored in IndexedDB after app restart.
+      // Copying File bytes into a standalone memory-backed Blob ensures 100% reliable reload after close.
+      async function materializeStandaloneBlob(blob, maxCopyBytes = 120 * 1024 * 1024) {
+        if (!blob) return null;
+        const isFileInstance = (typeof File !== 'undefined' && blob instanceof File);
+        if (!isFileInstance) return blob;
+        if (blob.size > 0 && blob.size <= maxCopyBytes) {
+          try {
+            const ab = await blob.arrayBuffer();
+            if (ab && ab.byteLength > 0) {
+              return new Blob([ab], { type: blob.type || 'application/octet-stream' });
+            }
+          } catch (err) {
+            console.warn('File->Blob materialization failed, falling back to raw File:', err);
+          }
+        }
+        return blob;
+      }
+
+      async function isBlobReadable(blob) {
+        if (!blob || typeof blob.size !== 'number' || blob.size <= 0) return false;
+        try {
+          const head = blob.slice(0, Math.min(16, blob.size));
+          const ab = await head.arrayBuffer();
+          return Boolean(ab && ab.byteLength > 0);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function enqueueSessionTrackWrite(taskFn) {
+        const mySeq = ++sessionTrackWriteSeq;
+        sessionTrackIdbQueue = sessionTrackIdbQueue
+          .catch(() => {})
+          .then(async () => {
+            if (mySeq !== sessionTrackWriteSeq) return false;
+            return await taskFn(mySeq);
+          });
+        return sessionTrackIdbQueue;
+      }
+
+      function saveSessionYouTubeToIDB(videoId, ytUrl, origName, displayName, duration = state.duration) {
+        const vid = String(videoId || '').trim();
+        if (!vid) return Promise.resolve(false);
+        const record = {
+          sourceType: 'youtube',
+          ytVideoId: vid,
+          ytUrl: String(ytUrl || `https://www.youtube.com/watch?v=${vid}`),
+          origName: String(origName || displayName || `YouTube (${vid})`),
+          displayName: String(displayName || origName || `YouTube (${vid})`),
+          size: 0,
+          duration: Number(duration) || 0,
+          isUnsavedRecording: false,
+          savedAt: Date.now()
+        };
+        try {
+          localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
+            sourceType: 'youtube',
+            ytVideoId: vid,
+            ytUrl: record.ytUrl,
+            origName: record.origName,
+            displayName: record.displayName,
+            size: 0,
+            duration: record.duration,
+            markerCount: state.markers.length,
+            currentTime: state.currentTime || 0,
+            updatedAt: record.savedAt
+          }));
+        } catch (_) {}
+        return enqueueSessionTrackWrite(async (mySeq) => {
+          try {
+            const db = await openSessionDB();
+            if (mySeq !== sessionTrackWriteSeq) { db.close(); return false; }
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(record, 'active_track');
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+              tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
+            });
+            db.close();
+            return true;
+          } catch (err) {
+            console.warn('IDB YouTube session save skipped:', err);
+            return false;
+          }
+        });
+      }
+
+      function saveSessionAudioToIDB(blob, origName, displayName, isUnsavedRecording = false, duration = state.duration, extra = {}) {
+        if (!blob) return Promise.resolve(false);
+        const fileHandle = extra.fileHandle || state.currentFileHandle || null;
+        const folderHint = String(extra.folderHint !== undefined ? extra.folderHint : (state.currentFileFolderHint || ''));
+        return enqueueSessionTrackWrite(async (mySeq) => {
+          try {
+            const maxSafeBytes = 550 * 1024 * 1024;
+            let canStoreBlob = blob.size > 0 && blob.size <= maxSafeBytes;
+            if (canStoreBlob && navigator.storage && navigator.storage.estimate) {
+              try {
+                const est = await navigator.storage.estimate();
+                if (est && est.quota && est.usage !== undefined) {
+                  const avail = Math.max(0, est.quota - est.usage);
+                  if (avail > 0 && blob.size > avail * 0.80) {
+                    console.warn('Skipping IDB audio blob due to low storage quota');
+                    canStoreBlob = false;
+                  }
+                }
+              } catch (_) {}
+            }
+            if (mySeq !== sessionTrackWriteSeq) return false;
+
+            const safeBlob = canStoreBlob ? await materializeStandaloneBlob(blob, 120 * 1024 * 1024) : null;
+            if (mySeq !== sessionTrackWriteSeq) return false;
+
+            const record = {
+              sourceType: safeBlob ? 'audio' : 'audio_ref',
+              blob: safeBlob || null,
+              fileHandle: fileHandle || null,
+              folderHint,
               origName: origName || displayName,
               displayName: displayName || origName,
               size: blob.size,
               duration: Number(duration) || 0,
               isUnsavedRecording: Boolean(isUnsavedRecording),
               savedAt: Date.now()
-            }, 'active_track');
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-            tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
-          });
-          db.close();
-          return true;
-        } catch (err) {
-          console.warn('IDB session save skipped:', err);
-          return false;
-        }
+            };
+
+            const db = await openSessionDB();
+            if (mySeq !== sessionTrackWriteSeq) { db.close(); return false; }
+            try {
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(record, 'active_track');
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
+              });
+            } catch (putErr) {
+              // If putting with fileHandle or blob failed, retry without fileHandle or as ref-only so stale previous track never lingers
+              if (record.fileHandle) {
+                record.fileHandle = null;
+                await new Promise((resolve, reject) => {
+                  const tx = db.transaction(IDB_STORE, 'readwrite');
+                  tx.objectStore(IDB_STORE).put(record, 'active_track');
+                  tx.oncomplete = () => resolve();
+                  tx.onerror = () => reject(tx.error);
+                  tx.onabort = () => reject(tx.error || new Error('IDB tx aborted'));
+                });
+              } else {
+                throw putErr;
+              }
+            } finally {
+              db.close();
+            }
+            return Boolean(safeBlob);
+          } catch (err) {
+            console.warn('IDB session save skipped:', err);
+            return false;
+          }
+        });
       }
 
       async function loadSessionAudioFromIDB() {
@@ -12805,17 +12944,20 @@
         }
       }
 
-      async function clearSessionAudioFromIDB() {
-        try {
-          const db = await openSessionDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).delete('active_track');
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-          db.close();
-        } catch (_) {}
+      function clearSessionAudioFromIDB() {
+        return enqueueSessionTrackWrite(async () => {
+          try {
+            const db = await openSessionDB();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).delete('active_track');
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+            db.close();
+          } catch (_) {}
+          return true;
+        });
       }
 
       function updateStartupLastFileHint() {
@@ -12826,9 +12968,13 @@
             return;
           }
           const last = JSON.parse(raw);
-          if (last && last.origName) {
+          if (last && (last.origName || last.displayName)) {
+            const nameShow = last.displayName || last.origName;
             const pinNote = last.markerCount > 0 ? `（黄色ピン ${last.markerCount}個記憶済）` : '（再生位置記憶済）';
-            startupLastHint.innerHTML = `前回: <strong>${escapeHtml(last.origName)}</strong> ${pinNote}<br>同じファイルを開くと前回のピン・位置を自動復元します。`;
+            const guideText = last.sourceType === 'youtube'
+              ? 'YouTubeタブの履歴から前回のピン・位置をそのまま再開できます。'
+              : '同じファイルを開くと前回のピン・位置を自動復元します。';
+            startupLastHint.innerHTML = `前回: <strong>${escapeHtml(nameShow)}</strong> ${pinNote}<br>${guideText}`;
             startupLastHint.classList.remove('hidden');
           } else {
             startupLastHint.classList.add('hidden');
@@ -17055,7 +17201,10 @@
             });
           }
           if (opts.persistSession !== false) {
-            saveSessionAudioToIDB(blob, origName, finalDisplayName, isUnsavedRec);
+            saveSessionAudioToIDB(blob, origName, finalDisplayName, isUnsavedRec, durationProbed ? resolvedDuration : state.duration, {
+              fileHandle: state.currentFileHandle || null,
+              folderHint: state.currentFileFolderHint || ''
+            });
           }
           if (restoredFromMem && !opts.silentRestoreToast) {
             const pinMsg = state.markers.length > 0 ? `黄色ピン ${state.markers.length}個・` : '';
@@ -24984,6 +25133,8 @@ ${info.url}`;
         updateSpeedPresetsUI(state.playbackRate);
 
         if (showStartup) {
+          clearSessionAudioFromIDB();
+          try { localStorage.removeItem(LS_LAST_SESSION_KEY); } catch (_) {}
           state.isPlaying = false;
           state.hasAudio = false;
           state.duration = 0;
@@ -25029,6 +25180,7 @@ ${info.url}`;
               }
             }
             saveCurrentFileMemory(true);
+            saveSessionYouTubeToIDB(videoId, state.ytUrl, fetchedTitle, trackTitleEl.textContent.trim(), state.durationProbed ? state.duration : 0);
             if (typeof updateOpenHistoryMeta === 'function') {
               updateOpenHistoryMeta({ type: 'youtube', ytVideoId: videoId }, { title: trackTitleEl.textContent.trim(), origName: fetchedTitle });
             }
@@ -25359,6 +25511,9 @@ ${info.url}`;
         renderTranscriptList();
         renderAllCanvases();
 
+        if (opts.persistSession !== false) {
+          saveSessionYouTubeToIDB(vid, ytUrl, origName, displayName, state.durationProbed ? state.duration : 0);
+        }
         if (typeof recordOpenHistoryEntry === 'function') {
           recordOpenHistoryEntry({
             type: 'youtube',
@@ -25445,6 +25600,7 @@ ${info.url}`;
                 updateSectionBarUI();
                 renderAllCanvases();
                 saveCurrentFileMemory(true);
+                saveSessionYouTubeToIDB(vid, state.ytUrl, state.currentFileOrigName, trackTitleEl.textContent.trim(), state.durationProbed ? state.duration : 0);
                 if (typeof updateOpenHistoryMeta === 'function') {
                   updateOpenHistoryMeta({ type: 'youtube', ytVideoId: vid }, { title: trackTitleEl.textContent.trim(), origName: state.currentFileOrigName, duration: state.durationProbed ? state.duration : 0 });
                 }
@@ -29092,10 +29248,11 @@ ${info.url}`;
       async function saveBookmarkAssetToIDB(id, kind, value) {
         if (!id || !value) return false;
         try {
+          const safeVal = kind === 'blob' ? await materializeStandaloneBlob(value, MAX_BM_BLOB_CACHE_BYTES) : value;
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put(value, `bm_${kind}_${id}`);
+            tx.objectStore(IDB_STORE).put(safeVal, `bm_${kind}_${id}`);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -31364,10 +31521,11 @@ ${info.url}`;
       async function saveOpenHistoryAssetToIDB(id, kind, value) {
         if (!id || !value) return false;
         try {
+          const safeVal = kind === 'blob' ? await materializeStandaloneBlob(value, MAX_HIST_BLOB_BYTES) : value;
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put(value, `hist_${kind}_${id}`);
+            tx.objectStore(IDB_STORE).put(safeVal, `hist_${kind}_${id}`);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
@@ -32872,11 +33030,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v87';
+      const APP_VERSION = 'v88';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v88',
+          verNum: 88,
+          date: '2026/11/29',
+          title: 'アプリを閉じて再起動したときに前回再生していた曲（音声・YouTube）へ確実に戻るよう修正',
+          items: [
+            'Android Chrome / PWA でファイル選択やお気に入りフォルダから開いたローカル音源を保存する際、OSの一時ファイル参照ではなく独立したデータ（Blob）として端末内データベースへ保存するよう修正し、アプリ終了・再起動後も確実に前回の曲と再生位置・ピンへ自動復帰するようにしました',
+            'YouTube公式モードで練習していた動画も最終セッションとして自動記憶するよう対応し、画面を閉じて開き直しても前回のYouTube動画・再生位置・黄色ピンへそのまま戻れるようにしました',
+            'ブックマークや「最近開いた履歴」のキャッシュ保存も同様に独立Blob化し、再起動後のワンタップ再生の安定性を高めました'
+          ]
+        },
         {
           version: 'v87',
           verNum: 87,
@@ -35900,35 +36069,131 @@ ${info.url}`;
           return;
         }
 
-        // Automatically restore the previous audio file, markers, and playhead after browser close / OS tab discard
-        const cached = await loadSessionAudioFromIDB();
-        if (cached && cached.blob && !state.hasAudio && !state.isRecording) {
-          const origName = cached.origName || cached.displayName || '前回の音源.wav';
-          const dispName = cached.displayName || origName;
-          const isUnsaved = Boolean(cached.isUnsavedRecording);
-          const mem = isUnsaved
-            ? loadTempSessionState(cached.blob.size, cached.duration || null)
-            : lookupFileMemory(cached.blob.size, cached.duration || null);
-          state.playlist = [{
-            name: mem?.displayName || dispName,
-            origName,
-            blob: cached.blob,
-            markers: mem ? cloneMarkerList(mem.markers) : [],
-            startSectionEnabled: mem ? (mem.startSectionEnabled !== false) : true,
-            isUnsavedRecording: isUnsaved
-          }];
-          state.currentTrackIndex = 0;
-          await loadAudioBlob(cached.blob, dispName, [], false, null, true, {
-            origName,
-            restoreFromMemory: !isUnsaved,
-            restoreFromTempCache: isUnsaved,
-            persistSession: false,
-            silentRestoreToast: true,
-            isUnsavedRecording: isUnsaved
-          });
-          const pinNote = state.markers.length > 0 ? `・黄色ピン ${state.markers.length}個` : '';
-          const unsavedNote = isUnsaved ? ' • 未保存録音' : '';
-          showToast(`前回の画面を自動復元しました (${formatTime(state.currentTime)}${pinNote}${unsavedNote})`);
+        // Automatically restore the previous audio file OR YouTube video, markers, and playhead after browser close / OS tab discard
+        try {
+          if (!state.hasAudio && !state.isRecording) {
+            const cached = await loadSessionAudioFromIDB();
+            let lastMeta = null;
+            try {
+              const rawLast = localStorage.getItem(LS_LAST_SESSION_KEY);
+              if (rawLast) lastMeta = JSON.parse(rawLast);
+            } catch (_) {}
+
+            const cachedAt = cached ? (Number(cached.savedAt) || 0) : 0;
+            const lastMetaAt = lastMeta ? (Number(lastMeta.updatedAt) || 0) : 0;
+
+            // Case 1: Last active track was a YouTube video (check both IDB and sync localStorage)
+            const ytSession = (cached && cached.sourceType === 'youtube' && cached.ytVideoId && cachedAt >= lastMetaAt - 3000)
+              ? cached
+              : ((lastMeta && lastMeta.sourceType === 'youtube' && lastMeta.ytVideoId && lastMetaAt > cachedAt) ? lastMeta : null);
+
+            if (ytSession && ytSession.ytVideoId) {
+              await loadYouTubeVideo(ytSession.ytVideoId, {
+                ytUrl: ytSession.ytUrl || `https://www.youtube.com/watch?v=${ytSession.ytVideoId}`,
+                displayName: ytSession.displayName || ytSession.origName || `YouTube (${ytSession.ytVideoId})`,
+                autoPlay: false,
+                persistSession: false
+              });
+              const pinNote = state.markers.length > 0 ? `・黄色ピン ${state.markers.length}個` : '';
+              showToast(`前回のYouTube画面を自動復元しました (${formatTime(state.currentTime)}${pinNote})`);
+              return;
+            }
+
+            // Case 2: Last active track was a local audio file or recording
+            if (cached && cached.sourceType !== 'youtube') {
+              const origName = cached.origName || cached.displayName || '前回の音源.wav';
+              const dispName = cached.displayName || origName;
+              const isUnsaved = Boolean(cached.isUnsavedRecording);
+              const folderHint = cached.folderHint || '';
+              let resolvedHandle = cached.fileHandle || null;
+              let restoredBlob = null;
+              let needsSelfHealSave = false;
+
+              // 2a. Verify cached.blob is actually readable (guards against expired Android File references)
+              if (cached.blob && await isBlobReadable(cached.blob)) {
+                restoredBlob = cached.blob;
+                if (typeof File !== 'undefined' && cached.blob instanceof File) {
+                  needsSelfHealSave = true;
+                }
+              }
+
+              // 2b. Fallback: re-read via saved FileSystemFileHandle if read permission is already granted
+              if (!restoredBlob && resolvedHandle && typeof resolvedHandle.getFile === 'function') {
+                try {
+                  const perm = typeof resolvedHandle.queryPermission === 'function'
+                    ? await resolvedHandle.queryPermission({ mode: 'read' })
+                    : 'granted';
+                  if (perm === 'granted') {
+                    const f = await resolvedHandle.getFile();
+                    if (await isBlobReadable(f)) {
+                      restoredBlob = f;
+                      needsSelfHealSave = true;
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              // 2c. Fallback: try matching readable Blob in Open History or Bookmarks IDB cache
+              if (!restoredBlob && cached.size > 0) {
+                try {
+                  const histList = readOpenHistoryList();
+                  const hHit = histList.find(it => it.type === 'audio' && it.hasCachedBlob && it.size === cached.size);
+                  if (hHit) {
+                    const hb = await loadOpenHistoryAssetFromIDB(hHit.id, 'blob');
+                    if (hb && await isBlobReadable(hb)) {
+                      restoredBlob = hb;
+                      needsSelfHealSave = true;
+                    }
+                  }
+                } catch (_) {}
+              }
+              if (!restoredBlob && cached.size > 0) {
+                try {
+                  const bmStore = readBookmarksStore();
+                  const bHit = (bmStore.items || []).find(it => it.type === 'audio' && it.hasCachedBlob && Number(it.size) === cached.size);
+                  if (bHit) {
+                    const bb = await loadBookmarkAssetFromIDB(bHit.id, 'blob');
+                    if (bb && await isBlobReadable(bb)) {
+                      restoredBlob = bb;
+                      needsSelfHealSave = true;
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              if (restoredBlob && !state.hasAudio && !state.isRecording) {
+                const mem = isUnsaved
+                  ? loadTempSessionState(restoredBlob.size, cached.duration || null)
+                  : lookupFileMemory(restoredBlob.size, cached.duration || null);
+                state.playlist = [{
+                  name: mem?.displayName || dispName,
+                  origName,
+                  blob: restoredBlob,
+                  fileHandle: resolvedHandle || null,
+                  folderHint,
+                  markers: mem ? cloneMarkerList(mem.markers) : [],
+                  startSectionEnabled: mem ? (mem.startSectionEnabled !== false) : true,
+                  isUnsavedRecording: isUnsaved
+                }];
+                state.currentTrackIndex = 0;
+                await loadAudioBlob(restoredBlob, dispName, [], false, null, true, {
+                  origName,
+                  fileHandle: resolvedHandle || null,
+                  folderHint,
+                  restoreFromMemory: !isUnsaved,
+                  restoreFromTempCache: isUnsaved,
+                  persistSession: needsSelfHealSave,
+                  silentRestoreToast: true,
+                  isUnsavedRecording: isUnsaved
+                });
+                const pinNote = state.markers.length > 0 ? `・黄色ピン ${state.markers.length}個` : '';
+                const unsavedNote = isUnsaved ? ' • 未保存録音' : '';
+                showToast(`前回の画面を自動復元しました (${formatTime(state.currentTime)}${pinNote}${unsavedNote})`);
+              }
+            }
+          }
+        } catch (restoreErr) {
+          console.warn('Startup session auto-restore failed:', restoreErr);
         }
       };
     })();
