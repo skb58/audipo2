@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v98">
+  <meta name="app-version" content="v99">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10356,7 +10356,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v98</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v99</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10570,7 +10570,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v98 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v99 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -11756,18 +11756,7 @@
                 yield [subHandle.name, subHandle];
               }
               for (const f of files) {
-                const fHandle = {
-                  kind: 'file',
-                  name: String(f.name || 'file'),
-                  _isNativeFileHandle: true,
-                  _nativeUri: String(f.uri || ''),
-                  _meta: f,
-                  async queryPermission() { return 'granted'; },
-                  async requestPermission() { return 'granted'; },
-                  async getFile() {
-                    return createNativeUriBlob(f);
-                  }
-                };
+                const fHandle = createNativeFileHandle(f);
                 yield [fHandle.name, fHandle];
               }
             },
@@ -11824,9 +11813,50 @@
           return handle;
         };
 
+        const createNativeFileHandle = (meta) => {
+          const m = meta || {};
+          const uri = String(m.uri || m._nativeUri || '');
+          const name = String(m.name || 'audio.wav');
+          return {
+            kind: 'file',
+            name,
+            _isNativeFileHandle: true,
+            _nativeUri: uri,
+            _meta: {
+              uri,
+              name,
+              size: Math.max(0, Number(m.size) || 0),
+              lastModified: Math.max(0, Number(m.lastModified) || Date.now()),
+              mimeType: String(m.mimeType || 'application/octet-stream')
+            },
+            async queryPermission() { return 'granted'; },
+            async requestPermission() { return 'granted'; },
+            async getFile() {
+              const liveStat = window.AudipoNativeFiles && window.AudipoNativeFiles.statUri(uri);
+              if (liveStat && liveStat.ok) {
+                return createNativeUriBlob({
+                  uri,
+                  name: liveStat.name || name,
+                  size: Number(liveStat.size) || Number(m.size) || 0,
+                  lastModified: Number(liveStat.lastModified) || Number(m.lastModified) || Date.now(),
+                  mimeType: liveStat.mimeType || m.mimeType || 'application/octet-stream'
+                });
+              }
+              return createNativeUriBlob({
+                uri,
+                name,
+                size: Number(m.size) || 0,
+                lastModified: Number(m.lastModified) || Date.now(),
+                mimeType: m.mimeType || 'application/octet-stream'
+              });
+            }
+          };
+        };
+
         window.AudipoNativeFiles = {
           makeStreamUrl,
           createNativeUriBlob,
+          createNativeFileHandle,
           createNativeDirectoryHandle,
           async pickFiles() {
             const list = await callAsyncBridge('pickFiles');
@@ -11846,6 +11876,14 @@
               return (parsed && parsed.ok) ? parsed : null;
             } catch (_) {
               return null;
+            }
+          },
+          findSavedUriByMeta(origName, size) {
+            if (typeof rawBridge.findSavedUriByMeta !== 'function') return '';
+            try {
+              return String(rawBridge.findSavedUriByMeta(String(origName || ''), Math.max(0, Number(size) || 0)) || '');
+            } catch (_) {
+              return '';
             }
           },
           async saveBlobToDownloads(blob, fileName, mimeType = '') {
@@ -18211,6 +18249,36 @@
           renderMarkerList();
           renderTranscriptList();
           renderAllCanvases();
+
+          // Record Android Native URI into persistent index & auto-backfill matching Bookmarks / History
+          const loadedNativeUri = (blob && blob._nativeUri)
+            ? String(blob._nativeUri)
+            : ((state.currentFileHandle && state.currentFileHandle._nativeUri) ? String(state.currentFileHandle._nativeUri) : '');
+          if (!isUnsavedRec && loadedNativeUri && typeof recordNativeAudioUri === 'function') {
+            recordNativeAudioUri(loadedNativeUri, {
+              origName,
+              size: blob.size || 0,
+              duration: durationProbed ? resolvedDuration : 0,
+              mimeType: blob.type || ''
+            });
+          }
+          if (bmState && bmState.pendingAudioRelinkItem) {
+            const relinkId = bmState.pendingAudioRelinkItem;
+            bmState.pendingAudioRelinkItem = null;
+            if (state.currentFileHandle && typeof saveBookmarkAssetToIDB === 'function') {
+              saveBookmarkAssetToIDB(relinkId, 'handle', state.currentFileHandle).then((ok) => {
+                if (!ok) return;
+                try {
+                  const st = readBookmarksStore();
+                  const hit = (st.items || []).find(x => x.id === relinkId);
+                  if (hit) {
+                    hit.hasFileHandle = true;
+                    writeBookmarksStore(st);
+                  }
+                } catch (_) {}
+              });
+            }
+          }
 
           // Persist current file memory immediately (skipped automatically if unsaved recording)
           saveCurrentFileMemory(true);
@@ -31389,10 +31457,281 @@ ${info.url}`;
         }
       }
 
+      // ==================== PERSISTENT NATIVE URI INDEX & RESOLVER (ANDROID APP BOOKMARKS / HISTORY) ====================
+      const LS_NATIVE_URI_MAP_KEY = 'audipo2_native_uri_map_v1';
+      const MAX_NATIVE_URI_MAP_ENTRIES = 400;
+
+      function readNativeUriMap() {
+        try {
+          const raw = localStorage.getItem(LS_NATIVE_URI_MAP_KEY);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeNativeUriMap(arr) {
+        try {
+          localStorage.setItem(LS_NATIVE_URI_MAP_KEY, JSON.stringify((arr || []).slice(0, MAX_NATIVE_URI_MAP_ENTRIES)));
+        } catch (_) {}
+      }
+
+      function recordNativeAudioUri(uri, meta = {}) {
+        const cleanUri = String(uri || '').trim();
+        if (!cleanUri) return;
+        const origName = String(meta.origName || meta.name || '').trim();
+        const size = Math.max(0, Math.round(Number(meta.size) || 0));
+        const duration = Math.round((Number(meta.duration) || 0) * 1000) / 1000;
+        const mimeType = String(meta.mimeType || '').trim();
+        const now = Date.now();
+
+        const list = readNativeUriMap().filter((it) => {
+          if (!it || !it.uri) return false;
+          if (it.uri === cleanUri) return false;
+          if (origName && size > 0 && it.origName === origName && it.size === size) return false;
+          return true;
+        });
+        list.unshift({ uri: cleanUri, origName, size, duration, mimeType, updatedAt: now });
+        writeNativeUriMap(list);
+
+        // Automatically backfill nativeUri onto matching Bookmarks (e.g. after backup restore!)
+        try {
+          const bmStore = readBookmarksStore();
+          let bmChanged = false;
+          (bmStore.items || []).forEach((it) => {
+            if (!it || it.type !== 'audio') return;
+            const sizeMatch = size > 0 && Number(it.size) === size;
+            const nameMatch = Boolean(origName && (it.origName === origName || it.title === origName));
+            const durMatch = !(duration > 0 && Number(it.duration) > 0) || Math.abs(Number(it.duration) - duration) <= 1.2;
+            const isRelinkTarget = Boolean(bmState.pendingAudioRelinkItem && it.id === bmState.pendingAudioRelinkItem);
+            if (isRelinkTarget || (sizeMatch && durMatch) || (nameMatch && sizeMatch)) {
+              if (it.nativeUri !== cleanUri) {
+                it.nativeUri = cleanUri;
+                if (size > 0 && !it.size) it.size = size;
+                if (origName && !it.origName) it.origName = origName;
+                bmChanged = true;
+              }
+            }
+          });
+          if (bmChanged) {
+            writeBookmarksStore(bmStore);
+            if (favFoldersModal && !favFoldersModal.classList.contains('hidden') && activeOpenHubTab === 'bookmarks') {
+              renderBookmarksModal();
+            }
+          }
+        } catch (_) {}
+
+        // Automatically backfill nativeUri onto matching Open History entries
+        try {
+          const histList = readOpenHistoryList();
+          let histChanged = false;
+          histList.forEach((it) => {
+            if (!it || it.type !== 'audio') return;
+            const sizeMatch = size > 0 && Number(it.size) === size;
+            const nameMatch = Boolean(origName && (it.origName === origName || it.title === origName));
+            if (sizeMatch || nameMatch) {
+              if (it.nativeUri !== cleanUri) {
+                it.nativeUri = cleanUri;
+                histChanged = true;
+              }
+            }
+          });
+          if (histChanged) writeOpenHistoryList(histList);
+        } catch (_) {}
+      }
+
+      function lookupSavedNativeUriInJs(origName, size, duration = 0) {
+        const list = readNativeUriMap();
+        if (list.length === 0) return '';
+        const cleanName = String(origName || '').trim();
+        const sz = Math.max(0, Math.round(Number(size) || 0));
+        const dur = Number(duration) || 0;
+
+        if (cleanName && sz > 0) {
+          const exact = list.find(it => it.origName === cleanName && it.size === sz);
+          if (exact && exact.uri) return exact.uri;
+        }
+        if (sz > 0) {
+          const bySizeDur = list.find(it => it.size === sz && (dur <= 0 || !it.duration || Math.abs(it.duration - dur) <= 1.5));
+          if (bySizeDur && bySizeDur.uri) return bySizeDur.uri;
+        }
+        if (cleanName) {
+          const byName = list.find(it => it.origName === cleanName);
+          if (byName && byName.uri) return byName.uri;
+        }
+        return '';
+      }
+
+      async function findFileInRegisteredFavoriteFolders(origName, size, folderHint = '') {
+        const targetName = String(origName || '').trim();
+        const targetSize = Math.max(0, Math.round(Number(size) || 0));
+        if (!targetName && targetSize <= 0) return null;
+
+        const favStore = readFavoriteFolders();
+        const favs = (favStore && Array.isArray(favStore.favorites)) ? favStore.favorites : [];
+        if (favs.length === 0) return null;
+
+        const hintSegs = String(folderHint || '').split('/').map(s => s.trim()).filter(Boolean);
+        // Prioritize favorite folder whose name matches the first segment of folderHint
+        const orderedFavs = [...favs].sort((a, b) => {
+          const aMatch = hintSegs.length > 0 && a.name === hintSegs[0] ? 1 : 0;
+          const bMatch = hintSegs.length > 0 && b.name === hintSegs[0] ? 1 : 0;
+          return bMatch - aMatch;
+        });
+
+        const matchFileHandleInDir = async (dirHandle, segHintList, depthLeft) => {
+          if (!dirHandle || typeof dirHandle.entries !== 'function') return null;
+          const subDirs = [];
+          try {
+            for await (const [, entry] of dirHandle.entries()) {
+              if (!entry) continue;
+              if (entry.kind === 'file') {
+                const ename = String(entry.name || '');
+                const esize = entry._meta ? Number(entry._meta.size) || 0 : 0;
+                if (targetName && ename === targetName && (targetSize <= 0 || esize <= 0 || esize === targetSize)) {
+                  const f = await entry.getFile();
+                  if (f && (targetSize <= 0 || !f.size || f.size === targetSize)) {
+                    return { file: f, handle: entry };
+                  }
+                }
+              } else if (entry.kind === 'directory' && depthLeft > 0) {
+                subDirs.push(entry);
+              }
+            }
+          } catch (_) {
+            return null;
+          }
+          if (depthLeft <= 0 || subDirs.length === 0) return null;
+
+          // If folderHint gives the next subfolder name, check that exact subfolder first!
+          const nextHint = segHintList.length > 0 ? segHintList[0] : '';
+          if (nextHint) {
+            const hintedDir = subDirs.find(d => d.name === nextHint || (nextHint.endsWith('...') && d.name.startsWith(nextHint.slice(0, -3))));
+            if (hintedDir) {
+              const hit = await matchFileHandleInDir(hintedDir, segHintList.slice(1), depthLeft - 1);
+              if (hit) return hit;
+            }
+          }
+          // Otherwise check shallow subdirectories (bounded to keep lookup instant)
+          for (let i = 0; i < Math.min(subDirs.length, 15); i++) {
+            const d = subDirs[i];
+            if (nextHint && d.name === nextHint) continue;
+            const hit = await matchFileHandleInDir(d, [], depthLeft - 1);
+            if (hit) return hit;
+          }
+          return null;
+        };
+
+        for (let i = 0; i < orderedFavs.length; i++) {
+          const fav = orderedFavs[i];
+          const h = await loadFavFolderHandleFromIDB(fav.id);
+          if (!h) continue;
+          try {
+            if (typeof h.queryPermission === 'function') {
+              const perm = await h.queryPermission({ mode: 'read' });
+              if (perm !== 'granted') continue;
+            }
+            const remSegs = (hintSegs.length > 0 && fav.name === hintSegs[0]) ? hintSegs.slice(1) : [];
+            const depth = remSegs.length > 0 ? Math.max(3, remSegs.length + 1) : 2;
+            const hit = await matchFileHandleInDir(h, remSegs, depth);
+            if (hit) return hit;
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      async function resolveNativeAudioBlobByMeta(meta = {}) {
+        const nf = window.AudipoNativeFiles;
+        const origName = String(meta.origName || meta.title || '').trim();
+        const size = Math.max(0, Math.round(Number(meta.size) || 0));
+        const duration = Number(meta.duration) || 0;
+        const folderHint = String(meta.folderHint || '').trim();
+
+        const tryUri = (uri) => {
+          if (!uri || !nf || typeof nf.statUri !== 'function') return null;
+          const st = nf.statUri(uri);
+          if (!st || !st.ok) return null;
+          if (size > 0 && Number(st.size) > 0 && Number(st.size) !== size) return null;
+          return nf.createNativeUriBlob({
+            uri,
+            name: st.name || origName || 'audio.wav',
+            size: Number(st.size) || size,
+            lastModified: Number(st.lastModified) || Date.now(),
+            mimeType: st.mimeType || inferAudioMimeType(origName)
+          });
+        };
+
+        if (nf) {
+          // 1. Direct nativeUri saved on item
+          if (meta.nativeUri) {
+            const b = tryUri(meta.nativeUri);
+            if (b) return { file: b, handle: null };
+          }
+          // 2. Persistent JS Native URI map (covers Favorite Folder opens, pickFiles, intents, restores)
+          const jsUri = lookupSavedNativeUriInJs(origName, size, duration);
+          if (jsUri) {
+            const b = tryUri(jsUri);
+            if (b) return { file: b, handle: null };
+          }
+          // 3. Android SharedPreferences URI index (covers ACTION_OPEN_DOCUMENT / ACTION_VIEW / ACTION_SEND)
+          if (typeof nf.findSavedUriByMeta === 'function' && origName && size > 0) {
+            const spUri = nf.findSavedUriByMeta(origName, size);
+            if (spUri) {
+              const b = tryUri(spUri);
+              if (b) return { file: b, handle: null };
+            }
+          }
+        }
+
+        // 4. Auto-discover inside registered Favorite Folders (works even immediately after JSON backup restore!)
+        const favHit = await findFileInRegisteredFavoriteFolders(origName, size, folderHint);
+        if (favHit && favHit.file) {
+          if (favHit.file._nativeUri) {
+            recordNativeAudioUri(favHit.file._nativeUri, {
+              origName: favHit.file.name || origName,
+              size: favHit.file.size || size,
+              duration,
+              mimeType: favHit.file.type
+            });
+          }
+          return favHit;
+        }
+        return null;
+      }
+
+      function serializeFileHandleForIDB(handle) {
+        if (!handle) return null;
+        if (handle._isNativeFileHandle && handle._nativeUri) {
+          const m = handle._meta || {};
+          return {
+            __audipoNativeFile: true,
+            uri: String(handle._nativeUri),
+            name: String(handle.name || m.name || 'audio.wav'),
+            size: Math.max(0, Number(m.size) || 0),
+            lastModified: Math.max(0, Number(m.lastModified) || Date.now()),
+            mimeType: String(m.mimeType || 'application/octet-stream')
+          };
+        }
+        return handle;
+      }
+
+      function hydrateFileHandleFromIDB(raw) {
+        if (!raw) return null;
+        if (raw.__audipoNativeFile && raw.uri && window.AudipoNativeFiles && typeof window.AudipoNativeFiles.createNativeFileHandle === 'function') {
+          return window.AudipoNativeFiles.createNativeFileHandle(raw);
+        }
+        return raw;
+      }
+
       async function saveBookmarkAssetToIDB(id, kind, value) {
         if (!id || !value) return false;
+        if (kind === 'blob' && value._isNativeUriBlob) return false;
         try {
-          const safeVal = kind === 'blob' ? await materializeStandaloneBlob(value, MAX_BM_BLOB_CACHE_BYTES) : value;
+          const safeVal = kind === 'blob'
+            ? await materializeStandaloneBlob(value, MAX_BM_BLOB_CACHE_BYTES)
+            : serializeFileHandleForIDB(value);
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
@@ -31419,7 +31758,7 @@ ${info.url}`;
             req.onerror = () => reject(req.error);
           });
           db.close();
-          return val;
+          return kind === 'handle' ? hydrateFileHandleFromIDB(val) : val;
         } catch (_) {
           return null;
         }
@@ -31640,11 +31979,17 @@ ${info.url}`;
         const id = `bmi_${now}_${Math.random().toString(36).slice(2, 6)}`;
         let hasFileHandle = false;
         let hasCachedBlob = false;
+        const nativeUri = String(
+          (state.rawBlob && state.rawBlob._nativeUri) ||
+          (state.currentFileHandle && state.currentFileHandle._nativeUri) ||
+          lookupSavedNativeUriInJs(origName, size, duration) ||
+          ''
+        );
 
         if (state.currentFileHandle) {
           hasFileHandle = await saveBookmarkAssetToIDB(id, 'handle', state.currentFileHandle);
         }
-        if (!hasFileHandle && state.rawBlob && state.rawBlob.size > 0 && state.rawBlob.size <= MAX_BM_BLOB_CACHE_BYTES) {
+        if (!nativeUri && !hasFileHandle && state.rawBlob && !state.rawBlob._isNativeUriBlob && state.rawBlob.size > 0 && state.rawBlob.size <= MAX_BM_BLOB_CACHE_BYTES) {
           hasCachedBlob = await saveBookmarkAssetToIDB(id, 'blob', state.rawBlob);
         }
 
@@ -31657,6 +32002,7 @@ ${info.url}`;
           size,
           duration,
           folderHint: state.currentFileFolderHint || '',
+          nativeUri,
           hasFileHandle,
           hasCachedBlob,
           createdAt: now,
@@ -31664,9 +32010,12 @@ ${info.url}`;
         };
         store.items.unshift(item);
         writeBookmarksStore(store);
+        if (nativeUri) {
+          recordNativeAudioUri(nativeUri, { origName, size, duration, mimeType: state.rawBlob ? state.rawBlob.type : '' });
+        }
         updateBookmarkHeaderUI();
         renderBookmarksModal();
-        const modeNote = hasFileHandle
+        const modeNote = (nativeUri || hasFileHandle)
           ? '（直リンク保存）'
           : (hasCachedBlob ? '（端末内キャッシュ保存）' : '（ファイル情報リンク）');
         showToast(`お気に入りに追加しました${modeNote}: ${title}`);
@@ -31684,7 +32033,57 @@ ${info.url}`;
           return;
         }
 
-        // Audio bookmark
+        const persistBookmarkNativeUri = (uri) => {
+          if (!uri || !item.id || item.nativeUri === uri) return;
+          try {
+            const st = readBookmarksStore();
+            const target = (st.items || []).find(x => x.id === item.id);
+            if (target) {
+              target.nativeUri = uri;
+              writeBookmarksStore(st);
+            }
+          } catch (_) {}
+        };
+
+        // 0. Instant match if already loaded in current session playlist (zero reload, zero picker!)
+        const plIdx = state.playlist.findIndex((tr) => {
+          if (!tr || tr.isYouTube || !tr.blob) return false;
+          if (item.size > 0 && tr.blob.size === item.size) return true;
+          return Boolean(item.origName && (tr.origName || tr.name) === item.origName);
+        });
+        if (plIdx >= 0) {
+          const hitTr = state.playlist[plIdx];
+          if (hitTr && hitTr.blob && hitTr.blob._nativeUri) {
+            persistBookmarkNativeUri(hitTr.blob._nativeUri);
+          }
+          closeBookmarksModal();
+          if (plIdx === state.currentTrackIndex && state.hasAudio && !state.isYouTubeMode) {
+            showToast(`すでに開いています: ${item.title}`);
+            return;
+          }
+          await switchTrack(plIdx, false);
+          return;
+        }
+
+        // 1. Android App Native URI / Persistent URI Map / Favorite Folder auto-resolver (0-copy, works for 1.7GB+!)
+        try {
+          const nativeResolved = await resolveNativeAudioBlobByMeta(item);
+          if (nativeResolved && nativeResolved.file) {
+            if (nativeResolved.file._nativeUri) {
+              persistBookmarkNativeUri(nativeResolved.file._nativeUri);
+            }
+            closeBookmarksModal();
+            await handlePickedFilesList([nativeResolved.file], {
+              fileHandles: nativeResolved.handle ? [nativeResolved.handle] : [],
+              folderHint: item.folderHint || ''
+            });
+            return;
+          }
+        } catch (err) {
+          console.warn('Bookmark native/favorite-folder resolve failed, trying IDB fallbacks:', err);
+        }
+
+        // 2. Saved FileSystemFileHandle (or hydrated NativeFileHandle) from Bookmark IDB
         if (item.hasFileHandle) {
           const fh = await loadBookmarkAssetFromIDB(item.id, 'handle');
           if (fh && typeof fh.getFile === 'function') {
@@ -31700,6 +32099,7 @@ ${info.url}`;
                 }
               }
               const f = await fh.getFile();
+              if (f && f._nativeUri) persistBookmarkNativeUri(f._nativeUri);
               closeBookmarksModal();
               await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '' });
               return;
@@ -31709,6 +32109,7 @@ ${info.url}`;
           }
         }
 
+        // 3. Cached audio Blob in Bookmark IDB
         if (item.hasCachedBlob) {
           const cachedBlob = await loadBookmarkAssetFromIDB(item.id, 'blob');
           if (cachedBlob) {
@@ -31739,9 +32140,61 @@ ${info.url}`;
           }
         }
 
-        // Fallback: prompt user to select the local audio file again (for >85MB files opened without FileHandle)
+        // 4. Active session audio cache (OPFS / CacheStorage / IDB / native_uri) if exact size matches
+        try {
+          const activeSess = await loadSessionAudioFromIDB();
+          let activeBlob = null;
+          if (activeSess && item.size > 0 && Number(activeSess.size) === item.size) {
+            const resolvedBmMime = inferAudioMimeType(item.origName || activeSess.origName, activeSess.mimeType);
+            if (activeSess.storageMode === 'native_uri' && activeSess.nativeUri && window.AudipoNativeFiles) {
+              const st = window.AudipoNativeFiles.statUri(activeSess.nativeUri);
+              if (st && st.ok) {
+                activeBlob = window.AudipoNativeFiles.createNativeUriBlob({
+                  uri: activeSess.nativeUri,
+                  name: st.name || item.origName || activeSess.origName || 'audio.wav',
+                  size: Number(st.size) || item.size,
+                  lastModified: Number(st.lastModified) || Date.now(),
+                  mimeType: st.mimeType || resolvedBmMime
+                });
+                persistBookmarkNativeUri(activeSess.nativeUri);
+              }
+            } else if (activeSess.storageMode === 'opfs' && activeSess.opfsFileName) {
+              activeBlob = await readBlobFromOpfs(activeSess.opfsFileName, resolvedBmMime);
+            } else if (activeSess.storageMode === 'cache_api') {
+              activeBlob = await readBlobFromSessionCacheStorage(resolvedBmMime);
+            } else if (activeSess.storageMode === 'idb_chunks' && activeSess.chunkCount > 0) {
+              activeBlob = await loadBlobChunkedFromIDB(activeSess.chunkCount, resolvedBmMime);
+            } else if (activeSess.blob && await isBlobReadable(activeSess.blob)) {
+              activeBlob = activeSess.blob;
+            }
+          }
+          if (activeBlob && activeBlob.size === item.size) {
+            closeBookmarksModal();
+            const fName = item.origName || activeSess.origName || item.title || 'audio.wav';
+            state.playlist.push({
+              name: item.title || fName,
+              origName: fName,
+              blob: activeBlob,
+              folderHint: item.folderHint || '',
+              markers: [],
+              startSectionEnabled: true
+            });
+            state.currentTrackIndex = state.playlist.length - 1;
+            await loadAudioBlob(activeBlob, item.title || fName, [], false, null, true, {
+              origName: fName,
+              restoreFromMemory: true,
+              persistSession: true,
+              folderHint: item.folderHint || ''
+            });
+            showToast(`お気に入りから読み込みました: ${item.title}`);
+            return;
+          }
+        } catch (_) {}
+
+        // 5. Fallback: prompt user to select the local audio file once (auto-relinks bookmark URI for future 1-tap opens!)
+        bmState.pendingAudioRelinkItem = item.id;
         const hintPart = item.folderHint ? `（フォルダ: ${item.folderHint}）` : '';
-        showToast(`ファイル「${item.origName || item.title}」を選択して開いてください${hintPart}`);
+        showToast(`初回のみファイル「${item.origName || item.title}」を選択してください（次回から直接開きます）${hintPart}`);
         closeBookmarksModal();
         triggerStandardFilePicker();
       }
@@ -31895,8 +32348,9 @@ ${info.url}`;
           metaParts.push(`黄色ピン ${pinCount}個`);
           if (isYt) {
             metaParts.push(`ID:${item.ytVideoId}`);
-          } else if (item.hasFileHandle) {
+          } else if (item.nativeUri || item.hasFileHandle) {
             metaParts.push('直リンク');
+            if (item.folderHint) metaParts.push(item.folderHint);
           } else if (item.hasCachedBlob) {
             metaParts.push('キャッシュ済');
           } else if (item.folderHint) {
@@ -33682,8 +34136,11 @@ ${info.url}`;
 
       async function saveOpenHistoryAssetToIDB(id, kind, value) {
         if (!id || !value) return false;
+        if (kind === 'blob' && value._isNativeUriBlob) return false;
         try {
-          const safeVal = kind === 'blob' ? await materializeStandaloneBlob(value, MAX_HIST_BLOB_BYTES) : value;
+          const safeVal = kind === 'blob'
+            ? await materializeStandaloneBlob(value, MAX_HIST_BLOB_BYTES)
+            : serializeFileHandleForIDB(value);
           const db = await openSessionDB();
           await new Promise((resolve, reject) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
@@ -33709,7 +34166,7 @@ ${info.url}`;
             req.onerror = () => reject(req.error);
           });
           db.close();
-          return val;
+          return kind === 'handle' ? hydrateFileHandleFromIDB(val) : val;
         } catch (_) {
           return null;
         }
@@ -33793,6 +34250,13 @@ ${info.url}`;
 
         let hasFileHandle = Boolean(prev && prev.hasFileHandle);
         let hasCachedBlob = Boolean(prev && prev.hasCachedBlob);
+        let nativeUri = String(
+          (entry.blob && entry.blob._nativeUri) ||
+          (entry.fileHandle && entry.fileHandle._nativeUri) ||
+          entry.nativeUri ||
+          (prev && prev.nativeUri) ||
+          ''
+        );
 
         if (entry.type === 'audio') {
           if (entry.fileHandle && typeof entry.fileHandle.getFile === 'function') {
@@ -33804,7 +34268,7 @@ ${info.url}`;
                 hasCachedBlob = false;
               }
             }
-          } else if (!hasFileHandle && entry.blob && entry.blob.size > 0 && entry.blob.size <= MAX_HIST_BLOB_BYTES) {
+          } else if (!nativeUri && !hasFileHandle && entry.blob && !entry.blob._isNativeUriBlob && entry.blob.size > 0 && entry.blob.size <= MAX_HIST_BLOB_BYTES) {
             const okB = await saveOpenHistoryAssetToIDB(id, 'blob', entry.blob);
             if (okB) hasCachedBlob = true;
           }
@@ -33818,6 +34282,7 @@ ${info.url}`;
           size: entry.type === 'youtube' ? 0 : Math.max(0, Number(entry.size) || (prev ? prev.size : 0) || 0),
           duration: Math.max(0, Number(entry.duration) || (prev ? prev.duration : 0) || 0),
           folderHint: String(entry.folderHint || (prev && prev.folderHint) || '').trim(),
+          nativeUri: entry.type === 'audio' ? nativeUri : '',
           ytVideoId: entry.type === 'youtube' ? String(entry.ytVideoId || '').trim() : '',
           ytUrl: entry.type === 'youtube' ? String(entry.ytUrl || `https://www.youtube.com/watch?v=${entry.ytVideoId || ''}`).trim() : '',
           hasFileHandle,
@@ -33949,6 +34414,21 @@ ${info.url}`;
           return;
         }
 
+        // 1.5. Android App Native URI / Persistent URI Map / Favorite Folder auto-resolver (0-copy, works for 1.7GB+!)
+        try {
+          const nativeResolved = await resolveNativeAudioBlobByMeta(item);
+          if (nativeResolved && nativeResolved.file) {
+            closeFavoriteFoldersModal();
+            await handlePickedFilesList([nativeResolved.file], {
+              fileHandles: nativeResolved.handle ? [nativeResolved.handle] : [],
+              folderHint: item.folderHint || ''
+            });
+            return;
+          }
+        } catch (err) {
+          console.warn('History native resolve failed, trying fallbacks:', err);
+        }
+
         // 2. Try saved FileSystemFileHandle from history IDB
         if (item.hasFileHandle) {
           const fh = await loadOpenHistoryAssetFromIDB(item.id, 'handle');
@@ -34023,7 +34503,18 @@ ${info.url}`;
           let activeBlob = null;
           if (activeSess && item.size > 0 && Number(activeSess.size) === item.size) {
             const resolvedHistMime = inferAudioMimeType(item.origName || activeSess.origName, activeSess.mimeType);
-            if (activeSess.storageMode === 'opfs' && activeSess.opfsFileName) {
+            if (activeSess.storageMode === 'native_uri' && activeSess.nativeUri && window.AudipoNativeFiles) {
+              const st = window.AudipoNativeFiles.statUri(activeSess.nativeUri);
+              if (st && st.ok) {
+                activeBlob = window.AudipoNativeFiles.createNativeUriBlob({
+                  uri: activeSess.nativeUri,
+                  name: st.name || item.origName || activeSess.origName || 'audio.wav',
+                  size: Number(st.size) || item.size,
+                  lastModified: Number(st.lastModified) || Date.now(),
+                  mimeType: st.mimeType || resolvedHistMime
+                });
+              }
+            } else if (activeSess.storageMode === 'opfs' && activeSess.opfsFileName) {
               activeBlob = await readBlobFromOpfs(activeSess.opfsFileName, resolvedHistMime);
             } else if (activeSess.storageMode === 'cache_api') {
               activeBlob = await readBlobFromSessionCacheStorage(resolvedHistMime);
@@ -34152,7 +34643,7 @@ ${info.url}`;
           if (item.duration > 0) metaParts.push(formatTime(item.duration));
           if (pinCount > 0) metaParts.push(`黄色ピン ${pinCount}個`);
           if (item.type === 'audio') {
-            if (item.hasFileHandle) metaParts.push('直リンク');
+            if (item.nativeUri || item.hasFileHandle) metaParts.push('直リンク');
             else if (item.hasCachedBlob) metaParts.push('キャッシュ');
             else metaParts.push('再選択');
           }
@@ -35245,11 +35736,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v98';
+      const APP_VERSION = 'v99';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v99',
+          verNum: 99,
+          date: '2026/11/29',
+          title: 'Androidアプリ版でブックマーク・履歴の音声がファイラーを経由せず直接開くよう修正',
+          items: [
+            'Androidアプリ版（APK）でお気に入りブックマークや履歴の音声ファイルをタップしたとき、Androidのファイル選択画面が開かずそのまま1タップで直接読み込めるよう修正しました',
+            'アプリ版の永続ファイルURI（content://）をブックマーク・履歴・端末内インデックスへ直接保存し、お気に入りフォルダ経由で開いた1.7GB超の大容量WAVも直リンクとして保持するようにしました',
+            'バックアップから復元したブックマークでも、現在読み込み済みの曲・過去に開いた曲・お気に入りフォルダ内から一致するファイルを自動照合してそのまま開き、同時に直リンクを自動補完するようにしました'
+          ]
+        },
         {
           version: 'v98',
           verNum: 98,
