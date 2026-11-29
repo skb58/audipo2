@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v83">
+  <meta name="app-version" content="v84">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -5277,16 +5277,132 @@
     /* ==================== FAVORITE FOLDERS MODAL (OPEN PICKER) ==================== */
     .fav-modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
+      height: min(650px, 86dvh);
       max-height: 86dvh;
       background: #1c1c22;
-      border: 1px solid rgba(251, 191, 36, 0.52);
+      border: 1px solid rgba(96, 165, 250, 0.48);
       border-radius: 18px;
-      padding: 16px 16px 14px;
+      padding: 15px 15px 14px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(251, 191, 36, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(66, 165, 245, 0.14);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .fav-modal-card.tab-youtube {
+      border-color: rgba(248, 113, 113, 0.52);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.14);
+    }
+
+    .fav-modal-card.tab-bookmarks {
+      border-color: rgba(250, 204, 21, 0.54);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(250, 204, 21, 0.14);
+    }
+
+    .open-hub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: #121217;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .open-hub-tab {
+      height: 33px;
+      padding: 0 5px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.08s ease;
+    }
+
+    .open-hub-tab:active {
+      transform: scale(0.96);
+    }
+
+    .open-hub-tab.active-files {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .open-hub-tab.active-youtube {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+    }
+
+    .open-hub-tab.active-bookmarks {
+      background: linear-gradient(135deg, #ca8a04 0%, #eab308 100%);
+      color: #111113;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.32);
+    }
+
+    .open-hub-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .open-hub-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .open-hub-track.dragging {
+      transition: none;
+    }
+
+    .open-hub-track.tab-files {
+      transform: translate3d(0%, 0, 0);
+    }
+
+    .open-hub-track.tab-youtube {
+      transform: translate3d(-33.333333%, 0, 0);
+    }
+
+    .open-hub-track.tab-bookmarks {
+      transform: translate3d(-66.666667%, 0, 0);
+    }
+
+    .open-hub-pane {
+      width: 33.333333%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 0 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .open-pane-subview {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
     .fav-primary-picker-btn {
@@ -7610,23 +7726,40 @@
     }
 
     body.theme-light .tab-bar,
-    body.theme-light .share-mode-tabs {
+    body.theme-light .share-mode-tabs,
+    body.theme-light .open-hub-tabs {
       background: var(--lt-track-bg);
       border-color: transparent;
       border-radius: 12px;
     }
 
     body.theme-light .tab-btn,
-    body.theme-light .share-mode-tab {
+    body.theme-light .share-mode-tab,
+    body.theme-light .open-hub-tab {
       color: var(--lt-ink-sub);
     }
 
     body.theme-light .tab-btn.active,
     body.theme-light .share-mode-tab.active,
-    body.theme-light .share-mode-tab.active-pin {
+    body.theme-light .share-mode-tab.active-pin,
+    body.theme-light .open-hub-tab.active-files,
+    body.theme-light .open-hub-tab.active-youtube,
+    body.theme-light .open-hub-tab.active-bookmarks {
       background: var(--lt-tab-active-bg);
       color: var(--lt-ink-strong);
       box-shadow: 0 1px 3px rgba(15, 15, 20, 0.08);
+    }
+
+    body.theme-light .fav-modal-card.tab-youtube,
+    body.theme-light .fav-modal-card.tab-bookmarks {
+      border-color: var(--lt-border);
+      box-shadow: 0 20px 56px rgba(15, 15, 20, 0.16);
+    }
+
+    body.theme-clean .fav-modal-card.tab-youtube,
+    body.theme-clean .fav-modal-card.tab-bookmarks {
+      border-color: #f6d1e2;
+      box-shadow: 0 20px 56px rgba(157, 23, 77, 0.14);
     }
 
     body.theme-light .modal-section,
@@ -9746,7 +9879,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v83</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v84</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -9933,7 +10066,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v83 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v84 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -10271,107 +10404,205 @@
     </div>
   </div>
 
-  <!-- ==================== 14. FAVORITE FOLDERS & FILE OPEN MODAL ==================== -->
+  <!-- ==================== 14. UNIFIED OPEN HUB MODAL (FILES / YOUTUBE / BOOKMARKS — TAB + SWIPE) ==================== -->
   <div id="favFoldersModal" class="modal-backdrop hidden" style="z-index:80;">
-    <div class="fav-modal-card" role="dialog" aria-modal="true" aria-labelledby="favFoldersTitle">
-      <div class="whats-new-head">
+    <div id="favModalCard" class="fav-modal-card tab-files" role="dialog" aria-modal="true" aria-labelledby="favFoldersTitle">
+      <div class="whats-new-head" style="margin-bottom:9px;">
         <div class="whats-new-title-wrap">
           <button id="btnFavBackToFolders" type="button" class="fav-top-list-btn hidden" title="お気に入りフォルダ一覧に戻る">← 一覧</button>
-          <div id="favFoldersHeaderIcon" class="whats-new-icon" aria-hidden="true" style="background:linear-gradient(135deg,rgba(250,204,21,0.24) 0%,rgba(245,158,11,0.30) 100%);border-color:rgba(250,204,21,0.55);color:#fde047;">
+          <div id="favFoldersHeaderIcon" class="whats-new-icon" aria-hidden="true" style="background:linear-gradient(135deg,rgba(56,189,248,0.24) 0%,rgba(37,99,235,0.30) 100%);border-color:rgba(96,165,250,0.55);color:#93c5fd;">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
             </svg>
           </div>
           <div>
-            <h3 id="favFoldersTitle" class="whats-new-title">ファイルを開く・お気に入りフォルダ</h3>
-            <p class="whats-new-sub">よく使うフォルダの登録と選択</p>
+            <h3 id="favFoldersTitle" class="whats-new-title">ファイルを開く</h3>
+            <p id="favFoldersSub" class="whats-new-sub">ファイル選択・お気に入りフォルダ</p>
           </div>
         </div>
         <button id="btnCloseFavFoldersX" type="button" class="modal-close" aria-label="閉じる">✕</button>
       </div>
 
-      <div id="favFoldersMainView" class="modal-body" style="gap:10px;">
-        <button id="btnFavStandardPick" type="button" class="fav-primary-picker-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 3-Tab Switcher (also supports horizontal swipe) -->
+      <div class="open-hub-tabs" role="tablist" aria-label="開くソースを切替">
+        <button id="tabOpenFiles" type="button" data-open-tab="files" class="open-hub-tab active-files" role="tab" aria-selected="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
           </svg>
-          <span>通常のファイル選択から開く</span>
+          <span>ファイル</span>
         </button>
-
-        <button id="btnFavOpenYouTube" type="button" class="start-btn start-btn-yt" style="min-height:42px;font-size:13px;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="tabOpenYouTube" type="button" data-open-tab="youtube" class="open-hub-tab" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="4"/>
             <polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/>
           </svg>
-          <span>YouTube URL を開いて練習する（公式再生）</span>
+          <span>YouTube</span>
         </button>
-
-        <button id="btnFavOpenBookmarks" type="button" class="start-btn start-btn-bm" style="min-height:42px;font-size:13px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <button id="tabOpenBookmarks" type="button" data-open-tab="bookmarks" class="open-hub-tab" role="tab" aria-selected="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
-          <span>お気に入りブックマークを開く（フォルダ整理）</span>
+          <span>ブックマーク</span>
         </button>
+      </div>
 
-        <div>
-          <div class="fav-section-label">
-            <span>★ お気に入りフォルダ</span>
-            <span id="favFolderCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
-          </div>
-          <div id="favFolderListWrap" class="fav-list"></div>
-        </div>
+      <!-- Swipeable 3-Pane Viewport -->
+      <div id="openHubViewport" class="open-hub-viewport">
+        <div id="openHubTrack" class="open-hub-track tab-files">
 
-        <div id="favRecentFoldersSection" class="hidden">
-          <div class="fav-section-label">
-            <span style="color:#93c5fd;">最近使ったフォルダ（ワンタップで★登録可）</span>
-          </div>
-          <div id="favRecentListWrap" class="fav-list"></div>
-        </div>
+          <!-- TAB PANE 0: LOCAL FILES & FAVORITE FOLDERS -->
+          <div id="openPaneFiles" class="open-hub-pane" role="tabpanel" aria-labelledby="tabOpenFiles">
+            <div id="favFoldersMainView" class="open-pane-subview">
+              <button id="btnFavStandardPick" type="button" class="fav-primary-picker-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+                </svg>
+                <span>通常のファイル選択から開く</span>
+              </button>
 
-        <div class="fav-add-form">
-          <div class="fav-section-label" style="margin:0;">
-            <span>＋ お気に入りフォルダを登録</span>
+              <div>
+                <div class="fav-section-label">
+                  <span>★ お気に入りフォルダ</span>
+                  <span id="favFolderCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
+                </div>
+                <div id="favFolderListWrap" class="fav-list"></div>
+              </div>
+
+              <div id="favRecentFoldersSection" class="hidden">
+                <div class="fav-section-label">
+                  <span style="color:#93c5fd;">最近使ったフォルダ（ワンタップで★登録可）</span>
+                </div>
+                <div id="favRecentListWrap" class="fav-list"></div>
+              </div>
+
+              <div class="fav-add-form">
+                <div class="fav-section-label" style="margin:0;">
+                  <span>＋ お気に入りフォルダを登録</span>
+                </div>
+                <button id="btnFavPickFolderHandle" type="button" class="fav-pick-big-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+                    <path d="M12 11v6M9 14h6"/>
+                  </svg>
+                  <span>フォルダ指定で追加</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="favFolderBrowserView" class="open-pane-subview hidden" style="gap:8px;">
+              <div class="fav-browser-head">
+                <div class="fav-browser-title-wrap">
+                  <div id="favBrowserFolderName" class="fav-browser-title">★ フォルダ名</div>
+                  <div id="favBrowserFolderSub" class="fav-browser-sub mono">0曲</div>
+                </div>
+                <div class="fav-browser-actions-row">
+                  <button id="btnFavBookmarkCurDir" type="button" class="fav-icon-btn" style="color:#fde047;">★この階層を登録</button>
+                </div>
+              </div>
+
+              <div id="favCrumbBar" class="fav-crumb-bar">
+                <button id="btnFavDirUp" type="button" class="fav-icon-btn" style="height:24px;padding:0 7px;font-size:10.5px;">↑ 上へ</button>
+                <div id="favCrumbPath" class="fav-crumb-path mono">/</div>
+              </div>
+
+              <div class="fav-sort-bar">
+                <span class="fav-section-label" style="margin:0;">
+                  <span>一覧</span>
+                  <span id="favBrowserCountBadge" class="mono" style="color:#a1a1aa;margin-left:5px;">0件</span>
+                </span>
+                <div class="fav-sort-group" role="group" aria-label="並び順">
+                  <button id="btnFavSortName" type="button" class="fav-sort-btn active">ファイル名 ↓</button>
+                  <button id="btnFavSortDate" type="button" class="fav-sort-btn">更新日 ↓</button>
+                </div>
+              </div>
+              <div id="favBrowserFileListWrap" class="fav-list"></div>
+            </div>
           </div>
-          <button id="btnFavPickFolderHandle" type="button" class="fav-pick-big-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
-              <path d="M12 11v6M9 14h6"/>
-            </svg>
-            <span>フォルダ指定で追加</span>
-          </button>
+
+          <!-- TAB PANE 1: YOUTUBE URL -->
+          <div id="openPaneYouTube" class="open-hub-pane" role="tabpanel" aria-labelledby="tabOpenYouTube">
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">YouTube の URL または動画ID</span>
+                <button id="btnYtPasteUrl" type="button" class="step-btn" style="padding:2px 9px;font-size:10.5px;color:#93c5fd;border-color:rgba(66,165,245,0.5);">貼付</button>
+              </div>
+              <div class="yt-url-row">
+                <input type="text" id="inputYtUrl" class="text-input mono" placeholder="https://youtu.be/... または watch?v=..." autocomplete="off" spellcheck="false">
+              </div>
+              <div class="engine-desc" style="margin-top:6px;">
+                通常動画・共有リンク（youtu.be）・Shorts・Live・11文字の動画IDに対応しています。
+              </div>
+            </div>
+
+            <div class="yt-note-box">
+              <strong>使える機能:</strong> 黄色ピン（名前・時刻編集）・緑一時ピン・区間リピート（A-B）・区間スキップ・3秒戻し/進み・再生速度（0.25x〜2.0x）・ピン自動記憶（IndexedDB）<br>
+              <strong>ローカル音源のみ:</strong> 波形表示・ピッチ変更・ボコーダー・リバーブ・WAV保存・区間削除
+            </div>
+
+            <div>
+              <div class="fav-section-label">
+                <span style="color:#fecaca;">最近の YouTube 練習履歴（ピン記憶つき）</span>
+                <span id="ytHistCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
+              </div>
+              <div id="ytHistoryListWrap" class="yt-hist-list"></div>
+            </div>
+          </div>
+
+          <!-- TAB PANE 2: BOOKMARKS -->
+          <div id="openPaneBookmarks" class="open-hub-pane" role="tabpanel" aria-labelledby="tabOpenBookmarks">
+            <!-- Folder Breadcrumb Bar -->
+            <div class="fav-crumb-bar">
+              <button id="btnBmDirUp" type="button" class="fav-icon-btn" style="height:24px;padding:0 7px;font-size:10.5px;">↑ 上へ</button>
+              <div id="bmCrumbPath" class="fav-crumb-path mono"></div>
+            </div>
+
+            <!-- Toolbar: New Folder & Direct YouTube URL Add -->
+            <div class="bm-toolbar-row">
+              <button id="btnBmToggleNewFolder" type="button" class="bm-tool-btn bm-tool-btn-folder">
+                <span>＋ フォルダ作成</span>
+              </button>
+              <button id="btnBmToggleAddYt" type="button" class="bm-tool-btn bm-tool-btn-yt">
+                <span>＋ YouTube URL追加</span>
+              </button>
+            </div>
+
+            <!-- Inline New Folder Form -->
+            <div id="bmNewFolderBox" class="bm-inline-box hidden">
+              <div class="fav-add-row">
+                <input type="text" id="inputBmNewFolderName" class="text-input" style="height:34px;font-size:12.5px;" placeholder="新しいフォルダ名（例: 発表会の曲）" autocomplete="off">
+                <button id="btnBmCreateFolderRun" type="button" class="fav-add-btn" style="height:34px;">作成</button>
+                <button id="btnBmCreateFolderCancel" type="button" class="fav-icon-btn" style="height:34px;">✕</button>
+              </div>
+            </div>
+
+            <!-- Inline Add YouTube URL Form -->
+            <div id="bmAddYtBox" class="bm-inline-box hidden">
+              <div class="fav-add-row">
+                <input type="text" id="inputBmAddYtUrl" class="text-input mono" style="height:34px;font-size:12px;" placeholder="YouTube URL または動画ID" autocomplete="off" spellcheck="false">
+                <button id="btnBmPasteYtUrl" type="button" class="fav-icon-btn" style="height:34px;">貼付</button>
+              </div>
+              <div class="fav-add-row">
+                <input type="text" id="inputBmAddYtTitle" class="text-input" style="height:34px;font-size:12.5px;" placeholder="タイトル（空欄なら自動取得）" autocomplete="off">
+                <button id="btnBmAddYtRun" type="button" class="fav-add-btn" style="height:34px;">保存</button>
+                <button id="btnBmAddYtCancel" type="button" class="fav-icon-btn" style="height:34px;">✕</button>
+              </div>
+            </div>
+
+            <!-- List Count -->
+            <div class="fav-section-label" style="margin:2px 0 0;">
+              <span id="bmListSectionLabel">一覧</span>
+              <span id="bmListCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
+            </div>
+
+            <!-- Folders & Bookmarks List -->
+            <div id="bmListWrap" class="fav-list"></div>
+          </div>
+
         </div>
       </div>
 
-      <div id="favFolderBrowserView" class="modal-body hidden" style="gap:8px;">
-        <div class="fav-browser-head">
-          <div class="fav-browser-title-wrap">
-            <div id="favBrowserFolderName" class="fav-browser-title">★ フォルダ名</div>
-            <div id="favBrowserFolderSub" class="fav-browser-sub mono">0曲</div>
-          </div>
-          <div class="fav-browser-actions-row">
-            <button id="btnFavBookmarkCurDir" type="button" class="fav-icon-btn" style="color:#fde047;">★この階層を登録</button>
-          </div>
-        </div>
-
-        <div id="favCrumbBar" class="fav-crumb-bar">
-          <button id="btnFavDirUp" type="button" class="fav-icon-btn" style="height:24px;padding:0 7px;font-size:10.5px;">↑ 上へ</button>
-          <div id="favCrumbPath" class="fav-crumb-path mono">/</div>
-        </div>
-
-        <div class="fav-sort-bar">
-          <span class="fav-section-label" style="margin:0;">
-            <span>一覧</span>
-            <span id="favBrowserCountBadge" class="mono" style="color:#a1a1aa;margin-left:5px;">0件</span>
-          </span>
-          <div class="fav-sort-group" role="group" aria-label="並び順">
-            <button id="btnFavSortName" type="button" class="fav-sort-btn active">ファイル名 ↓</button>
-            <button id="btnFavSortDate" type="button" class="fav-sort-btn">更新日 ↓</button>
-          </div>
-        </div>
-        <div id="favBrowserFileListWrap" class="fav-list"></div>
-      </div>
-
-      <div class="fav-footer-stack">
+      <!-- Context-Aware Footer (switches per active tab) -->
+      <div id="openFooterFiles" class="fav-footer-stack">
         <button id="btnFavLoadAllTracks" type="button" class="fav-primary-picker-btn hidden" style="min-height:40px;font-size:12.5px;">
           <span>このフォルダの全曲をリストに読み込む</span>
         </button>
@@ -10381,6 +10612,19 @@
           </button>
           <button id="btnCloseFavFoldersOk" type="button" class="whats-new-ok-btn">閉じる</button>
         </div>
+      </div>
+
+      <div id="openFooterYouTube" class="modal-footer-row hidden" style="margin-top:10px;">
+        <button id="btnCancelYtOpen" type="button" class="danger-btn-safe" style="height:41px;border-radius:11px;">閉じる</button>
+        <button id="btnLoadYtUrlRun" type="button" class="whats-new-ok-btn" style="height:41px;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);border-color:rgba(252,165,165,0.7);">読み込んで練習</button>
+      </div>
+
+      <div id="openFooterBookmarks" class="whats-new-footer bm-footer-stack hidden" style="margin-top:10px;">
+        <button id="btnBmSaveCurrent" type="button" class="bm-save-cur-btn hidden">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="bmSaveCurBtnLabel">お気に入りに追加</span>
+        </button>
+        <button id="btnCloseBookmarksOk" type="button" class="whats-new-ok-btn">閉じる</button>
       </div>
     </div>
   </div>
@@ -10565,82 +10809,6 @@
     </div>
   </div>
 
-  <!-- ==================== 19. BOOKMARKS (FAVORITE LINKS & FOLDERS) MODAL ==================== -->
-  <div id="bookmarksModal" class="modal-backdrop hidden" style="z-index:82;">
-    <div class="bm-modal-card" role="dialog" aria-modal="true" aria-labelledby="bookmarksModalTitle">
-      <div class="whats-new-head" style="margin-bottom:10px;">
-        <div class="whats-new-title-wrap">
-          <div class="whats-new-icon" aria-hidden="true" style="background:rgba(250,204,21,0.18);border-color:rgba(250,204,21,0.55);color:#fde047;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-            </svg>
-          </div>
-          <div>
-            <h3 id="bookmarksModalTitle" class="whats-new-title">お気に入りブックマーク</h3>
-            <p class="whats-new-sub">YouTube・音声ファイルの保存とフォルダ整理</p>
-          </div>
-        </div>
-        <button id="btnCloseBookmarksX" type="button" class="modal-close" aria-label="閉じる">✕</button>
-      </div>
-
-      <div class="modal-body" style="gap:8px;">
-        <!-- Folder Breadcrumb Bar -->
-        <div class="fav-crumb-bar">
-          <button id="btnBmDirUp" type="button" class="fav-icon-btn" style="height:24px;padding:0 7px;font-size:10.5px;">↑ 上へ</button>
-          <div id="bmCrumbPath" class="fav-crumb-path mono"></div>
-        </div>
-
-        <!-- Toolbar: New Folder & Direct YouTube URL Add -->
-        <div class="bm-toolbar-row">
-          <button id="btnBmToggleNewFolder" type="button" class="bm-tool-btn bm-tool-btn-folder">
-            <span>＋ フォルダ作成</span>
-          </button>
-          <button id="btnBmToggleAddYt" type="button" class="bm-tool-btn bm-tool-btn-yt">
-            <span>＋ YouTube URL追加</span>
-          </button>
-        </div>
-
-        <!-- Inline New Folder Form -->
-        <div id="bmNewFolderBox" class="bm-inline-box hidden">
-          <div class="fav-add-row">
-            <input type="text" id="inputBmNewFolderName" class="text-input" style="height:34px;font-size:12.5px;" placeholder="新しいフォルダ名（例: 発表会の曲）" autocomplete="off">
-            <button id="btnBmCreateFolderRun" type="button" class="fav-add-btn" style="height:34px;">作成</button>
-            <button id="btnBmCreateFolderCancel" type="button" class="fav-icon-btn" style="height:34px;">✕</button>
-          </div>
-        </div>
-
-        <!-- Inline Add YouTube URL Form -->
-        <div id="bmAddYtBox" class="bm-inline-box hidden">
-          <div class="fav-add-row">
-            <input type="text" id="inputBmAddYtUrl" class="text-input mono" style="height:34px;font-size:12px;" placeholder="YouTube URL または動画ID" autocomplete="off" spellcheck="false">
-            <button id="btnBmPasteYtUrl" type="button" class="fav-icon-btn" style="height:34px;">貼付</button>
-          </div>
-          <div class="fav-add-row">
-            <input type="text" id="inputBmAddYtTitle" class="text-input" style="height:34px;font-size:12.5px;" placeholder="タイトル（空欄なら自動取得）" autocomplete="off">
-            <button id="btnBmAddYtRun" type="button" class="fav-add-btn" style="height:34px;">保存</button>
-            <button id="btnBmAddYtCancel" type="button" class="fav-icon-btn" style="height:34px;">✕</button>
-          </div>
-        </div>
-
-        <!-- List Count -->
-        <div class="fav-section-label" style="margin:2px 0 0;">
-          <span id="bmListSectionLabel">一覧</span>
-          <span id="bmListCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
-        </div>
-
-        <!-- Folders & Bookmarks List -->
-        <div id="bmListWrap" class="fav-list"></div>
-      </div>
-
-      <div class="whats-new-footer bm-footer-stack" style="margin-top:10px;">
-        <button id="btnBmSaveCurrent" type="button" class="bm-save-cur-btn hidden">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span id="bmSaveCurBtnLabel">お気に入りに追加</span>
-        </button>
-        <button id="btnCloseBookmarksOk" type="button" class="whats-new-ok-btn">閉じる</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ==================== 20. BOOKMARK / FOLDER ACTION MODAL (RENAME, MOVE, DELETE) ==================== -->
   <div id="bmItemActionModal" class="modal-backdrop hidden" style="z-index:85;">
@@ -10735,59 +10903,6 @@
     </div>
   </div>
 
-  <!-- ==================== 18. YOUTUBE URL OPEN MODAL ==================== -->
-  <div id="ytOpenModal" class="modal-backdrop hidden" style="z-index:82;">
-    <div class="yt-modal-card" role="dialog" aria-modal="true" aria-labelledby="ytOpenTitle">
-      <div class="whats-new-head" style="margin-bottom:10px;">
-        <div class="whats-new-title-wrap">
-          <div class="whats-new-icon" aria-hidden="true" style="background:rgba(239,68,68,0.18);border-color:rgba(248,113,113,0.55);color:#fca5a5;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="4"/>
-              <polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/>
-            </svg>
-          </div>
-          <div>
-            <h3 id="ytOpenTitle" class="whats-new-title">YouTube URL で練習</h3>
-            <p class="whats-new-sub">公式埋め込み再生＋ピン・区間リピート対応</p>
-          </div>
-        </div>
-        <button id="btnCloseYtOpenX" type="button" class="modal-close" aria-label="閉じる">✕</button>
-      </div>
-
-      <div class="modal-body" style="gap:10px;">
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">YouTube の URL または動画ID</span>
-            <button id="btnYtPasteUrl" type="button" class="step-btn" style="padding:2px 9px;font-size:10.5px;color:#93c5fd;border-color:rgba(66,165,245,0.5);">貼付</button>
-          </div>
-          <div class="yt-url-row">
-            <input type="text" id="inputYtUrl" class="text-input mono" placeholder="https://youtu.be/... または watch?v=..." autocomplete="off" spellcheck="false">
-          </div>
-          <div class="engine-desc" style="margin-top:6px;">
-            通常動画・共有リンク（youtu.be）・Shorts・Live・11文字の動画IDに対応しています。
-          </div>
-        </div>
-
-        <div class="yt-note-box">
-          <strong>使える機能:</strong> 黄色ピン（名前・時刻編集）・緑一時ピン・区間リピート（A-B）・区間スキップ・3秒戻し/進み・再生速度（0.25x〜2.0x）・ピン自動記憶（IndexedDB）<br>
-          <strong>ローカル音源のみ:</strong> 波形表示・ピッチ変更・ボコーダー・リバーブ・WAV保存・区間削除
-        </div>
-
-        <div>
-          <div class="fav-section-label">
-            <span style="color:#fecaca;">最近の YouTube 練習履歴（ピン記憶つき）</span>
-            <span id="ytHistCountBadge" class="mono" style="color:#a1a1aa;">0件</span>
-          </div>
-          <div id="ytHistoryListWrap" class="yt-hist-list"></div>
-        </div>
-      </div>
-
-      <div class="modal-footer-row" style="margin-top:12px;">
-        <button id="btnCancelYtOpen" type="button" class="danger-btn-safe" style="height:41px;border-radius:11px;">キャンセル</button>
-        <button id="btnLoadYtUrlRun" type="button" class="whats-new-ok-btn" style="height:41px;background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);border-color:rgba(252,165,165,0.7);">読み込んで練習</button>
-      </div>
-    </div>
-  </div>
 
 
   <!-- ==================== 22. FULL BACKUP RESTORE CONFIRMATION MODAL ==================== -->
@@ -10930,7 +11045,6 @@
       const linkYtExternal = document.getElementById('linkYtExternal');
       const ytOverviewCanvas = document.getElementById('ytOverviewCanvas');
       const ytOverviewCtx = ytOverviewCanvas ? ytOverviewCanvas.getContext('2d') : null;
-      const ytOpenModal = document.getElementById('ytOpenModal');
       const inputYtUrl = document.getElementById('inputYtUrl');
       const ytHistoryListWrap = document.getElementById('ytHistoryListWrap');
       const ytHistCountBadge = document.getElementById('ytHistCountBadge');
@@ -25035,24 +25149,11 @@ ${info.url}`;
       }
 
       function openYouTubeOpenModal() {
-        if (!ytOpenModal) return;
-        closeFavoriteFoldersModal();
-        settingsModal.classList.add('hidden');
-        if (inputYtUrl) {
-          inputYtUrl.value = state.isYouTubeMode && state.ytUrl ? state.ytUrl : '';
-        }
-        renderYouTubeHistoryList();
-        ytOpenModal.classList.remove('hidden');
-        setTimeout(() => {
-          if (inputYtUrl) {
-            inputYtUrl.focus();
-            inputYtUrl.select();
-          }
-        }, 60);
+        openFavoriteFoldersModal('youtube');
       }
 
       function closeYouTubeOpenModal() {
-        if (ytOpenModal) ytOpenModal.classList.add('hidden');
+        closeFavoriteFoldersModal();
       }
 
       function submitYouTubeOpenInput() {
@@ -28439,7 +28540,6 @@ ${info.url}`;
       const LS_BOOKMARKS_KEY = 'audipo2_bookmarks_v1';
       const MAX_BM_BLOB_CACHE_BYTES = 85 * 1024 * 1024; // Cache up to 85MB in IndexedDB when no FileHandle is available
 
-      const bookmarksModal = document.getElementById('bookmarksModal');
       const btnBmSaveCurrent = document.getElementById('btnBmSaveCurrent');
       const bmSaveCurBtnLabel = document.getElementById('bmSaveCurBtnLabel');
       const bmDuplicateModal = document.getElementById('bmDuplicateModal');
@@ -28868,7 +28968,7 @@ ${info.url}`;
       }
 
       function renderBookmarksModal() {
-        if (!bookmarksModal || !bmListWrap) return;
+        if (!bmListWrap) return;
         const store = readBookmarksStore();
         // Validate current folder still exists
         if (bmState.curFolderId && !store.folders.some(f => f.id === bmState.curFolderId)) {
@@ -29057,20 +29157,11 @@ ${info.url}`;
       }
 
       function openBookmarksModal() {
-        if (!bookmarksModal) return;
-        closeFavoriteFoldersModal();
-        closeYouTubeOpenModal();
-        settingsModal.classList.add('hidden');
-        if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
-        if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
-        renderBookmarksModal();
-        bookmarksModal.classList.remove('hidden');
+        openFavoriteFoldersModal('bookmarks');
       }
 
       function closeBookmarksModal() {
-        if (bookmarksModal) bookmarksModal.classList.add('hidden');
-        if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
-        if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
+        closeFavoriteFoldersModal();
       }
 
       function createBookmarkFolder(name, parentId) {
@@ -29816,8 +29907,9 @@ ${info.url}`;
       }
 
       function setFavFooterBrowserMode(isBrowser) {
-        if (btnFavBackToFolders) btnFavBackToFolders.classList.toggle('hidden', !isBrowser);
-        if (favFoldersHeaderIcon) favFoldersHeaderIcon.classList.toggle('hidden', isBrowser);
+        const showBack = Boolean(isBrowser && activeOpenHubTab === 'files');
+        if (btnFavBackToFolders) btnFavBackToFolders.classList.toggle('hidden', !showBack);
+        if (favFoldersHeaderIcon) favFoldersHeaderIcon.classList.toggle('hidden', showBack);
         if (btnFavLoadAllTracks) btnFavLoadAllTracks.classList.toggle('hidden', !isBrowser);
         if (btnFavBackToFoldersBottom) btnFavBackToFoldersBottom.classList.toggle('hidden', !isBrowser);
         if (favFooterBottomRow) {
@@ -30721,19 +30813,305 @@ ${info.url}`;
         }
       }
 
-      function openFavoriteFoldersModal() {
+      const OPEN_HUB_TABS = ['files', 'youtube', 'bookmarks'];
+      const OPEN_HUB_META = {
+        files: {
+          title: 'ファイルを開く',
+          sub: 'ファイル選択・お気に入りフォルダ',
+          iconBg: 'linear-gradient(135deg,rgba(56,189,248,0.24) 0%,rgba(37,99,235,0.30) 100%)',
+          iconBorder: 'rgba(96,165,250,0.55)',
+          iconColor: '#93c5fd',
+          iconSvg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/></svg>'
+        },
+        youtube: {
+          title: 'YouTube URL で練習',
+          sub: '公式埋め込み再生＋ピン・区間リピート対応',
+          iconBg: 'rgba(239,68,68,0.18)',
+          iconBorder: 'rgba(248,113,113,0.55)',
+          iconColor: '#fca5a5',
+          iconSvg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>'
+        },
+        bookmarks: {
+          title: 'お気に入りブックマーク',
+          sub: 'YouTube・音声ファイルの保存とフォルダ整理',
+          iconBg: 'rgba(250,204,21,0.18)',
+          iconBorder: 'rgba(250,204,21,0.55)',
+          iconColor: '#fde047',
+          iconSvg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+        }
+      };
+
+      const favModalCard = document.getElementById('favModalCard');
+      const favFoldersTitle = document.getElementById('favFoldersTitle');
+      const favFoldersSub = document.getElementById('favFoldersSub');
+      const tabOpenFiles = document.getElementById('tabOpenFiles');
+      const tabOpenYouTube = document.getElementById('tabOpenYouTube');
+      const tabOpenBookmarks = document.getElementById('tabOpenBookmarks');
+      const openHubViewport = document.getElementById('openHubViewport');
+      const openHubTrack = document.getElementById('openHubTrack');
+      const openFooterFiles = document.getElementById('openFooterFiles');
+      const openFooterYouTube = document.getElementById('openFooterYouTube');
+      const openFooterBookmarks = document.getElementById('openFooterBookmarks');
+
+      let activeOpenHubTab = 'files';
+
+      function setOpenHubTab(tabName, opts = {}) {
+        const next = OPEN_HUB_TABS.includes(tabName) ? tabName : 'files';
+        activeOpenHubTab = next;
+
+        if (openHubTrack) {
+          openHubTrack.classList.remove('dragging', 'tab-files', 'tab-youtube', 'tab-bookmarks');
+          openHubTrack.style.transform = '';
+          openHubTrack.classList.add(`tab-${next}`);
+        }
+        if (favModalCard) {
+          favModalCard.classList.remove('tab-files', 'tab-youtube', 'tab-bookmarks');
+          favModalCard.classList.add(`tab-${next}`);
+        }
+
+        const tabButtons = [
+          { el: tabOpenFiles, key: 'files', cls: 'active-files' },
+          { el: tabOpenYouTube, key: 'youtube', cls: 'active-youtube' },
+          { el: tabOpenBookmarks, key: 'bookmarks', cls: 'active-bookmarks' }
+        ];
+        tabButtons.forEach(({ el, key, cls }) => {
+          if (!el) return;
+          const isAct = key === next;
+          el.classList.toggle(cls, isAct);
+          el.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+
+        const meta = OPEN_HUB_META[next];
+        if (meta) {
+          if (favFoldersTitle) favFoldersTitle.textContent = meta.title;
+          if (favFoldersSub) favFoldersSub.textContent = meta.sub;
+          if (favFoldersHeaderIcon) {
+            favFoldersHeaderIcon.style.background = meta.iconBg;
+            favFoldersHeaderIcon.style.borderColor = meta.iconBorder;
+            favFoldersHeaderIcon.style.color = meta.iconColor;
+            favFoldersHeaderIcon.innerHTML = meta.iconSvg;
+          }
+        }
+
+        const isFilesBrowser = Boolean(next === 'files' && favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden'));
+        if (btnFavBackToFolders) btnFavBackToFolders.classList.toggle('hidden', !isFilesBrowser);
+        if (favFoldersHeaderIcon) favFoldersHeaderIcon.classList.toggle('hidden', isFilesBrowser);
+
+        if (openFooterFiles) openFooterFiles.classList.toggle('hidden', next !== 'files');
+        if (openFooterYouTube) openFooterYouTube.classList.toggle('hidden', next !== 'youtube');
+        if (openFooterBookmarks) openFooterBookmarks.classList.toggle('hidden', next !== 'bookmarks');
+
+        if (next === 'files') {
+          renderFavoriteFoldersModal();
+        } else if (next === 'youtube') {
+          if (inputYtUrl && opts.resetYtInput) {
+            inputYtUrl.value = state.isYouTubeMode && state.ytUrl ? state.ytUrl : '';
+          }
+          renderYouTubeHistoryList();
+        } else if (next === 'bookmarks') {
+          if (opts.resetBmForms) {
+            if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
+            if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
+          }
+          renderBookmarksModal();
+        }
+      }
+
+      const openHubDrag = {
+        active: false,
+        sourceType: null,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastPerf: 0,
+        velPxPerMs: 0,
+        mode: 'undecided',
+        suppressClickUntil: 0
+      };
+
+      function getOpenHubTabIndex() {
+        const idx = OPEN_HUB_TABS.indexOf(activeOpenHubTab);
+        return idx >= 0 ? idx : 0;
+      }
+
+      function applyOpenHubDragOffset(dx) {
+        if (!openHubViewport || !openHubTrack) return;
+        const vw = Math.max(1, openHubViewport.clientWidth);
+        const maxOffset = -(OPEN_HUB_TABS.length - 1) * vw;
+        const baseOffset = -getOpenHubTabIndex() * vw;
+        let targetPx = baseOffset + dx;
+        if (targetPx > 0) {
+          targetPx = targetPx * 0.28;
+        } else if (targetPx < maxOffset) {
+          targetPx = maxOffset + (targetPx - maxOffset) * 0.28;
+        }
+        openHubViewport.scrollLeft = 0;
+        openHubTrack.style.transform = `translate3d(${targetPx.toFixed(1)}px, 0, 0)`;
+      }
+
+      function beginOpenHubSwipe(clientX, clientY, targetEl, sourceType) {
+        if (!openHubViewport || !openHubTrack) return false;
+        if (targetEl && targetEl.closest && targetEl.closest('input, select, textarea')) {
+          return false;
+        }
+        // Let horizontally scrollable breadcrumb bars scroll naturally when overflowing
+        const crumbEl = targetEl && targetEl.closest ? targetEl.closest('.fav-crumb-path') : null;
+        if (crumbEl && crumbEl.scrollWidth > crumbEl.clientWidth + 4) {
+          return false;
+        }
+        openHubDrag.active = true;
+        openHubDrag.sourceType = sourceType;
+        openHubDrag.startX = clientX;
+        openHubDrag.startY = clientY;
+        openHubDrag.lastX = clientX;
+        openHubDrag.lastPerf = performance.now();
+        openHubDrag.velPxPerMs = 0;
+        openHubDrag.mode = 'undecided';
+        openHubViewport.scrollLeft = 0;
+        return true;
+      }
+
+      function moveOpenHubSwipe(clientX, clientY, preventDefaultFn) {
+        if (!openHubDrag.active) return;
+        const dx = clientX - openHubDrag.startX;
+        const dy = clientY - openHubDrag.startY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        if (openHubDrag.mode === 'undecided') {
+          if (absDx > 10 && absDx > absDy * 1.2) {
+            openHubDrag.mode = 'horizontal';
+            if (openHubTrack) openHubTrack.classList.add('dragging');
+          } else if (absDy > 11 && absDy > absDx * 1.1) {
+            openHubDrag.mode = 'vertical';
+          }
+        }
+
+        if (openHubDrag.mode === 'horizontal') {
+          if (preventDefaultFn) preventDefaultFn();
+          const now = performance.now();
+          const dt = Math.max(1, now - openHubDrag.lastPerf);
+          const instVel = (clientX - openHubDrag.lastX) / dt;
+          openHubDrag.velPxPerMs = openHubDrag.velPxPerMs * 0.55 + instVel * 0.45;
+          openHubDrag.lastX = clientX;
+          openHubDrag.lastPerf = now;
+          applyOpenHubDragOffset(dx);
+        }
+      }
+
+      function endOpenHubSwipe(clientX, cancelled = false) {
+        if (!openHubDrag.active) return;
+        const wasHorizontal = openHubDrag.mode === 'horizontal';
+        const dx = clientX - openHubDrag.startX;
+        const vel = openHubDrag.velPxPerMs;
+
+        openHubDrag.active = false;
+        openHubDrag.mode = 'undecided';
+        if (openHubTrack) {
+          openHubTrack.classList.remove('dragging');
+          openHubTrack.style.transform = '';
+        }
+        if (openHubViewport) openHubViewport.scrollLeft = 0;
+
+        if (cancelled) {
+          setOpenHubTab(activeOpenHubTab);
+          return;
+        }
+
+        if (wasHorizontal) {
+          openHubDrag.suppressClickUntil = performance.now() + 260;
+          const vw = Math.max(1, openHubViewport ? openHubViewport.clientWidth : 320);
+          const distThreshold = vw * 0.20;
+          const velThreshold = 0.35;
+          const curIdx = getOpenHubTabIndex();
+
+          if (dx < -distThreshold || (dx < -24 && vel < -velThreshold)) {
+            const nextIdx = Math.min(OPEN_HUB_TABS.length - 1, curIdx + 1);
+            setOpenHubTab(OPEN_HUB_TABS[nextIdx]);
+          } else if (dx > distThreshold || (dx > 24 && vel > velThreshold)) {
+            const prevIdx = Math.max(0, curIdx - 1);
+            setOpenHubTab(OPEN_HUB_TABS[prevIdx]);
+          } else {
+            setOpenHubTab(activeOpenHubTab);
+          }
+        }
+      }
+
+      if (openHubViewport) {
+        openHubViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          const t = e.touches[0];
+          beginOpenHubSwipe(t.clientX, t.clientY, e.target, 'touch');
+        }, { passive: true });
+        openHubViewport.addEventListener('touchmove', (e) => {
+          if (!openHubDrag.active || openHubDrag.sourceType !== 'touch' || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          moveOpenHubSwipe(t.clientX, t.clientY, () => {
+            if (e.cancelable) e.preventDefault();
+          });
+        }, { passive: false });
+        openHubViewport.addEventListener('touchend', (e) => {
+          if (!openHubDrag.active || openHubDrag.sourceType !== 'touch') return;
+          const t = e.changedTouches[0];
+          endOpenHubSwipe(t ? t.clientX : openHubDrag.lastX, false);
+        }, { passive: true });
+        openHubViewport.addEventListener('touchcancel', () => {
+          if (!openHubDrag.active || openHubDrag.sourceType !== 'touch') return;
+          endOpenHubSwipe(openHubDrag.lastX, true);
+        }, { passive: true });
+
+        // Desktop mouse drag swipe support
+        openHubViewport.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          beginOpenHubSwipe(e.clientX, e.clientY, e.target, 'mouse');
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!openHubDrag.active || openHubDrag.sourceType !== 'mouse') return;
+          moveOpenHubSwipe(e.clientX, e.clientY, () => e.preventDefault());
+        });
+        window.addEventListener('mouseup', (e) => {
+          if (!openHubDrag.active || openHubDrag.sourceType !== 'mouse') return;
+          endOpenHubSwipe(e.clientX, false);
+        });
+        openHubViewport.addEventListener('click', (e) => {
+          if (performance.now() < openHubDrag.suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      }
+
+      [tabOpenFiles, tabOpenYouTube, tabOpenBookmarks].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          setOpenHubTab(btn.dataset.openTab);
+        });
+      });
+
+      function openFavoriteFoldersModal(initialTab = 'files') {
         if (!favFoldersModal) {
           triggerStandardFilePicker();
           return;
         }
+        const safeTab = (typeof initialTab === 'string' && OPEN_HUB_TABS.includes(initialTab)) ? initialTab : 'files';
+        settingsModal.classList.add('hidden');
         showFavFoldersMainView();
-
         renderFavoriteFoldersModal();
+        if (inputYtUrl) {
+          inputYtUrl.value = state.isYouTubeMode && state.ytUrl ? state.ytUrl : '';
+        }
+        renderYouTubeHistoryList();
+        if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
+        if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
+        renderBookmarksModal();
+        setOpenHubTab(safeTab, { resetYtInput: false, resetBmForms: false });
         favFoldersModal.classList.remove('hidden');
       }
 
       function closeFavoriteFoldersModal() {
         showFavFoldersMainView();
+        if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
+        if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
         if (favFoldersModal) favFoldersModal.classList.add('hidden');
       }
 
@@ -30820,11 +31198,11 @@ ${info.url}`;
       });
 
       const btnOpenHeaderEl = document.getElementById('btnOpenHeader');
-      if (btnOpenHeaderEl) btnOpenHeaderEl.addEventListener('click', openFavoriteFoldersModal);
+      if (btnOpenHeaderEl) btnOpenHeaderEl.addEventListener('click', () => openFavoriteFoldersModal('files'));
       const btnOpenFromStartupEl = document.getElementById('btnOpenFromStartup');
-      if (btnOpenFromStartupEl) btnOpenFromStartupEl.addEventListener('click', openFavoriteFoldersModal);
+      if (btnOpenFromStartupEl) btnOpenFromStartupEl.addEventListener('click', () => openFavoriteFoldersModal('files'));
       const btnOpenFooterEl = document.getElementById('btnOpenFooter');
-      if (btnOpenFooterEl) btnOpenFooterEl.addEventListener('click', openFavoriteFoldersModal);
+      if (btnOpenFooterEl) btnOpenFooterEl.addEventListener('click', () => openFavoriteFoldersModal('files'));
 
       document.getElementById('btnFavStandardPick').addEventListener('click', () => triggerStandardFilePicker());
       if (btnFavBackToFolders) btnFavBackToFolders.addEventListener('click', showFavFoldersMainView);
@@ -30919,18 +31297,8 @@ ${info.url}`;
       if (btnBookmarkHeader) btnBookmarkHeader.addEventListener('click', openBookmarksModal);
       const btnOpenBmStartup = document.getElementById('btnOpenBookmarksFromStartup');
       if (btnOpenBmStartup) btnOpenBmStartup.addEventListener('click', openBookmarksModal);
-      const btnFavOpenBm = document.getElementById('btnFavOpenBookmarks');
-      if (btnFavOpenBm) btnFavOpenBm.addEventListener('click', openBookmarksModal);
-
-      const btnCloseBookmarksX = document.getElementById('btnCloseBookmarksX');
-      if (btnCloseBookmarksX) btnCloseBookmarksX.addEventListener('click', closeBookmarksModal);
       const btnCloseBookmarksOk = document.getElementById('btnCloseBookmarksOk');
-      if (btnCloseBookmarksOk) btnCloseBookmarksOk.addEventListener('click', closeBookmarksModal);
-      if (bookmarksModal) {
-        bookmarksModal.addEventListener('click', (e) => {
-          if (e.target === bookmarksModal) closeBookmarksModal();
-        });
-      }
+      if (btnCloseBookmarksOk) btnCloseBookmarksOk.addEventListener('click', closeFavoriteFoldersModal);
       if (btnBmSaveCurrent) {
         btnBmSaveCurrent.addEventListener('click', () => saveCurrentTrackAsBookmark(bmState.curFolderId));
       }
@@ -31099,8 +31467,6 @@ ${info.url}`;
           }
         });
       }
-      const btnFavOpenYt = document.getElementById('btnFavOpenYouTube');
-      if (btnFavOpenYt) btnFavOpenYt.addEventListener('click', openYouTubeOpenModal);
       const btnYtChangeUrl = document.getElementById('btnYtChangeUrl');
       if (btnYtChangeUrl) btnYtChangeUrl.addEventListener('click', openYouTubeOpenModal);
       if (btnYtDirectTouch) {
@@ -31117,10 +31483,8 @@ ${info.url}`;
         exitYouTubeMode({ showStartup: true });
         showToast('YouTubeモードを終了しました');
       });
-      const btnCloseYtOpenX = document.getElementById('btnCloseYtOpenX');
-      if (btnCloseYtOpenX) btnCloseYtOpenX.addEventListener('click', closeYouTubeOpenModal);
       const btnCancelYtOpen = document.getElementById('btnCancelYtOpen');
-      if (btnCancelYtOpen) btnCancelYtOpen.addEventListener('click', closeYouTubeOpenModal);
+      if (btnCancelYtOpen) btnCancelYtOpen.addEventListener('click', closeFavoriteFoldersModal);
       const btnLoadYtUrlRun = document.getElementById('btnLoadYtUrlRun');
       if (btnLoadYtUrlRun) btnLoadYtUrlRun.addEventListener('click', submitYouTubeOpenInput);
       if (inputYtUrl) {
@@ -31143,11 +31507,6 @@ ${info.url}`;
           } catch (_) {
             showToast('入力欄を長押しして「貼り付け」を選んでください');
           }
-        });
-      }
-      if (ytOpenModal) {
-        ytOpenModal.addEventListener('click', (e) => {
-          if (e.target === ytOpenModal) closeYouTubeOpenModal();
         });
       }
       document.getElementById('btnOpenMetroFromStart').addEventListener('click', () => setUpperPage('metro', { scrollActive: false }));
@@ -31407,11 +31766,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v83';
+      const APP_VERSION = 'v84';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v84',
+          verNum: 84,
+          date: '2026/11/29',
+          title: '「開く」画面を3タブ（ファイル／YouTube／ブックマーク）＋左右スワイプに統合',
+          items: [
+            '「ファイルを開く」画面の上部にあったYouTube・ブックマーク遷移ボタンを廃止し、「ファイル」「YouTube」「ブックマーク」の3タブ構成に統合しました',
+            'タブのタップだけでなく、画面内の左右スワイプでも3つの画面をなめらかに切り替えられます（縦スクロールやパンくず移動を邪魔しない方向ロック付き）',
+            'ヘッダーの★ボタンからは「ブックマーク」タブ、YouTube画面の「URL変更」からは「YouTube」タブ、「開く」ボタンからは「ファイル」タブが直接開きます'
+          ]
+        },
         {
           version: 'v83',
           verNum: 83,
@@ -33974,26 +34344,20 @@ ${info.url}`;
           closeBookmarkDuplicateModal(false);
         } else if (bmItemActionModal && !bmItemActionModal.classList.contains('hidden')) {
           closeBookmarkItemActionModal();
-        } else if (bookmarksModal && !bookmarksModal.classList.contains('hidden')) {
-          if (bmState.curFolderId) {
-            const st = readBookmarksStore();
-            const cf = st.folders.find(f => f.id === bmState.curFolderId);
-            bmState.curFolderId = (cf && cf.parentId) || null;
-            renderBookmarksModal();
-          } else {
-            closeBookmarksModal();
-          }
         } else if (fullBackupRestoreModal && !fullBackupRestoreModal.classList.contains('hidden')) {
           closeFullBackupRestoreModal();
-        } else if (ytOpenModal && !ytOpenModal.classList.contains('hidden')) {
-          closeYouTubeOpenModal();
         } else if (joinAudioModal && !joinAudioModal.classList.contains('hidden')) {
           closeJoinAudioModal();
         } else if (favFileActionModal && !favFileActionModal.classList.contains('hidden')) {
           closeFavFileActionModal();
         } else if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
-          if (favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden')) {
+          if (activeOpenHubTab === 'files' && favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden')) {
             goUpParentFolderInBrowser();
+          } else if (activeOpenHubTab === 'bookmarks' && bmState.curFolderId) {
+            const st = readBookmarksStore();
+            const cf = st.folders.find(f => f.id === bmState.curFolderId);
+            bmState.curFolderId = (cf && cf.parentId) || null;
+            renderBookmarksModal();
           } else {
             closeFavoriteFoldersModal();
           }
