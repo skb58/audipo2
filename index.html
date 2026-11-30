@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v102">
+  <meta name="app-version" content="v103">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -9162,6 +9162,337 @@
       border-color: transparent;
       color: #ffffff;
     }
+
+    /* ==================== FILE PROPERTIES MODAL & INFO BUTTONS ==================== */
+    .props-modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88dvh;
+      background: #1c1c22;
+      border: 1px solid rgba(96, 165, 250, 0.52);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 26px rgba(66, 165, 245, 0.16);
+    }
+
+    .props-hero-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(66, 165, 245, 0.12) 0%, rgba(20, 20, 27, 0.95) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .props-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .props-hero-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.35;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .props-hero-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      word-break: break-all;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .props-status-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(66, 165, 245, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bae6fd;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .props-sec-card {
+      background: #141419;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .props-sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .props-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .props-kv-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .props-kv-row:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .props-kv-label {
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .props-kv-val {
+      color: #f4f4f6;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .props-kv-val.is-path {
+      word-break: break-all;
+      font-size: 11px;
+      color: #fde68a;
+    }
+
+    .props-kv-sub {
+      display: block;
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .props-inline-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .props-inline-btn {
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: #23232c;
+      border: 1px solid var(--border-strong);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .props-inline-btn:active {
+      transform: scale(0.94);
+    }
+
+    .props-empty-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .props-footer-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .props-footer-bar > button {
+      height: 40px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .open-history-mini-wrap {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .open-history-mini-wrap .open-history-mini-row {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .open-history-mini-info {
+      width: 30px;
+      height: 31px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #1c1c24;
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+
+    .open-history-mini-info:active {
+      transform: scale(0.93);
+      background: rgba(66, 165, 245, 0.24);
+    }
+
+    .open-history-full-info {
+      width: 36px;
+      align-self: stretch;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #93c5fd;
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(66, 165, 245, 0.07);
+    }
+
+    .open-history-full-info:active {
+      background: rgba(66, 165, 245, 0.24);
+    }
+
+    .props-quick-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(66, 165, 245, 0.13);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.08s ease;
+    }
+
+    .props-quick-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mini-act-info {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      background: rgba(66, 165, 245, 0.15);
+      border: 1px solid rgba(96, 165, 250, 0.42);
+      color: #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-act-info:active {
+      transform: scale(0.92);
+    }
+
+    @media (max-height: 640px) {
+      .open-history-mini-info {
+        height: 28px;
+      }
+    }
+
+    /* Light Theme Overrides for File Properties */
+    body.theme-light .props-modal-card {
+      background: var(--lt-modal-bg);
+      border: 1px solid var(--lt-border);
+      border-radius: 20px;
+      color: var(--lt-ink);
+      box-shadow: 0 20px 56px rgba(15, 15, 20, 0.16);
+    }
+
+    body.theme-clean .props-modal-card {
+      border-radius: 24px;
+      border-color: #f6d1e2;
+      box-shadow: 0 20px 56px rgba(157, 23, 77, 0.14);
+    }
+
+    body.theme-light .props-hero-box,
+    body.theme-light .props-sec-card {
+      background: var(--lt-card);
+      border: 1px solid var(--lt-border);
+      box-shadow: var(--lt-card-shadow);
+    }
+
+    body.theme-light .props-hero-title,
+    body.theme-light .props-kv-val {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .props-kv-val.is-path {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .props-sec-title {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .props-kv-row {
+      border-top-color: rgba(17, 17, 17, 0.06);
+    }
+
+    body.theme-light .props-status-pill,
+    body.theme-light .props-inline-btn,
+    body.theme-light .props-quick-btn,
+    body.theme-light .mini-act-info,
+    body.theme-light .open-history-mini-info {
+      background: var(--lt-accent-soft);
+      border-color: var(--lt-border-strong);
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .open-history-full-info {
+      border-left-color: rgba(17, 17, 17, 0.07);
+      background: var(--lt-accent-soft);
+      color: var(--lt-accent);
+    }
   </style>
 </head>
 <body>
@@ -9179,7 +9510,7 @@
 
   <!-- ==================== 1. TOP HEADER BAR ==================== -->
   <header class="app-header">
-    <div id="headerInfo" class="header-info" title="タップして詳細設定を開く">
+    <div id="headerInfo" class="header-info" title="タップして今開いているファイルのプロパティを表示">
       <h1 id="trackTitle" class="track-title">Audipo風 練習プレイヤー</h1>
       <p id="trackSubtitle" class="track-subtitle mono">待機中 • 0/0 • 黄色ピン 0個</p>
     </div>
@@ -10043,6 +10374,21 @@
 
       <!-- TAB 1: SETTINGS -->
       <div id="panelSettings" class="modal-body">
+        <!-- Current File Properties Shortcut -->
+        <div id="settingsCurrentFilePropsSec" class="modal-section hidden" style="padding:9px 10px;">
+          <button id="btnOpenCurrentPropsFromSettings" type="button" class="props-quick-btn">
+            <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <circle cx="12" cy="12" r="9.5"/>
+                <line x1="12" y1="10.5" x2="12" y2="16.5"/>
+                <circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/>
+              </svg>
+              <span id="settingsCurrentFilePropsLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">今開いているファイルのプロパティを見る</span>
+            </span>
+            <span class="mono" style="font-size:11px;flex-shrink:0;">詳細 ›</span>
+          </button>
+        </div>
+
         <!-- App Visual Theme Selector -->
         <div class="modal-section">
           <div class="sec-head" style="margin-bottom:8px;">
@@ -10358,7 +10704,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v102</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v103</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10572,7 +10918,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v102 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v103 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -11268,9 +11614,12 @@
         <button id="btnCloseFavFileActionX" type="button" class="modal-close" aria-label="閉じる">✕</button>
       </div>
 
-      <div class="fav-act-target-box">
-        <div id="favActTargetName" class="fav-act-target-name">ファイル名</div>
-        <div id="favActTargetPath" class="fav-act-target-path mono">/</div>
+      <div class="fav-act-target-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="min-width:0;flex:1;">
+          <div id="favActTargetName" class="fav-act-target-name">ファイル名</div>
+          <div id="favActTargetPath" class="fav-act-target-path mono">/</div>
+        </div>
+        <button id="btnFavActOpenProps" type="button" class="fav-icon-btn" style="color:#93c5fd;border-color:rgba(96,165,250,0.48);flex-shrink:0;" title="このファイルのプロパティを表示">プロパティ</button>
       </div>
 
       <div class="share-mode-tabs" role="tablist" aria-label="ファイル操作の切替">
@@ -11449,9 +11798,12 @@
         <button id="btnCloseBmActX" type="button" class="modal-close" aria-label="閉じる">✕</button>
       </div>
 
-      <div class="fav-act-target-box">
-        <div id="bmActTargetName" class="fav-act-target-name">対象名</div>
-        <div id="bmActTargetMeta" class="fav-act-target-path mono">現在地</div>
+      <div class="fav-act-target-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="min-width:0;flex:1;">
+          <div id="bmActTargetName" class="fav-act-target-name">対象名</div>
+          <div id="bmActTargetMeta" class="fav-act-target-path mono">現在地</div>
+        </div>
+        <button id="btnBmActOpenProps" type="button" class="fav-icon-btn hidden" style="color:#93c5fd;border-color:rgba(96,165,250,0.48);flex-shrink:0;" title="この項目のプロパティを表示">プロパティ</button>
       </div>
 
       <div class="share-mode-tabs" role="tablist" aria-label="操作切替">
@@ -11573,6 +11925,45 @@
           <span>キャンセル</span>
           <small>復元をやめて閉じる</small>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 23. FILE PROPERTIES MODAL ==================== -->
+  <div id="filePropertiesModal" class="modal-backdrop hidden" style="z-index:89;">
+    <div class="props-modal-card" role="dialog" aria-modal="true" aria-labelledby="filePropsModalTitle">
+      <div class="whats-new-head" style="margin-bottom:9px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"/>
+              <line x1="12" y1="10.5" x2="12" y2="16.5"/>
+              <circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="filePropsModalTitle" class="whats-new-title">ファイルのプロパティ</h3>
+            <p id="filePropsModalSub" class="whats-new-sub">保存場所・サイズ・長さ・音声スペック・作成者</p>
+          </div>
+        </div>
+        <button id="btnCloseFilePropsX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="props-hero-box">
+        <div class="props-hero-top">
+          <span id="filePropsTypeBadge" class="bm-type-pill audio">音声</span>
+          <span id="filePropsParseStatus" class="props-status-pill hidden">解析中...</span>
+        </div>
+        <div id="filePropsHeroTitle" class="props-hero-title">ファイル名</div>
+        <div id="filePropsHeroSub" class="props-hero-sub mono"></div>
+      </div>
+
+      <div id="filePropsBody" class="modal-body" style="gap:9px;"></div>
+
+      <div class="props-footer-bar">
+        <button id="btnFilePropsCopy" type="button" class="danger-btn-safe" style="flex:1;border-color:rgba(96,165,250,0.45);color:#bae6fd;">情報をコピー</button>
+        <button id="btnFilePropsOpenTarget" type="button" class="whats-new-ok-btn hidden" style="flex:1;">開く</button>
+        <button id="btnCloseFilePropsOk" type="button" class="whats-new-ok-btn" style="flex:1;">閉じる</button>
       </div>
     </div>
   </div>
@@ -12355,6 +12746,9 @@
         currentFileFolderHint: '',
         currentFileOrigName: '',
         currentFileSize: 0,
+        currentAudioTags: null,
+        ytAuthorName: '',
+        ytAuthorUrl: '',
         currentMemoryKey: null,
         ephemeralCutMemoryKey: null,
         durationProbed: false,
@@ -18049,6 +18443,7 @@
           state.currentFileFolderHint = opts.folderHint || '';
           state.audioBuffer = null;
           state.wavMeta = null;
+          state.currentAudioTags = null;
           state.waveformPyramid = null;
           state.leadingSilenceEnd = 0;
           state.manualLeadingPlay = false;
@@ -18305,8 +18700,36 @@
               duration: durationProbed ? resolvedDuration : 0,
               folderHint: state.currentFileFolderHint || '',
               fileHandle: state.currentFileHandle || null,
+              lastModified: Number(blob && blob.lastModified) || 0,
+              mimeType: String((blob && blob.type) || ''),
               blob
             });
+          }
+          // Non-blocking background tag/spec extraction (Zero-OOM slice reader)
+          if (typeof extractAudioFilePropertiesAsync === 'function') {
+            const propTok = myLoadToken;
+            extractAudioFilePropertiesAsync(blob, origName, { wavMeta }).then((tags) => {
+              if (propTok !== loadSessionToken || !tags) return;
+              state.currentAudioTags = tags;
+              if (!isUnsavedRec && typeof updateOpenHistoryMeta === 'function') {
+                updateOpenHistoryMeta(
+                  { type: 'audio', size: state.currentFileSize, origName: state.currentFileOrigName },
+                  {
+                    author: tags.artist || tags.albumArtist || tags.composer || '',
+                    album: tags.album || '',
+                    codec: tags.codec || '',
+                    sampleRate: tags.sampleRate || 0,
+                    channels: tags.channels || 0,
+                    bitsPerSample: tags.bitsPerSample || 0,
+                    bitrateKbps: tags.bitrateKbps || 0,
+                    createdDate: tags.date || '',
+                    software: tags.software || '',
+                    lastModified: Number(blob && blob.lastModified) || 0,
+                    mimeType: String((blob && blob.type) || '')
+                  }
+                );
+              }
+            }).catch(() => {});
           }
           if (opts.persistSession !== false) {
             saveSessionAudioToIDB(blob, origName, finalDisplayName, isUnsavedRec, durationProbed ? resolvedDuration : state.duration, {
@@ -27401,6 +27824,13 @@ ${info.url}`;
           if (!res.ok) return;
           const data = await res.json();
           if (token !== ytMetaFetchToken || !state.isYouTubeMode || state.ytVideoId !== videoId) return;
+          if (data && typeof data.author_name === 'string' && data.author_name.trim()) {
+            state.ytAuthorName = data.author_name.trim();
+            state.ytAuthorUrl = typeof data.author_url === 'string' ? data.author_url.trim() : '';
+            if (typeof updateOpenHistoryMeta === 'function') {
+              updateOpenHistoryMeta({ type: 'youtube', ytVideoId: videoId }, { author: state.ytAuthorName, authorUrl: state.ytAuthorUrl });
+            }
+          }
           if (data && typeof data.title === 'string' && data.title.trim()) {
             const fetchedTitle = data.title.trim();
             const isDefaultPlaceholder = (
@@ -27666,6 +28096,9 @@ ${info.url}`;
 
         state.isYouTubeMode = true;
         state.ytVideoId = vid;
+        state.ytAuthorName = '';
+        state.ytAuthorUrl = '';
+        state.currentAudioTags = null;
         state.ytUrl = ytUrl;
         state.hasAudio = true;
         state.isPlaying = false;
@@ -28013,7 +28446,27 @@ ${info.url}`;
             showToast('YouTube履歴を削除しました');
           });
 
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'mini-act-info';
+          infoBtn.title = '動画のプロパティを表示';
+          infoBtn.setAttribute('aria-label', `${item.title} のプロパティ`);
+          infoBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg>';
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openHistoryItemProperties({
+              type: 'youtube',
+              title: item.title,
+              origName: item.title,
+              ytVideoId: item.videoId,
+              ytUrl: item.url,
+              duration: item.duration,
+              openedAt: item.updatedAt
+            });
+          });
+
           row.appendChild(mainBtn);
+          row.appendChild(infoBtn);
           row.appendChild(delBtn);
           ytHistoryListWrap.appendChild(row);
         });
@@ -31666,7 +32119,20 @@ ${info.url}`;
           };
           main.addEventListener('click', openHandler);
           btn.addEventListener('click', openHandler);
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'mini-act-info';
+          infoBtn.title = 'このファイルのプロパティを表示';
+          infoBtn.setAttribute('aria-label', `${tr.name} のプロパティ`);
+          infoBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg>';
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isCur) openCurrentAudioProperties();
+            else openPlaylistTrackProperties(tr, idx);
+          });
+
           item.appendChild(main);
+          item.appendChild(infoBtn);
           item.appendChild(btn);
           wrap.appendChild(item);
         });
@@ -31711,6 +32177,15 @@ ${info.url}`;
         updateMemoryCountBadge();
         renderMarkerList();
         renderPlaylist();
+        const curPropsSec = document.getElementById('settingsCurrentFilePropsSec');
+        const curPropsLbl = document.getElementById('settingsCurrentFilePropsLabel');
+        if (curPropsSec) {
+          curPropsSec.classList.toggle('hidden', !state.hasAudio);
+          if (state.hasAudio && curPropsLbl) {
+            const curName = trackTitleEl.textContent.trim() || state.currentFileOrigName || '現在のファイル';
+            curPropsLbl.textContent = `プロパティ: ${curName}`;
+          }
+        }
         switchModalTab(initialTab);
         clearSettingsFocusHighlights();
         settingsModal.classList.remove('hidden');
@@ -32849,6 +33324,8 @@ ${info.url}`;
             ? 'このフォルダと中身をすべて削除'
             : 'このブックマークを削除';
         }
+        const btnBmProps = document.getElementById('btnBmActOpenProps');
+        if (btnBmProps) btnBmProps.classList.toggle('hidden', kind !== 'item');
         if (bmActMoveNewDirBox) bmActMoveNewDirBox.classList.add('hidden');
         setBookmarkActionTab('rename');
         bmItemActionModal.classList.remove('hidden');
@@ -34632,6 +35109,18 @@ ${info.url}`;
           ytUrl: entry.type === 'youtube' ? String(entry.ytUrl || `https://www.youtube.com/watch?v=${entry.ytVideoId || ''}`).trim() : '',
           hasFileHandle,
           hasCachedBlob,
+          lastModified: entry.type === 'audio' ? Math.max(0, Number(entry.lastModified) || Number(entry.blob && entry.blob.lastModified) || (prev ? Number(prev.lastModified) || 0 : 0)) : 0,
+          mimeType: entry.type === 'audio' ? String(entry.mimeType || (entry.blob && entry.blob.type) || (prev && prev.mimeType) || '') : '',
+          author: String(entry.author || (prev && prev.author) || '').trim(),
+          authorUrl: String(entry.authorUrl || (prev && prev.authorUrl) || '').trim(),
+          album: String(entry.album || (prev && prev.album) || '').trim(),
+          codec: String(entry.codec || (prev && prev.codec) || '').trim(),
+          sampleRate: Math.max(0, Number(entry.sampleRate) || (prev ? Number(prev.sampleRate) || 0 : 0)),
+          channels: Math.max(0, Number(entry.channels) || (prev ? Number(prev.channels) || 0 : 0)),
+          bitsPerSample: Math.max(0, Number(entry.bitsPerSample) || (prev ? Number(prev.bitsPerSample) || 0 : 0)),
+          bitrateKbps: Math.max(0, Number(entry.bitrateKbps) || (prev ? Number(prev.bitrateKbps) || 0 : 0)),
+          createdDate: String(entry.createdDate || (prev && prev.createdDate) || '').trim(),
+          software: String(entry.software || (prev && prev.software) || '').trim(),
           openedAt: now
         };
 
@@ -34694,6 +35183,20 @@ ${info.url}`;
         if (typeof patch.duration === 'number' && isFinite(patch.duration) && patch.duration > 0 && Math.abs((target.duration || 0) - patch.duration) > 0.2) {
           target.duration = patch.duration;
           changed = true;
+        }
+        const strMetaKeys = ['author', 'authorUrl', 'album', 'codec', 'createdDate', 'software', 'mimeType', 'folderHint'];
+        for (const k of strMetaKeys) {
+          if (typeof patch[k] === 'string' && patch[k].trim() && target[k] !== patch[k].trim()) {
+            target[k] = patch[k].trim();
+            changed = true;
+          }
+        }
+        const numMetaKeys = ['sampleRate', 'channels', 'bitsPerSample', 'bitrateKbps', 'lastModified'];
+        for (const k of numMetaKeys) {
+          if (typeof patch[k] === 'number' && isFinite(patch[k]) && patch[k] > 0 && target[k] !== patch[k]) {
+            target[k] = patch[k];
+            changed = true;
+          }
         }
         if (changed) {
           writeOpenHistoryList(list);
@@ -34915,6 +35418,9 @@ ${info.url}`;
 
         const frag = document.createDocumentFragment();
         visibleItems.forEach((item) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'open-history-mini-wrap';
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'open-history-mini-row';
@@ -34928,7 +35434,21 @@ ${info.url}`;
           const metaText = metaParts.join(' • ');
           btn.innerHTML = `${pillHtml}<span class="open-history-mini-title">${escapeHtml(item.title)}</span>${metaText ? `<span class="open-history-mini-meta mono">${escapeHtml(metaText)}</span>` : ''}`;
           btn.addEventListener('click', () => openHistoryEntry(item));
-          frag.appendChild(btn);
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'open-history-mini-info';
+          infoBtn.title = 'この履歴のプロパティを表示';
+          infoBtn.setAttribute('aria-label', `${item.title} のプロパティ`);
+          infoBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg>';
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openHistoryItemProperties(item);
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(infoBtn);
+          frag.appendChild(wrap);
         });
         openHistoryDockList.appendChild(frag);
 
@@ -34999,6 +35519,17 @@ ${info.url}`;
           mainBtn.innerHTML = `<div class="bm-row-title-line">${pillHtml}<span class="bm-row-title">${escapeHtml(item.title)}</span></div><div class="bm-row-meta mono">${escapeHtml(metaParts.join(' • '))}</div>`;
           mainBtn.addEventListener('click', () => openHistoryEntry(item));
 
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'open-history-full-info';
+          infoBtn.title = 'ファイルのプロパティを表示';
+          infoBtn.setAttribute('aria-label', `${item.title} のプロパティ`);
+          infoBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/></svg>';
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openHistoryItemProperties(item);
+          });
+
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'open-history-full-del';
@@ -35011,6 +35542,7 @@ ${info.url}`;
           });
 
           row.appendChild(mainBtn);
+          row.appendChild(infoBtn);
           row.appendChild(delBtn);
           frag.appendChild(row);
         });
@@ -36081,11 +36613,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v102';
+      const APP_VERSION = 'v103';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v103',
+          verNum: 103,
+          date: '2026/11/30',
+          title: 'ファイルのプロパティ表示機能を追加（保存場所・サイズ・長さ・音声スペック・作成者）',
+          items: [
+            '今開いている音声（画面上部のタイトルをタップ／設定画面の上部）から、保存場所・正確なサイズ・再生時間・音声スペック（サンプルレート／ビット深度／チャンネル／平均ビットレート）・作成者や埋め込みタグ・Audipo2内のピン／文字起こし記録を一覧表示できるようになりました',
+            '最近開いた履歴（ミニ一覧・全履歴一覧）・曲一覧・お気に入りフォルダ内の「︙」メニュー・ブックマークの「︙」メニュー・YouTube履歴の各項目からも「i」または「プロパティ」で詳細を確認し、そのまま開いたり情報をコピーできます',
+            'WAV（LIST INFO / bext）・MP3（ID3v2 / ID3v1）・M4A/MP4・FLAC・OGG の埋め込みタグを省メモリ（Zero-OOM）で直接読み取り、YouTube動画ではチャンネル名（作成者）も自動表示します'
+          ]
+        },
         {
           version: 'v102',
           verNum: 102,
@@ -37862,7 +38405,1402 @@ ${info.url}`;
           console.warn('SW registration skipped:', err);
         });
       }
-      document.getElementById('headerInfo').addEventListener('click', () => openSettingsModal('settings'));
+
+      // ==================== ZERO-OOM AUDIO METADATA PARSER & FILE PROPERTIES MODAL ====================
+      const filePropertiesModal = document.getElementById('filePropertiesModal');
+      const filePropsModalTitle = document.getElementById('filePropsModalTitle');
+      const filePropsModalSub = document.getElementById('filePropsModalSub');
+      const filePropsTypeBadge = document.getElementById('filePropsTypeBadge');
+      const filePropsParseStatus = document.getElementById('filePropsParseStatus');
+      const filePropsHeroTitle = document.getElementById('filePropsHeroTitle');
+      const filePropsHeroSub = document.getElementById('filePropsHeroSub');
+      const filePropsBody = document.getElementById('filePropsBody');
+      const btnFilePropsCopy = document.getElementById('btnFilePropsCopy');
+      const btnFilePropsOpenTarget = document.getElementById('btnFilePropsOpenTarget');
+      const btnCloseFilePropsX = document.getElementById('btnCloseFilePropsX');
+      const btnCloseFilePropsOk = document.getElementById('btnCloseFilePropsOk');
+
+      let filePropsSessionToken = 0;
+      let activeFilePropsCopyText = '';
+      let activeFilePropsOpenFn = null;
+
+      function formatBytesDetailed(bytes) {
+        const n = Math.max(0, Number(bytes) || 0);
+        if (n <= 0) return '不明';
+        const exact = `${Math.round(n).toLocaleString('ja-JP')} バイト`;
+        if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB (${exact})`;
+        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(2)} MB (${exact})`;
+        if (n >= 1024) return `${(n / 1024).toFixed(1)} KB (${exact})`;
+        return exact;
+      }
+
+      function formatFullDateTime(ts) {
+        if (!ts || !isFinite(ts) || ts <= 0) return '';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '';
+        const pad = (v) => String(v).padStart(2, '0');
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function formatDurationDetailed(sec) {
+        const s = Number(sec);
+        if (!isFinite(s) || s <= 0) return '不明';
+        const rounded = Math.round(s * 10) / 10;
+        return `${formatTime(s)} (${rounded.toLocaleString('ja-JP')}秒)`;
+      }
+
+      function decodeReadableStoragePath(rawUri, folderHint = '') {
+        const uri = String(rawUri || '').trim();
+        const hint = String(folderHint || '').trim();
+        if (!uri) {
+          return {
+            displayPath: hint || '',
+            rawUri: ''
+          };
+        }
+        try {
+          const decoded = decodeURIComponent(uri);
+          // Android ExternalStorageDocuments (Internal storage / microSD card)
+          const docMatch = decoded.match(/\/document\/([^/?#]+)$/);
+          if (docMatch && docMatch[1]) {
+            const docId = docMatch[1];
+            const colonIdx = docId.indexOf(':');
+            if (colonIdx > 0) {
+              const vol = docId.slice(0, colonIdx);
+              const rel = docId.slice(colonIdx + 1).replace(/^\/+/, '');
+              if (vol === 'primary') {
+                return {
+                  displayPath: rel ? `内部ストレージ / ${rel.split('/').join(' / ')}` : '内部ストレージ',
+                  rawUri: uri
+                };
+              }
+              if (/^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$/.test(vol)) {
+                return {
+                  displayPath: rel ? `SDカード (${vol}) / ${rel.split('/').join(' / ')}` : `SDカード (${vol})`,
+                  rawUri: uri
+                };
+              }
+              if (vol === 'home') {
+                return {
+                  displayPath: rel ? `Documents / ${rel.split('/').join(' / ')}` : 'Documents',
+                  rawUri: uri
+                };
+              }
+              if (vol === 'raw') {
+                return { displayPath: rel, rawUri: uri };
+              }
+              if (vol === 'msf' || vol === 'msd') {
+                return {
+                  displayPath: hint ? `${hint} (端末ストレージ)` : '端末ストレージ / ダウンロード',
+                  rawUri: uri
+                };
+              }
+            }
+          }
+          if (/providers\.downloads\.documents/i.test(decoded)) {
+            return { displayPath: hint ? `${hint} (ダウンロード)` : 'ダウンロード (Androidストレージ)', rawUri: uri };
+          }
+          if (/^content:\/\/media\/external\/audio/i.test(decoded)) {
+            return { displayPath: hint ? `${hint} (メディアライブラリ)` : '端末メディアライブラリ (Audio)', rawUri: uri };
+          }
+          if (/^content:\/\/media\//i.test(decoded)) {
+            return { displayPath: hint || '端末メディアストレージ', rawUri: uri };
+          }
+          if (/^file:\/\//i.test(decoded)) {
+            return { displayPath: decoded.replace(/^file:\/\//i, ''), rawUri: uri };
+          }
+        } catch (_) {}
+        return {
+          displayPath: hint || '端末ストレージ (Android Content URI)',
+          rawUri: uri
+        };
+      }
+
+      async function readBlobSliceU8(blob, start, length) {
+        if (!blob || length <= 0 || start >= blob.size) return new Uint8Array(0);
+        const s = Math.max(0, Math.floor(start));
+        const e = Math.min(blob.size, Math.floor(s + length));
+        if (e <= s) return new Uint8Array(0);
+        const ab = await blob.slice(s, e).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+
+      function decodeSmartBytesText(u8, forcedEncoding = null) {
+        if (!u8 || u8.length === 0) return '';
+        let end = u8.length;
+        while (end > 0 && u8[end - 1] === 0) end--;
+        const clean = u8.subarray(0, end);
+        if (clean.length === 0) return '';
+
+        const tryDecode = (enc, fatal = false) => {
+          try {
+            return new TextDecoder(enc, { fatal }).decode(clean);
+          } catch (_) {
+            return null;
+          }
+        };
+
+        if (forcedEncoding === 'utf-16') {
+          if (clean.length >= 2 && clean[0] === 0xFE && clean[1] === 0xFF) {
+            return (tryDecode('utf-16be') || '').replace(/\x00/g, '').trim();
+          }
+          if (clean.length >= 2 && clean[0] === 0xFF && clean[1] === 0xFE) {
+            return (tryDecode('utf-16le') || '').replace(/\x00/g, '').trim();
+          }
+          return (tryDecode('utf-16le') || '').replace(/\x00/g, '').trim();
+        }
+        if (forcedEncoding === 'utf-16be') {
+          return (tryDecode('utf-16be') || '').replace(/\x00/g, '').trim();
+        }
+        if (forcedEncoding === 'utf-8') {
+          return (tryDecode('utf-8') || '').replace(/\x00/g, '').trim();
+        }
+
+        // Auto-detect UTF-8 vs Shift_JIS (common on Japanese recorders & older MP3s) vs ISO-8859-1
+        const utf8Strict = tryDecode('utf-8', true);
+        if (utf8Strict !== null) return utf8Strict.replace(/\x00/g, '').trim();
+        const sjis = tryDecode('shift_jis', false);
+        if (sjis !== null) return sjis.replace(/\x00/g, '').trim();
+        return (tryDecode('iso-8859-1') || '').replace(/\x00/g, '').trim();
+      }
+
+      function parseId3v2Buffer(u8) {
+        const res = {};
+        if (!u8 || u8.length < 10) return res;
+        if (u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33) return res;
+        const verMajor = u8[3];
+        const flags = u8[5];
+        const tagSize = ((u8[6] & 0x7F) << 21) | ((u8[7] & 0x7F) << 14) | ((u8[8] & 0x7F) << 7) | (u8[9] & 0x7F);
+        res._tagTotalSize = 10 + tagSize;
+
+        let pos = 10;
+        const limit = Math.min(u8.length, 10 + tagSize);
+        if ((flags & 0x40) && pos + 4 <= limit) {
+          const extSize = verMajor === 4
+            ? (((u8[pos] & 0x7F) << 21) | ((u8[pos + 1] & 0x7F) << 14) | ((u8[pos + 2] & 0x7F) << 7) | (u8[pos + 3] & 0x7F))
+            : ((u8[pos] << 24) | (u8[pos + 1] << 16) | (u8[pos + 2] << 8) | u8[pos + 3]);
+          pos += verMajor === 4 ? extSize : (extSize + 4);
+        }
+
+        const decodeId3Text = (payload) => {
+          if (!payload || payload.length < 2) return '';
+          const enc = payload[0];
+          const body = payload.subarray(1);
+          if (enc === 1) return decodeSmartBytesText(body, 'utf-16');
+          if (enc === 2) return decodeSmartBytesText(body, 'utf-16be');
+          if (enc === 3) return decodeSmartBytesText(body, 'utf-8');
+          return decodeSmartBytesText(body, null);
+        };
+
+        const decodeId3Comm = (payload) => {
+          if (!payload || payload.length < 5) return '';
+          const enc = payload[0];
+          let i = 4; // skip encoding + 3-byte lang
+          if (enc === 1 || enc === 2) {
+            while (i + 1 < payload.length && !(payload[i] === 0 && payload[i + 1] === 0)) i += 2;
+            i += 2;
+          } else {
+            while (i < payload.length && payload[i] !== 0) i++;
+            i += 1;
+          }
+          if (i >= payload.length) return '';
+          const body = payload.subarray(i);
+          if (enc === 1) return decodeSmartBytesText(body, 'utf-16');
+          if (enc === 2) return decodeSmartBytesText(body, 'utf-16be');
+          if (enc === 3) return decodeSmartBytesText(body, 'utf-8');
+          return decodeSmartBytesText(body, null);
+        };
+
+        let frames = 0;
+        while (pos < limit && frames < 120) {
+          frames++;
+          let fid = '';
+          let fsize = 0;
+          let hdrLen = 0;
+          if (verMajor === 2) {
+            if (pos + 6 > limit) break;
+            if (u8[pos] === 0) break;
+            fid = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2]);
+            fsize = (u8[pos + 3] << 16) | (u8[pos + 4] << 8) | u8[pos + 5];
+            hdrLen = 6;
+          } else {
+            if (pos + 10 > limit) break;
+            if (u8[pos] === 0) break;
+            fid = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2], u8[pos + 3]);
+            fsize = verMajor === 4
+              ? (((u8[pos + 4] & 0x7F) << 21) | ((u8[pos + 5] & 0x7F) << 14) | ((u8[pos + 6] & 0x7F) << 7) | (u8[pos + 7] & 0x7F))
+              : (((u8[pos + 4] << 24) >>> 0) + (u8[pos + 5] << 16) + (u8[pos + 6] << 8) + u8[pos + 7]);
+            hdrLen = 10;
+          }
+          if (fsize <= 0 || !/^[A-Z0-9]{3,4}$/.test(fid)) break;
+          const bodyStart = pos + hdrLen;
+          const bodyEnd = Math.min(limit, bodyStart + fsize);
+          if (fid !== 'APIC' && fid !== 'PIC' && bodyStart < bodyEnd) {
+            const slice = u8.subarray(bodyStart, bodyEnd);
+            if (fid === 'TIT2' || fid === 'TT2') res.title = res.title || decodeId3Text(slice);
+            else if (fid === 'TPE1' || fid === 'TP1') res.artist = res.artist || decodeId3Text(slice);
+            else if (fid === 'TPE2' || fid === 'TP2') res.albumArtist = res.albumArtist || decodeId3Text(slice);
+            else if (fid === 'TCOM' || fid === 'TCM') res.composer = res.composer || decodeId3Text(slice);
+            else if (fid === 'TALB' || fid === 'TAL') res.album = res.album || decodeId3Text(slice);
+            else if (fid === 'TDRC' || fid === 'TYER' || fid === 'TYE') res.date = res.date || decodeId3Text(slice);
+            else if (fid === 'TCON' || fid === 'TCO') res.genre = res.genre || decodeId3Text(slice);
+            else if (fid === 'TRCK' || fid === 'TRK') res.track = res.track || decodeId3Text(slice);
+            else if (fid === 'TSSE' || fid === 'TENC' || fid === 'TEN') res.software = res.software || decodeId3Text(slice);
+            else if (fid === 'TCOP' || fid === 'TCR') res.copyright = res.copyright || decodeId3Text(slice);
+            else if (fid === 'COMM' || fid === 'COM') res.comment = res.comment || decodeId3Comm(slice);
+          }
+          pos = bodyStart + fsize;
+        }
+        return res;
+      }
+
+      function parseVorbisCommentPayload(u8, startOffset = 0) {
+        const res = {};
+        if (!u8 || startOffset + 8 > u8.length) return res;
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        let pos = startOffset;
+        const vendorLen = dv.getUint32(pos, true);
+        pos += 4;
+        if (vendorLen > 0 && pos + vendorLen <= u8.length) {
+          const vendor = decodeSmartBytesText(u8.subarray(pos, pos + vendorLen), 'utf-8');
+          if (vendor) res.software = vendor;
+        }
+        pos += vendorLen;
+        if (pos + 4 > u8.length) return res;
+        const count = Math.min(200, dv.getUint32(pos, true));
+        pos += 4;
+        for (let i = 0; i < count && pos + 4 <= u8.length; i++) {
+          const len = dv.getUint32(pos, true);
+          pos += 4;
+          if (len <= 0 || pos + len > u8.length) break;
+          const entry = decodeSmartBytesText(u8.subarray(pos, pos + len), 'utf-8');
+          pos += len;
+          const eq = entry.indexOf('=');
+          if (eq <= 0) continue;
+          const k = entry.slice(0, eq).trim().toUpperCase();
+          const v = entry.slice(eq + 1).trim();
+          if (!v) continue;
+          if (k === 'TITLE') res.title = res.title || v;
+          else if (k === 'ARTIST') res.artist = res.artist || v;
+          else if (k === 'ALBUMARTIST' || k === 'ALBUM_ARTIST') res.albumArtist = res.albumArtist || v;
+          else if (k === 'COMPOSER') res.composer = res.composer || v;
+          else if (k === 'ALBUM') res.album = res.album || v;
+          else if (k === 'DATE' || k === 'YEAR') res.date = res.date || v;
+          else if (k === 'GENRE') res.genre = res.genre || v;
+          else if (k === 'TRACKNUMBER' || k === 'TRACK') res.track = res.track || v;
+          else if (k === 'ENCODER' || k === 'SOFTWARE') res.software = v;
+          else if (k === 'COPYRIGHT') res.copyright = res.copyright || v;
+          else if (k === 'COMMENT' || k === 'DESCRIPTION') res.comment = res.comment || v;
+        }
+        return res;
+      }
+
+      async function parseWavMetadataChunks(blob, existingWavMeta = null) {
+        const out = {};
+        const wm = existingWavMeta || await parseWavHeader(blob).catch(() => null);
+        if (wm) {
+          out.codec = wm.audioFormat === 3 ? `WAV (IEEE Float ${wm.bitsPerSample}bit)` : `WAV (リニアPCM ${wm.bitsPerSample}bit)`;
+          out.sampleRate = wm.sampleRate;
+          out.channels = wm.numChannels;
+          out.bitsPerSample = wm.bitsPerSample;
+          out.bitrateKbps = Math.round((wm.sampleRate * wm.numChannels * wm.bitsPerSample) / 1000);
+          out.duration = wm.duration;
+        }
+        let offset = 12;
+        let rf64DataSize = 0;
+        let guard = 0;
+        while (offset + 8 <= blob.size && guard < 160) {
+          guard++;
+          const hdr = await readBlobSliceU8(blob, offset, 8);
+          if (hdr.length < 8) break;
+          const dv = new DataView(hdr.buffer, hdr.byteOffset, hdr.byteLength);
+          const id = readFourCC(dv, 0);
+          let size = dv.getUint32(4, true);
+          const bodyStart = offset + 8;
+
+          if (id === 'ds64' && size >= 16) {
+            const ds = await readBlobSliceU8(blob, bodyStart, 24);
+            if (ds.length >= 16) {
+              const ddv = new DataView(ds.buffer, ds.byteOffset, ds.byteLength);
+              rf64DataSize = ddv.getUint32(12, true) * 4294967296 + ddv.getUint32(8, true);
+            }
+          } else if (id === 'data') {
+            const skipSize = (size === 0xFFFFFFFF && rf64DataSize > 0) ? rf64DataSize : size;
+            offset = bodyStart + skipSize + (skipSize & 1);
+            continue;
+          } else if (id === 'LIST' && size >= 4 && size <= 512 * 1024) {
+            const listBytes = await readBlobSliceU8(blob, bodyStart, size);
+            if (listBytes.length >= 4) {
+              const ldv = new DataView(listBytes.buffer, listBytes.byteOffset, listBytes.byteLength);
+              if (readFourCC(ldv, 0) === 'INFO') {
+                let p = 4;
+                while (p + 8 <= listBytes.length) {
+                  const subId = readFourCC(ldv, p);
+                  const subSz = ldv.getUint32(p + 4, true);
+                  const subBody = p + 8;
+                  if (subBody + subSz > listBytes.length) break;
+                  const val = decodeSmartBytesText(listBytes.subarray(subBody, subBody + subSz));
+                  if (val) {
+                    if (subId === 'INAM') out.title = out.title || val;
+                    else if (subId === 'IART') out.artist = out.artist || val;
+                    else if (subId === 'IPRD' || subId === 'IALB') out.album = out.album || val;
+                    else if (subId === 'ICRD') out.date = out.date || val;
+                    else if (subId === 'IGNR') out.genre = out.genre || val;
+                    else if (subId === 'ISFT') out.software = out.software || val;
+                    else if (subId === 'ICMT') out.comment = out.comment || val;
+                    else if (subId === 'ICOP') out.copyright = out.copyright || val;
+                    else if (subId === 'ITRK' || subId === 'IPRT') out.track = out.track || val;
+                    else if (subId === 'IENG' && !out.artist) out.artist = val;
+                  }
+                  p = subBody + subSz + (subSz & 1);
+                }
+              }
+            }
+          } else if (id === 'bext' && size >= 340 && size <= 65536) {
+            const bx = await readBlobSliceU8(blob, bodyStart, Math.min(size, 602));
+            if (bx.length >= 338) {
+              const desc = decodeSmartBytesText(bx.subarray(0, 256));
+              const orig = decodeSmartBytesText(bx.subarray(256, 288));
+              const oDate = decodeSmartBytesText(bx.subarray(320, 330));
+              const oTime = decodeSmartBytesText(bx.subarray(330, 338));
+              if (orig && !out.software) out.software = orig;
+              if (desc && !out.comment) out.comment = desc;
+              if (oDate && !out.date) out.date = oTime ? `${oDate} ${oTime}` : oDate;
+            }
+          } else if ((id === 'id3 ' || id === 'ID3 ') && size >= 10 && size <= 512 * 1024) {
+            const id3Bytes = await readBlobSliceU8(blob, bodyStart, size);
+            Object.assign(out, { ...parseId3v2Buffer(id3Bytes), ...out });
+          }
+
+          if (size === 0) break;
+          offset = bodyStart + size + (size & 1);
+        }
+        return out;
+      }
+
+      async function parseMp3Metadata(blob) {
+        const out = { codec: 'MP3' };
+        const head = await readBlobSliceU8(blob, 0, Math.min(blob.size, 262144));
+        let audioStart = 0;
+        if (head.length >= 10 && head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) {
+          const parsed = parseId3v2Buffer(head);
+          audioStart = parsed._tagTotalSize || 0;
+          delete parsed._tagTotalSize;
+          Object.assign(out, parsed);
+        }
+
+        // Scan for first MPEG audio frame header to read bitrate, sampleRate & channel mode
+        const frameBuf = audioStart < head.length - 16
+          ? head.subarray(audioStart, Math.min(head.length, audioStart + 32768))
+          : await readBlobSliceU8(blob, audioStart, 32768);
+        const srTable = {
+          3: [44100, 48000, 32000], // MPEG 1
+          2: [22050, 24000, 16000], // MPEG 2
+          0: [11025, 12000, 8000]   // MPEG 2.5
+        };
+        const brM1L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+        const brM2L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+        for (let i = 0; i + 4 <= frameBuf.length; i++) {
+          if (frameBuf[i] === 0xFF && (frameBuf[i + 1] & 0xE0) === 0xE0) {
+            const ver = (frameBuf[i + 1] >> 3) & 0x03;
+            const layer = (frameBuf[i + 1] >> 1) & 0x03;
+            const brIdx = (frameBuf[i + 2] >> 4) & 0x0F;
+            const srIdx = (frameBuf[i + 2] >> 2) & 0x03;
+            const chMode = (frameBuf[i + 3] >> 6) & 0x03;
+            if (ver !== 1 && layer !== 0 && brIdx > 0 && brIdx < 15 && srIdx < 3) {
+              const sr = srTable[ver][srIdx];
+              const br = (ver === 3 && layer === 1) ? brM1L3[brIdx] : brM2L3[brIdx];
+              const layerName = layer === 1 ? 'Layer III (MP3)' : (layer === 2 ? 'Layer II' : 'Layer I');
+              const verName = ver === 3 ? 'MPEG-1' : (ver === 2 ? 'MPEG-2' : 'MPEG-2.5');
+              out.codec = `${verName} ${layerName}`;
+              out.sampleRate = sr;
+              out.channels = chMode === 3 ? 1 : 2;
+              if (br > 0) out.bitrateKbps = br;
+              break;
+            }
+          }
+        }
+
+        // ID3v1 fallback at EOF (last 128 bytes)
+        if ((!out.title || !out.artist) && blob.size >= 128) {
+          const tail = await readBlobSliceU8(blob, blob.size - 128, 128);
+          if (tail.length === 128 && tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+            out.title = out.title || decodeSmartBytesText(tail.subarray(3, 33));
+            out.artist = out.artist || decodeSmartBytesText(tail.subarray(33, 63));
+            out.album = out.album || decodeSmartBytesText(tail.subarray(63, 93));
+            out.date = out.date || decodeSmartBytesText(tail.subarray(93, 97));
+            out.comment = out.comment || decodeSmartBytesText(tail.subarray(97, 125));
+          }
+        }
+        return out;
+      }
+
+      async function parseMp4Metadata(blob) {
+        const out = { codec: 'M4A / MP4' };
+        let offset = 0;
+        let moovStart = -1;
+        let moovSize = 0;
+        let guard = 0;
+
+        while (offset + 8 <= blob.size && guard < 128) {
+          guard++;
+          const hdr = await readBlobSliceU8(blob, offset, 16);
+          if (hdr.length < 8) break;
+          const dv = new DataView(hdr.buffer, hdr.byteOffset, hdr.byteLength);
+          let size = dv.getUint32(0, false);
+          const type = readFourCC(dv, 4);
+          let hdrLen = 8;
+          if (size === 1 && hdr.length >= 16) {
+            size = dv.getUint32(8, false) * 4294967296 + dv.getUint32(12, false);
+            hdrLen = 16;
+          } else if (size === 0) {
+            size = blob.size - offset;
+          }
+          if (size < hdrLen) break;
+          if (type === 'moov') {
+            moovStart = offset + hdrLen;
+            moovSize = size - hdrLen;
+            break;
+          }
+          offset += size;
+        }
+
+        if (moovStart < 0 || moovSize <= 0) return out;
+
+        const parseIlst = (u8, start, end) => {
+          const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+          let p = start;
+          while (p + 8 <= end) {
+            const sz = dv.getUint32(p, false);
+            if (sz < 8 || p + sz > end) break;
+            const key = String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]);
+            let dp = p + 8;
+            while (dp + 16 <= p + sz) {
+              const dsz = dv.getUint32(dp, false);
+              const dtype = readFourCC(dv, dp + 4);
+              if (dsz < 16 || dp + dsz > p + sz) break;
+              if (dtype === 'data') {
+                const payload = u8.subarray(dp + 16, dp + dsz);
+                const val = decodeSmartBytesText(payload, 'utf-8');
+                if (key === '\xa9nam' && val) out.title = out.title || val;
+                else if (key === '\xa9ART' && val) out.artist = out.artist || val;
+                else if (key === 'aART' && val) out.albumArtist = out.albumArtist || val;
+                else if (key === '\xa9wrt' && val) out.composer = out.composer || val;
+                else if (key === '\xa9alb' && val) out.album = out.album || val;
+                else if (key === '\xa9day' && val) out.date = out.date || val;
+                else if (key === '\xa9gen' && val) out.genre = out.genre || val;
+                else if (key === '\xa9too' && val) out.software = out.software || val;
+                else if (key === '\xa9cmt' && val) out.comment = out.comment || val;
+                else if (key === 'cprt' && val) out.copyright = out.copyright || val;
+                else if (key === 'trkn' && payload.length >= 4) {
+                  const tdv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+                  const tn = tdv.getUint16(2, false);
+                  const tt = payload.length >= 6 ? tdv.getUint16(4, false) : 0;
+                  if (tn > 0) out.track = tt > 0 ? `${tn}/${tt}` : String(tn);
+                }
+                break;
+              }
+              dp += dsz;
+            }
+            p += sz;
+          }
+        };
+
+        const walkBoxInMem = (u8, start, end, depth = 0) => {
+          if (depth > 8) return;
+          const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+          let p = start;
+          while (p + 8 <= end) {
+            const sz = dv.getUint32(p, false);
+            const type = readFourCC(dv, p + 4);
+            if (sz < 8 || p + sz > end) break;
+            const body = p + 8;
+            const boxEnd = p + sz;
+            if (type === 'ilst') {
+              parseIlst(u8, body, boxEnd);
+            } else if (type === 'meta' && body + 4 < boxEnd) {
+              walkBoxInMem(u8, body + 4, boxEnd, depth + 1);
+            } else if (type === 'udta' || type === 'trak' || type === 'mdia' || type === 'minf' || type === 'stbl') {
+              walkBoxInMem(u8, body, boxEnd, depth + 1);
+            } else if (type === 'mvhd' && body + 20 <= boxEnd) {
+              const ver = u8[body];
+              if (ver === 0 && body + 20 <= boxEnd) {
+                const ts = dv.getUint32(body + 12, false);
+                const dur = dv.getUint32(body + 16, false);
+                if (ts > 0 && dur > 0) out.duration = dur / ts;
+              } else if (ver === 1 && body + 32 <= boxEnd) {
+                const ts = dv.getUint32(body + 20, false);
+                const dur = dv.getUint32(body + 24, false) * 4294967296 + dv.getUint32(body + 28, false);
+                if (ts > 0 && dur > 0) out.duration = dur / ts;
+              }
+            } else if (type === 'stsd' && body + 36 <= boxEnd) {
+              const entryType = readFourCC(dv, body + 12);
+              if (/^(mp4a|alac|Opus|fLaC|ac-3|ec-3)$/i.test(entryType)) {
+                const codecMap = { mp4a: 'AAC (M4A)', alac: 'ALAC (Appleロスレス)', Opus: 'Opus (MP4)', fLaC: 'FLAC (MP4)' };
+                out.codec = codecMap[entryType] || entryType.toUpperCase();
+                if (body + 44 <= boxEnd) {
+                  const ch = dv.getUint16(body + 32, false);
+                  const bps = dv.getUint16(body + 34, false);
+                  const sr = dv.getUint32(body + 40, false) >>> 16;
+                  if (ch > 0 && ch <= 8) out.channels = ch;
+                  if (sr >= 8000 && sr <= 192000) out.sampleRate = sr;
+                  if (entryType === 'alac' && bps > 0) out.bitsPerSample = bps;
+                }
+              }
+            }
+            p = boxEnd;
+          }
+        };
+
+        // Read moov if <= 1.5MB; otherwise walk immediate children via slice to find udta & stsd safely
+        if (moovSize <= 1536 * 1024) {
+          const moovBytes = await readBlobSliceU8(blob, moovStart, moovSize);
+          walkBoxInMem(moovBytes, 0, moovBytes.length, 0);
+        } else {
+          let cp = moovStart;
+          const cEnd = moovStart + moovSize;
+          let cGuard = 0;
+          while (cp + 8 <= cEnd && cGuard < 64) {
+            cGuard++;
+            const chdr = await readBlobSliceU8(blob, cp, 8);
+            if (chdr.length < 8) break;
+            const cdv = new DataView(chdr.buffer, chdr.byteOffset, chdr.byteLength);
+            const csz = cdv.getUint32(0, false);
+            const ctype = readFourCC(cdv, 4);
+            if (csz < 8 || cp + csz > cEnd) break;
+            if ((ctype === 'udta' || ctype === 'mvhd') && csz <= 512 * 1024) {
+              const sub = await readBlobSliceU8(blob, cp, csz);
+              walkBoxInMem(sub, 0, sub.length, 0);
+            }
+            cp += csz;
+          }
+        }
+        return out;
+      }
+
+      async function parseFlacMetadata(blob) {
+        const out = { codec: 'FLAC (可逆圧縮)' };
+        let pos = 4;
+        let guard = 0;
+        while (pos + 4 <= blob.size && guard < 64) {
+          guard++;
+          const hdr = await readBlobSliceU8(blob, pos, 4);
+          if (hdr.length < 4) break;
+          const isLast = (hdr[0] & 0x80) !== 0;
+          const btype = hdr[0] & 0x7F;
+          const blen = (hdr[1] << 16) | (hdr[2] << 8) | hdr[3];
+          pos += 4;
+          if (btype === 0 && blen >= 34) {
+            const si = await readBlobSliceU8(blob, pos, 34);
+            if (si.length >= 18) {
+              const sr = (si[10] << 12) | (si[11] << 4) | (si[12] >> 4);
+              const ch = ((si[12] >> 1) & 0x07) + 1;
+              const bps = (((si[12] & 0x01) << 4) | (si[13] >> 4)) + 1;
+              const totalSamples = (si[13] & 0x0F) * 4294967296 + ((si[14] << 24) >>> 0) + (si[15] << 16) + (si[16] << 8) + si[17];
+              if (sr > 0) {
+                out.sampleRate = sr;
+                out.channels = ch;
+                out.bitsPerSample = bps;
+                out.codec = `FLAC (可逆圧縮 ${bps}bit)`;
+                if (totalSamples > 0) out.duration = totalSamples / sr;
+              }
+            }
+          } else if (btype === 4 && blen > 0 && blen <= 512 * 1024) {
+            const vc = await readBlobSliceU8(blob, pos, blen);
+            Object.assign(out, parseVorbisCommentPayload(vc, 0));
+          }
+          pos += blen;
+          if (isLast) break;
+        }
+        return out;
+      }
+
+      async function parseOggMetadata(blob) {
+        const out = { codec: 'OGG' };
+        const buf = await readBlobSliceU8(blob, 0, Math.min(blob.size, 65536));
+        let pos = 0;
+        let pages = 0;
+        while (pos + 27 <= buf.length && pages < 8) {
+          pages++;
+          if (buf[pos] !== 0x4F || buf[pos + 1] !== 0x67 || buf[pos + 2] !== 0x67 || buf[pos + 3] !== 0x53) break;
+          const nSegs = buf[pos + 26];
+          if (pos + 27 + nSegs > buf.length) break;
+          let payloadLen = 0;
+          for (let i = 0; i < nSegs; i++) payloadLen += buf[pos + 27 + i];
+          const pStart = pos + 27 + nSegs;
+          const pEnd = Math.min(buf.length, pStart + payloadLen);
+          const payload = buf.subarray(pStart, pEnd);
+
+          if (payload.length >= 19 && String.fromCharCode(...payload.subarray(0, 8)) === 'OpusHead') {
+            const dv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+            out.codec = 'OGG Opus';
+            out.channels = payload[9];
+            out.sampleRate = dv.getUint32(12, true) || 48000;
+          } else if (payload.length >= 16 && String.fromCharCode(...payload.subarray(0, 8)) === 'OpusTags') {
+            Object.assign(out, parseVorbisCommentPayload(payload, 8));
+          } else if (payload.length >= 28 && payload[0] === 0x01 && String.fromCharCode(...payload.subarray(1, 7)) === 'vorbis') {
+            const dv = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+            out.codec = 'OGG Vorbis';
+            out.channels = payload[11];
+            out.sampleRate = dv.getUint32(12, true);
+            const nomBr = dv.getInt32(20, true);
+            if (nomBr > 0) out.bitrateKbps = Math.round(nomBr / 1000);
+          } else if (payload.length >= 15 && payload[0] === 0x03 && String.fromCharCode(...payload.subarray(1, 7)) === 'vorbis') {
+            Object.assign(out, parseVorbisCommentPayload(payload, 7));
+          }
+          pos = pEnd;
+        }
+        return out;
+      }
+
+      async function extractAudioFilePropertiesAsync(blob, fileName = '', opts = {}) {
+        if (!blob || blob.size < 12) return {};
+        try {
+          const sig = await readBlobSliceU8(blob, 0, 16);
+          if (sig.length < 12) return {};
+          const dv = new DataView(sig.buffer, sig.byteOffset, sig.byteLength);
+          const f0 = readFourCC(dv, 0);
+          const f4 = readFourCC(dv, 4);
+          const f8 = readFourCC(dv, 8);
+          const ext = String(fileName || '').toLowerCase();
+
+          if ((f0 === 'RIFF' || f0 === 'RF64') && f8 === 'WAVE') {
+            return await parseWavMetadataChunks(blob, opts.wavMeta || null);
+          }
+          if (f4 === 'ftyp' || /\.(m4a|mp4|aac|mov|3gp)$/i.test(ext)) {
+            return await parseMp4Metadata(blob);
+          }
+          if (f0 === 'fLaC' || /\.flac$/i.test(ext)) {
+            return await parseFlacMetadata(blob);
+          }
+          if (f0 === 'OggS' || /\.(ogg|opus|oga)$/i.test(ext)) {
+            return await parseOggMetadata(blob);
+          }
+          if ((sig[0] === 0x49 && sig[1] === 0x44 && sig[2] === 0x33) || (sig[0] === 0xFF && (sig[1] & 0xE0) === 0xE0) || /\.mp3$/i.test(ext)) {
+            return await parseMp3Metadata(blob);
+          }
+        } catch (err) {
+          console.warn('Audio metadata parse failed:', err);
+        }
+        return {};
+      }
+
+      function findBookmarksContainingFile(isYt, ytVideoId, size, origName) {
+        try {
+          const store = readBookmarksStore();
+          if (!store || !Array.isArray(store.items)) return [];
+          const hits = store.items.filter((it) => {
+            if (isYt) return it.type === 'youtube' && it.ytVideoId === ytVideoId;
+            if (it.type !== 'audio') return false;
+            if (size > 0 && it.size === size) return true;
+            return Boolean(origName && it.origName === origName && size === 0);
+          });
+          return hits.map(it => getBookmarkFolderPathLabel(store, it.folderId || null));
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function closeFilePropertiesModal() {
+        filePropsSessionToken++;
+        activeFilePropsOpenFn = null;
+        if (filePropertiesModal) filePropertiesModal.classList.add('hidden');
+      }
+
+      function renderFilePropertiesSections(model) {
+        if (!filePropsBody) return;
+        const isYt = Boolean(model.isYouTube);
+        const typeLabel = isYt ? 'YouTube公式' : (model.extLabel || '音声');
+        if (filePropsTypeBadge) {
+          filePropsTypeBadge.className = `bm-type-pill ${isYt ? 'yt' : 'audio'}`;
+          filePropsTypeBadge.textContent = typeLabel;
+        }
+        if (filePropsHeroTitle) filePropsHeroTitle.textContent = model.title || model.origName || '音声ファイル';
+        if (filePropsHeroSub) {
+          const subBits = [];
+          if (model.origName && model.origName !== model.title) subBits.push(model.origName);
+          if (isYt && model.ytVideoId) subBits.push(`動画ID: ${model.ytVideoId}`);
+          if (!isYt && model.size > 0) subBits.push(formatBytesDetailed(model.size).split(' (')[0]);
+          if (model.duration > 0) subBits.push(formatTime(model.duration));
+          filePropsHeroSub.textContent = subBits.join(' • ');
+        }
+
+        const copyLines = [
+          `【${model.title || model.origName || '音声ファイル'}】`
+        ];
+
+        const buildSection = (secTitle, rows, emptyMsg = '') => {
+          const validRows = rows.filter(r => r && r.value);
+          const card = document.createElement('div');
+          card.className = 'props-sec-card';
+
+          const hd = document.createElement('div');
+          hd.className = 'props-sec-title';
+          hd.textContent = secTitle;
+          card.appendChild(hd);
+
+          if (validRows.length === 0) {
+            if (!emptyMsg) return null;
+            const em = document.createElement('div');
+            em.className = 'props-empty-note';
+            em.textContent = emptyMsg;
+            card.appendChild(em);
+            return card;
+          }
+
+          copyLines.push('', `■ ${secTitle}`);
+          const list = document.createElement('div');
+          list.className = 'props-kv-list';
+
+          validRows.forEach((r) => {
+            copyLines.push(`${r.label}: ${r.copyValue || r.value}`);
+            const rowEl = document.createElement('div');
+            rowEl.className = 'props-kv-row';
+
+            const lbl = document.createElement('div');
+            lbl.className = 'props-kv-label';
+            lbl.textContent = r.label;
+
+            const val = document.createElement('div');
+            val.className = 'props-kv-val' + (r.mono ? ' mono' : '') + (r.isPath ? ' is-path' : '');
+            val.textContent = r.value;
+
+            if (r.sub) {
+              const subEl = document.createElement('span');
+              subEl.className = 'props-kv-sub mono';
+              subEl.textContent = r.sub;
+              val.appendChild(subEl);
+            }
+
+            if (Array.isArray(r.actions) && r.actions.length > 0) {
+              const actWrap = document.createElement('div');
+              actWrap.className = 'props-inline-actions';
+              r.actions.forEach((a) => {
+                if (a.href) {
+                  const lk = document.createElement('a');
+                  lk.className = 'props-inline-btn';
+                  lk.href = a.href;
+                  lk.target = '_blank';
+                  lk.rel = 'noopener noreferrer';
+                  lk.textContent = a.label;
+                  actWrap.appendChild(lk);
+                } else {
+                  const b = document.createElement('button');
+                  b.type = 'button';
+                  b.className = 'props-inline-btn';
+                  b.textContent = a.label;
+                  b.addEventListener('click', a.onClick);
+                  actWrap.appendChild(b);
+                }
+              });
+              val.appendChild(actWrap);
+            }
+
+            rowEl.appendChild(lbl);
+            rowEl.appendChild(val);
+            list.appendChild(rowEl);
+          });
+
+          card.appendChild(list);
+          return card;
+        };
+
+        const tags = model.tags || {};
+        const dur = model.duration || tags.duration || 0;
+        const size = model.size || 0;
+        const avgBr = tags.bitrateKbps || ((size > 0 && dur > 0) ? Math.round((size * 8) / (dur * 1000)) : 0);
+
+        // Section 1: Basic File / Video Info
+        const locInfo = decodeReadableStoragePath(model.nativeUri, model.folderHint);
+        let locationText = '';
+        let locationSub = '';
+        const locationActions = [];
+        if (isYt) {
+          locationText = model.ytUrl || (model.ytVideoId ? `https://www.youtube.com/watch?v=${model.ytVideoId}` : '');
+          if (locationText) {
+            locationActions.push({
+              label: 'URLをコピー',
+              onClick: () => copyTextToClipboardSafe(locationText, 'URLをコピーしました')
+            });
+            locationActions.push({ label: 'YouTubeで開く', href: locationText });
+          }
+        } else {
+          if (model.isUnsavedRecording) {
+            locationText = '未保存の録音データ（アプリ内一時領域）';
+            locationSub = '右上の「保存」ボタンから端末フォルダへ保存できます';
+          } else if (locInfo.displayPath) {
+            locationText = locInfo.displayPath;
+            if (locInfo.rawUri && locInfo.rawUri !== locInfo.displayPath) {
+              locationSub = locInfo.rawUri;
+            }
+          } else if (model.accessMode) {
+            locationText = model.accessMode;
+          } else {
+            locationText = '端末ストレージ（ブラウザ選択のためパス非公開）';
+            locationSub = 'お気に入りフォルダまたはAndroidアプリ版から開くと保存場所が表示されます';
+          }
+          if (locInfo.displayPath) {
+            locationActions.push({
+              label: 'パスをコピー',
+              onClick: () => copyTextToClipboardSafe(locInfo.displayPath, '保存場所をコピーしました')
+            });
+          }
+        }
+
+        const basicRows = [
+          { label: '表示名', value: model.title || '' },
+          { label: isYt ? '動画タイトル' : '元ファイル名', value: (model.origName && model.origName !== model.title) ? model.origName : (isYt ? '' : model.origName), mono: !isYt },
+          { label: '種類', value: isYt ? 'YouTube公式動画' : [model.extLabel, model.mimeType].filter(Boolean).join(' / '), mono: !isYt },
+          { label: 'サイズ', value: isYt ? '' : formatBytesDetailed(size), mono: true },
+          { label: '長さ', value: dur > 0 ? formatDurationDetailed(dur) : '', mono: true },
+          { label: isYt ? '動画URL' : '保存場所', value: locationText, sub: locationSub, isPath: true, mono: isYt, actions: locationActions },
+          { label: '参照方式', value: !isYt ? (model.accessMode || '') : '' },
+          { label: 'ファイル更新日', value: model.lastModified > 0 ? formatFullDateTime(model.lastModified) : '', mono: true },
+          { label: '最近開いた日時', value: model.openedAt > 0 ? formatFullDateTime(model.openedAt) : '', mono: true }
+        ];
+
+        // Section 2: Audio Technical Specs
+        const chText = tags.channels === 1 ? 'モノラル (1ch)' : (tags.channels === 2 ? 'ステレオ (2ch)' : (tags.channels > 2 ? `${tags.channels}ch` : ''));
+        const specRows = [
+          { label: 'コーデック', value: tags.codec || '' },
+          { label: 'サンプルレート', value: tags.sampleRate > 0 ? `${tags.sampleRate.toLocaleString('ja-JP')} Hz (${(tags.sampleRate / 1000).toFixed(1)} kHz)` : '', mono: true },
+          { label: 'チャンネル', value: chText },
+          { label: 'ビット深度', value: tags.bitsPerSample > 0 ? `${tags.bitsPerSample} bit` : '', mono: true },
+          { label: '平均ビットレート', value: !isYt && avgBr > 0 ? `約 ${avgBr.toLocaleString('ja-JP')} kbps` : '', mono: true },
+          { label: '再生モード', value: model.playbackEngineLabel || '' }
+        ];
+
+        // Section 3: Creator & Embedded Tags
+        const tagRows = [
+          { label: isYt ? 'チャンネル / 作成者' : '作成者 / アーティスト', value: tags.artist || model.author || '', actions: (isYt && model.authorUrl) ? [{ label: 'チャンネルを開く', href: model.authorUrl }] : [] },
+          { label: 'アルバムアーティスト', value: (tags.albumArtist && tags.albumArtist !== tags.artist) ? tags.albumArtist : '' },
+          { label: '作曲者', value: tags.composer || '' },
+          { label: 'アルバム', value: tags.album || '' },
+          { label: 'タグタイトル', value: (tags.title && tags.title !== model.title) ? tags.title : '' },
+          { label: '作成日 / 年', value: tags.date || '', mono: true },
+          { label: 'ジャンル', value: tags.genre || '' },
+          { label: 'トラック番号', value: tags.track || '', mono: true },
+          { label: '作成ソフト / 機器', value: tags.software || '' },
+          { label: '著作権', value: tags.copyright || '' },
+          { label: 'コメント', value: tags.comment || '' }
+        ];
+
+        // Section 4: Audipo2 App Practice Data
+        const mem = model.memRec || null;
+        const markers = Array.isArray(model.markers) ? model.markers : (mem && Array.isArray(mem.markers) ? mem.markers : []);
+        let pinSummary = '0個';
+        if (markers.length > 0) {
+          const skipCnt = markers.filter(m => m && m.sectionEnabled === false).length;
+          const colorCounts = {};
+          markers.forEach((m) => {
+            const c = normalizePinColor(m && m.color);
+            colorCounts[c] = (colorCounts[c] || 0) + 1;
+          });
+          const colorParts = Object.entries(colorCounts)
+            .filter(([c]) => c !== 'yellow')
+            .map(([c, n]) => `${getPinColorStyle(c).label}:${n}`);
+          pinSummary = `${markers.length}個` + (colorParts.length > 0 ? `（${colorParts.join(' / ')}）` : '') + (skipCnt > 0 ? ` • スキップ区間 ${skipCnt}` : '');
+        }
+        const trSegs = Array.isArray(model.transcriptSegments) ? model.transcriptSegments : (mem && Array.isArray(mem.transcriptSegments) ? mem.transcriptSegments : []);
+        const lastPos = (typeof model.currentTime === 'number' && model.currentTime > 0)
+          ? model.currentTime
+          : ((mem && typeof mem.currentTime === 'number' && mem.currentTime > 0) ? mem.currentTime : 0);
+        const savedRate = (typeof model.playbackRate === 'number' && isFinite(model.playbackRate))
+          ? model.playbackRate
+          : (mem && typeof mem.playbackRate === 'number' ? mem.playbackRate : 1.0);
+        const savedPitch = (typeof model.pitchSemitones === 'number' && isFinite(model.pitchSemitones))
+          ? model.pitchSemitones
+          : (mem && typeof mem.pitchSemitones === 'number' ? mem.pitchSemitones : 0);
+        const bmPaths = findBookmarksContainingFile(isYt, model.ytVideoId, size, model.origName);
+
+        const appRows = [
+          { label: 'ピン登録', value: pinSummary },
+          { label: '文字起こし', value: trSegs.length > 0 ? `${trSegs.length}グループ保存済` : '' },
+          { label: '再生位置', value: lastPos > 0 ? formatTime(lastPos) : '', mono: true },
+          { label: '速度 / ピッチ', value: (savedRate !== 1.0 || savedPitch !== 0) ? `${savedRate.toFixed(2)}x / #:${savedPitch >= 0 ? '+' : ''}${savedPitch}` : '', mono: true },
+          { label: 'ブックマーク', value: bmPaths.length > 0 ? bmPaths.join('、') : '' }
+        ];
+
+        filePropsBody.innerHTML = '';
+        const sec1 = buildSection('基本情報', basicRows);
+        const sec2 = !isYt ? buildSection('音声スペック', specRows, model.isScanning ? '音声ヘッダを解析中...' : '未解析（ファイルを読み込むと詳細スペックが表示されます）') : null;
+        const sec3 = buildSection(isYt ? '作成者（チャンネル）' : '作成者・埋め込みタグ', tagRows, model.isScanning ? 'メタデータを読み込み中...' : (isYt ? 'チャンネル情報を取得できませんでした' : 'このファイルには作成者やアーティスト等の埋め込みタグは記録されていません'));
+        const sec4 = buildSection('Audipo2 の記録', appRows);
+
+        [sec1, sec2, sec3, sec4].forEach((el) => {
+          if (el) filePropsBody.appendChild(el);
+        });
+
+        activeFilePropsCopyText = copyLines.join('\n').trim();
+        if (filePropsParseStatus) {
+          filePropsParseStatus.classList.toggle('hidden', !model.isScanning);
+        }
+        if (btnFilePropsOpenTarget) {
+          btnFilePropsOpenTarget.classList.toggle('hidden', typeof activeFilePropsOpenFn !== 'function');
+        }
+      }
+
+      async function copyTextToClipboardSafe(text, okMsg = 'コピーしました') {
+        const str = String(text || '');
+        if (!str) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(str);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = str;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        showToast(ok ? okMsg : 'コピーに失敗しました');
+      }
+
+      function inferExtLabelFromName(name, mime = '') {
+        const m = String(name || '').match(/\.([a-z0-9]{2,5})$/i);
+        if (m) return m[1].toUpperCase();
+        if (/wav/i.test(mime)) return 'WAV';
+        if (/mpeg|mp3/i.test(mime)) return 'MP3';
+        if (/mp4|m4a|aac/i.test(mime)) return 'M4A';
+        if (/flac/i.test(mime)) return 'FLAC';
+        if (/ogg|opus/i.test(mime)) return 'OGG';
+        return '音声';
+      }
+
+      function describeCurrentPlaybackPath() {
+        const path = getActivePlaybackPath();
+        if (path === 'youtube') return 'YouTube公式プレイヤー';
+        if (path === 'vocoderDsp') return 'ボコーダーDSP（音程維持スロー）';
+        if (path === 'bufferDirect') return '原音ダイレクト（Web Audio PCM）';
+        return '省メモリ再生（ストリーミング <audio>）';
+      }
+
+      async function openCurrentAudioProperties() {
+        if (!state.hasAudio) {
+          showToast('音声が開かれていません');
+          return;
+        }
+        const tok = ++filePropsSessionToken;
+        activeFilePropsOpenFn = null;
+
+        const isYt = Boolean(state.isYouTubeMode);
+        const origName = state.currentFileOrigName || trackTitleEl.textContent.trim() || '音声ファイル';
+        const title = trackTitleEl.textContent.trim() || origName;
+        const size = isYt ? 0 : (state.currentFileSize || (state.rawBlob ? state.rawBlob.size : 0));
+        const nativeUri = isYt ? '' : String(
+          (state.rawBlob && state.rawBlob._nativeUri) ||
+          (state.currentFileHandle && state.currentFileHandle._nativeUri) ||
+          ''
+        );
+        const ytMemHit = isYt ? lookupYouTubeMemory(state.ytVideoId) : null;
+        const memRec = isYt
+          ? (ytMemHit && ytMemHit.rec ? ytMemHit.rec : null)
+          : lookupFileMemory(size, state.duration > 0 ? state.duration : null);
+
+        // Lookup recent history entry for openedAt / cached author
+        const histHit = readOpenHistoryList().find(it =>
+          isYt ? (it.type === 'youtube' && it.ytVideoId === state.ytVideoId)
+               : (it.type === 'audio' && size > 0 && it.size === size)
+        ) || null;
+
+        let accessMode = '';
+        if (!isYt) {
+          if (state.isUnsavedRecording) accessMode = '録音データ（未保存）';
+          else if (nativeUri) accessMode = 'Android直リンク (0コピー)';
+          else if (state.currentFileHandle) accessMode = 'フォルダ直リンク (FileHandle)';
+          else accessMode = 'ローカル選択ファイル';
+        }
+
+        const baseTags = Object.assign({}, state.currentAudioTags || {});
+        if (!isYt && state.audioBuffer) {
+          if (!baseTags.sampleRate) baseTags.sampleRate = state.audioBuffer.sampleRate;
+          if (!baseTags.channels) baseTags.channels = state.audioBuffer.numberOfChannels;
+        }
+        if (!isYt && state.wavMeta) {
+          if (!baseTags.sampleRate) baseTags.sampleRate = state.wavMeta.sampleRate;
+          if (!baseTags.channels) baseTags.channels = state.wavMeta.numChannels;
+          if (!baseTags.bitsPerSample) baseTags.bitsPerSample = state.wavMeta.bitsPerSample;
+          if (!baseTags.codec) baseTags.codec = state.wavMeta.audioFormat === 3 ? `WAV (IEEE Float ${state.wavMeta.bitsPerSample}bit)` : `WAV (リニアPCM ${state.wavMeta.bitsPerSample}bit)`;
+        }
+
+        const model = {
+          isYouTube: isYt,
+          title,
+          origName,
+          extLabel: isYt ? 'YouTube公式' : inferExtLabelFromName(origName, state.rawBlob ? state.rawBlob.type : ''),
+          mimeType: isYt ? '' : String((state.rawBlob && state.rawBlob.type) || ''),
+          size,
+          duration: state.duration || 0,
+          folderHint: state.currentFileFolderHint || (histHit && histHit.folderHint) || '',
+          nativeUri: nativeUri || (histHit && histHit.nativeUri) || '',
+          ytVideoId: isYt ? state.ytVideoId : '',
+          ytUrl: isYt ? state.ytUrl : '',
+          author: isYt ? (state.ytAuthorName || (histHit && histHit.author) || '') : (baseTags.artist || ''),
+          authorUrl: isYt ? (state.ytAuthorUrl || (histHit && histHit.authorUrl) || '') : '',
+          accessMode,
+          playbackEngineLabel: describeCurrentPlaybackPath(),
+          lastModified: Number(state.rawBlob && state.rawBlob.lastModified) || (histHit ? Number(histHit.lastModified) || 0 : 0),
+          openedAt: histHit ? Number(histHit.openedAt) || 0 : 0,
+          isUnsavedRecording: Boolean(state.isUnsavedRecording),
+          markers: state.markers,
+          transcriptSegments: state.transcriptSegments,
+          currentTime: getLivePlayheadTime(),
+          playbackRate: state.playbackRate,
+          pitchSemitones: state.pitchSemitones,
+          memRec,
+          tags: baseTags,
+          isScanning: (!isYt && Boolean(state.rawBlob) && !state.currentAudioTags) || (isYt && !state.ytAuthorName && Boolean(state.ytVideoId))
+        };
+
+        if (filePropsModalTitle) filePropsModalTitle.textContent = '今開いているファイルのプロパティ';
+        if (filePropsModalSub) filePropsModalSub.textContent = isYt ? 'YouTube動画・チャンネル・ピン記録' : '保存場所・サイズ・長さ・音声スペック・作成者';
+        renderFilePropertiesSections(model);
+        if (filePropertiesModal) filePropertiesModal.classList.remove('hidden');
+
+        if (!isYt && state.rawBlob && !state.currentAudioTags) {
+          const parsed = await extractAudioFilePropertiesAsync(state.rawBlob, origName, { wavMeta: state.wavMeta });
+          if (tok !== filePropsSessionToken) return;
+          state.currentAudioTags = parsed || {};
+          model.tags = Object.assign({}, baseTags, parsed || {});
+          model.isScanning = false;
+          renderFilePropertiesSections(model);
+        } else if (isYt && !model.author && state.ytVideoId) {
+          try {
+            const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(state.ytVideoId)}&format=json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (tok !== filePropsSessionToken) return;
+              if (data && data.author_name) {
+                state.ytAuthorName = data.author_name.trim();
+                state.ytAuthorUrl = typeof data.author_url === 'string' ? data.author_url.trim() : '';
+                model.author = state.ytAuthorName;
+                model.authorUrl = state.ytAuthorUrl;
+                updateOpenHistoryMeta({ type: 'youtube', ytVideoId: state.ytVideoId }, { author: model.author, authorUrl: model.authorUrl });
+              }
+            }
+          } catch (_) {}
+          if (tok !== filePropsSessionToken) return;
+          model.isScanning = false;
+          renderFilePropertiesSections(model);
+        }
+      }
+
+      async function openHistoryItemProperties(item, customOpts = {}) {
+        if (!item) return;
+        const tok = ++filePropsSessionToken;
+        const isYt = item.type === 'youtube';
+        const origName = item.origName || item.title || (isYt ? `YouTube (${item.ytVideoId || ''})` : '音声ファイル');
+        const size = isYt ? 0 : Math.max(0, Number(item.size) || 0);
+        const ytMemHit = isYt ? lookupYouTubeMemory(item.ytVideoId) : null;
+        const memRec = isYt
+          ? (ytMemHit && ytMemHit.rec ? ytMemHit.rec : null)
+          : (size > 0 ? lookupFileMemory(size, item.duration > 0 ? item.duration : null) : null);
+
+        activeFilePropsOpenFn = typeof customOpts.onOpen === 'function'
+          ? customOpts.onOpen
+          : () => {
+              closeFilePropertiesModal();
+              openHistoryEntry(item);
+            };
+
+        let accessMode = '';
+        if (!isYt) {
+          if (item.nativeUri) accessMode = 'Android直リンク (0コピー)';
+          else if (item.hasFileHandle) accessMode = 'フォルダ直リンク (FileHandle)';
+          else if (item.hasCachedBlob) accessMode = 'アプリ内キャッシュ済';
+          else accessMode = '履歴レコードのみ（再選択が必要）';
+        }
+
+        const cachedTags = {
+          artist: item.author || '',
+          album: item.album || '',
+          codec: item.codec || '',
+          sampleRate: Number(item.sampleRate) || 0,
+          channels: Number(item.channels) || 0,
+          bitsPerSample: Number(item.bitsPerSample) || 0,
+          bitrateKbps: Number(item.bitrateKbps) || 0,
+          date: item.createdDate || '',
+          software: item.software || ''
+        };
+
+        const canTryScan = (!isYt && Boolean(customOpts.blob || item.nativeUri || item.hasFileHandle || item.hasCachedBlob)) || (isYt && !item.author && Boolean(item.ytVideoId));
+
+        const model = {
+          isYouTube: isYt,
+          title: item.title || origName,
+          origName,
+          extLabel: isYt ? 'YouTube公式' : inferExtLabelFromName(origName, item.mimeType || ''),
+          mimeType: String(item.mimeType || ''),
+          size,
+          duration: Number(item.duration) || (memRec ? Number(memRec.duration) || 0 : 0),
+          folderHint: item.folderHint || '',
+          nativeUri: item.nativeUri || '',
+          ytVideoId: isYt ? (item.ytVideoId || '') : '',
+          ytUrl: isYt ? (item.ytUrl || (item.ytVideoId ? `https://www.youtube.com/watch?v=${item.ytVideoId}` : '')) : '',
+          author: item.author || '',
+          authorUrl: item.authorUrl || '',
+          accessMode: customOpts.accessMode || accessMode,
+          lastModified: Number(item.lastModified) || 0,
+          openedAt: Number(item.openedAt) || (memRec ? Number(memRec.updatedAt) || 0 : 0),
+          memRec,
+          tags: cachedTags,
+          isScanning: canTryScan
+        };
+
+        if (filePropsModalTitle) filePropsModalTitle.textContent = customOpts.modalTitle || '履歴ファイルのプロパティ';
+        if (filePropsModalSub) filePropsModalSub.textContent = isYt ? 'YouTube動画・チャンネル・ピン記録' : '保存場所・サイズ・長さ・音声スペック・作成者';
+        renderFilePropertiesSections(model);
+        if (filePropertiesModal) filePropertiesModal.classList.remove('hidden');
+
+        if (!canTryScan) return;
+
+        if (isYt && item.ytVideoId) {
+          try {
+            const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(item.ytVideoId)}&format=json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (tok !== filePropsSessionToken) return;
+              if (data && data.author_name) {
+                model.author = data.author_name.trim();
+                model.authorUrl = typeof data.author_url === 'string' ? data.author_url.trim() : '';
+                updateOpenHistoryMeta({ type: 'youtube', ytVideoId: item.ytVideoId }, { author: model.author, authorUrl: model.authorUrl });
+              }
+            }
+          } catch (_) {}
+          if (tok !== filePropsSessionToken) return;
+          model.isScanning = false;
+          renderFilePropertiesSections(model);
+          return;
+        }
+
+        // Non-YouTube: attempt silent zero-OOM blob slice read (never triggers permission prompt)
+        let targetBlob = customOpts.blob || null;
+        try {
+          if (!targetBlob && item.nativeUri && window.AudipoNativeFiles) {
+            const st = window.AudipoNativeFiles.statUri(item.nativeUri);
+            if (st && st.ok) {
+              targetBlob = window.AudipoNativeFiles.createNativeUriBlob({
+                uri: item.nativeUri,
+                name: st.name || origName,
+                size: Number(st.size) || size,
+                lastModified: Number(st.lastModified) || model.lastModified,
+                mimeType: st.mimeType || model.mimeType
+              });
+            }
+          }
+          if (!targetBlob && item.hasFileHandle && item.id) {
+            const fh = await loadOpenHistoryAssetFromIDB(item.id, 'handle');
+            if (fh && typeof fh.getFile === 'function') {
+              let granted = true;
+              if (typeof fh.queryPermission === 'function') {
+                granted = (await fh.queryPermission({ mode: 'read' })) === 'granted';
+              }
+              if (granted) targetBlob = await fh.getFile();
+            }
+          }
+          if (!targetBlob && item.hasCachedBlob && item.id) {
+            targetBlob = await loadOpenHistoryAssetFromIDB(item.id, 'blob');
+          }
+          if (!targetBlob && size > 0) {
+            const plHit = state.playlist.find(tr => tr && !tr.isYouTube && tr.blob && tr.blob.size === size);
+            if (plHit) targetBlob = plHit.blob;
+          }
+        } catch (_) {}
+
+        if (tok !== filePropsSessionToken) return;
+
+        if (targetBlob) {
+          if (!model.size && targetBlob.size > 0) model.size = targetBlob.size;
+          if (!model.lastModified && targetBlob.lastModified > 0) model.lastModified = targetBlob.lastModified;
+          if (!model.mimeType && targetBlob.type) model.mimeType = targetBlob.type;
+          const parsed = await extractAudioFilePropertiesAsync(targetBlob, origName);
+          if (tok !== filePropsSessionToken) return;
+          model.tags = Object.assign({}, cachedTags, parsed || {});
+          if (parsed && parsed.duration > 0 && !model.duration) model.duration = parsed.duration;
+          if (item.id && parsed) {
+            updateOpenHistoryMeta(
+              { type: 'audio', size: model.size, origName: model.origName },
+              {
+                author: parsed.artist || parsed.albumArtist || parsed.composer || '',
+                album: parsed.album || '',
+                codec: parsed.codec || '',
+                sampleRate: parsed.sampleRate || 0,
+                channels: parsed.channels || 0,
+                bitsPerSample: parsed.bitsPerSample || 0,
+                bitrateKbps: parsed.bitrateKbps || 0,
+                createdDate: parsed.date || '',
+                software: parsed.software || '',
+                lastModified: model.lastModified,
+                mimeType: model.mimeType
+              }
+            );
+          }
+        }
+
+        model.isScanning = false;
+        renderFilePropertiesSections(model);
+      }
+
+      async function openPlaylistTrackProperties(tr, idx) {
+        if (!tr) return;
+        const isYt = Boolean(tr.isYouTube);
+        const origName = tr.origName || tr.name || '音声ファイル';
+        const size = (!isYt && tr.blob) ? tr.blob.size : 0;
+        await openHistoryItemProperties({
+          type: isYt ? 'youtube' : 'audio',
+          title: tr.name || origName,
+          origName,
+          size,
+          duration: 0,
+          folderHint: tr.folderHint || '',
+          nativeUri: (!isYt && tr.blob && tr.blob._nativeUri) ? tr.blob._nativeUri : '',
+          ytVideoId: isYt ? tr.ytVideoId : '',
+          ytUrl: isYt ? tr.ytUrl : '',
+          lastModified: (!isYt && tr.blob) ? Number(tr.blob.lastModified) || 0 : 0,
+          mimeType: (!isYt && tr.blob) ? String(tr.blob.type || '') : ''
+        }, {
+          blob: !isYt ? tr.blob : null,
+          modalTitle: '曲一覧ファイルのプロパティ',
+          accessMode: isYt ? '' : ((tr.blob && tr.blob._nativeUri) ? 'Android直リンク (0コピー)' : '読込済みプレイリスト'),
+          onOpen: async () => {
+            closeFilePropertiesModal();
+            if (settingsModal) settingsModal.classList.add('hidden');
+            await switchTrack(idx, false);
+          }
+        });
+      }
+
+      async function openFolderFileProperties(fe, folderPathLabel = '') {
+        if (!fe) return;
+        let fileObj = null;
+        try {
+          if (fe.handle && typeof fe.handle.getFile === 'function') {
+            fileObj = await fe.handle.getFile();
+          }
+        } catch (_) {}
+        const size = (fileObj && fileObj.size) || fe.size || 0;
+        const nativeUri = String((fileObj && fileObj._nativeUri) || (fe.handle && fe.handle._nativeUri) || '');
+        await openHistoryItemProperties({
+          type: 'audio',
+          title: fe.name,
+          origName: fe.name,
+          size,
+          duration: fe.duration || 0,
+          folderHint: folderPathLabel,
+          nativeUri,
+          lastModified: (fileObj && fileObj.lastModified) || fe.lastModified || 0,
+          mimeType: (fileObj && fileObj.type) || ''
+        }, {
+          blob: fileObj,
+          modalTitle: 'ファイルのプロパティ',
+          accessMode: nativeUri ? 'お気に入りフォルダ (Android直リンク)' : 'お気に入りフォルダ (FileHandle)',
+          onOpen: async () => {
+            closeFilePropertiesModal();
+            closeFavFileActionModal();
+            await openSingleFileFromFolder(fe);
+          }
+        });
+      }
+
+      async function openBookmarkItemProperties(bmItem) {
+        if (!bmItem) return;
+        const isYt = bmItem.type === 'youtube';
+        let resolvedBlob = null;
+        if (!isYt && bmItem.id) {
+          try {
+            if (bmItem.hasFileHandle && typeof loadBookmarkAssetFromIDB === 'function') {
+              const fh = await loadBookmarkAssetFromIDB(bmItem.id, 'handle');
+              if (fh && typeof fh.getFile === 'function') {
+                const ok = typeof fh.queryPermission === 'function' ? ((await fh.queryPermission({ mode: 'read' })) === 'granted') : true;
+                if (ok) resolvedBlob = await fh.getFile();
+              }
+            }
+            if (!resolvedBlob && bmItem.hasCachedBlob && typeof loadBookmarkAssetFromIDB === 'function') {
+              resolvedBlob = await loadBookmarkAssetFromIDB(bmItem.id, 'blob');
+            }
+          } catch (_) {}
+        }
+        await openHistoryItemProperties({
+          type: isYt ? 'youtube' : 'audio',
+          title: bmItem.title,
+          origName: bmItem.origName || bmItem.title,
+          size: isYt ? 0 : (bmItem.size || 0),
+          duration: bmItem.duration || 0,
+          folderHint: bmItem.folderHint || '',
+          nativeUri: bmItem.nativeUri || '',
+          ytVideoId: isYt ? bmItem.ytVideoId : '',
+          ytUrl: isYt ? bmItem.ytUrl : '',
+          hasFileHandle: Boolean(bmItem.hasFileHandle),
+          hasCachedBlob: Boolean(bmItem.hasCachedBlob),
+          openedAt: bmItem.updatedAt || bmItem.createdAt || 0
+        }, {
+          blob: resolvedBlob,
+          modalTitle: 'ブックマークのプロパティ',
+          onOpen: async () => {
+            closeFilePropertiesModal();
+            closeBookmarkItemActionModal();
+            await openBookmarkedItem(bmItem);
+          }
+        });
+      }
+
+      if (btnCloseFilePropsX) btnCloseFilePropsX.addEventListener('click', closeFilePropertiesModal);
+      if (btnCloseFilePropsOk) btnCloseFilePropsOk.addEventListener('click', closeFilePropertiesModal);
+      if (filePropertiesModal) {
+        filePropertiesModal.addEventListener('click', (e) => {
+          if (e.target === filePropertiesModal) closeFilePropertiesModal();
+        });
+      }
+      if (btnFilePropsCopy) {
+        btnFilePropsCopy.addEventListener('click', () => {
+          copyTextToClipboardSafe(activeFilePropsCopyText, 'プロパティ情報をコピーしました');
+        });
+      }
+      if (btnFilePropsOpenTarget) {
+        btnFilePropsOpenTarget.addEventListener('click', () => {
+          if (typeof activeFilePropsOpenFn === 'function') activeFilePropsOpenFn();
+        });
+      }
+      const btnOpenCurrentPropsFromSettings = document.getElementById('btnOpenCurrentPropsFromSettings');
+      if (btnOpenCurrentPropsFromSettings) {
+        btnOpenCurrentPropsFromSettings.addEventListener('click', () => {
+          openCurrentAudioProperties();
+        });
+      }
+      const btnFavActOpenProps = document.getElementById('btnFavActOpenProps');
+      if (btnFavActOpenProps) {
+        btnFavActOpenProps.addEventListener('click', () => {
+          if (!favFileActionState || !favFileActionState.fileEntry) return;
+          const folderLabel = Array.isArray(favFileActionState.srcStack)
+            ? favFileActionState.srcStack.map(s => s.name).filter(Boolean).join(' / ')
+            : '';
+          openFolderFileProperties(favFileActionState.fileEntry, folderLabel);
+        });
+      }
+      const btnBmActOpenProps = document.getElementById('btnBmActOpenProps');
+      if (btnBmActOpenProps) {
+        btnBmActOpenProps.addEventListener('click', () => {
+          const tgt = bmState.actionTarget;
+          if (!tgt || tgt.kind !== 'item') return;
+          const store = readBookmarksStore();
+          const item = store.items.find(it => it.id === tgt.id);
+          if (item) openBookmarkItemProperties(item);
+        });
+      }
+
+      document.getElementById('headerInfo').addEventListener('click', () => {
+        if (state.hasAudio) openCurrentAudioProperties();
+        else openSettingsModal('settings');
+      });
 
       // Upper Pin List Footer Actions
       document.getElementById('btnAutoPinStartsUpper').addEventListener('click', () => {
