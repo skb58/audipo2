@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v106">
+  <meta name="app-version" content="v107">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1044,15 +1044,15 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5.5px;
     }
 
     /* ===== TOP CHROMATIC TUNER BAR (Inspired by Soundcorset, matched to dark pro theme) ===== */
     .tuner-card {
       background: #171b19;
       border: 1px solid #2b3530;
-      border-radius: 14px;
-      padding: 7px 9px 8px;
+      border-radius: 13px;
+      padding: 6px 9px 7px;
       transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
@@ -1292,8 +1292,8 @@
     }
 
     .tuner-graph-wrap {
-      margin-top: 5px;
-      height: 68px;
+      margin-top: 4px;
+      height: 54px;
       border-radius: 9px;
       background: #0f1312;
       border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1311,18 +1311,18 @@
       position: relative;
       background: #16161b;
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 8px 10px 7px;
+      border-radius: 13px;
+      padding: 7px 9px 6px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       overflow: hidden;
     }
 
     .metro-hero-grid {
       display: grid;
-      grid-template-columns: 126px minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: 116px minmax(0, 1fr);
+      gap: 9px;
       align-items: center;
     }
 
@@ -1333,14 +1333,14 @@
       justify-content: center;
       background: #111115;
       border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 11px;
-      padding: 4px 4px 5px;
+      border-radius: 10px;
+      padding: 3px 4px 4px;
     }
 
     .metro-pendulum-stage {
       position: relative;
-      width: 116px;
-      height: 88px;
+      width: 106px;
+      height: 74px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -1356,15 +1356,15 @@
 
     .metro-pendulum-arm {
       position: relative;
-      width: 5.5px;
-      height: 76px;
+      width: 5px;
+      height: 64px;
       border-radius: 999px;
       background: linear-gradient(180deg, #f59e0b 0%, #fbbf24 55%, #d97706 100%);
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
       transform-origin: 50% 96%;
       transform: rotate(0deg) translateZ(0);
       will-change: transform;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .metro-pendulum-arm.resting {
@@ -1375,8 +1375,8 @@
       position: absolute;
       left: 50%;
       top: 32%;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       transform: translate(-50%, -50%);
       background: radial-gradient(circle at 35% 32%, #ffffff 0%, #e4e4e7 70%, #a1a1aa 100%);
@@ -1390,8 +1390,8 @@
       bottom: 2px;
       left: 50%;
       transform: translateX(-50%);
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #2b2b34;
       border: 2px solid #f59e0b;
@@ -1400,18 +1400,18 @@
 
     .metro-tempo-marking {
       margin-top: 2px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       font-style: italic;
       color: #d4d4d8;
-      letter-spacing: 0.25px;
+      letter-spacing: 0.2px;
       line-height: 1.1;
     }
 
     .metro-bpm-col {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
@@ -1419,26 +1419,52 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .metro-beat-counter {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.13);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      border-radius: 6px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .metro-led-strip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 8px;
+      gap: 5px;
+      padding: 3px 7px;
       border-radius: 999px;
       background: #101014;
       border: 1px solid var(--border-subtle);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .metro-led-strip.compact-leds {
+      gap: 2.5px;
+      padding: 3px 5px;
     }
 
     .metro-led {
-      width: 8.5px;
-      height: 8.5px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #272730;
       border: 1px solid #3f3f4a;
+      flex-shrink: 0;
       transition: transform 0.05s ease, background-color 0.05s ease, box-shadow 0.05s ease;
+    }
+
+    .metro-led-strip.compact-leds .metro-led {
+      width: 5.5px;
+      height: 5.5px;
     }
 
     .metro-led.lit-accent {
@@ -1446,6 +1472,13 @@
       border-color: #fef08a;
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
       transform: scale(1.26);
+    }
+
+    .metro-led.lit-subaccent {
+      background: #fb923c;
+      border-color: #fed7aa;
+      box-shadow: 0 0 8px rgba(251, 146, 60, 0.85);
+      transform: scale(1.2);
     }
 
     .metro-led.lit-beat {
@@ -1463,9 +1496,9 @@
       gap: 5px;
       background: #101014;
       border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      border-radius: 9px;
       padding: 2px 10px;
-      height: 44px;
+      height: 38px;
     }
 
     .metro-bpm-input-wrap:focus-within {
@@ -1474,12 +1507,12 @@
     }
 
     .metro-bpm-input {
-      width: 78px;
+      width: 72px;
       background: transparent;
       border: none;
       outline: none;
       color: #ffffff;
-      font-size: 28px;
+      font-size: 25px;
       font-weight: 800;
       text-align: center;
       padding: 0;
@@ -1494,7 +1527,7 @@
     }
 
     .metro-bpm-unit {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-sub);
     }
@@ -1502,17 +1535,17 @@
     .metro-step-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
     }
 
     .metro-step-btn {
-      height: 36px;
+      height: 31px;
       padding: 0 4px;
-      border-radius: 9px;
+      border-radius: 8px;
       background: #23232b;
       border: 1px solid var(--border-strong);
       color: #f4f4f6;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -1530,20 +1563,133 @@
     }
 
     .metro-hero-slider-wrap input[type="range"] {
-      margin: 2px 0;
+      margin: 1px 0;
     }
 
-    /* Larger, high-comfort Start/Stop & Tap-In buttons */
+    /* Prominent Time Signature Card (visible without scrolling!) */
+    .metro-beat-card {
+      background: #16161b;
+      border: 1px solid rgba(250, 204, 21, 0.26);
+      border-radius: 12px;
+      padding: 6px 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .metro-beat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .metro-beat-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .metro-beat-more-btn {
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: #23232c;
+      border: 1px solid var(--border-strong);
+      color: #d4d4d8;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .metro-beat-more-btn.open {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+    }
+
+    .metro-beat-chip {
+      height: 34px;
+      padding: 2px 2px;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.05;
+    }
+
+    .metro-beat-chip-main {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .metro-beat-chip-sub {
+      font-size: 8.5px;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+
+    .metro-beat-extra-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.55fr;
+      gap: 4px;
+      padding-top: 2px;
+    }
+
+    .metro-custom-beats {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      height: 34px;
+      padding: 2px 3px;
+      border-radius: 8px;
+      background: #111116;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metro-custom-beats-btn {
+      width: 24px;
+      height: 26px;
+      border-radius: 6px;
+      background: #262630;
+      color: #f4f4f6;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .metro-custom-beats-btn:active {
+      transform: scale(0.92);
+      background: #353543;
+    }
+
+    .metro-custom-beats-val {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    /* High-comfort Start/Stop & Tap-In buttons */
     .metro-action-row {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
-      gap: 9px;
+      gap: 8px;
     }
 
     .metro-main-btn {
-      height: 56px;
-      border-radius: 14px;
-      font-size: 15.5px;
+      height: 46px;
+      border-radius: 13px;
+      font-size: 14.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -7665,10 +7811,55 @@
       box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.16);
     }
 
+    body.theme-light .metro-led.lit-subaccent {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      box-shadow: none;
+    }
+
     body.theme-light .metro-led.lit-beat {
       background: var(--lt-accent);
       border-color: var(--lt-accent);
       box-shadow: none;
+    }
+
+    body.theme-light .metro-beat-counter {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.14);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .metro-beat-card {
+      background: var(--lt-card);
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(17, 17, 17, 0.045);
+    }
+
+    body.theme-light .metro-beat-more-btn {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.1);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .metro-beat-more-btn.open {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
+    body.theme-light .metro-custom-beats {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .metro-custom-beats-btn {
+      background: var(--lt-card);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .metro-custom-beats-val {
+      color: var(--lt-ink-strong);
     }
 
     body.theme-light .metro-bpm-input-wrap {
@@ -9701,10 +9892,10 @@
                     <span id="metroTempoMarking" class="metro-tempo-marking">Allegretto</span>
                   </div>
 
-                  <!-- Right: Beat LEDs + BPM Numeric Input + Step Buttons (-5, -1, +1, +5) -->
+                  <!-- Right: Beat Counter + Beat LEDs + BPM Numeric Input + Step Buttons (-5, -1, +1, +5) -->
                   <div class="metro-bpm-col">
                     <div class="metro-bpm-head">
-                      <span style="font-size:10.5px;font-weight:700;color:#a1a1aa;">テンポ</span>
+                      <span id="metroBeatCounter" class="metro-beat-counter mono">4/4</span>
                       <div id="metroLedStrip" class="metro-led-strip" aria-label="拍インジケーター"></div>
                     </div>
 
@@ -9728,20 +9919,76 @@
                 </div>
               </div>
 
-              <!-- Larger Start/Stop + Tap-In Buttons -->
+              <!-- Prominent Time Signature Selector (always visible right below BPM without scrolling) -->
+              <div class="metro-beat-card">
+                <div class="metro-beat-head">
+                  <div class="metro-beat-head-left">
+                    <span>拍子</span>
+                    <span id="metroBeatLabel" class="mono" style="color:#fde047;">4/4拍子（四拍子）</span>
+                  </div>
+                  <button id="btnMetroMoreBeats" type="button" class="metro-beat-more-btn" title="7/8・9/8・12/8や自由拍数を表示">7/8・9/8・他 ▾</button>
+                </div>
+                <div class="metro-beat-grid" role="group" aria-label="拍子選択">
+                  <button type="button" data-metro-beats="1" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">等拍</span>
+                    <span class="metro-beat-chip-sub">強弱なし</span>
+                  </button>
+                  <button type="button" data-metro-beats="2" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">2拍子</span>
+                    <span class="metro-beat-chip-sub mono">2/4</span>
+                  </button>
+                  <button type="button" data-metro-beats="3" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">3拍子</span>
+                    <span class="metro-beat-chip-sub mono">3/4</span>
+                  </button>
+                  <button type="button" data-metro-beats="4" class="metro-chip metro-beat-btn metro-beat-chip active-yellow">
+                    <span class="metro-beat-chip-main">4拍子</span>
+                    <span class="metro-beat-chip-sub mono">4/4</span>
+                  </button>
+                  <button type="button" data-metro-beats="5" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">5拍子</span>
+                    <span class="metro-beat-chip-sub mono">5/4</span>
+                  </button>
+                  <button type="button" data-metro-beats="6" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">6拍子</span>
+                    <span class="metro-beat-chip-sub mono">6/8</span>
+                  </button>
+                </div>
+                <div id="metroExtraBeatsRow" class="metro-beat-extra-row hidden">
+                  <button type="button" data-metro-beats="7" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">7拍子</span>
+                    <span class="metro-beat-chip-sub mono">7/8</span>
+                  </button>
+                  <button type="button" data-metro-beats="9" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">9拍子</span>
+                    <span class="metro-beat-chip-sub mono">9/8</span>
+                  </button>
+                  <button type="button" data-metro-beats="12" class="metro-chip metro-beat-btn metro-beat-chip">
+                    <span class="metro-beat-chip-main">12拍子</span>
+                    <span class="metro-beat-chip-sub mono">12/8</span>
+                  </button>
+                  <div class="metro-custom-beats" title="1〜12拍まで自由に増減">
+                    <button id="btnMetroBeatsDec" type="button" class="metro-custom-beats-btn" aria-label="拍数を1減らす">−</button>
+                    <span id="metroCustomBeatsVal" class="metro-custom-beats-val mono">4拍</span>
+                    <button id="btnMetroBeatsInc" type="button" class="metro-custom-beats-btn" aria-label="拍数を1増やす">＋</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- High-comfort Start/Stop + Tap-In Buttons -->
               <div class="metro-action-row">
                 <button id="btnMetroToggle" type="button" class="metro-main-btn metro-start-btn">
-                  <svg id="metroIconPlay" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <svg id="metroIconPlay" width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M7 5.5v13a1.5 1.5 0 0 0 2.26 1.29l10.5-6.5a1.5 1.5 0 0 0 0-2.58l-10.5-6.5A1.5 1.5 0 0 0 7 5.5Z"/>
                   </svg>
-                  <svg id="metroIconStop" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <svg id="metroIconStop" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                     <rect x="5" y="5" width="14" height="14" rx="3.2"/>
                   </svg>
                   <span id="metroToggleLabel">スタート</span>
                 </button>
 
                 <button id="btnMetroTap" type="button" class="metro-main-btn metro-tap-btn">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3.2"/>
                     <path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22"/>
                   </svg>
@@ -9761,22 +10008,6 @@
                   <button type="button" data-metro-sound="digital" class="metro-chip metro-sound-btn">電子音</button>
                   <button type="button" data-metro-sound="rim" class="metro-chip metro-sound-btn">リム</button>
                   <button type="button" data-metro-sound="hihat" class="metro-chip metro-sound-btn">ハット</button>
-                </div>
-              </div>
-
-              <!-- Beats / Accent Selector -->
-              <div class="metro-group">
-                <div class="metro-sub-label">
-                  <span>拍子（1拍目アクセント）</span>
-                  <span id="metroBeatLabel" class="mono" style="color:#fde047;">4/4拍子</span>
-                </div>
-                <div class="metro-beat-grid">
-                  <button type="button" data-metro-beats="1" class="metro-chip metro-beat-btn">等拍</button>
-                  <button type="button" data-metro-beats="2" class="metro-chip metro-beat-btn mono">2/4</button>
-                  <button type="button" data-metro-beats="3" class="metro-chip metro-beat-btn mono">3/4</button>
-                  <button type="button" data-metro-beats="4" class="metro-chip metro-beat-btn mono active-yellow">4/4</button>
-                  <button type="button" data-metro-beats="5" class="metro-chip metro-beat-btn mono">5/4</button>
-                  <button type="button" data-metro-beats="6" class="metro-chip metro-beat-btn mono">6/8</button>
                 </div>
               </div>
 
@@ -10704,7 +10935,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v106</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v107</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10918,7 +11149,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v106 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v107 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12517,6 +12748,10 @@
       const metroTapLabel = document.getElementById('metroTapLabel');
       const metroSoundName = document.getElementById('metroSoundName');
       const metroBeatLabel = document.getElementById('metroBeatLabel');
+      const metroBeatCounter = document.getElementById('metroBeatCounter');
+      const btnMetroMoreBeats = document.getElementById('btnMetroMoreBeats');
+      const metroExtraBeatsRow = document.getElementById('metroExtraBeatsRow');
+      const metroCustomBeatsVal = document.getElementById('metroCustomBeatsVal');
       const metroVolSlider = document.getElementById('metroVolSlider');
       const metroVolVal = document.getElementById('metroVolVal');
       const metroPendulumArm = document.getElementById('metroPendulumArm');
@@ -12762,7 +12997,7 @@
         upperPage: 'wave', // 'metro' (Left) | 'wave' (Center/Default) | 'pins' (Right)
         metroBpm: 120,
         metroSound: 'mechanical', // 'mechanical' | 'woodblock' | 'digital' | 'rim' | 'hihat'
-        metroBeats: 4, // 1..6
+        metroBeats: 4, // 1..12
         metroVolume: 0.90, // 0..1 (paired with +11dB punchy limiter bus)
         metroRunning: false,
         tunerA4: 440,
@@ -13611,7 +13846,7 @@
           if (['mechanical', 'woodblock', 'digital', 'rim', 'hihat'].includes(p.metroSound)) {
             state.metroSound = p.metroSound;
           }
-          if (typeof p.metroBeats === 'number' && p.metroBeats >= 1 && p.metroBeats <= 6) {
+          if (typeof p.metroBeats === 'number' && p.metroBeats >= 1 && p.metroBeats <= 12) {
             state.metroBeats = Math.round(p.metroBeats);
           }
           if (p.metroVolDefaultV2 && typeof p.metroVolume === 'number' && isFinite(p.metroVolume)) {
@@ -31193,12 +31428,41 @@ ${info.url}`;
       };
       const METRO_BEAT_LABELS = {
         1: '等拍（アクセントなし）',
-        2: '2/4拍子',
-        3: '3/4拍子',
-        4: '4/4拍子',
-        5: '5/4拍子',
-        6: '6/8拍子'
+        2: '2/4拍子（二拍子）',
+        3: '3/4拍子（三拍子）',
+        4: '4/4拍子（四拍子）',
+        5: '5/4拍子（五拍子）',
+        6: '6/8拍子（六拍子）',
+        7: '7/8拍子（七拍子）',
+        8: '8拍子',
+        9: '9/8拍子（九拍子）',
+        10: '10拍子',
+        11: '11拍子',
+        12: '12/8拍子（十二拍子）'
       };
+      const METRO_BEAT_SHORT = {
+        1: '等拍',
+        2: '2/4',
+        3: '3/4',
+        4: '4/4',
+        5: '5/4',
+        6: '6/8',
+        7: '7/8',
+        8: '8拍',
+        9: '9/8',
+        10: '10拍',
+        11: '11拍',
+        12: '12/8'
+      };
+
+      // Returns accent level per beat: 2 = strong downbeat (1拍目), 1 = compound meter sub-accent (6/8, 9/8, 12/8), 0 = normal beat
+      function getMetroBeatAccentLevel(beatIdx, totalBeats = state.metroBeats) {
+        const count = Math.max(1, totalBeats);
+        if (count <= 1) return 0;
+        if (beatIdx === 0) return 2;
+        if ((count === 6 || count === 9 || count === 12) && (beatIdx % 3 === 0)) return 1;
+        return 0;
+      }
 
       function getItalianTempoMarking(bpm) {
         if (bpm < 40) return 'Grave';
@@ -31368,6 +31632,7 @@ ${info.url}`;
 
       function renderMetroLeds(activeBeatIdx = -1) {
         const count = Math.max(1, state.metroBeats);
+        metroLedStrip.classList.toggle('compact-leds', count > 6);
         if (metroLedStrip.children.length !== count) {
           metroLedStrip.innerHTML = '';
           for (let i = 0; i < count; i++) {
@@ -31378,10 +31643,19 @@ ${info.url}`;
         }
         for (let i = 0; i < count; i++) {
           const el = metroLedStrip.children[i];
-          el.classList.remove('lit-accent', 'lit-beat');
+          el.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat');
           if (i === activeBeatIdx) {
-            if (i === 0 && count > 1) el.classList.add('lit-accent');
+            const lvl = getMetroBeatAccentLevel(i, count);
+            if (lvl === 2) el.classList.add('lit-accent');
+            else if (lvl === 1) el.classList.add('lit-subaccent');
             else el.classList.add('lit-beat');
+          }
+        }
+        if (metroBeatCounter) {
+          if (state.metroRunning && activeBeatIdx >= 0 && count > 1) {
+            metroBeatCounter.textContent = `${activeBeatIdx + 1}/${count}`;
+          } else {
+            metroBeatCounter.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
           }
         }
       }
@@ -31392,8 +31666,8 @@ ${info.url}`;
         if (!bus) return;
         bus.gain.setTargetAtTime(state.metroVolume * 3.6, audioCtx.currentTime, 0.01);
 
-        const isAccent = (beatIdx === 0 && state.metroBeats > 1);
-        const relVol = isAccent ? 1.0 : 0.78;
+        const accentLvl = getMetroBeatAccentLevel(beatIdx, state.metroBeats); // 2=強拍, 1=中強拍(6/8等), 0=弱拍
+        const relVol = accentLvl === 2 ? 1.0 : (accentLvl === 1 ? 0.80 : 0.64);
         const sound = state.metroSound;
 
         const out = audioCtx.createGain();
@@ -31401,30 +31675,30 @@ ${info.url}`;
         out.connect(bus);
 
         if (sound === 'mechanical') {
-          // Loud, crisp Wittner-style mechanical wood tick-tock with presence snap
+          // Loud, crisp Wittner-style mechanical wood tick-tock with unmistakable downbeat bell snap
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(isAccent ? 2250 : 1550, time);
-          osc.frequency.exponentialRampToValueAtTime(isAccent ? 820 : 540, time + 0.022);
+          osc.frequency.setValueAtTime(accentLvl === 2 ? 2550 : (accentLvl === 1 ? 1950 : 1450), time);
+          osc.frequency.exponentialRampToValueAtTime(accentLvl === 2 ? 960 : (accentLvl === 1 ? 690 : 500), time + 0.022);
           g.gain.setValueAtTime(0.001, time);
           g.gain.linearRampToValueAtTime(1.0, time + 0.001);
-          g.gain.exponentialRampToValueAtTime(0.0008, time + 0.042);
+          g.gain.exponentialRampToValueAtTime(0.0008, time + 0.044);
           osc.connect(g);
           g.connect(out);
           osc.start(time);
-          osc.stop(time + 0.046);
+          osc.stop(time + 0.048);
 
           const body = audioCtx.createOscillator();
           const bg = audioCtx.createGain();
           body.type = 'sine';
-          body.frequency.setValueAtTime(isAccent ? 1150 : 840, time);
-          bg.gain.setValueAtTime(0.75, time);
-          bg.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
+          body.frequency.setValueAtTime(accentLvl === 2 ? 1480 : (accentLvl === 1 ? 1020 : 780), time);
+          bg.gain.setValueAtTime(accentLvl === 2 ? 0.85 : 0.70, time);
+          bg.gain.exponentialRampToValueAtTime(0.001, time + (accentLvl === 2 ? 0.055 : 0.036));
           body.connect(bg);
           bg.connect(out);
           body.start(time);
-          body.stop(time + 0.044);
+          body.stop(time + (accentLvl === 2 ? 0.062 : 0.042));
 
           const nb = ensureMetroNoiseBuffer();
           if (nb) {
@@ -31432,7 +31706,7 @@ ${info.url}`;
             nSrc.buffer = nb;
             const bp = audioCtx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.setValueAtTime(isAccent ? 3500 : 2500, time);
+            bp.frequency.setValueAtTime(accentLvl === 2 ? 3800 : (accentLvl === 1 ? 3000 : 2350), time);
             bp.Q.value = 2.4;
             const ng = audioCtx.createGain();
             ng.gain.setValueAtTime(0.95, time);
@@ -31445,7 +31719,7 @@ ${info.url}`;
           }
         } else if (sound === 'woodblock') {
           // Loud resonant woodblock that projects clearly over acoustic instruments
-          const f0 = isAccent ? 1120 : 830;
+          const f0 = accentLvl === 2 ? 1240 : (accentLvl === 1 ? 980 : 780);
           const osc1 = audioCtx.createOscillator();
           const osc2 = audioCtx.createOscillator();
           const g1 = audioCtx.createGain();
@@ -31465,8 +31739,8 @@ ${info.url}`;
           osc1.start(time); osc1.stop(time + 0.085);
           osc2.start(time); osc2.stop(time + 0.034);
         } else if (sound === 'digital') {
-          // Loud SEIKO-style quartz beep (fundamental + slight square harmonic for phone speaker cut-through)
-          const f0 = isAccent ? 1760 : 1174.7;
+          // Loud SEIKO-style quartz beep (clear octave/fifth separation on strong vs sub vs weak beat)
+          const f0 = accentLvl === 2 ? 1975.5 : (accentLvl === 1 ? 1480.0 : 1108.7);
           const osc = audioCtx.createOscillator();
           const osc2 = audioCtx.createOscillator();
           const g = audioCtx.createGain();
@@ -31489,7 +31763,7 @@ ${info.url}`;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(isAccent ? 660 : 480, time);
+          osc.frequency.setValueAtTime(accentLvl === 2 ? 740 : (accentLvl === 1 ? 570 : 450), time);
           osc.frequency.exponentialRampToValueAtTime(220, time + 0.032);
           g.gain.setValueAtTime(1.0, time);
           g.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
@@ -31502,7 +31776,7 @@ ${info.url}`;
             nSrc.buffer = nb;
             const hp = audioCtx.createBiquadFilter();
             hp.type = 'bandpass';
-            hp.frequency.setValueAtTime(isAccent ? 2600 : 1900, time);
+            hp.frequency.setValueAtTime(accentLvl === 2 ? 2800 : (accentLvl === 1 ? 2250 : 1800), time);
             hp.Q.value = 1.4;
             const ng = audioCtx.createGain();
             ng.gain.setValueAtTime(1.0, time);
@@ -31518,12 +31792,12 @@ ${info.url}`;
             nSrc.buffer = nb;
             const hp = audioCtx.createBiquadFilter();
             hp.type = 'highpass';
-            hp.frequency.setValueAtTime(isAccent ? 5400 : 7200, time);
+            hp.frequency.setValueAtTime(accentLvl === 2 ? 5000 : (accentLvl === 1 ? 6200 : 7500), time);
             const ng = audioCtx.createGain();
             ng.gain.setValueAtTime(1.0, time);
-            ng.gain.exponentialRampToValueAtTime(0.001, time + (isAccent ? 0.075 : 0.044));
+            ng.gain.exponentialRampToValueAtTime(0.001, time + (accentLvl === 2 ? 0.082 : (accentLvl === 1 ? 0.056 : 0.040)));
             nSrc.connect(hp); hp.connect(ng); ng.connect(out);
-            nSrc.start(time); nSrc.stop(time + 0.082);
+            nSrc.start(time); nSrc.stop(time + 0.088);
           }
         }
       }
@@ -31637,14 +31911,25 @@ ${info.url}`;
         }
       }
 
+      function setMetroExtraBeatsOpen(open) {
+        if (!metroExtraBeatsRow || !btnMetroMoreBeats) return;
+        metroExtraBeatsRow.classList.toggle('hidden', !open);
+        btnMetroMoreBeats.classList.toggle('open', open);
+        btnMetroMoreBeats.textContent = open ? '閉じる ▴' : '7/8・9/8・他 ▾';
+      }
+
       function setMetroBeats(beats) {
-        const clamped = Math.max(1, Math.min(6, parseInt(beats, 10) || 4));
+        const clamped = Math.max(1, Math.min(12, parseInt(beats, 10) || 4));
         state.metroBeats = clamped;
         if (metro.currentBeat >= clamped) metro.currentBeat = 0;
         metroBeatLabel.textContent = METRO_BEAT_LABELS[clamped] || `${clamped}拍子`;
+        if (metroCustomBeatsVal) metroCustomBeatsVal.textContent = clamped === 1 ? '等拍' : `${clamped}拍`;
         document.querySelectorAll('.metro-beat-btn').forEach(btn => {
           btn.classList.toggle('active-yellow', parseInt(btn.dataset.metroBeats, 10) === clamped);
         });
+        if (clamped >= 7) {
+          setMetroExtraBeatsOpen(true);
+        }
         renderMetroLeds(-1);
         saveAppPrefs();
       }
@@ -31708,6 +31993,8 @@ ${info.url}`;
         updatePendulumWeightPosition();
         metroSoundName.textContent = METRO_SOUND_NAMES[state.metroSound] || '機械式';
         metroBeatLabel.textContent = METRO_BEAT_LABELS[state.metroBeats] || `${state.metroBeats}拍子`;
+        if (metroCustomBeatsVal) metroCustomBeatsVal.textContent = state.metroBeats === 1 ? '等拍' : `${state.metroBeats}拍`;
+        if (state.metroBeats >= 7) setMetroExtraBeatsOpen(true);
         metroVolSlider.value = String(Math.round(state.metroVolume * 100));
         metroVolVal.textContent = `${Math.round(state.metroVolume * 100)}%`;
 
@@ -36648,6 +36935,20 @@ ${info.url}`;
       document.querySelectorAll('.metro-beat-btn').forEach(btn => {
         btn.addEventListener('click', () => setMetroBeats(btn.dataset.metroBeats));
       });
+      if (btnMetroMoreBeats) {
+        btnMetroMoreBeats.addEventListener('click', () => {
+          const isHidden = metroExtraBeatsRow && metroExtraBeatsRow.classList.contains('hidden');
+          setMetroExtraBeatsOpen(Boolean(isHidden));
+        });
+      }
+      const btnMetroBeatsDec = document.getElementById('btnMetroBeatsDec');
+      const btnMetroBeatsInc = document.getElementById('btnMetroBeatsInc');
+      if (btnMetroBeatsDec) {
+        btnMetroBeatsDec.addEventListener('click', () => setMetroBeats(Math.max(1, state.metroBeats - 1)));
+      }
+      if (btnMetroBeatsInc) {
+        btnMetroBeatsInc.addEventListener('click', () => setMetroBeats(Math.min(12, state.metroBeats + 1)));
+      }
       metroVolSlider.addEventListener('input', (e) => setMetroVolume(e.target.value));
 
       // Chromatic Tuner Listeners
@@ -36890,11 +37191,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v106';
+      const APP_VERSION = 'v107';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v107',
+          verNum: 107,
+          date: '2026/11/30',
+          title: 'メトロノームの拍子選択（3拍子・4拍子・6/8・変拍子等）を見やすく・高機能化',
+          items: [
+            '拍子選択（等拍・2拍子[2/4]・3拍子[3/4]・4拍子[4/4]・5拍子[5/4]・6拍子[6/8]）をテンポのすぐ下に配置し、スクロールなしで1画面からすぐ切り替えられるようにしました',
+            '「7/8・9/8・他」から 7/8・9/8・12/8 および 1〜12拍の自由設定に対応し、6/8・9/8・12/8 では3拍ごとの中強拍も自然に鳴るよう強化しました',
+            '1拍目の強拍と弱拍の音程・音量差をくっきりさせ、拍インジケーター横に現在の拍カウント（1/3、2/3、3/3 等）をリアルタイム表示するよう改善しました'
+          ]
+        },
         {
           version: 'v106',
           verNum: 106,
