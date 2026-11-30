@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v103">
+  <meta name="app-version" content="v104">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10704,7 +10704,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v103</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v104</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10918,7 +10918,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v103 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v104 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -36613,11 +36613,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v103';
+      const APP_VERSION = 'v104';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v104',
+          verNum: 104,
+          date: '2026/11/30',
+          title: 'プロパティ画面や重ね表示モーダルで戻るボタンを押してもアプリが閉じないよう修正',
+          items: [
+            'ファイルのプロパティ画面（z-index最前面）をAndroidの戻るボタン／ジェスチャー操作の対象に追加し、戻る操作でアプリを終了せずプロパティ画面だけを閉じるよう修正しました',
+            'ブラウザ・Android WebViewの戻るガードのユーザー操作判定を修正し（touchstart誤判定の解消＋多段モーダル分の履歴クッション保持）、開く→履歴→プロパティのように重ねて開いた画面から連続で戻るを押してもアプリが閉じないように改善しました'
+          ]
+        },
         {
           version: 'v103',
           verNum: 103,
@@ -39465,6 +39475,7 @@ ${info.url}`;
         if (filePropsModalSub) filePropsModalSub.textContent = isYt ? 'YouTube動画・チャンネル・ピン記録' : '保存場所・サイズ・長さ・音声スペック・作成者';
         renderFilePropertiesSections(model);
         if (filePropertiesModal) filePropertiesModal.classList.remove('hidden');
+        if (typeof armBackGuardOnUserGesture === 'function') armBackGuardOnUserGesture(true);
 
         if (!isYt && state.rawBlob && !state.currentAudioTags) {
           const parsed = await extractAudioFilePropertiesAsync(state.rawBlob, origName, { wavMeta: state.wavMeta });
@@ -39560,6 +39571,7 @@ ${info.url}`;
         if (filePropsModalSub) filePropsModalSub.textContent = isYt ? 'YouTube動画・チャンネル・ピン記録' : '保存場所・サイズ・長さ・音声スペック・作成者';
         renderFilePropertiesSections(model);
         if (filePropertiesModal) filePropertiesModal.classList.remove('hidden');
+        if (typeof armBackGuardOnUserGesture === 'function') armBackGuardOnUserGesture(true);
 
         if (!canTryScan) return;
 
@@ -40730,20 +40742,55 @@ ${info.url}`;
       }
 
       // ==================== ANDROID / MOBILE BACK BUTTON GUARD ====================
-      // Pressing Back closes open modals first, then returns to the Waveform Home screen ('wave').
-      // When already on the Waveform Home screen, stays in place and prevents exiting the app.
+      // Pressing Back closes open modals from highest z-index down, then returns to the Waveform Home screen ('wave').
+      // Uses real User Activation v2 events (touchend/click/keydown — NOT touchstart) and keeps a bounded
+      // user-activated history cushion so consecutive Back presses across nested modals never close the app.
       const backNav = {
         seq: 0,
-        needsUserActivation: true
+        armedCount: 0,
+        needsUserActivation: true,
+        lastPushPerf: 0
       };
+
+      function countOpenBackModals() {
+        const list = [
+          filePropertiesModal,
+          fullBackupRestoreModal,
+          bmDuplicateModal,
+          pinImportConflictModal,
+          clearOpenHistoryConfirmModal,
+          bmItemActionModal,
+          clearPinMemoryConfirmModal,
+          settingHelpModal,
+          openHistoryModal,
+          favFileActionModal,
+          pinTextImportModal,
+          joinAudioModal,
+          whatsNewModal,
+          favFoldersModal,
+          saveExportModal,
+          deletePinConfirmModal,
+          clearPinsConfirmModal,
+          cutConfirmModal,
+          markEditModal,
+          settingsModal
+        ];
+        let cnt = 0;
+        for (let i = 0; i < list.length; i++) {
+          if (list[i] && !list[i].classList.contains('hidden')) cnt++;
+        }
+        return cnt;
+      }
 
       function pushBackGuardState(fromUserGesture = false) {
         try {
           if (location.protocol === 'file:') return;
           backNav.seq += 1;
-          window.history.pushState({ audipoBackGuard: backNav.seq }, '');
+          window.history.pushState({ audipoBackGuard: backNav.seq, activated: Boolean(fromUserGesture) }, '');
           if (fromUserGesture) {
+            backNav.armedCount += 1;
             backNav.needsUserActivation = false;
+            backNav.lastPushPerf = performance.now();
           }
         } catch (_) {}
       }
@@ -40752,37 +40799,72 @@ ${info.url}`;
         try {
           if (location.protocol === 'file:') return;
           window.history.replaceState({ audipoBackGuard: 0, base: true }, '');
+          backNav.armedCount = 0;
           pushBackGuardState(false);
           backNav.needsUserActivation = true;
         } catch (_) {}
       }
 
-      function armBackGuardOnUserGesture() {
-        if (!backNav.needsUserActivation) return;
+      function armBackGuardOnUserGesture(force = false) {
+        const hasRealActivation = (typeof navigator !== 'undefined' && navigator.userActivation)
+          ? Boolean(navigator.userActivation.isActive)
+          : true;
+        if (!hasRealActivation) return;
+        const now = performance.now();
+        const desiredCushion = Math.min(6, Math.max(2, countOpenBackModals() + 2));
+        if (!force && !backNav.needsUserActivation) {
+          if (backNav.armedCount >= desiredCushion) return;
+          if (now - backNav.lastPushPerf < 180) return;
+        }
         pushBackGuardState(true);
       }
 
-      // Capture the first user interaction after load or after any popstate so Chrome marks the guard entry as user-activated
-      ['touchstart', 'mousedown', 'keydown'].forEach((evName) => {
-        window.addEventListener(evName, armBackGuardOnUserGesture, { capture: true, passive: true });
+      // Only listen on real User Activation v2 events (touchend/click/mouseup/keydown) so Chrome never skips guard entries
+      ['touchend', 'click', 'mouseup', 'keydown'].forEach((evName) => {
+        window.addEventListener(evName, () => armBackGuardOnUserGesture(false), { capture: true, passive: true });
       });
 
-      window.addEventListener('popstate', () => {
-        // 1. Close topmost open modal if any
-        if (bmDuplicateModal && !bmDuplicateModal.classList.contains('hidden')) {
-          closeBookmarkDuplicateModal(false);
-        } else if (bmItemActionModal && !bmItemActionModal.classList.contains('hidden')) {
-          closeBookmarkItemActionModal();
+      function handleAppBackAction() {
+        // 1. Close topmost open modal strictly by z-index priority (highest first)
+        if (filePropertiesModal && !filePropertiesModal.classList.contains('hidden')) {
+          closeFilePropertiesModal();
+          return true;
         } else if (fullBackupRestoreModal && !fullBackupRestoreModal.classList.contains('hidden')) {
           closeFullBackupRestoreModal();
-        } else if (joinAudioModal && !joinAudioModal.classList.contains('hidden')) {
-          closeJoinAudioModal();
+          return true;
+        } else if (bmDuplicateModal && !bmDuplicateModal.classList.contains('hidden')) {
+          closeBookmarkDuplicateModal(false);
+          return true;
+        } else if (pinImportConflictModal && !pinImportConflictModal.classList.contains('hidden')) {
+          closePinConflictModal({ action: 'cancel', applyAll: false });
+          return true;
         } else if (clearOpenHistoryConfirmModal && !clearOpenHistoryConfirmModal.classList.contains('hidden')) {
           closeClearOpenHistoryConfirmModal();
+          return true;
+        } else if (bmItemActionModal && !bmItemActionModal.classList.contains('hidden')) {
+          closeBookmarkItemActionModal();
+          return true;
+        } else if (clearPinMemoryConfirmModal && !clearPinMemoryConfirmModal.classList.contains('hidden')) {
+          closeClearPinMemoryModal();
+          return true;
+        } else if (settingHelpModal && !settingHelpModal.classList.contains('hidden')) {
+          closeSettingHelpModal();
+          return true;
         } else if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
           closeOpenHistoryModal();
+          return true;
         } else if (favFileActionModal && !favFileActionModal.classList.contains('hidden')) {
           closeFavFileActionModal();
+          return true;
+        } else if (pinTextImportModal && !pinTextImportModal.classList.contains('hidden')) {
+          closePinTextImportModal();
+          return true;
+        } else if (joinAudioModal && !joinAudioModal.classList.contains('hidden')) {
+          closeJoinAudioModal();
+          return true;
+        } else if (whatsNewModal && !whatsNewModal.classList.contains('hidden')) {
+          closeWhatsNewModal();
+          return true;
         } else if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
           if (activeOpenHubTab === 'files' && favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden')) {
             goUpParentFolderInBrowser();
@@ -40794,38 +40876,63 @@ ${info.url}`;
           } else {
             closeFavoriteFoldersModal();
           }
-        } else if (pinImportConflictModal && !pinImportConflictModal.classList.contains('hidden')) {
-          closePinConflictModal({ action: 'cancel', applyAll: false });
-        } else if (pinTextImportModal && !pinTextImportModal.classList.contains('hidden')) {
-          closePinTextImportModal();
-        } else if (clearPinMemoryConfirmModal && !clearPinMemoryConfirmModal.classList.contains('hidden')) {
-          closeClearPinMemoryModal();
-        } else if (settingHelpModal && !settingHelpModal.classList.contains('hidden')) {
-          closeSettingHelpModal();
-        } else if (whatsNewModal && !whatsNewModal.classList.contains('hidden')) {
-          closeWhatsNewModal();
+          return true;
         } else if (saveExportModal && !saveExportModal.classList.contains('hidden')) {
           closeSaveExportModal();
+          return true;
         } else if (deletePinConfirmModal && !deletePinConfirmModal.classList.contains('hidden')) {
           closeDeletePinConfirm();
+          return true;
         } else if (clearPinsConfirmModal && !clearPinsConfirmModal.classList.contains('hidden')) {
           clearPinsConfirmModal.classList.add('hidden');
+          return true;
         } else if (!cutConfirmModal.classList.contains('hidden')) {
           pendingCutSection = null;
           cutConfirmModal.classList.add('hidden');
+          return true;
         } else if (!markEditModal.classList.contains('hidden')) {
           closeMarkEditModal();
+          return true;
         } else if (!settingsModal.classList.contains('hidden')) {
           closeModal();
+          return true;
+        } else if (state.upperPage === 'kbd' && kbd.landscapeLocked) {
+          exitKbdLandscapeMode();
+          return true;
         } else if (state.upperPage !== 'wave') {
-          // 2. Return from Metronome or Pin List page to Waveform Home screen
+          // 2. Return from Metronome / Keyboard / Pin List / Transcript page to Waveform Home screen
           setUpperPage('wave', { scrollActive: false });
+          return true;
         }
-        // 3. When already on the Waveform Home screen ('wave'), do nothing (do not navigate or exit)
+        // 3. When already on the Waveform Home screen ('wave'), stay in place
+        return false;
+      }
 
-        // Immediately re-arm history guard and flag for user-gesture refresh on next tap
-        backNav.needsUserActivation = true;
-        pushBackGuardState(false);
+      window.__audipoHandleBackButton = handleAppBackAction;
+
+      window.addEventListener('popstate', (ev) => {
+        const landedOnBase = Boolean(ev && ev.state && ev.state.base === true);
+        if (landedOnBase) {
+          backNav.armedCount = 0;
+        } else {
+          backNav.armedCount = Math.max(0, backNav.armedCount - 1);
+        }
+
+        handleAppBackAction();
+
+        // Only push a non-activated fallback guard when we hit the bottom of the stack;
+        // if real user-activated cushion entries still remain behind us, leave them intact so consecutive Back presses stay inside the app!
+        if (landedOnBase || backNav.armedCount <= 0) {
+          backNav.needsUserActivation = true;
+          pushBackGuardState(false);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && countOpenBackModals() > 0) {
+          e.preventDefault();
+          handleAppBackAction();
+        }
       });
 
       // Lifecycle persistence: save immediately when switching apps or closing browser, and redraw canvas on return
