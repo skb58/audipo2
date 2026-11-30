@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v101">
+  <meta name="app-version" content="v102">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10358,7 +10358,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v101</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v102</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10572,7 +10572,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v101 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v102 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12339,6 +12339,9 @@
         transcriptRunning: false,
         transcriptCancelled: false,
         transcriptActiveIdx: -1,
+        transcriptPinnedIdx: -1,
+        transcriptPinnedTargetTime: 0,
+        transcriptPinnedUntilPerf: 0,
 
         // Undo snapshot for audio section cut
         undoCutSnapshot: null,
@@ -18154,6 +18157,7 @@
               text: String(s.text).trim()
             }));
           state.transcriptActiveIdx = -1;
+          state.transcriptPinnedIdx = -1;
           state.transcriptLastError = '';
           state.transcriptLastNotice = '';
           state.transcriptLastModel = '';
@@ -18689,7 +18693,7 @@
         resolveActiveSaveDestination({ persistFallback: false }).catch(() => {});
         updateTimeUI();
         updatePinButtonsUI();
-        updateSectionBarUI();
+        updateSectionBarUI(fromTranscriptIdx >= 0 ? { skipTranscriptAutoScroll: true } : undefined);
         renderAllCanvases();
 
         showWaveProgress(100, '波形解析完了', 0);
@@ -24123,7 +24127,7 @@ ${info.url}`;
       // ==================== SECTION SKIP & YELLOW-TO-YELLOW AUDIO CUT ====================
       const SKIP_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7l8 5-8 5Z"/><path d="M14 17V7l6 5-6 5Z"/><path d="M21 7v10"/></svg>';
 
-      function updateSectionBarUI() {
+      function updateSectionBarUI(opts = {}) {
         if (!state.hasAudio) {
           currentSectionInfo.innerHTML = '区間: 0:00 〜 0:00';
           btnToggleSectionSkip.classList.remove('skip-active');
@@ -24156,7 +24160,7 @@ ${info.url}`;
           btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>区間スキップ</span>`;
         }
         syncActiveSectionHighlightInLists(sec);
-        syncActiveTranscriptHighlight();
+        syncActiveTranscriptHighlight(opts && opts.skipTranscriptAutoScroll ? { skipAutoScroll: true } : undefined);
       }
 
       function escapeHtml(str) {
@@ -25416,7 +25420,7 @@ ${info.url}`;
           return getYouTubeCurrentTime();
         }
         if (state.isPlaying && path === 'audioEl') {
-          return audioEl.currentTime;
+          return audioEl.seeking ? state.currentTime : audioEl.currentTime;
         }
         return state.currentTime;
       }
@@ -25492,10 +25496,17 @@ ${info.url}`;
 
       function seekTo(timeSec, opts = {}) {
         if (!state.hasAudio) return;
-        const { keepInertia = false, setGreenPin = false, deferAudioSeek = false, isAutoSkip = false } = opts;
+        const { keepInertia = false, setGreenPin = false, deferAudioSeek = false, isAutoSkip = false, fromTranscriptIdx = -1 } = opts;
         if (!keepInertia) stopInertia();
 
         const clamped = Math.max(0, Math.min(state.duration, timeSec));
+        if (typeof fromTranscriptIdx === 'number' && fromTranscriptIdx >= 0) {
+          state.transcriptPinnedIdx = fromTranscriptIdx;
+          state.transcriptPinnedTargetTime = clamped;
+          state.transcriptPinnedUntilPerf = performance.now() + 900;
+        } else {
+          state.transcriptPinnedIdx = -1;
+        }
         const leadStart = getEffectiveTrackStartTime();
         if (leadStart >= 0.25) {
           if (!isAutoSkip && clamped < leadStart - 0.03) {
@@ -27062,11 +27073,13 @@ ${info.url}`;
               }
             }
           } else if (isUsingAudioEl()) {
-            if (Math.abs(audioEl.currentTime - state.lastSyncTime) > 0.002) {
-              state.lastSyncTime = audioEl.currentTime;
-              state.lastSyncPerf = performance.now();
+            if (!audioEl.seeking) {
+              if (Math.abs(audioEl.currentTime - state.lastSyncTime) > 0.002) {
+                state.lastSyncTime = audioEl.currentTime;
+                state.lastSyncPerf = performance.now();
+              }
+              state.currentTime = audioEl.currentTime;
             }
-            state.currentTime = audioEl.currentTime;
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
@@ -28205,21 +28218,60 @@ ${info.url}`;
       function findActiveTranscriptIndex(t) {
         const segs = state.transcriptSegments;
         if (!segs || segs.length === 0) return -1;
-        for (let i = 0; i < segs.length; i++) {
-          if (t >= segs[i].start - 0.08 && t <= segs[i].end + 0.15) {
+
+        // 1. Honor the user's explicitly tapped row while at/inside that row (prevents jumping to an adjacent/overlapping row!)
+        const pIdx = state.transcriptPinnedIdx;
+        if (pIdx >= 0 && pIdx < segs.length) {
+          const pSeg = segs[pIdx];
+          const nowPerf = performance.now();
+          if (nowPerf < state.transcriptPinnedUntilPerf) {
+            return pIdx;
+          }
+          if (!state.isPlaying && Math.abs(t - state.transcriptPinnedTargetTime) <= 0.15) {
+            return pIdx;
+          }
+          const nextSeg = pIdx + 1 < segs.length ? segs[pIdx + 1] : null;
+          const enteredDistinctNext = Boolean(nextSeg && nextSeg.start > pSeg.start + 0.05 && t >= nextSeg.start - 0.01);
+          const pEndBound = Math.max(pSeg.start + 0.15, pSeg.end);
+          if (!enteredDistinctNext && t >= pSeg.start - 0.12 && t <= pEndBound + 0.06) {
+            return pIdx;
+          }
+          state.transcriptPinnedIdx = -1;
+        }
+
+        // 2. Strict containment: scan from LATEST to earliest so that when row N starts at/before row N-1's end, row N wins!
+        for (let i = segs.length - 1; i >= 0; i--) {
+          if (t >= segs[i].start - 0.01 && t < segs[i].end) {
             return i;
           }
         }
-        // Fallback: highlight most recent started utterance if within 1.2s of its end
+
+        // 3. Exact / near start-time match (covers zero-duration segments or exact boundary seeks), preferring latest
         for (let i = segs.length - 1; i >= 0; i--) {
-          if (t >= segs[i].start - 0.08 && t <= segs[i].end + 1.2) {
+          if (Math.abs(t - segs[i].start) <= 0.08) {
+            return i;
+          }
+        }
+
+        // 4. Short post-end grace window (only if the next utterance has NOT started yet)
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const nextStart = i + 1 < segs.length ? segs[i + 1].start : Infinity;
+          if (t >= segs[i].start - 0.05 && t <= segs[i].end + 0.15 && t < nextStart - 0.02) {
+            return i;
+          }
+        }
+
+        // 5. Fallback: highlight most recent utterance within 1.2s after its end (only before next utterance starts)
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const nextStart = i + 1 < segs.length ? segs[i + 1].start : Infinity;
+          if (t >= segs[i].start - 0.05 && t <= segs[i].end + 1.2 && t < nextStart - 0.02) {
             return i;
           }
         }
         return -1;
       }
 
-      function syncActiveTranscriptHighlight() {
+      function syncActiveTranscriptHighlight(opts = {}) {
         if (!transcriptListWrap || state.transcriptSegments.length === 0) return;
         const liveT = getLivePlayheadTime();
         const nextIdx = findActiveTranscriptIndex(liveT);
@@ -28233,7 +28285,7 @@ ${info.url}`;
           const badge = el.querySelector('.tr-now-badge');
           if (badge) badge.classList.toggle('hidden', !isAct);
         });
-        if (state.upperPage === 'transcript' && state.isPlaying && nextIdx >= 0) {
+        if (!opts.skipAutoScroll && state.upperPage === 'transcript' && state.isPlaying && nextIdx >= 0) {
           scrollActiveTranscriptIntoView();
         }
       }
@@ -28378,8 +28430,8 @@ ${info.url}`;
 
           card.addEventListener('click', () => {
             if (performance.now() < pagerDrag.suppressClickUntil) return;
-            seekTo(seg.start, { setGreenPin: false });
-            syncActiveTranscriptHighlight();
+            seekTo(seg.start, { setGreenPin: false, fromTranscriptIdx: idx });
+            syncActiveTranscriptHighlight({ skipAutoScroll: true });
           });
 
           frag.appendChild(card);
@@ -36029,11 +36081,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v101';
+      const APP_VERSION = 'v102';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v102',
+          verNum: 102,
+          date: '2026/11/30',
+          title: '文字起こしリストでタップした行と選択（ハイライト）される行がずれる不具合を修正',
+          items: [
+            '前の行の終了時刻と次の行の開始時刻が隣接・重複している場合に、タップした行ではなく1つ上の行がハイライトされていた判定不具合を修正しました',
+            'タップした行のインデックスを明示的に保持するようにし、同じ開始時刻が並ぶ場合や大容量ファイルの再生中シーク時でも、必ずタップした行が正確に選択されるようにしました'
+          ]
+        },
         {
           version: 'v101',
           verNum: 101,
@@ -37969,6 +38031,7 @@ ${info.url}`;
         if (state.transcriptRunning || state.transcriptSegments.length === 0) return;
         state.transcriptSegments = [];
         state.transcriptActiveIdx = -1;
+        state.transcriptPinnedIdx = -1;
         renderTranscriptList();
         saveCurrentFileMemory(true);
         showToast('文字起こし結果を消去しました');
