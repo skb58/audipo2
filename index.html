@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v105">
+  <meta name="app-version" content="v106">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10704,7 +10704,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v105</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v106</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10918,7 +10918,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v105 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v106 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15627,6 +15627,9 @@
           audioCtx = new Ctx();
           audioCtx.onstatechange = () => {
             if (!audioCtx) return;
+            if (audioCtx.state === 'running' && audioGraphReady) {
+              syncReverbAudioState({ immediate: true });
+            }
             if ((state.isPlaying && !state.isYouTubeMode) || state.isRecording) {
               if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
                 audioCtx.resume().catch(() => {});
@@ -15637,7 +15640,10 @@
         if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
         }
-        if (audioGraphReady) return;
+        if (audioGraphReady) {
+          syncReverbAudioState({ immediate: false });
+          return;
+        }
 
         try {
           inputBusNode = audioCtx.createGain();
@@ -15683,8 +15689,10 @@
           audioGraphReady = true;
           currentRouteKey = '';
           currentRouteFlags = { lpf: null, reverb: null, limiter: null };
+          appliedReverbPresetKey = '';
           updateLowpassFilter();
           applyMasterBoost();
+          syncReverbAudioState({ immediate: true });
           updateAudioRouting();
         } catch (err) {
           console.warn('AudioGraph init issue:', err);
@@ -15732,6 +15740,9 @@
       }
 
       // ==================== REVERB, FILTER, GAIN & BOOST CONTROLS ====================
+      const reverbIRCache = new Map();
+      let appliedReverbPresetKey = '';
+
       function createReverbIR(durationSec, decay) {
         if (!audioCtx) return null;
         const sr = audioCtx.sampleRate;
@@ -15746,26 +15757,73 @@
         return ir;
       }
 
-      function applyReverb(idx) {
-        state.reverbIndex = idx % state.reverbPresets.length;
-        const p = state.reverbPresets[state.reverbIndex];
-        reverbLabel.textContent = p.name;
+      function getCachedReverbIR(presetIdx, preset) {
+        if (!audioCtx || !preset || preset.wet <= 0.001) return null;
+        const cacheKey = `${presetIdx}_${audioCtx.sampleRate}`;
+        let ir = reverbIRCache.get(cacheKey);
+        if (!ir) {
+          ir = createReverbIR(preset.duration, preset.decay);
+          if (ir) reverbIRCache.set(cacheKey, ir);
+        }
+        return ir;
+      }
+
+      function updateReverbButtonUI() {
+        const p = state.reverbPresets[state.reverbIndex] || state.reverbPresets[0];
+        if (reverbLabel) reverbLabel.textContent = p.name;
         const active = state.reverbIndex > 0;
         const revCol = getThemePalette().reverbActive;
-        reverbLabel.style.color = active ? revCol : '';
-        reverbIcon.style.color = active ? revCol : '';
+        if (reverbLabel) reverbLabel.style.color = active ? revCol : '';
+        if (reverbIcon) reverbIcon.style.color = active ? revCol : '';
+      }
 
-        if (audioCtx && audioGraphReady) {
-          if (p.wet <= 0.001) {
-            wetGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
-            dryGainNode.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.02);
-          } else {
-            convolverNode.buffer = createReverbIR(p.duration, p.decay);
-            wetGainNode.gain.setTargetAtTime(p.wet, audioCtx.currentTime, 0.03);
-            dryGainNode.gain.setTargetAtTime(1.0 - p.wet * 0.25, audioCtx.currentTime, 0.03);
+      function syncReverbAudioState(opts = {}) {
+        const immediate = Boolean(opts.immediate) || !audioCtx || audioCtx.state !== 'running' || !state.isPlaying;
+        const forceBuffer = Boolean(opts.forceBuffer);
+        updateReverbButtonUI();
+        if (!audioCtx || !audioGraphReady || !convolverNode || !wetGainNode || !dryGainNode) return;
+
+        const p = state.reverbPresets[state.reverbIndex] || state.reverbPresets[0];
+        const now = audioCtx.currentTime;
+        const targetWet = p.wet <= 0.001 ? 0.0 : p.wet;
+        const targetDry = p.wet <= 0.001 ? 1.0 : (1.0 - p.wet * 0.25);
+
+        if (targetWet > 0.001) {
+          const presetKey = `${state.reverbIndex}_${audioCtx.sampleRate}`;
+          if (forceBuffer || !convolverNode.buffer || appliedReverbPresetKey !== presetKey) {
+            const ir = getCachedReverbIR(state.reverbIndex, p);
+            if (ir) {
+              convolverNode.buffer = ir;
+              appliedReverbPresetKey = presetKey;
+            }
           }
-          updateAudioRouting();
         }
+
+        try {
+          wetGainNode.gain.cancelScheduledValues(now);
+          dryGainNode.gain.cancelScheduledValues(now);
+          if (immediate) {
+            wetGainNode.gain.setValueAtTime(targetWet, now);
+            dryGainNode.gain.setValueAtTime(targetDry, now);
+          } else {
+            wetGainNode.gain.setValueAtTime(wetGainNode.gain.value, now);
+            dryGainNode.gain.setValueAtTime(dryGainNode.gain.value, now);
+            wetGainNode.gain.setTargetAtTime(targetWet, now, targetWet <= 0.001 ? 0.02 : 0.03);
+            dryGainNode.gain.setTargetAtTime(targetDry, now, targetWet <= 0.001 ? 0.02 : 0.03);
+          }
+        } catch (_) {
+          wetGainNode.gain.value = targetWet;
+          dryGainNode.gain.value = targetDry;
+        }
+
+        updateAudioRouting();
+      }
+
+      function applyReverb(idx) {
+        const len = state.reverbPresets.length;
+        state.reverbIndex = ((idx % len) + len) % len;
+        const p = state.reverbPresets[state.reverbIndex];
+        syncReverbAudioState({ immediate: false, forceBuffer: state.reverbIndex > 0 });
         saveAppPrefs();
         showToast(`音響エフェクト: ${p.name}`);
       }
@@ -26218,6 +26276,7 @@ ${info.url}`;
         playbackStallTracker.perf = performance.now();
 
         updateLowpassFilter();
+        syncReverbAudioState({ immediate: true });
         updateAudioRouting();
 
         const path = getActivePlaybackPath();
@@ -26239,6 +26298,7 @@ ${info.url}`;
 
         const beginActiveAudio = () => {
           if (myPlayTok !== playSessionToken || !state.isPlaying || !state.hasAudio) return;
+          syncReverbAudioState({ immediate: true });
           const livePath = getActivePlaybackPath();
           if (livePath === 'vocoderDsp') {
             resetVocoderAtSample(Math.floor(state.currentTime * state.audioBuffer.sampleRate));
@@ -36830,11 +36890,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v105';
+      const APP_VERSION = 'v106';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v106',
+          verNum: 106,
+          date: '2026/11/30',
+          title: 'リバーブ効果が途中で切れる／起動時にかからない不具合を修正',
+          items: [
+            'アプリ起動時や再読み込み時に、保存済みのリバーブ設定（部屋・ホール・風呂場）がボタン表示だけ復元されて音声エンジン（ConvolverNode／Wetゲイン）へ反映されていなかった不具合を修正しました',
+            '再生開始時・バックアップ復元時・画面オフやバックグラウンド復帰時（AudioContext再開時）にもリバーブのIRバッファとWet/Dryゲインを自動同期し、ボタンを押し直さなくてもリバーブが途切れないように改善しました',
+            'プリセットごとのIRバッファをキャッシュし、一時停止中や連打時のゲイン予約競合も解消しました'
+          ]
+        },
         {
           version: 'v105',
           verNum: 105,
@@ -40879,6 +40950,7 @@ ${info.url}`;
         updateLowpassFilter();
         updateWaveGainUI();
         applyMasterBoost();
+        syncReverbAudioState({ immediate: true });
         setMicGain(state.micGain);
         updateRecSettingsUI();
         updateTunerA4UI();
@@ -41175,7 +41247,11 @@ ${info.url}`;
             acquireScreenWakeLock();
           }
           if (((state.isPlaying && !state.isYouTubeMode) || state.isRecording) && audioCtx && audioCtx.state !== 'running') {
-            audioCtx.resume().catch(() => {});
+            audioCtx.resume().then(() => {
+              if (audioGraphReady) syncReverbAudioState({ immediate: true });
+            }).catch(() => {});
+          } else if (audioGraphReady) {
+            syncReverbAudioState({ immediate: true });
           }
           renderAllCanvases();
           updateTimeUI();
