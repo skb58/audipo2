@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v104">
+  <meta name="app-version" content="v105">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10704,7 +10704,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v104</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v105</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -10918,7 +10918,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v104 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v105 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14117,6 +14117,49 @@
         } catch (_) {}
       }
 
+      const wavePyramidMemCache = new Map();
+      const MAX_WAVE_PYRAMID_MEM_CACHE = 3;
+
+      function makeWavePyramidCacheKey(size, duration = 0) {
+        const sz = Math.max(0, Number(size) || 0);
+        if (sz <= 0) return '';
+        const durBucket = (duration && isFinite(duration) && duration > 0) ? Math.round(duration) : 0;
+        return `${sz}:${durBucket}`;
+      }
+
+      function putCachedWavePyramid(size, duration, pyramid) {
+        if (!pyramid || !Array.isArray(pyramid.levels) || pyramid.levels.length === 0) return;
+        const key = makeWavePyramidCacheKey(size, duration || pyramid.duration || 0);
+        if (!key) return;
+        if (wavePyramidMemCache.has(key)) wavePyramidMemCache.delete(key);
+        wavePyramidMemCache.set(key, pyramid);
+        while (wavePyramidMemCache.size > MAX_WAVE_PYRAMID_MEM_CACHE) {
+          const oldestKey = wavePyramidMemCache.keys().next().value;
+          wavePyramidMemCache.delete(oldestKey);
+        }
+      }
+
+      function getCachedWavePyramid(size, duration = 0) {
+        const sz = Math.max(0, Number(size) || 0);
+        if (sz <= 0) return null;
+        const exactKey = makeWavePyramidCacheKey(sz, duration);
+        if (exactKey && wavePyramidMemCache.has(exactKey)) {
+          const val = wavePyramidMemCache.get(exactKey);
+          wavePyramidMemCache.delete(exactKey);
+          wavePyramidMemCache.set(exactKey, val);
+          return val;
+        }
+        const prefix = `${sz}:`;
+        for (const [k, val] of wavePyramidMemCache.entries()) {
+          if (k.startsWith(prefix)) {
+            if (!duration || !val.duration || Math.abs(val.duration - duration) <= 2.0) {
+              return val;
+            }
+          }
+        }
+        return null;
+      }
+
       async function loadActivePyramidFromIDB(expectedSize) {
         if (!expectedSize) return null;
         try {
@@ -16365,9 +16408,30 @@
           const chunkFrames = Math.min(framesPerChunk, totalFrames - frameCursor);
           const byteStart = dataOffset + frameCursor * blockAlign;
           const byteEnd = byteStart + chunkFrames * blockAlign;
-          const ab = await blob.slice(byteStart, byteEnd).arrayBuffer();
+          let ab = null;
+          let readErr = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            if (isCancelled && isCancelled()) return null;
+            try {
+              ab = await blob.slice(byteStart, byteEnd).arrayBuffer();
+              if (ab && ab.byteLength >= blockAlign) {
+                readErr = null;
+                break;
+              }
+            } catch (err) {
+              readErr = err;
+            }
+            if (attempt < 2) {
+              await new Promise(r => setTimeout(r, 140 * (attempt + 1)));
+            }
+          }
           if (isCancelled && isCancelled()) return null;
+          if (!ab || ab.byteLength < blockAlign) {
+            console.warn('Streaming WAV chunk read aborted:', readErr || 'empty_slice');
+            break;
+          }
 
+          const actualFrames = Math.min(chunkFrames, Math.floor(ab.byteLength / blockAlign));
           const dv = new DataView(ab);
           const u8 = new Uint8Array(ab);
           const is16Pcm = audioFormat === 1 && bitsPerSample === 16;
@@ -16379,11 +16443,11 @@
 
           // Fast path for standard 16-bit PCM (little-endian)
           const i16 = (is16Pcm && (ab.byteLength % 2 === 0)) ? new Int16Array(ab) : null;
-          const chunkBins = Math.ceil(chunkFrames / baseBin);
+          const chunkBins = Math.ceil(actualFrames / baseBin);
 
           for (let cb = 0; cb < chunkBins; cb++) {
             const fStart = cb * baseBin;
-            const fEnd = Math.min(chunkFrames, fStart + baseBin);
+            const fEnd = Math.min(actualFrames, fStart + baseBin);
             let lo = 1.0, hi = -1.0;
 
             if (i16) {
@@ -16434,14 +16498,17 @@
 
             if (lo > hi) { lo = 0; hi = 0; }
             const bIdx = binCursor + cb;
-            min0[bIdx] = lo;
-            max0[bIdx] = hi;
+            if (bIdx < count0) {
+              min0[bIdx] = lo;
+              max0[bIdx] = hi;
+            }
             const a = Math.max(Math.abs(lo), Math.abs(hi));
             if (a > peak) peak = a;
           }
 
-          frameCursor += chunkFrames;
+          frameCursor += actualFrames;
           binCursor += chunkBins;
+          if (actualFrames < chunkFrames) break;
 
           const now = performance.now();
           const frac = frameCursor / totalFrames;
@@ -18707,9 +18774,9 @@
           }
           // Non-blocking background tag/spec extraction (Zero-OOM slice reader)
           if (typeof extractAudioFilePropertiesAsync === 'function') {
-            const propTok = myLoadToken;
+            const propTok = myToken;
             extractAudioFilePropertiesAsync(blob, origName, { wavMeta }).then((tags) => {
-              if (propTok !== loadSessionToken || !tags) return;
+              if (propTok !== state.loadToken || !tags) return;
               state.currentAudioTags = tags;
               if (!isUnsavedRec && typeof updateOpenHistoryMeta === 'function') {
                 updateOpenHistoryMeta(
@@ -18761,43 +18828,67 @@
             return { restoredFromMem };
           }
 
-          // Instant cached waveform pyramid (avoids re-scanning huge files on app restart!)
-          if (opts.precomputedPyramid && Array.isArray(opts.precomputedPyramid.levels) && opts.precomputedPyramid.levels.length > 0) {
-            state.waveformPyramid = opts.precomputedPyramid;
-            computeAutoGainsFromPyramid(opts.precomputedPyramid, { updateBoost: false });
+          // Instant cached waveform pyramid (memory LRU or IDB active cache — avoids re-scanning huge files on track switch / restart!)
+          let cachedPyr = (opts.precomputedPyramid && Array.isArray(opts.precomputedPyramid.levels) && opts.precomputedPyramid.levels.length > 0)
+            ? opts.precomputedPyramid
+            : getCachedWavePyramid(blob.size, durationProbed ? resolvedDuration : 0);
+          if (!cachedPyr && blob.size > 60 * 1024 * 1024 && typeof loadActivePyramidFromIDB === 'function') {
+            try {
+              const idbPyr = await loadActivePyramidFromIDB(blob.size);
+              if (isCancelled()) return { restoredFromMem };
+              if (idbPyr && Array.isArray(idbPyr.levels) && idbPyr.levels.length > 0) {
+                cachedPyr = idbPyr;
+              }
+            } catch (_) {}
+          }
+          if (cachedPyr && Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0) {
+            state.waveformPyramid = cachedPyr;
+            computeAutoGainsFromPyramid(cachedPyr, { updateBoost: false });
             updateWaveGainUI();
             renderAllCanvases();
           }
 
           // Large WAV (> 90MB): Use Zero-OOM Streaming WAV Waveform Builder! Works for 400MB ~ 2GB+ WAV files!
           if (wavMeta && blob.size > 90 * 1024 * 1024) {
-            if (opts.precomputedPyramid && Array.isArray(opts.precomputedPyramid.levels) && opts.precomputedPyramid.levels.length > 0) {
+            if (cachedPyr && Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0) {
               enterLargeFileLowMemoryMode();
-              finalizeStreamedWavPyramid(opts.precomputedPyramid, myToken);
+              finalizeStreamedWavPyramid(cachedPyr, myToken);
               return { restoredFromMem };
             }
             (async () => {
               state.isAnalyzingWave = true;
               enterLargeFileLowMemoryMode();
               showWaveProgress(1, '大容量WAV波形解析中', null);
-
-              const pyr = await buildWavStreamPyramidAsync(
-                blob,
-                wavMeta,
-                (frac, etaSec) => {
-                  if (!isCancelled()) showWaveProgress(frac * 100, '波形解析中', etaSec);
-                },
-                (partialPyr) => {
-                  if (isCancelled()) return;
-                  state.waveformPyramid = partialPyr;
-                  computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
-                  updateWaveGainUI();
-                  renderAllCanvases();
-                },
-                isCancelled
-              );
-              if (isCancelled() || !pyr) return;
-              finalizeStreamedWavPyramid(pyr, myToken);
+              try {
+                const pyr = await buildWavStreamPyramidAsync(
+                  blob,
+                  wavMeta,
+                  (frac, etaSec) => {
+                    if (!isCancelled()) showWaveProgress(frac * 100, '波形解析中', etaSec);
+                  },
+                  (partialPyr) => {
+                    if (isCancelled()) return;
+                    state.waveformPyramid = partialPyr;
+                    computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
+                    updateWaveGainUI();
+                    renderAllCanvases();
+                  },
+                  isCancelled
+                );
+                if (isCancelled()) return;
+                if (pyr && Array.isArray(pyr.levels) && pyr.levels.length > 0) {
+                  finalizeStreamedWavPyramid(pyr, myToken);
+                } else {
+                  state.isAnalyzingWave = false;
+                  hideWaveProgress(0);
+                }
+              } catch (waveErr) {
+                console.warn('Large WAV waveform analysis failed:', waveErr);
+                if (!isCancelled()) {
+                  state.isAnalyzingWave = false;
+                  hideWaveProgress(0);
+                }
+              }
             })();
             return { restoredFromMem };
           }
@@ -18805,39 +18896,46 @@
           // Long or large compressed audio (MP3 / M4A / OGG / FLAC / AAC > 28 min or > 60MB):
           // Proactively use Zero-OOM Streaming Waveform Analysis so 1h+ recordings never hit browser RAM limits!
           if (!wavMeta && (resolvedDuration > 28 * 60 || blob.size > 60 * 1024 * 1024)) {
-            if (opts.precomputedPyramid && Array.isArray(opts.precomputedPyramid.levels) && opts.precomputedPyramid.levels.length > 0) {
+            if (cachedPyr && Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0) {
               enterLargeFileLowMemoryMode();
-              finalizeStreamedWavPyramid(opts.precomputedPyramid, myToken);
+              finalizeStreamedWavPyramid(cachedPyr, myToken);
               return { restoredFromMem };
             }
             (async () => {
               state.isAnalyzingWave = true;
               enterLargeFileLowMemoryMode();
               showWaveProgress(1, '省メモリ波形解析中', null);
-
-              const pyr = await buildCompressedStreamPyramidAsync(
-                blob,
-                origName,
-                resolvedDuration,
-                (frac, etaSec) => {
-                  if (!isCancelled()) showWaveProgress(frac * 100, '省メモリ波形解析中', etaSec);
-                },
-                (partialPyr) => {
-                  if (isCancelled()) return;
-                  state.waveformPyramid = partialPyr;
-                  computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
-                  updateWaveGainUI();
-                  renderAllCanvases();
-                },
-                isCancelled
-              );
-              if (isCancelled()) return;
-              if (pyr) {
-                finalizeStreamedWavPyramid(pyr, myToken);
-              } else {
-                state.isAnalyzingWave = false;
-                hideWaveProgress(0);
-                showToast('この形式の省メモリ波形解析に非対応のためOS標準再生で動作します');
+              try {
+                const pyr = await buildCompressedStreamPyramidAsync(
+                  blob,
+                  origName,
+                  resolvedDuration,
+                  (frac, etaSec) => {
+                    if (!isCancelled()) showWaveProgress(frac * 100, '省メモリ波形解析中', etaSec);
+                  },
+                  (partialPyr) => {
+                    if (isCancelled()) return;
+                    state.waveformPyramid = partialPyr;
+                    computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
+                    updateWaveGainUI();
+                    renderAllCanvases();
+                  },
+                  isCancelled
+                );
+                if (isCancelled()) return;
+                if (pyr && Array.isArray(pyr.levels) && pyr.levels.length > 0) {
+                  finalizeStreamedWavPyramid(pyr, myToken);
+                } else {
+                  state.isAnalyzingWave = false;
+                  hideWaveProgress(0);
+                  showToast('この形式の省メモリ波形解析に非対応のためOS標準再生で動作します');
+                }
+              } catch (waveErr) {
+                console.warn('Compressed streaming waveform analysis failed:', waveErr);
+                if (!isCancelled()) {
+                  state.isAnalyzingWave = false;
+                  hideWaveProgress(0);
+                }
               }
             })();
             return { restoredFromMem };
@@ -19106,6 +19204,9 @@
         }
         saveCurrentFileMemory(true);
         saveActivePyramidToIDB(state.currentFileSize, state.duration, pyramid);
+        if (typeof putCachedWavePyramid === 'function') {
+          putCachedWavePyramid(state.currentFileSize, state.duration, pyramid);
+        }
         computeAutoGainsFromPyramid(pyramid);
         recomputeLeadingSilence({ applyJump: !state.restoredFromMemory });
         btnCutYellowSection.disabled = !state.wavMeta;
@@ -19116,11 +19217,124 @@
         resolveActiveSaveDestination({ persistFallback: false }).catch(() => {});
         updateTimeUI();
         updatePinButtonsUI();
-        updateSectionBarUI(fromTranscriptIdx >= 0 ? { skipTranscriptAutoScroll: true } : undefined);
+        updateSectionBarUI();
         renderAllCanvases();
 
         showWaveProgress(100, '波形解析完了', 0);
         hideWaveProgress(650);
+      }
+
+      async function ensureWaveformReadyIfMissing() {
+        if (!state.hasAudio || state.isYouTubeMode || state.isRecording) return;
+        if (state.waveformPyramid && Array.isArray(state.waveformPyramid.levels) && state.waveformPyramid.levels.length > 0) return;
+        if (state.isAnalyzingWave || !state.rawBlob) return;
+
+        const myToken = state.loadToken;
+        const isCancelled = () => myToken !== state.loadToken;
+        const blob = state.rawBlob;
+
+        // 1. Check in-memory / IDB cache first
+        let cached = getCachedWavePyramid(blob.size, state.duration || 0);
+        if (!cached && typeof loadActivePyramidFromIDB === 'function') {
+          try { cached = await loadActivePyramidFromIDB(blob.size); } catch (_) { cached = null; }
+        }
+        if (isCancelled()) return;
+        if (cached && Array.isArray(cached.levels) && cached.levels.length > 0) {
+          if (state.audioBuffer) {
+            state.waveformPyramid = cached;
+            computeAutoGainsFromPyramid(cached, { updateBoost: false });
+            updateWaveGainUI();
+            renderAllCanvases();
+          } else {
+            finalizeStreamedWavPyramid(cached, myToken);
+          }
+          return;
+        }
+
+        // 2. Rebuild from existing decoded PCM buffer if present
+        if (state.audioBuffer) {
+          state.isAnalyzingWave = true;
+          showWaveProgress(30, '波形を再生成中', null);
+          try {
+            const pyr = await buildPcmPyramidAsync(
+              state.audioBuffer,
+              (frac, etaSec) => { if (!isCancelled()) showWaveProgress(30 + frac * 70, '波形を再生成中', etaSec); },
+              isCancelled
+            );
+            if (!isCancelled() && pyr) {
+              finalizeDecodedAudio(state.audioBuffer, pyr, myToken, { alreadyBoundBuffer: true });
+            }
+          } catch (_) {
+            if (!isCancelled()) { state.isAnalyzingWave = false; hideWaveProgress(0); }
+          }
+          return;
+        }
+
+        // 3. Rebuild via Zero-OOM Streaming WAV or Compressed builder
+        let wavMeta = state.wavMeta || null;
+        if (!wavMeta) {
+          try { wavMeta = await parseWavHeader(blob); } catch (_) { wavMeta = null; }
+        }
+        if (isCancelled()) return;
+        if (wavMeta) {
+          state.wavMeta = wavMeta;
+          state.isAnalyzingWave = true;
+          showWaveProgress(1, '波形を再解析中', null);
+          try {
+            const pyr = await buildWavStreamPyramidAsync(
+              blob,
+              wavMeta,
+              (frac, etaSec) => { if (!isCancelled()) showWaveProgress(frac * 100, '波形を再解析中', etaSec); },
+              (partialPyr) => {
+                if (isCancelled()) return;
+                state.waveformPyramid = partialPyr;
+                computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
+                updateWaveGainUI();
+                renderAllCanvases();
+              },
+              isCancelled
+            );
+            if (!isCancelled()) {
+              if (pyr && Array.isArray(pyr.levels) && pyr.levels.length > 0) {
+                finalizeStreamedWavPyramid(pyr, myToken);
+              } else {
+                state.isAnalyzingWave = false;
+                hideWaveProgress(0);
+              }
+            }
+          } catch (_) {
+            if (!isCancelled()) { state.isAnalyzingWave = false; hideWaveProgress(0); }
+          }
+        } else if (typeof buildCompressedStreamPyramidAsync === 'function') {
+          state.isAnalyzingWave = true;
+          showWaveProgress(1, '省メモリ波形を再解析中', null);
+          try {
+            const pyr = await buildCompressedStreamPyramidAsync(
+              blob,
+              state.currentFileOrigName || '',
+              state.duration || 30,
+              (frac, etaSec) => { if (!isCancelled()) showWaveProgress(frac * 100, '省メモリ波形を再解析中', etaSec); },
+              (partialPyr) => {
+                if (isCancelled()) return;
+                state.waveformPyramid = partialPyr;
+                computeAutoGainsFromPyramid(partialPyr, { updateBoost: false });
+                updateWaveGainUI();
+                renderAllCanvases();
+              },
+              isCancelled
+            );
+            if (!isCancelled()) {
+              if (pyr && Array.isArray(pyr.levels) && pyr.levels.length > 0) {
+                finalizeStreamedWavPyramid(pyr, myToken);
+              } else {
+                state.isAnalyzingWave = false;
+                hideWaveProgress(0);
+              }
+            }
+          } catch (_) {
+            if (!isCancelled()) { state.isAnalyzingWave = false; hideWaveProgress(0); }
+          }
+        }
       }
 
       function finalizeDecodedAudio(decoded, pyramid, token, opts = {}) {
@@ -19155,6 +19369,9 @@
         }
         saveCurrentFileMemory(true);
         saveActivePyramidToIDB(state.currentFileSize, state.duration, pyramid);
+        if (typeof putCachedWavePyramid === 'function') {
+          putCachedWavePyramid(state.currentFileSize, state.duration, pyramid);
+        }
 
         computeAutoGainsFromPyramid(pyramid);
 
@@ -34331,7 +34548,7 @@ ${info.url}`;
               changed = true;
             }
           });
-          if (changed) renderPlaylistModal();
+          if (changed) renderPlaylist();
         }
       }
 
@@ -36613,11 +36830,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v104';
+      const APP_VERSION = 'v105';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v105',
+          verNum: 105,
+          date: '2026/11/30',
+          title: '波形が表示されなくなる不具合を修正＆大容量ファイルの波形復元を高速・安定化',
+          items: [
+            '音声読み込み直後の内部エラー（変数名ミス）および大容量WAVの波形完了処理エラーを修正し、波形が一直線のまま表示されなくなる問題を解消しました',
+            '曲一覧の切り替え（1/2 ⇔ 2/2 など）や再読み込み時に解析済み波形キャッシュ（メモリLRU＋IndexedDB）を自動利用するようにし、1.7GB級ファイルでも波形が即座に表示されるよう改善しました',
+            '大容量WAVの分割読み込みに自動リトライ処理と、画面復帰時に波形が未描画だった場合の自動再生成ガードを追加しました（リネーム後の曲一覧更新エラーも併せて修正）'
+          ]
+        },
         {
           version: 'v104',
           verNum: 104,
@@ -40953,6 +41181,9 @@ ${info.url}`;
           updateTimeUI();
           updatePinButtonsUI();
           updateSectionBarUI();
+          if (typeof ensureWaveformReadyIfMissing === 'function') {
+            ensureWaveformReadyIfMissing();
+          }
           if (appBootstrapDone) {
             checkAndConsumeIncomingExternalLaunches();
           }
