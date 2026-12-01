@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v113">
+  <meta name="app-version" content="v114">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10345,7 +10345,7 @@
       <div class="time-readout mono">
         <span id="currentTimeText">0:00</span><span class="slash">/</span><span id="totalTimeText" class="total">0:00</span>
       </div>
-      <button id="btnBoostQuick" type="button" class="status-pill pill-boost mono" title="再生音量・ブースト切替 (25%〜500% / 自動)">音量:自動</button>
+      <button id="btnBoostQuick" type="button" class="status-pill pill-boost mono" title="再生音量ブースト切替">音量:自動</button>
       <button id="btnEngineQuick" type="button" class="status-pill pill-engine" title="スロー再生の質感（ボコーダー加減）を切替">スロー:標準</button>
     </div>
 
@@ -10798,21 +10798,14 @@
 
           <div class="sec-head" style="margin-top:12px;">
             <span class="sec-title-group">
-              <span class="sec-title">再生音量・ブースト (10% 〜 500%)</span>
-              <button type="button" class="setting-help-btn" data-help-key="boost" aria-label="再生音量・ブーストの説明">?</button>
+              <span class="sec-title">再生音量ブースト（リミッター保護付）</span>
+              <button type="button" class="setting-help-btn" data-help-key="boost" aria-label="再生音量ブーストの説明">?</button>
             </span>
             <span id="modalBoostVal" class="sec-value mono" style="color:#fcd34d;">自動 (100%)</span>
           </div>
-          <div class="sec-mini-hint">100%が大きいときは 25%・50%・75% やスライダーで音量を下げられます（100%以下も劣化なしの原音再生です）。</div>
-          <input type="range" id="boostSlider" min="10" max="500" step="5" value="100" aria-label="再生音量スライダー">
-          <div class="opt-grid-4" style="margin-bottom:5px;">
-            <button type="button" data-boost="0.25" class="opt-pill boost-opt mono">25%</button>
-            <button type="button" data-boost="0.5" class="opt-pill boost-opt mono">50%</button>
-            <button type="button" data-boost="0.75" class="opt-pill boost-opt mono">75%</button>
-            <button type="button" data-boost="1" class="opt-pill boost-opt mono">100%</button>
-          </div>
-          <div class="opt-grid-5">
+          <div class="opt-grid-6">
             <button type="button" data-boost="auto" class="opt-pill boost-opt active-amber">自動</button>
+            <button type="button" data-boost="1" class="opt-pill boost-opt mono">100%</button>
             <button type="button" data-boost="1.5" class="opt-pill boost-opt mono">150%</button>
             <button type="button" data-boost="2" class="opt-pill boost-opt mono">200%</button>
             <button type="button" data-boost="3" class="opt-pill boost-opt mono">300%</button>
@@ -10944,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v113</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v114</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11158,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v113 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v114 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13818,7 +13811,7 @@
           }
           if (p.waveGainMode !== undefined) state.waveGainMode = p.waveGainMode;
           if (typeof p.waveSymmetry === 'boolean') state.waveSymmetry = p.waveSymmetry;
-          if (p.boostMode !== undefined) state.boostMode = p.boostMode;
+          if (p.boostMode !== undefined) state.boostMode = (p.boostMode === 'auto') ? 'auto' : Math.max(1.0, Number(p.boostMode) || 1.0);
           if (p.micGainDefaultV2 && typeof p.micGain === 'number' && isFinite(p.micGain)) {
             state.micGain = p.micGain;
           } else {
@@ -15281,10 +15274,17 @@
       let activeMediaEl = audioEl; // audioEl = pure native OS pipeline; fxAudioEl = Web Audio FX pipeline
       let mediaRouteSwitchToken = 0;
 
+      function canMediaElBenefitFromWebAudioBoost() {
+        if (!state.waveformPyramid || typeof state.waveformPyramid.peak !== 'number' || state.waveformPyramid.peak <= 0) {
+          return true;
+        }
+        return state.waveformPyramid.peak < 0.42;
+      }
+
       function needsWebAudioForMediaEl() {
         if (state.reverbIndex > 0) return true;
-        if (getEffectiveBoost() > 1.02) return true;
         if (state.lpfLevel !== 'off' && state.playbackRate < 0.98) return true;
+        if (getEffectiveBoost() > 1.02 && canMediaElBenefitFromWebAudioBoost()) return true;
         return false;
       }
 
@@ -15382,8 +15382,7 @@
                 targetEl.currentTime = desired;
               }
             } catch (_) {}
-            const curEff = getEffectiveBoost();
-            targetEl.volume = (targetEl === audioEl) ? Math.max(0, Math.min(1, curEff)) : 1.0;
+            targetEl.volume = 1.0;
             targetEl.muted = false;
             targetEl.playbackRate = state.playbackRate;
             targetEl.play().catch(() => {});
@@ -16398,17 +16397,16 @@
       }
 
       function applyMasterBoost() {
-        const eff = Math.max(0.05, Math.min(5.0, Number(getEffectiveBoost()) || 1.0));
-        // Native OS audioEl handles 0%..100% directly via hardware volume (keeps pure native zero-crackle path!)
+        const eff = Math.max(1.0, Math.min(5.0, Number(getEffectiveBoost()) || 1.0));
         if (audioEl) {
-          try { audioEl.volume = Math.max(0, Math.min(1, eff)); } catch (_) {}
+          try { audioEl.volume = 1.0; } catch (_) {}
         }
         if (fxAudioEl) {
           try { fxAudioEl.volume = 1.0; } catch (_) {}
         }
         syncActiveMediaElRoute();
         // On Android/mobile, Web Audio MediaElementSource outputs ~10dB lower than native OS MediaPlayer (audioEl).
-        // Apply +10dB (3.15x) makeup compensation when fxAudioEl is routed through Web Audio so 120%/150% > native 100%!
+        // Apply +10dB (3.15x) makeup compensation when fxAudioEl is routed through Web Audio for quiet recordings.
         const usingFxMediaRoute = Boolean(isUsingAudioEl() && needsWebAudioForMediaEl() && fxAudioEl);
         const isMobilePlatform = Boolean(
           window.__AUDIPO_NATIVE_APP__ ||
@@ -16421,10 +16419,6 @@
           updateAudioRouting();
         }
         const pct = Math.round(eff * 100);
-        const boostSliderEl = document.getElementById('boostSlider');
-        if (boostSliderEl && document.activeElement !== boostSliderEl) {
-          boostSliderEl.value = String(Math.max(10, Math.min(500, pct)));
-        }
         if (state.boostMode === 'auto') {
           btnBoostQuick.textContent = pct > 103 ? `音量:自動(${pct}%)` : '音量:自動';
           document.getElementById('modalBoostVal').textContent = `自動 (${pct}%)`;
@@ -38243,11 +38237,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v113';
+      const APP_VERSION = 'v114';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v114',
+          verNum: 114,
+          date: '2026/12/01',
+          title: '100%→150%切替時の音量低下を根本修正＆100%未満の不要UIを削除',
+          items: [
+            'すでに十分な音圧がある長い曲で100%から150%へ切り替えた際、AndroidのWeb Audio経路（上限1.0）へ切り替わることで逆に音量が下がってしまう現象を解消し、原音の最大音量を維持するよう修正しました（小さい録音のみWeb Audioブーストで増幅します）',
+            '不要な100%未満（25%・50%・75%・スライダー）を削除し、元の「自動 / 100% / 150% / 200% / 300% / 500%」に戻しました'
+          ]
+        },
         {
           version: 'v113',
           verNum: 113,
@@ -39606,16 +39610,16 @@ ${info.url}`;
           ]
         },
         boost: {
-          title: '再生音量・ブースト (10% 〜 500%)',
-          sub: '100%が大きいときの音量ダウン＆小音量録音の持ち上げ',
-          summary: 'イヤホン練習や夜間などで100%が大きいときは 10%〜75% に下げて再生でき、逆に小さく録れた音源は最大500%（5倍）まで持ち上げて再生できます。元のファイルは書き換わりません。',
+          title: '再生音量ブースト（リミッター保護付）',
+          sub: '小さく録れた音源を大きく聴きやすく再生',
+          summary: '端末のボリュームを最大にしても聴き取りにくい小さな録音を、最大500%（5倍）まで持ち上げて再生できます。元のファイルは書き換わりません。',
           sections: [
             {
               title: '設定のポイント',
               bullets: [
-                ['25%・50%・75% / スライダー', '100%の音量が大きすぎるときにアプリ側で細かく音量を絞れます（100%以下も劣化なしの原音再生）。'],
                 ['自動（おすすめ）', '音が小さい音源だけ適切な音量へ自動ブーストし、もともと十分な音量の曲は100%（無加工）のまま再生します。'],
-                ['150%〜500%（リミッター保護付）', '100%より大きくブーストしたときは、耳やスピーカーを守る音割れ防止リミッターが自動で働きます。']
+                ['リミッター保護', '100%より大きくブーストしたときは、耳やスピーカーを守る音割れ防止リミッターが自動で働きます。'],
+                ['100%（原音）', '音量持ち上げもリミッターも完全に通さず、録音そのままのダイナミクスで再生します。']
               ]
             }
           ]
@@ -41774,15 +41778,21 @@ ${info.url}`;
           showToast('YouTube公式モードの音量は動画プレイヤー側または端末音量で調整してください');
           return;
         }
-        const seq = ['auto', 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5];
+        const seq = ['auto', 1, 1.5, 2, 3, 5];
         const idx = seq.findIndex(v => v === 'auto' ? state.boostMode === 'auto' : (typeof state.boostMode === 'number' && Math.abs(v - state.boostMode) < 0.005));
         const nextMode = seq[(idx + 1) % seq.length];
         state.boostMode = nextMode;
-        if (getEffectiveBoost() > 1.02) initAudioGraph();
+        if (getEffectiveBoost() > 1.02 && (!isUsingAudioEl() || needsWebAudioForMediaEl())) {
+          initAudioGraph();
+        }
         applyMasterBoost();
         saveAppPrefs();
         const pct = Math.round(getEffectiveBoost() * 100);
-        showToast(nextMode === 'auto' ? `再生音量: 自動 (${pct}%)` : `再生音量: ${pct}%`);
+        if (pct > 102 && isUsingAudioEl() && !canMediaElBenefitFromWebAudioBoost()) {
+          showToast(`音量ブースト: ${pct}%（元の音圧が十分なため原音最大で再生中）`);
+        } else {
+          showToast(nextMode === 'auto' ? `再生音量ブースト: 自動 (${pct}%)` : `再生音量ブースト: ${pct}%`);
+        }
       });
       btnEngineQuick.addEventListener('click', () => {
         if (state.hasAudio && state.isYouTubeMode) {
@@ -41984,23 +41994,17 @@ ${info.url}`;
       document.querySelectorAll('.boost-opt').forEach(btn => {
         btn.addEventListener('click', () => {
           state.boostMode = btn.dataset.boost === 'auto' ? 'auto' : parseFloat(btn.dataset.boost);
-          if (getEffectiveBoost() > 1.02) initAudioGraph();
+          if (getEffectiveBoost() > 1.02 && (!isUsingAudioEl() || needsWebAudioForMediaEl())) {
+            initAudioGraph();
+          }
           applyMasterBoost();
           saveAppPrefs();
+          const pct = Math.round(getEffectiveBoost() * 100);
+          if (pct > 102 && isUsingAudioEl() && !canMediaElBenefitFromWebAudioBoost()) {
+            showToast('この曲はすでに最大音圧に近いため原音最大で再生します');
+          }
         });
       });
-      const boostSlider = document.getElementById('boostSlider');
-      if (boostSlider) {
-        boostSlider.addEventListener('input', (e) => {
-          const pct = Math.max(10, Math.min(500, Math.round(Number(e.target.value) || 100)));
-          state.boostMode = pct / 100;
-          if (getEffectiveBoost() > 1.02) initAudioGraph();
-          applyMasterBoost();
-        });
-        boostSlider.addEventListener('change', () => {
-          saveAppPrefs();
-        });
-      }
 
       document.querySelectorAll('.mic-gain-opt').forEach(btn => {
         btn.addEventListener('click', () => {
