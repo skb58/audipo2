@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v108">
+  <meta name="app-version" content="v109">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v108</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v109</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v108 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v109 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15223,8 +15223,18 @@
       }
 
       function pauseAllMediaEls() {
-        try { if (audioEl && !audioEl.paused) audioEl.pause(); } catch (_) {}
-        try { if (fxAudioEl && !fxAudioEl.paused) fxAudioEl.pause(); } catch (_) {}
+        try {
+          if (audioEl) {
+            audioEl.muted = true;
+            if (!audioEl.paused) audioEl.pause();
+          }
+        } catch (_) {}
+        try {
+          if (fxAudioEl) {
+            fxAudioEl.muted = true;
+            if (!fxAudioEl.paused) fxAudioEl.pause();
+          }
+        } catch (_) {}
       }
 
       function resetFxAudioEl() {
@@ -15269,16 +15279,23 @@
         }
       }
 
-      function playActiveMediaElAt(timeSec) {
+      function playActiveMediaElAt(timeSec, opts = {}) {
         const url = audioEl && audioEl.dataset ? audioEl.dataset.url : '';
         if (!url) return;
+        const forceSeek = Boolean(opts.forceSeek);
         const clamped = Math.max(0, Math.min(state.duration || timeSec || 0, Number(timeSec) || 0));
         const wantFx = needsWebAudioForMediaEl() && Boolean(fxAudioEl);
         const targetEl = wantFx ? fxAudioEl : audioEl;
         const otherEl = wantFx ? audioEl : fxAudioEl;
+        const switchingEl = (activeMediaEl !== targetEl);
         const mySwitchTok = ++mediaRouteSwitchToken;
 
-        try { if (otherEl && !otherEl.paused) otherEl.pause(); } catch (_) {}
+        try {
+          if (otherEl) {
+            otherEl.muted = true;
+            if (!otherEl.paused) otherEl.pause();
+          }
+        } catch (_) {}
         activeMediaEl = targetEl;
         syncMediaElPlaybackRate(state.playbackRate);
 
@@ -15288,8 +15305,14 @@
             if (mySwitchTok !== mediaRouteSwitchToken || !state.isPlaying || !state.hasAudio || !isUsingAudioEl()) return;
             try {
               const maxT = (isFinite(targetEl.duration) && targetEl.duration > 0) ? targetEl.duration : (state.duration || clamped);
-              targetEl.currentTime = Math.max(0, Math.min(maxT, clamped));
+              const desired = Math.max(0, Math.min(maxT, clamped));
+              const curElT = isFinite(targetEl.currentTime) ? targetEl.currentTime : -999;
+              // Skip redundant currentTime assignment on Resume to avoid 200-400ms Android MediaPlayer seek-flush lag!
+              if (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.08) {
+                targetEl.currentTime = desired;
+              }
             } catch (_) {}
+            targetEl.muted = false;
             targetEl.playbackRate = state.playbackRate;
             targetEl.play().catch(() => {});
           };
@@ -16005,8 +16028,9 @@
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           try {
-            // Use 'playback' latencyHint for generous hardware audio buffer on mobile (prevents crackles/underruns)
-            audioCtx = new Ctx({ latencyHint: 'playback' });
+            // Keep default low-latency 'interactive' buffer for snappy Play/Stop, Metronome & Keyboard response
+            // (Large-file crackles are solved cleanly by keeping pure native audioEl outside Web Audio)
+            audioCtx = new Ctx({ latencyHint: 'interactive' });
           } catch (_) {
             audioCtx = new Ctx();
           }
@@ -19083,6 +19107,7 @@
           if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
             URL.revokeObjectURL(audioEl.dataset.url);
           }
+          audioEl.muted = false;
           audioEl.dataset.url = url;
           audioEl.src = url;
           syncMediaElPlaybackRate(state.playbackRate);
@@ -26541,16 +26566,91 @@ ${info.url}`;
         return getLiveAudioPlayheadTime();
       }
 
+      // Continuous Monotonic PLL Smooth Clock for silky 60/120fps playhead rendering on native <audio> & YouTube
+      const smoothClock = {
+        time: 0,
+        lastFramePerf: 0,
+        lastRawTime: -1,
+        hasTicked: false
+      };
+
+      function resetSmoothClock(timeSec) {
+        const clamped = Math.max(0, Math.min(state.duration || timeSec || 0, Number(timeSec) || 0));
+        smoothClock.time = clamped;
+        smoothClock.lastFramePerf = performance.now();
+        smoothClock.lastRawTime = clamped;
+        smoothClock.hasTicked = false;
+      }
+
+      function stepSmoothClockFromMedia(rawT, isAdvancing) {
+        const now = performance.now();
+        const dt = smoothClock.lastFramePerf > 0
+          ? Math.min(0.05, Math.max(0, (now - smoothClock.lastFramePerf) / 1000))
+          : 0;
+        smoothClock.lastFramePerf = now;
+
+        const rawChanged = Math.abs(rawT - smoothClock.lastRawTime) > 0.0008;
+        if (rawChanged) {
+          smoothClock.hasTicked = true;
+          smoothClock.lastRawTime = rawT;
+        }
+
+        if (!isAdvancing) {
+          smoothClock.time = rawT;
+          return smoothClock.time;
+        }
+
+        if (smoothClock.hasTicked) {
+          smoothClock.time += dt * state.playbackRate;
+        }
+
+        if (rawChanged) {
+          const diff = rawT - smoothClock.time;
+          if (Math.abs(diff) > 0.45) {
+            // Hard resync after real seek, loop, or background tab resume
+            smoothClock.time = rawT;
+          } else {
+            // Gentle PLL pull eliminates both drift and staircase jumps from coarse ~250ms Android currentTime ticks
+            const next = smoothClock.time + diff * 0.22;
+            // Prevent tiny backward micro-jitter during steady forward playback
+            if (next >= smoothClock.time - 0.003 || diff < -0.18) {
+              smoothClock.time = Math.max(0, next);
+            }
+          }
+        } else if (smoothClock.hasTicked) {
+          // Guard against runaway extrapolation if media truly stalls/buffers
+          const maxLead = 0.36 * Math.max(0.5, state.playbackRate);
+          if (smoothClock.time > rawT + maxLead) {
+            smoothClock.time = rawT + maxLead;
+          }
+        }
+
+        smoothClock.time = Math.max(0, Math.min(state.duration, smoothClock.time));
+        return smoothClock.time;
+      }
+
       function getSmoothPlayheadTime() {
         if (!state.hasAudio) return 0;
         if (!state.isPlaying || state.isDraggingOverview || isWaveScrubbing()) {
           return state.currentTime;
         }
-        if (getActivePlaybackPath() === 'bufferDirect' && tapeSourceNode) {
+        const path = getActivePlaybackPath();
+        if (path === 'bufferDirect' && tapeSourceNode) {
           return getTapeCurrentTime();
         }
+        if (path === 'audioEl' || path === 'youtube') {
+          let t = smoothClock.time;
+          if (state.sectionRepeat) {
+            const sec = getActiveLoopSection();
+            if (sec.end - sec.start > 0.15 && t >= sec.end) {
+              t = sec.start;
+            }
+          }
+          return Math.min(state.duration, Math.max(0, t));
+        }
+        // vocoderDsp (updates every ~85ms at 4096 samples -> extrapolate smoothly up to 0.14s)
         const dtSec = Math.max(0, (performance.now() - state.lastSyncPerf) / 1000);
-        const adv = Math.min(state.isYouTubeMode ? 0.25 : 0.06, dtSec) * state.playbackRate;
+        const adv = Math.min(0.14, dtSec) * state.playbackRate;
         let t = state.lastSyncTime + adv;
         if (state.sectionRepeat) {
           const sec = getActiveLoopSection();
@@ -26626,6 +26726,7 @@ ${info.url}`;
         state.currentTime = clamped;
         state.lastSyncTime = clamped;
         state.lastSyncPerf = performance.now();
+        resetSmoothClock(clamped);
 
         if (setGreenPin) {
           state.tempMarker = clamped;
@@ -26685,6 +26786,7 @@ ${info.url}`;
         state.isPlaying = true;
         state.lastSyncTime = state.currentTime;
         state.lastSyncPerf = performance.now();
+        resetSmoothClock(state.currentTime);
         playbackStallTracker.recoveryCount = 0;
         playbackStallTracker.ctxTime = audioCtx ? audioCtx.currentTime : -1;
         playbackStallTracker.perf = performance.now();
@@ -26747,26 +26849,46 @@ ${info.url}`;
 
       function pausePlayback() {
         playSessionToken++;
+        mediaRouteSwitchToken++;
+        const wasPlaying = state.isPlaying;
         const wasScrubbing = isWaveScrubbing();
+        const prevPath = getActivePlaybackPath();
+
+        // 1. Cut audio output IMMEDIATELY first (zero lag before UI/storage work)
+        const preStopTime = (wasPlaying && !wasScrubbing && prevPath !== 'audioEl')
+          ? getLivePlayheadTime()
+          : state.currentTime;
+        state.isPlaying = false;
+        stopTapeSource();
+        pauseAllMediaEls();
+        syncVocoderConnection();
+        stopBgKeepAlive();
+        if (state.isYouTubeMode) pauseYouTubePlayer();
+
+        // 2. Capture exact stopped timestamp so Resume needs zero seek flush
         stopInertia(false);
         state.isDraggingZoom = false;
         state.isPinchingZoom = false;
         state.zoomWasInertiaOnDown = false;
-        if (state.isPlaying && !wasScrubbing) {
-          state.currentTime = getLivePlayheadTime();
+        if (wasPlaying && !wasScrubbing) {
+          if (prevPath === 'audioEl') {
+            const mel = getActiveMediaEl();
+            const stoppedT = (mel && !mel.seeking && isFinite(mel.currentTime)) ? mel.currentTime : smoothClock.time;
+            state.currentTime = Math.max(0, Math.min(state.duration || stoppedT, stoppedT));
+          } else {
+            state.currentTime = preStopTime;
+          }
         }
-        state.isPlaying = false;
         state.lastSyncTime = state.currentTime;
         state.lastSyncPerf = performance.now();
-        stopTapeSource();
-        syncVocoderConnection();
-        stopBgKeepAlive();
-        mediaRouteSwitchToken++;
-        pauseAllMediaEls();
-        if (state.isYouTubeMode) pauseYouTubePlayer();
+        resetSmoothClock(state.currentTime);
+
         updatePlayUI();
+        updateTimeUI();
+        renderAllCanvases();
         syncMediaSessionState();
-        saveCurrentFileMemory(true);
+        // Defer localStorage write out of tap handler so Stop feels instantaneous
+        saveCurrentFileMemory(false);
       }
 
       function togglePlayPause() {
@@ -26946,118 +27068,146 @@ ${info.url}`;
         }
       }
 
-      // ==================== CANVAS RENDERING: MULTI-ROW OVERVIEW ====================
-      function renderOverviewCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = overviewCanvas.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const pw = Math.round(rect.width * dpr);
-        const ph = Math.round(rect.height * dpr);
-        if (overviewCanvas.width !== pw || overviewCanvas.height !== ph) {
-          overviewCanvas.width = pw;
-          overviewCanvas.height = ph;
+      // ==================== CANVAS RENDERING: MULTI-ROW OVERVIEW (OFFSCREEN CACHED 60/120FPS) ====================
+      const overviewCache = {
+        unplayed: null,
+        played: null,
+        key: '',
+        pyrRef: null,
+        builtPerf: 0
+      };
+
+      function ensureOverviewWaveCaches(pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs) {
+        const isMin = pal.isLight;
+        let skipSig = '';
+        for (let s = 0; s < allSecs.length; s++) {
+          if (!allSecs[s].sectionEnabled) {
+            skipSig += `${allSecs[s].start.toFixed(2)}-${allSecs[s].end.toFixed(2)},`;
+          }
+        }
+        const loopSig = loopSec ? `${loopSec.start.toFixed(2)}-${loopSec.end.toFixed(2)}` : '';
+        const leadSig = state.skipLeadingSilence ? state.leadingSilenceEnd.toFixed(2) : '';
+        const cacheKey = `${pw}x${ph}|${state.uiTheme}|${state.hasAudio ? 1 : 0}|${dur.toFixed(3)}|${rows}|${waveGain.toFixed(3)}|${state.waveSymmetry ? 1 : 0}|${leadSig}|${loopSig}|${skipSig}|${pyr ? 1 : 0}`;
+        const now = performance.now();
+        const progressiveStale = Boolean(state.isAnalyzingWave && (now - overviewCache.builtPerf > 180));
+
+        if (overviewCache.unplayed && overviewCache.played &&
+            overviewCache.key === cacheKey &&
+            overviewCache.pyrRef === pyr &&
+            !progressiveStale) {
+          return;
         }
 
-        const ctx = overviewCtx;
-        ctx.save();
-        ctx.scale(dpr, dpr);
+        if (!overviewCache.unplayed) overviewCache.unplayed = document.createElement('canvas');
+        if (!overviewCache.played) overviewCache.played = document.createElement('canvas');
+        if (overviewCache.unplayed.width !== pw || overviewCache.unplayed.height !== ph) {
+          overviewCache.unplayed.width = pw;
+          overviewCache.unplayed.height = ph;
+        }
+        if (overviewCache.played.width !== pw || overviewCache.played.height !== ph) {
+          overviewCache.played.width = pw;
+          overviewCache.played.height = ph;
+        }
 
-        const W = rect.width;
-        const H = rect.height;
-        const pal = getThemePalette();
-        const isMin = pal.isLight;
-        ctx.fillStyle = pal.bg;
-        ctx.fillRect(0, 0, W, H);
+        const uCtx = overviewCache.unplayed.getContext('2d');
+        const pCtx = overviewCache.played.getContext('2d');
 
-        const rows = state.numRows;
-        const labelW = state.duration >= 3600 ? 48 : 38;
-        const waveX = labelW + 5;
-        const waveW = Math.max(20, W - waveX - 3);
-        const slotH = H / rows;
-        const barH = Math.max(6, slotH * 0.74);
+        // Draw shared static chrome (bg, timestamps, row tracks, leading-silence / skipped / loop shadings)
+        const drawStaticChrome = (c) => {
+          c.save();
+          c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          c.fillStyle = pal.bg;
+          c.fillRect(0, 0, W, H);
+          c.font = '500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          c.textAlign = 'right';
+          c.textBaseline = 'middle';
 
-        const dur = state.hasAudio ? state.duration : 120;
-        const rowDur = dur / rows;
-        const pyr = state.waveformPyramid;
-        const displayTime = getSmoothPlayheadTime();
-        const waveGain = getEffectiveWaveGain();
-        const loopSec = state.sectionRepeat ? getActiveLoopSection() : null;
-        const allSecs = state.hasAudio ? getAllSections() : [];
+          for (let r = 0; r < rows; r++) {
+            const rStart = r * rowDur;
+            const rEnd = (r + 1) * rowDur;
+            const barTop = r * slotH + (slotH - barH) / 2;
+            const midY = barTop + barH * 0.5;
+
+            c.fillStyle = pal.timeLabel;
+            c.fillText(formatRowTime(rStart), labelW - 1, midY);
+
+            c.fillStyle = pal.rowBg;
+            if (isMin && typeof c.roundRect === 'function') {
+              c.beginPath();
+              c.roundRect(waveX, barTop, waveW, barH, Math.min(6, barH * 0.25));
+              c.fill();
+              c.strokeStyle = pal.rowStroke;
+              c.lineWidth = 0.75;
+              c.stroke();
+            } else {
+              c.fillRect(waveX, barTop, waveW, barH);
+            }
+
+            if (state.hasAudio && state.skipLeadingSilence && state.leadingSilenceEnd >= 0.25) {
+              const ovS = Math.max(rStart, 0);
+              const ovE = Math.min(rEnd, state.leadingSilenceEnd);
+              if (ovE > ovS) {
+                const sx = waveX + ((ovS - rStart) / rowDur) * waveW;
+                const sw = ((ovE - ovS) / rowDur) * waveW;
+                c.fillStyle = 'rgba(245, 158, 11, 0.16)';
+                c.fillRect(sx, barTop, sw, barH);
+              }
+            }
+
+            if (state.hasAudio) {
+              for (let s = 0; s < allSecs.length; s++) {
+                const sec = allSecs[s];
+                if (!sec.sectionEnabled) {
+                  const ovS = Math.max(rStart, sec.start);
+                  const ovE = Math.min(rEnd, sec.end);
+                  if (ovE > ovS) {
+                    const sx = waveX + ((ovS - rStart) / rowDur) * waveW;
+                    const sw = ((ovE - ovS) / rowDur) * waveW;
+                    c.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                    c.fillRect(sx, barTop, sw, barH);
+                  }
+                }
+              }
+            }
+
+            if (state.hasAudio && loopSec) {
+              const ovS = Math.max(rStart, loopSec.start);
+              const ovE = Math.min(rEnd, loopSec.end);
+              if (ovE > ovS) {
+                const hx = waveX + ((ovS - rStart) / rowDur) * waveW;
+                const hw = ((ovE - ovS) / rowDur) * waveW;
+                c.fillStyle = 'rgba(34, 197, 94, 0.2)';
+                c.fillRect(hx, barTop, hw, barH);
+              }
+            }
+          }
+          c.restore();
+        };
+
+        drawStaticChrome(uCtx);
+        pCtx.save();
+        pCtx.setTransform(1, 0, 0, 1, 0, 0);
+        pCtx.drawImage(overviewCache.unplayed, 0, 0);
+        pCtx.restore();
+
+        // Populate both unplayed & played waveform bars in a single pyramid scan pass
+        uCtx.save();
+        pCtx.save();
+        uCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         for (let r = 0; r < rows; r++) {
           const rStart = r * rowDur;
-          const rEnd = (r + 1) * rowDur;
           const barTop = r * slotH + (slotH - barH) / 2;
           const midY = barTop + barH * 0.5;
           const halfH = barH * 0.46;
 
-          // Left timestamp
-          ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-          ctx.textAlign = 'right';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = pal.timeLabel;
-          ctx.fillText(formatRowTime(rStart), labelW - 1, midY);
-
-          // Row track background
-          ctx.fillStyle = pal.rowBg;
-          if (isMin && typeof ctx.roundRect === 'function') {
-            ctx.beginPath();
-            ctx.roundRect(waveX, barTop, waveW, barH, Math.min(6, barH * 0.25));
-            ctx.fill();
-            ctx.strokeStyle = pal.rowStroke;
-            ctx.lineWidth = 0.75;
-            ctx.stroke();
-          } else {
-            ctx.fillRect(waveX, barTop, waveW, barH);
-          }
-
-          // Leading silence auto-skip shading
-          if (state.hasAudio && state.skipLeadingSilence && state.leadingSilenceEnd >= 0.25) {
-            const ovS = Math.max(rStart, 0);
-            const ovE = Math.min(rEnd, state.leadingSilenceEnd);
-            if (ovE > ovS) {
-              const sx = waveX + ((ovS - rStart) / rowDur) * waveW;
-              const sw = ((ovE - ovS) / rowDur) * waveW;
-              ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-              ctx.fillRect(sx, barTop, sw, barH);
-            }
-          }
-
-          // Skipped section shading (sectionEnabled === false)
-          if (state.hasAudio) {
-            for (let s = 0; s < allSecs.length; s++) {
-              const sec = allSecs[s];
-              if (!sec.sectionEnabled) {
-                const ovS = Math.max(rStart, sec.start);
-                const ovE = Math.min(rEnd, sec.end);
-                if (ovE > ovS) {
-                  const sx = waveX + ((ovS - rStart) / rowDur) * waveW;
-                  const sw = ((ovE - ovS) / rowDur) * waveW;
-                  ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
-                  ctx.fillRect(sx, barTop, sw, barH);
-                }
-              }
-            }
-          }
-
-          // Active Section Repeat highlight
-          if (state.hasAudio && loopSec) {
-            const ovS = Math.max(rStart, loopSec.start);
-            const ovE = Math.min(rEnd, loopSec.end);
-            if (ovE > ovS) {
-              const hx = waveX + ((ovS - rStart) / rowDur) * waveW;
-              const hw = ((ovE - ovS) / rowDur) * waveW;
-              ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
-              ctx.fillRect(hx, barTop, hw, barH);
-            }
-          }
-
-          // Real PCM Min/Max waveform (with optional subsonic drift removal & symmetric rendering)
           if (state.hasAudio && pyr) {
             const step = 1.5;
             const colCount = Math.ceil(waveW / step);
             const colDur = (step / waveW) * rowDur;
             const useSym = Boolean(state.waveSymmetry);
+            const colW = Math.max(1.0, step - 0.35);
 
             if (useSym) {
               const cMin = new Float32Array(colCount);
@@ -27096,7 +27246,7 @@ ${info.url}`;
                 }
                 const sAmp = Math.min(1, amp * waveGain);
                 const yTop = midY - sAmp * halfH;
-                const yBot = midY + sAmp * halfH;
+                const yH = Math.max(1.0, (midY + sAmp * halfH) - yTop);
 
                 let inSkip = false;
                 for (let s = 0; s < allSecs.length; s++) {
@@ -27105,10 +27255,10 @@ ${info.url}`;
                     break;
                   }
                 }
-                ctx.fillStyle = inSkip
-                  ? pal.waveSkipped
-                  : (t0 <= displayTime ? pal.wavePlayed : pal.waveUnplayed);
-                ctx.fillRect(waveX + px, yTop, Math.max(1.0, step - 0.35), Math.max(1.0, yBot - yTop));
+                uCtx.fillStyle = inSkip ? pal.waveSkipped : pal.waveUnplayed;
+                uCtx.fillRect(waveX + px, yTop, colW, yH);
+                pCtx.fillStyle = inSkip ? pal.waveSkipped : pal.wavePlayed;
+                pCtx.fillRect(waveX + px, yTop, colW, yH);
               }
             } else {
               for (let px = 0; px < waveW; px += step) {
@@ -27119,9 +27269,8 @@ ${info.url}`;
                 const sMax = Math.max(-1, Math.min(1, max * waveGain));
                 const sMin = Math.max(-1, Math.min(1, min * waveGain));
                 const yTop = midY - Math.max(0, sMax) * halfH;
-                const yBot = midY - Math.min(0, sMin) * halfH;
+                const yH = Math.max(1.0, (midY - Math.min(0, sMin) * halfH) - yTop);
 
-                // Dim waveform inside skipped sections
                 let inSkip = false;
                 for (let s = 0; s < allSecs.length; s++) {
                   if (!allSecs[s].sectionEnabled && t0 >= allSecs[s].start && t0 < allSecs[s].end) {
@@ -27129,22 +27278,94 @@ ${info.url}`;
                     break;
                   }
                 }
-
-                ctx.fillStyle = inSkip
-                  ? pal.waveSkipped
-                  : (t0 <= displayTime ? pal.wavePlayed : pal.waveUnplayed);
-                ctx.fillRect(waveX + px, yTop, Math.max(1.0, step - 0.35), Math.max(1.0, yBot - yTop));
+                uCtx.fillStyle = inSkip ? pal.waveSkipped : pal.waveUnplayed;
+                uCtx.fillRect(waveX + px, yTop, colW, yH);
+                pCtx.fillStyle = inSkip ? pal.waveSkipped : pal.wavePlayed;
+                pCtx.fillRect(waveX + px, yTop, colW, yH);
               }
             }
           } else if (state.hasAudio) {
-            ctx.fillStyle = pal.waveEmptyLine;
-            ctx.fillRect(waveX, midY - 1, waveW, 2);
-            if (displayTime > rStart) {
-              const frac = Math.min(1, (displayTime - rStart) / rowDur);
-              ctx.fillStyle = pal.wavePlayed;
-              ctx.fillRect(waveX, midY - 1.5, frac * waveW, 3);
+            uCtx.fillStyle = pal.waveEmptyLine;
+            uCtx.fillRect(waveX, midY - 1, waveW, 2);
+            pCtx.fillStyle = pal.wavePlayed;
+            pCtx.fillRect(waveX, midY - 1.5, waveW, 3);
+          }
+        }
+
+        uCtx.restore();
+        pCtx.restore();
+
+        overviewCache.key = cacheKey;
+        overviewCache.pyrRef = pyr;
+        overviewCache.builtPerf = now;
+      }
+
+      function renderOverviewCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = overviewCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const pw = Math.round(rect.width * dpr);
+        const ph = Math.round(rect.height * dpr);
+        if (overviewCanvas.width !== pw || overviewCanvas.height !== ph) {
+          overviewCanvas.width = pw;
+          overviewCanvas.height = ph;
+        }
+
+        const ctx = overviewCtx;
+        const W = rect.width;
+        const H = rect.height;
+        const pal = getThemePalette();
+        const isMin = pal.isLight;
+
+        const rows = state.numRows;
+        const labelW = state.duration >= 3600 ? 48 : 38;
+        const waveX = labelW + 5;
+        const waveW = Math.max(20, W - waveX - 3);
+        const slotH = H / rows;
+        const barH = Math.max(6, slotH * 0.74);
+
+        const dur = state.hasAudio ? state.duration : 120;
+        const rowDur = dur / rows;
+        const pyr = state.waveformPyramid;
+        const displayTime = getSmoothPlayheadTime();
+        const waveGain = getEffectiveWaveGain();
+        const loopSec = state.sectionRepeat ? getActiveLoopSection() : null;
+        const allSecs = state.hasAudio ? getAllSections() : [];
+
+        ensureOverviewWaveCaches(pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs);
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // 1. Blit full unplayed base in a single GPU call
+        ctx.drawImage(overviewCache.unplayed, 0, 0);
+
+        // 2. Blit played region cleanly over completed rows & left half of active row
+        if (state.hasAudio && displayTime > 0) {
+          const clampedT = Math.min(dur, displayTime);
+          const curRow = Math.min(rows - 1, Math.floor(clampedT / rowDur));
+          if (curRow > 0) {
+            const topRowsH = Math.round(curRow * slotH * dpr);
+            if (topRowsH > 0) {
+              ctx.drawImage(overviewCache.played, 0, 0, pw, topRowsH, 0, 0, pw, topRowsH);
             }
           }
+          const rStart = curRow * rowDur;
+          const frac = Math.max(0, Math.min(1, (clampedT - rStart) / rowDur));
+          const cutX = Math.round((waveX + frac * waveW) * dpr);
+          const rowY0 = Math.round(curRow * slotH * dpr);
+          const rowY1 = Math.round((curRow + 1) * slotH * dpr);
+          const rowPxH = Math.max(0, rowY1 - rowY0);
+          if (cutX > 0 && rowPxH > 0) {
+            ctx.drawImage(overviewCache.played, 0, rowY0, cutX, rowPxH, 0, rowY0, cutX, rowPxH);
+          }
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        for (let r = 0; r < rows; r++) {
+          const rStart = r * rowDur;
+          const rEnd = (r + 1) * rowDur;
+          const barTop = r * slotH + (slotH - barH) / 2;
 
           // Confirmed Pins (▼, color-coded) + Marker Names / Memo hint
           if (state.hasAudio && state.markers.length > 0) {
@@ -28178,6 +28399,7 @@ ${info.url}`;
               state.lastSyncTime = ytT;
               state.lastSyncPerf = performance.now();
             }
+            stepSmoothClockFromMedia(ytT, state.isPlaying);
             state.currentTime = ytT;
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
@@ -28190,6 +28412,7 @@ ${info.url}`;
               state.currentTime = skipDest;
               state.lastSyncTime = skipDest;
               state.lastSyncPerf = performance.now();
+              resetSmoothClock(skipDest);
             }
             if (state.sectionRepeat) {
               const sec = getActiveLoopSection();
@@ -28198,16 +28421,19 @@ ${info.url}`;
                 state.currentTime = sec.start;
                 state.lastSyncTime = sec.start;
                 state.lastSyncPerf = performance.now();
+                resetSmoothClock(sec.start);
               }
             }
           } else if (isUsingAudioEl()) {
             const mel = getActiveMediaEl();
             if (!mel.seeking) {
-              if (Math.abs(mel.currentTime - state.lastSyncTime) > 0.002) {
-                state.lastSyncTime = mel.currentTime;
+              const rawT = isFinite(mel.currentTime) ? mel.currentTime : state.currentTime;
+              if (Math.abs(rawT - state.lastSyncTime) > 0.002) {
+                state.lastSyncTime = rawT;
                 state.lastSyncPerf = performance.now();
               }
-              state.currentTime = mel.currentTime;
+              stepSmoothClockFromMedia(rawT, !mel.paused && mel.readyState >= 2);
+              state.currentTime = rawT;
             }
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
@@ -28220,6 +28446,7 @@ ${info.url}`;
               state.currentTime = skipDest;
               state.lastSyncTime = skipDest;
               state.lastSyncPerf = performance.now();
+              resetSmoothClock(skipDest);
             }
             if (state.sectionRepeat) {
               const sec = getActiveLoopSection();
@@ -28228,6 +28455,7 @@ ${info.url}`;
                 state.currentTime = sec.start;
                 state.lastSyncTime = sec.start;
                 state.lastSyncPerf = performance.now();
+                resetSmoothClock(sec.start);
               }
             }
           }
@@ -28235,12 +28463,10 @@ ${info.url}`;
           updateTimeUI();
           updatePinButtonsUI();
           updateSectionBarUI();
-          // Keep Zoom waveform buttery at 60/120fps while throttling heavy multi-row Overview redraws (~10fps)
-          // and skipping hidden canvases so main-thread CPU stays ultra-low during audio playback!
+          // Both Overview (GPU offscreen-cached ~0.2ms) & Zoom run smoothly at full 60/120fps when visible!
           const settingsOpen = settingsModal && !settingsModal.classList.contains('hidden');
           if (!settingsOpen) {
-            if (state.upperPage === 'wave' && (framePerf - lastOverviewPlayDrawPerf >= 95)) {
-              lastOverviewPlayDrawPerf = framePerf;
+            if (state.upperPage === 'wave') {
               if (state.isYouTubeMode) renderYouTubeOverviewCanvas();
               else renderOverviewCanvas();
             }
@@ -37405,11 +37631,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v108';
+      const APP_VERSION = 'v109';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v109',
+          verNum: 109,
+          date: '2026/12/01',
+          title: '波形再生バーの滑らかさ＆再生／停止の即応性を大幅改善',
+          items: [
+            '全体波形をオフスクリーンキャッシュ化し、CPU負荷を抑えたまま全体波形・拡大波形ともにフルフレーム（60/120fps）で滑らかに描画するよう改善しました',
+            '省メモリ再生中（Android標準再生）でも再生バーがガタつかないよう、連続滑らか補間クロック（PLL）を導入してバー移動を完全に滑らかにしました',
+            '一時停止→再開時の不要なシーク再読込を省き、停止時の即時ミュート＋低遅延AudioContext設定に戻すことで、再生／ストップを押した瞬間の音の反応を即座に返るように改善しました'
+          ]
+        },
         {
           version: 'v108',
           verNum: 108,
