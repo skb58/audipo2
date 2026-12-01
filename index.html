@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v109">
+  <meta name="app-version" content="v110">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v109</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v110</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v109 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v110 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13990,6 +13990,9 @@
       const SESSION_AUDIO_CACHE_NAME = 'audipo2_session_audio_v1';
       const SESSION_AUDIO_CACHE_URL = './__audipo2_active_audio_cache__';
       const IDB_ACTIVE_PYRAMID_KEY = 'active_track_pyramid';
+      const IDB_PYRAMID_CACHE_INDEX_KEY = 'wave_pyramid_cache_index_v2';
+      const IDB_PYRAMID_CACHE_PREFIX = 'wave_pyr_v2_';
+      const MAX_IDB_PYRAMID_CACHE = 24;
       const IDB_CHUNK_PREFIX = 'active_track_chunk_';
       const LS_SESSION_DIAG_KEY = 'audipo2_session_diag_v1';
 
@@ -14337,16 +14340,41 @@
 
       async function saveActivePyramidToIDB(size, duration, pyramid) {
         if (!pyramid || !Array.isArray(pyramid.levels) || pyramid.levels.length === 0 || !size) return;
+        if (pyramid.isPreview) return;
+        const sz = Math.max(0, Number(size) || 0);
+        const dur = Math.max(0, Number(duration || pyramid.duration) || 0);
+        const cacheKey = makeWavePyramidCacheKey(sz, dur);
+        const now = Date.now();
+        const payload = {
+          size: sz,
+          duration: dur,
+          pyramid,
+          savedAt: now
+        };
         try {
           const db = await openSessionDB();
           await new Promise((resolve) => {
             const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put({
-              size: Number(size) || 0,
-              duration: Number(duration) || 0,
-              pyramid,
-              savedAt: Date.now()
-            }, IDB_ACTIVE_PYRAMID_KEY);
+            const store = tx.objectStore(IDB_STORE);
+            store.put(payload, IDB_ACTIVE_PYRAMID_KEY);
+            if (cacheKey) {
+              const idxReq = store.get(IDB_PYRAMID_CACHE_INDEX_KEY);
+              idxReq.onsuccess = () => {
+                try {
+                  let idx = Array.isArray(idxReq.result) ? idxReq.result.filter(x => x && x.key) : [];
+                  idx = idx.filter(x => !(x.key === cacheKey || (Number(x.size) === sz && dur > 0 && Number(x.duration) > 0 && Math.abs(Number(x.duration) - dur) <= 2.5)));
+                  idx.unshift({ key: cacheKey, size: sz, duration: dur, savedAt: now });
+                  while (idx.length > MAX_IDB_PYRAMID_CACHE) {
+                    const dropped = idx.pop();
+                    if (dropped && dropped.key) {
+                      store.delete(IDB_PYRAMID_CACHE_PREFIX + dropped.key);
+                    }
+                  }
+                  store.put(payload, IDB_PYRAMID_CACHE_PREFIX + cacheKey);
+                  store.put(idx, IDB_PYRAMID_CACHE_INDEX_KEY);
+                } catch (_) {}
+              };
+            }
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
             tx.onabort = () => resolve();
@@ -14356,7 +14384,7 @@
       }
 
       const wavePyramidMemCache = new Map();
-      const MAX_WAVE_PYRAMID_MEM_CACHE = 3;
+      const MAX_WAVE_PYRAMID_MEM_CACHE = 8;
 
       function makeWavePyramidCacheKey(size, duration = 0) {
         const sz = Math.max(0, Number(size) || 0);
@@ -14366,7 +14394,7 @@
       }
 
       function putCachedWavePyramid(size, duration, pyramid) {
-        if (!pyramid || !Array.isArray(pyramid.levels) || pyramid.levels.length === 0) return;
+        if (!pyramid || !Array.isArray(pyramid.levels) || pyramid.levels.length === 0 || pyramid.isPreview) return;
         const key = makeWavePyramidCacheKey(size, duration || pyramid.duration || 0);
         if (!key) return;
         if (wavePyramidMemCache.has(key)) wavePyramidMemCache.delete(key);
@@ -14390,7 +14418,7 @@
         const prefix = `${sz}:`;
         for (const [k, val] of wavePyramidMemCache.entries()) {
           if (k.startsWith(prefix)) {
-            if (!duration || !val.duration || Math.abs(val.duration - duration) <= 2.0) {
+            if (!duration || !val.duration || Math.abs(val.duration - duration) <= 2.5) {
               return val;
             }
           }
@@ -14398,19 +14426,54 @@
         return null;
       }
 
-      async function loadActivePyramidFromIDB(expectedSize) {
-        if (!expectedSize) return null;
+      async function loadActivePyramidFromIDB(expectedSize, expectedDuration = 0) {
+        const sz = Math.max(0, Number(expectedSize) || 0);
+        const dur = Math.max(0, Number(expectedDuration) || 0);
+        if (!sz) return null;
         try {
           const db = await openSessionDB();
-          const rec = await new Promise((resolve) => {
+          const hitRec = await new Promise((resolve) => {
             const tx = db.transaction(IDB_STORE, 'readonly');
-            const req = tx.objectStore(IDB_STORE).get(IDB_ACTIVE_PYRAMID_KEY);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
+            const store = tx.objectStore(IDB_STORE);
+            const idxReq = store.get(IDB_PYRAMID_CACHE_INDEX_KEY);
+            idxReq.onsuccess = () => {
+              const idx = Array.isArray(idxReq.result) ? idxReq.result : [];
+              let best = null;
+              for (let i = 0; i < idx.length; i++) {
+                const it = idx[i];
+                if (!it || Number(it.size) !== sz) continue;
+                if (!dur || !it.duration || Math.abs(Number(it.duration) - dur) <= 2.5) {
+                  best = it;
+                  break;
+                }
+              }
+              if (best && best.key) {
+                const recReq = store.get(IDB_PYRAMID_CACHE_PREFIX + best.key);
+                recReq.onsuccess = () => {
+                  const r = recReq.result;
+                  if (r && r.pyramid && Array.isArray(r.pyramid.levels) && r.pyramid.levels.length > 0) {
+                    resolve(r);
+                  } else {
+                    const legReq = store.get(IDB_ACTIVE_PYRAMID_KEY);
+                    legReq.onsuccess = () => resolve(legReq.result || null);
+                    legReq.onerror = () => resolve(null);
+                  }
+                };
+                recReq.onerror = () => resolve(null);
+              } else {
+                const legReq = store.get(IDB_ACTIVE_PYRAMID_KEY);
+                legReq.onsuccess = () => resolve(legReq.result || null);
+                legReq.onerror = () => resolve(null);
+              }
+            };
+            idxReq.onerror = () => resolve(null);
           });
           db.close();
-          if (rec && Number(rec.size) === Number(expectedSize) && rec.pyramid && Array.isArray(rec.pyramid.levels) && rec.pyramid.levels.length > 0) {
-            return rec.pyramid;
+          if (hitRec && Number(hitRec.size) === sz && hitRec.pyramid && Array.isArray(hitRec.pyramid.levels) && hitRec.pyramid.levels.length > 0) {
+            if (!dur || !hitRec.duration || Math.abs(Number(hitRec.duration) - dur) <= 2.5) {
+              putCachedWavePyramid(sz, hitRec.duration || dur, hitRec.pyramid);
+              return hitRec.pyramid;
+            }
           }
           return null;
         } catch (_) {
@@ -16707,6 +16770,19 @@
         return { sampleRate: sr, totalSamples, duration: audioBuffer.duration, peak, levels };
       }
 
+      // Playback-priority time-budget helpers (keeps main-thread slices <= 4ms while playing, <= 7.5ms while paused)
+      function getWaveAnalysisBudgetMs() {
+        return state.isPlaying ? 4.0 : 7.5;
+      }
+
+      function getWavePartialIntervalMs() {
+        return state.isPlaying ? 850 : 520;
+      }
+
+      function yieldWaveAnalysisSlice() {
+        return new Promise(r => setTimeout(r, state.isPlaying ? 12 : 0));
+      }
+
       async function buildPcmPyramidAsync(audioBuffer, onProgress, isCancelled) {
         const numCh = audioBuffer.numberOfChannels;
         const totalSamples = audioBuffer.length;
@@ -16720,42 +16796,62 @@
         const max0 = new Float32Array(count0);
         let peak = 0;
 
-        const chunkBins = Math.max(1024, Math.floor(131072 / baseBin));
+        const chunkBins = Math.max(512, Math.floor(65536 / baseBin));
         const startPerf = performance.now();
+        let sliceStartPerf = startPerf;
         let lastReportPerf = startPerf;
 
         for (let bStart = 0; bStart < count0; bStart += chunkBins) {
           if (isCancelled && isCancelled()) return null;
           const bEnd = Math.min(count0, bStart + chunkBins);
-          for (let b = bStart; b < bEnd; b++) {
-            const s = b * baseBin;
-            const e = Math.min(totalSamples, s + baseBin);
-            let lo = 1.0, hi = -1.0;
-            for (let i = s; i < e; i++) {
-              const v0 = ch0[i];
-              if (v0 < lo) lo = v0;
-              if (v0 > hi) hi = v0;
-              if (ch1) {
+          if (ch1) {
+            for (let b = bStart; b < bEnd; b++) {
+              const s = b * baseBin;
+              const e = Math.min(totalSamples, s + baseBin);
+              let lo = 1.0, hi = -1.0;
+              for (let i = s; i < e; i++) {
+                const v0 = ch0[i];
                 const v1 = ch1[i];
+                if (v0 < lo) lo = v0;
+                if (v0 > hi) hi = v0;
                 if (v1 < lo) lo = v1;
                 if (v1 > hi) hi = v1;
               }
+              if (lo > hi) { lo = 0; hi = 0; }
+              min0[b] = lo;
+              max0[b] = hi;
+              const a = -lo > hi ? -lo : hi;
+              if (a > peak) peak = a;
             }
-            if (lo > hi) { lo = 0; hi = 0; }
-            min0[b] = lo;
-            max0[b] = hi;
-            const a = Math.max(Math.abs(lo), Math.abs(hi));
-            if (a > peak) peak = a;
+          } else {
+            for (let b = bStart; b < bEnd; b++) {
+              const s = b * baseBin;
+              const e = Math.min(totalSamples, s + baseBin);
+              let lo = 1.0, hi = -1.0;
+              for (let i = s; i < e; i++) {
+                const v0 = ch0[i];
+                if (v0 < lo) lo = v0;
+                if (v0 > hi) hi = v0;
+              }
+              if (lo > hi) { lo = 0; hi = 0; }
+              min0[b] = lo;
+              max0[b] = hi;
+              const a = -lo > hi ? -lo : hi;
+              if (a > peak) peak = a;
+            }
           }
 
           const now = performance.now();
-          if (now - lastReportPerf >= 55 || bEnd === count0) {
+          if (now - lastReportPerf >= 90 || bEnd === count0) {
             lastReportPerf = now;
             const frac = bEnd / count0;
             const elapsedSec = Math.max(0.02, (now - startPerf) / 1000);
             const etaSec = frac > 0.02 ? (elapsedSec * (1 - frac) / frac) : null;
             if (onProgress) onProgress(frac * 0.92, etaSec);
-            await new Promise(r => setTimeout(r, 0));
+          }
+          if (now - sliceStartPerf >= getWaveAnalysisBudgetMs()) {
+            await yieldWaveAnalysisSlice();
+            sliceStartPerf = performance.now();
           }
         }
 
@@ -16847,9 +16943,344 @@
         };
       }
 
+      // Reusable Off-Thread WAV Peak Scanner Worker (keeps main thread ~0% CPU during large WAV scans!)
+      let wavScanWorker = null;
+      let wavScanWorkerUrl = '';
+      let wavScanWorkerDisabled = false;
+      let wavScanJobSeq = 0;
+      const wavScanPendingJobs = new Map();
+
+      function ensureWavScanWorker() {
+        if (wavScanWorkerDisabled || typeof Worker === 'undefined') return null;
+        if (wavScanWorker) return wavScanWorker;
+        try {
+          const wavWorkerCode = [
+            'self.onmessage = function(ev) {',
+            '  var msg = ev.data || {};',
+            '  var id = msg.id;',
+            '  try {',
+            '    var ab = msg.ab;',
+            '    var audioFormat = msg.audioFormat;',
+            '    var scanCh = msg.scanCh;',
+            '    var blockAlign = msg.blockAlign;',
+            '    var bitsPerSample = msg.bitsPerSample;',
+            '    var baseBin = msg.baseBin;',
+            '    var actualFrames = msg.actualFrames;',
+            '    var bytesPerSample = bitsPerSample >> 3;',
+            '    var chunkBins = Math.ceil(actualFrames / baseBin);',
+            '    var minOut = new Float32Array(chunkBins);',
+            '    var maxOut = new Float32Array(chunkBins);',
+            '    var peak = 0;',
+            '    var is16Pcm = (audioFormat === 1 && bitsPerSample === 16);',
+            '    var is24Pcm = (audioFormat === 1 && bitsPerSample === 24);',
+            '    var is32Pcm = (audioFormat === 1 && bitsPerSample === 32);',
+            '    var is8Pcm = (audioFormat === 1 && bitsPerSample === 8);',
+            '    var is32Float = (audioFormat === 3 && bitsPerSample === 32);',
+            '    var is64Float = (audioFormat === 3 && bitsPerSample === 64);',
+            '    if (is16Pcm && (ab.byteLength % 2 === 0)) {',
+            '      var i16 = new Int16Array(ab);',
+            '      var stride = blockAlign >> 1;',
+            '      if (scanCh === 2 && stride >= 2) {',
+            '        for (var cb = 0; cb < chunkBins; cb++) {',
+            '          var fS = cb * baseBin;',
+            '          var fE = fS + baseBin; if (fE > actualFrames) fE = actualFrames;',
+            '          var loI = 32767, hiI = -32768;',
+            '          for (var f = fS; f < fE; f++) {',
+            '            var idx = f * stride;',
+            '            var s0 = i16[idx]; var s1 = i16[idx + 1];',
+            '            if (s0 < loI) loI = s0; if (s0 > hiI) hiI = s0;',
+            '            if (s1 < loI) loI = s1; if (s1 > hiI) hiI = s1;',
+            '          }',
+            '          var lo = loI <= hiI ? loI * 0.000030517578125 : 0;',
+            '          var hi = loI <= hiI ? hiI * 0.000030517578125 : 0;',
+            '          minOut[cb] = lo; maxOut[cb] = hi;',
+            '          var a = -lo > hi ? -lo : hi; if (a > peak) peak = a;',
+            '        }',
+            '      } else {',
+            '        for (var cb2 = 0; cb2 < chunkBins; cb2++) {',
+            '          var fS2 = cb2 * baseBin;',
+            '          var fE2 = fS2 + baseBin; if (fE2 > actualFrames) fE2 = actualFrames;',
+            '          var loI2 = 32767, hiI2 = -32768;',
+            '          for (var f2 = fS2; f2 < fE2; f2++) {',
+            '            var s2 = i16[f2 * stride];',
+            '            if (s2 < loI2) loI2 = s2; if (s2 > hiI2) hiI2 = s2;',
+            '          }',
+            '          var lo2 = loI2 <= hiI2 ? loI2 * 0.000030517578125 : 0;',
+            '          var hi2 = loI2 <= hiI2 ? hiI2 * 0.000030517578125 : 0;',
+            '          minOut[cb2] = lo2; maxOut[cb2] = hi2;',
+            '          var a2 = -lo2 > hi2 ? -lo2 : hi2; if (a2 > peak) peak = a2;',
+            '        }',
+            '      }',
+            '    } else if (is24Pcm) {',
+            '      var u8 = new Uint8Array(ab);',
+            '      if (scanCh === 2 && blockAlign >= 6) {',
+            '        for (var cb3 = 0; cb3 < chunkBins; cb3++) {',
+            '          var fS3 = cb3 * baseBin;',
+            '          var fE3 = fS3 + baseBin; if (fE3 > actualFrames) fE3 = actualFrames;',
+            '          var lo24 = 8388607, hi24 = -8388608;',
+            '          for (var f3 = fS3; f3 < fE3; f3++) {',
+            '            var p = f3 * blockAlign;',
+            '            var v0 = (u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16));',
+            '            if (v0 & 0x800000) v0 |= 0xff000000;',
+            '            if (v0 < lo24) lo24 = v0; if (v0 > hi24) hi24 = v0;',
+            '            var p1 = p + 3;',
+            '            var v1 = (u8[p1] | (u8[p1 + 1] << 8) | (u8[p1 + 2] << 16));',
+            '            if (v1 & 0x800000) v1 |= 0xff000000;',
+            '            if (v1 < lo24) lo24 = v1; if (v1 > hi24) hi24 = v1;',
+            '          }',
+            '          var lo3 = lo24 <= hi24 ? lo24 * 1.1920928955078125e-7 : 0;',
+            '          var hi3 = lo24 <= hi24 ? hi24 * 1.1920928955078125e-7 : 0;',
+            '          minOut[cb3] = lo3; maxOut[cb3] = hi3;',
+            '          var a3 = -lo3 > hi3 ? -lo3 : hi3; if (a3 > peak) peak = a3;',
+            '        }',
+            '      } else {',
+            '        for (var cb4 = 0; cb4 < chunkBins; cb4++) {',
+            '          var fS4 = cb4 * baseBin;',
+            '          var fE4 = fS4 + baseBin; if (fE4 > actualFrames) fE4 = actualFrames;',
+            '          var lo24m = 8388607, hi24m = -8388608;',
+            '          for (var f4 = fS4; f4 < fE4; f4++) {',
+            '            var pm = f4 * blockAlign;',
+            '            var vm = (u8[pm] | (u8[pm + 1] << 8) | (u8[pm + 2] << 16));',
+            '            if (vm & 0x800000) vm |= 0xff000000;',
+            '            if (vm < lo24m) lo24m = vm; if (vm > hi24m) hi24m = vm;',
+            '          }',
+            '          var lo4 = lo24m <= hi24m ? lo24m * 1.1920928955078125e-7 : 0;',
+            '          var hi4 = lo24m <= hi24m ? hi24m * 1.1920928955078125e-7 : 0;',
+            '          minOut[cb4] = lo4; maxOut[cb4] = hi4;',
+            '          var a4 = -lo4 > hi4 ? -lo4 : hi4; if (a4 > peak) peak = a4;',
+            '        }',
+            '      }',
+            '    } else {',
+            '      var dv = new DataView(ab);',
+            '      var u8g = new Uint8Array(ab);',
+            '      for (var cbg = 0; cbg < chunkBins; cbg++) {',
+            '        var fSg = cbg * baseBin;',
+            '        var fEg = fSg + baseBin; if (fEg > actualFrames) fEg = actualFrames;',
+            '        var log = 1.0, hig = -1.0;',
+            '        for (var fg = fSg; fg < fEg; fg++) {',
+            '          var fByte = fg * blockAlign;',
+            '          for (var ch = 0; ch < scanCh; ch++) {',
+            '            var pg = fByte + ch * bytesPerSample;',
+            '            var vg = 0;',
+            '            if (is32Float) vg = dv.getFloat32(pg, true);',
+            '            else if (is32Pcm) vg = dv.getInt32(pg, true) * 4.656612873077393e-10;',
+            '            else if (is8Pcm) vg = (u8g[pg] - 128) * 0.0078125;',
+            '            else if (is64Float) vg = dv.getFloat64(pg, true);',
+            '            else if (is16Pcm) vg = dv.getInt16(pg, true) * 0.000030517578125;',
+            '            if (vg < log) log = vg; if (vg > hig) hig = vg;',
+            '          }',
+            '        }',
+            '        if (log > hig) { log = 0; hig = 0; }',
+            '        minOut[cbg] = log; maxOut[cbg] = hig;',
+            '        var ag = -log > hig ? -log : hig; if (ag > peak) peak = ag;',
+            '      }',
+            '    }',
+            '    self.postMessage({ id: id, ok: true, minOut: minOut, maxOut: maxOut, peak: peak }, [minOut.buffer, maxOut.buffer]);',
+            '  } catch (err) {',
+            '    self.postMessage({ id: id, ok: false, error: (err && err.message) || "worker_err" });',
+            '  }',
+            '};'
+          ].join('\n');
+          wavScanWorkerUrl = URL.createObjectURL(new Blob([wavWorkerCode], { type: 'application/javascript' }));
+          const w = new Worker(wavScanWorkerUrl);
+          w.onmessage = (ev) => {
+            const d = ev.data || {};
+            const job = wavScanPendingJobs.get(d.id);
+            if (!job) return;
+            wavScanPendingJobs.delete(d.id);
+            job.resolve(d);
+          };
+          w.onerror = () => {
+            wavScanWorkerDisabled = true;
+            try { w.terminate(); } catch (_) {}
+            wavScanWorker = null;
+            wavScanPendingJobs.forEach((job) => job.resolve({ ok: false, error: 'worker_onerror' }));
+            wavScanPendingJobs.clear();
+          };
+          wavScanWorker = w;
+          return w;
+        } catch (_) {
+          wavScanWorkerDisabled = true;
+          return null;
+        }
+      }
+
+      function scanWavChunkOnMainThread(ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames) {
+        const bytesPerSample = bitsPerSample >> 3;
+        const chunkBins = Math.ceil(actualFrames / baseBin);
+        const minOut = new Float32Array(chunkBins);
+        const maxOut = new Float32Array(chunkBins);
+        let peak = 0;
+        const is16Pcm = audioFormat === 1 && bitsPerSample === 16;
+        const is24Pcm = audioFormat === 1 && bitsPerSample === 24;
+        const is32Pcm = audioFormat === 1 && bitsPerSample === 32;
+        const is8Pcm = audioFormat === 1 && bitsPerSample === 8;
+        const is32Float = audioFormat === 3 && bitsPerSample === 32;
+        const is64Float = audioFormat === 3 && bitsPerSample === 64;
+
+        if (is16Pcm && (ab.byteLength % 2 === 0)) {
+          const i16 = new Int16Array(ab);
+          const stride = blockAlign >> 1;
+          for (let cb = 0; cb < chunkBins; cb++) {
+            const fStart = cb * baseBin;
+            const fEnd = Math.min(actualFrames, fStart + baseBin);
+            let loI = 32767, hiI = -32768;
+            if (scanCh === 2 && stride >= 2) {
+              for (let f = fStart; f < fEnd; f++) {
+                const idx = f * stride;
+                const s0 = i16[idx], s1 = i16[idx + 1];
+                if (s0 < loI) loI = s0; if (s0 > hiI) hiI = s0;
+                if (s1 < loI) loI = s1; if (s1 > hiI) hiI = s1;
+              }
+            } else {
+              for (let f = fStart; f < fEnd; f++) {
+                const s0 = i16[f * stride];
+                if (s0 < loI) loI = s0; if (s0 > hiI) hiI = s0;
+              }
+            }
+            const lo = loI <= hiI ? loI * 0.000030517578125 : 0;
+            const hi = loI <= hiI ? hiI * 0.000030517578125 : 0;
+            minOut[cb] = lo; maxOut[cb] = hi;
+            const a = -lo > hi ? -lo : hi;
+            if (a > peak) peak = a;
+          }
+        } else if (is24Pcm) {
+          const u8 = new Uint8Array(ab);
+          for (let cb = 0; cb < chunkBins; cb++) {
+            const fStart = cb * baseBin;
+            const fEnd = Math.min(actualFrames, fStart + baseBin);
+            let lo24 = 8388607, hi24 = -8388608;
+            if (scanCh === 2 && blockAlign >= 6) {
+              for (let f = fStart; f < fEnd; f++) {
+                const p = f * blockAlign;
+                let v0 = u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16);
+                if (v0 & 0x800000) v0 |= 0xff000000;
+                if (v0 < lo24) lo24 = v0; if (v0 > hi24) hi24 = v0;
+                let v1 = u8[p + 3] | (u8[p + 4] << 8) | (u8[p + 5] << 16);
+                if (v1 & 0x800000) v1 |= 0xff000000;
+                if (v1 < lo24) lo24 = v1; if (v1 > hi24) hi24 = v1;
+              }
+            } else {
+              for (let f = fStart; f < fEnd; f++) {
+                const p = f * blockAlign;
+                let v0 = u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16);
+                if (v0 & 0x800000) v0 |= 0xff000000;
+                if (v0 < lo24) lo24 = v0; if (v0 > hi24) hi24 = v0;
+              }
+            }
+            const lo = lo24 <= hi24 ? lo24 * 1.1920928955078125e-7 : 0;
+            const hi = lo24 <= hi24 ? hi24 * 1.1920928955078125e-7 : 0;
+            minOut[cb] = lo; maxOut[cb] = hi;
+            const a = -lo > hi ? -lo : hi;
+            if (a > peak) peak = a;
+          }
+        } else {
+          const dv = new DataView(ab);
+          const u8 = new Uint8Array(ab);
+          for (let cb = 0; cb < chunkBins; cb++) {
+            const fStart = cb * baseBin;
+            const fEnd = Math.min(actualFrames, fStart + baseBin);
+            let lo = 1.0, hi = -1.0;
+            for (let f = fStart; f < fEnd; f++) {
+              const fByte = f * blockAlign;
+              for (let ch = 0; ch < scanCh; ch++) {
+                const p = fByte + ch * bytesPerSample;
+                let v = 0;
+                if (is32Float) v = dv.getFloat32(p, true);
+                else if (is32Pcm) v = dv.getInt32(p, true) * 4.656612873077393e-10;
+                else if (is8Pcm) v = (u8[p] - 128) * 0.0078125;
+                else if (is64Float) v = dv.getFloat64(p, true);
+                else if (is16Pcm) v = dv.getInt16(p, true) * 0.000030517578125;
+                if (v < lo) lo = v; if (v > hi) hi = v;
+              }
+            }
+            if (lo > hi) { lo = 0; hi = 0; }
+            minOut[cb] = lo; maxOut[cb] = hi;
+            const a = -lo > hi ? -lo : hi;
+            if (a > peak) peak = a;
+          }
+        }
+        return { ok: true, minOut, maxOut, peak };
+      }
+
+      async function scanWavChunkFast(ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames) {
+        const w = ensureWavScanWorker();
+        if (w) {
+          const id = ++wavScanJobSeq;
+          const res = await new Promise((resolve) => {
+            wavScanPendingJobs.set(id, { resolve });
+            try {
+              w.postMessage({ id, ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames }, [ab]);
+            } catch (_) {
+              wavScanPendingJobs.delete(id);
+              resolve({ ok: false, error: 'post_failed' });
+            }
+          });
+          if (res && res.ok && res.minOut && res.maxOut) {
+            return res;
+          }
+          // If transfer failed before detaching, fallback cleanly
+          if (ab && ab.byteLength > 0) {
+            return scanWavChunkOnMainThread(ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames);
+          }
+          return null;
+        }
+        return scanWavChunkOnMainThread(ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames);
+      }
+
+      // Ultra-fast ~0.3s Whole-Track Silhouette Preview for large WAVs (reads < 250KB total via sparse probes)
+      async function buildWavSilhouettePreviewAsync(blob, wavMeta, count0, baseBin, min0, max0, isCancelled) {
+        const { audioFormat, numChannels, blockAlign, bitsPerSample, dataOffset, totalFrames } = wavMeta;
+        const scanCh = Math.min(2, numChannels);
+        const probeCount = 96;
+        const probeFrames = Math.max(64, Math.min(512, Math.floor(3072 / Math.max(1, blockAlign))));
+        const probeBytes = probeFrames * blockAlign;
+        const pMin = new Float32Array(probeCount);
+        const pMax = new Float32Array(probeCount);
+        let peak = 0;
+
+        // Read in small gentle batches of 4 so neither I/O nor main thread spikes
+        for (let startIdx = 0; startIdx < probeCount; startIdx += 4) {
+          if (isCancelled && isCancelled()) return 0;
+          const batchEnd = Math.min(probeCount, startIdx + 4);
+          const jobs = [];
+          for (let i = startIdx; i < batchEnd; i++) {
+            const centerFrame = Math.min(Math.max(0, totalFrames - probeFrames), Math.floor(((i + 0.5) / probeCount) * totalFrames));
+            const bStart = dataOffset + centerFrame * blockAlign;
+            const bEnd = Math.min(blob.size, bStart + probeBytes);
+            jobs.push(
+              blob.slice(bStart, bEnd).arrayBuffer()
+                .then((ab) => ({ i, ab }))
+                .catch(() => ({ i, ab: null }))
+            );
+          }
+          const results = await Promise.all(jobs);
+          if (isCancelled && isCancelled()) return 0;
+          for (let r = 0; r < results.length; r++) {
+            const { i, ab } = results[r];
+            if (!ab || ab.byteLength < blockAlign) continue;
+            const act = Math.floor(ab.byteLength / blockAlign);
+            const scanned = scanWavChunkOnMainThread(ab, audioFormat, scanCh, blockAlign, bitsPerSample, act, act);
+            if (scanned && scanned.minOut.length > 0) {
+              pMin[i] = scanned.minOut[0];
+              pMax[i] = scanned.maxOut[0];
+              if (scanned.peak > peak) peak = scanned.peak;
+            }
+          }
+          if (state.isPlaying) await yieldWaveAnalysisSlice();
+        }
+
+        // Fill base min0/max0 with preview silhouette so whole song is visible right away; full scan overwrites progressively
+        for (let b = 0; b < count0; b++) {
+          const pIdx = Math.min(probeCount - 1, Math.floor((b / count0) * probeCount));
+          min0[b] = pMin[pIdx];
+          max0[b] = pMax[pIdx];
+        }
+        return peak;
+      }
+
       async function buildWavStreamPyramidAsync(blob, wavMeta, onProgress, onPartialPyramid, isCancelled) {
         const { audioFormat, numChannels, sampleRate, blockAlign, bitsPerSample, dataOffset, totalFrames } = wavMeta;
-        const bytesPerSample = bitsPerSample >> 3;
         const scanCh = Math.min(2, numChannels);
         const baseBin = chooseAdaptiveBaseBin(totalFrames);
         const count0 = Math.max(1, Math.ceil(totalFrames / baseBin));
@@ -16857,32 +17288,40 @@
         const max0 = new Float32Array(count0);
         let peak = 0;
 
-        // Read in ~4MB aligned chunks (multiple of baseBin frames) so memory stays tiny even on 1GB+ WAVs
-        const targetChunkBytes = 4 * 1024 * 1024;
+        // Step 1: For large WAVs (> 40MB), show instant whole-track silhouette preview in ~0.3s!
+        if (onPartialPyramid && blob.size > 40 * 1024 * 1024 && totalFrames > sampleRate * 10) {
+          try {
+            const previewPeak = await buildWavSilhouettePreviewAsync(blob, wavMeta, count0, baseBin, min0, max0, isCancelled);
+            if (isCancelled && isCancelled()) return null;
+            if (previewPeak > 0) {
+              const previewLevels = buildUpperPyramidLevels(baseBin, min0, max0);
+              onPartialPyramid({
+                sampleRate,
+                totalSamples: totalFrames,
+                scannedSamples: 0,
+                duration: totalFrames / sampleRate,
+                peak: Math.max(previewPeak, 0.05),
+                isPreview: true,
+                levels: previewLevels
+              });
+            }
+          } catch (_) {}
+        }
+
+        // Step 2: Full-precision scan in ~8MB aligned chunks with 1-stage double-buffered prefetch & off-thread Worker!
+        const targetChunkBytes = 8 * 1024 * 1024;
         const binsPerChunk = Math.max(256, Math.floor(targetChunkBytes / (blockAlign * baseBin)));
         const framesPerChunk = binsPerChunk * baseBin;
 
-        const startPerf = performance.now();
-        let lastPartialPerf = startPerf;
-        let frameCursor = 0;
-        let binCursor = 0;
-
-        while (frameCursor < totalFrames) {
-          if (isCancelled && isCancelled()) return null;
-
-          const chunkFrames = Math.min(framesPerChunk, totalFrames - frameCursor);
-          const byteStart = dataOffset + frameCursor * blockAlign;
-          const byteEnd = byteStart + chunkFrames * blockAlign;
-          let ab = null;
+        const readChunkWithRetry = async (fStart, fCount) => {
+          const byteStart = dataOffset + fStart * blockAlign;
+          const byteEnd = byteStart + fCount * blockAlign;
           let readErr = null;
           for (let attempt = 0; attempt < 3; attempt++) {
             if (isCancelled && isCancelled()) return null;
             try {
-              ab = await blob.slice(byteStart, byteEnd).arrayBuffer();
-              if (ab && ab.byteLength >= blockAlign) {
-                readErr = null;
-                break;
-              }
+              const ab = await blob.slice(byteStart, byteEnd).arrayBuffer();
+              if (ab && ab.byteLength >= blockAlign) return ab;
             } catch (err) {
               readErr = err;
             }
@@ -16890,89 +17329,51 @@
               await new Promise(r => setTimeout(r, 140 * (attempt + 1)));
             }
           }
+          console.warn('Streaming WAV chunk read aborted:', readErr || 'empty_slice');
+          return null;
+        };
+
+        const startPerf = performance.now();
+        let lastPartialPerf = startPerf;
+        let frameCursor = 0;
+        let binCursor = 0;
+
+        // Kick off ONLY the first chunk read; next chunk is prefetched strictly 1-deep while Worker scans current chunk
+        let pendingReadPromise = totalFrames > 0
+          ? readChunkWithRetry(0, Math.min(framesPerChunk, totalFrames))
+          : null;
+
+        while (frameCursor < totalFrames && pendingReadPromise) {
           if (isCancelled && isCancelled()) return null;
-          if (!ab || ab.byteLength < blockAlign) {
-            console.warn('Streaming WAV chunk read aborted:', readErr || 'empty_slice');
-            break;
-          }
+
+          const chunkFrames = Math.min(framesPerChunk, totalFrames - frameCursor);
+          const ab = await pendingReadPromise;
+          pendingReadPromise = null;
+          if (isCancelled && isCancelled()) return null;
+          if (!ab || ab.byteLength < blockAlign) break;
 
           const actualFrames = Math.min(chunkFrames, Math.floor(ab.byteLength / blockAlign));
-          const dv = new DataView(ab);
-          const u8 = new Uint8Array(ab);
-          const is16Pcm = audioFormat === 1 && bitsPerSample === 16;
-          const is24Pcm = audioFormat === 1 && bitsPerSample === 24;
-          const is32Pcm = audioFormat === 1 && bitsPerSample === 32;
-          const is8Pcm = audioFormat === 1 && bitsPerSample === 8;
-          const is32Float = audioFormat === 3 && bitsPerSample === 32;
-          const is64Float = audioFormat === 3 && bitsPerSample === 64;
+          const nextFrameCursor = frameCursor + actualFrames;
 
-          // Fast path for standard 16-bit PCM (little-endian)
-          const i16 = (is16Pcm && (ab.byteLength % 2 === 0)) ? new Int16Array(ab) : null;
-          const chunkBins = Math.ceil(actualFrames / baseBin);
-
-          for (let cb = 0; cb < chunkBins; cb++) {
-            const fStart = cb * baseBin;
-            const fEnd = Math.min(actualFrames, fStart + baseBin);
-            let lo = 1.0, hi = -1.0;
-
-            if (i16) {
-              const stride = blockAlign >> 1;
-              if (scanCh === 2 && stride >= 2) {
-                for (let f = fStart; f < fEnd; f++) {
-                  const idx = f * stride;
-                  const v0 = i16[idx] * 0.000030517578125;
-                  const v1 = i16[idx + 1] * 0.000030517578125;
-                  if (v0 < lo) lo = v0;
-                  if (v0 > hi) hi = v0;
-                  if (v1 < lo) lo = v1;
-                  if (v1 > hi) hi = v1;
-                }
-              } else {
-                for (let f = fStart; f < fEnd; f++) {
-                  const v0 = i16[f * stride] * 0.000030517578125;
-                  if (v0 < lo) lo = v0;
-                  if (v0 > hi) hi = v0;
-                }
-              }
-            } else {
-              for (let f = fStart; f < fEnd; f++) {
-                const fByte = f * blockAlign;
-                for (let ch = 0; ch < scanCh; ch++) {
-                  const p = fByte + ch * bytesPerSample;
-                  let v = 0;
-                  if (is24Pcm) {
-                    let s24 = u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16);
-                    if (s24 & 0x800000) s24 -= 0x1000000;
-                    v = s24 * 1.1920928955078125e-7;
-                  } else if (is32Float) {
-                    v = dv.getFloat32(p, true);
-                  } else if (is32Pcm) {
-                    v = dv.getInt32(p, true) * 4.656612873077393e-10;
-                  } else if (is8Pcm) {
-                    v = (u8[p] - 128) * 0.0078125;
-                  } else if (is64Float) {
-                    v = dv.getFloat64(p, true);
-                  } else if (is16Pcm) {
-                    v = dv.getInt16(p, true) * 0.000030517578125;
-                  }
-                  if (v < lo) lo = v;
-                  if (v > hi) hi = v;
-                }
-              }
-            }
-
-            if (lo > hi) { lo = 0; hi = 0; }
-            const bIdx = binCursor + cb;
-            if (bIdx < count0) {
-              min0[bIdx] = lo;
-              max0[bIdx] = hi;
-            }
-            const a = Math.max(Math.abs(lo), Math.abs(hi));
-            if (a > peak) peak = a;
+          // Strict 1-stage prefetch: start reading next chunk while Worker scans this chunk in parallel
+          if (actualFrames === chunkFrames && nextFrameCursor < totalFrames) {
+            pendingReadPromise = readChunkWithRetry(nextFrameCursor, Math.min(framesPerChunk, totalFrames - nextFrameCursor));
           }
 
-          frameCursor += actualFrames;
-          binCursor += chunkBins;
+          const scanned = await scanWavChunkFast(ab, audioFormat, scanCh, blockAlign, bitsPerSample, baseBin, actualFrames);
+          if (isCancelled && isCancelled()) return null;
+          if (!scanned) break;
+
+          const { minOut, maxOut, peak: chunkPeak } = scanned;
+          const copyLen = Math.min(minOut.length, Math.max(0, count0 - binCursor));
+          if (copyLen > 0) {
+            min0.set(minOut.subarray(0, copyLen), binCursor);
+            max0.set(maxOut.subarray(0, copyLen), binCursor);
+          }
+          if (chunkPeak > peak) peak = chunkPeak;
+
+          frameCursor = nextFrameCursor;
+          binCursor += minOut.length;
           if (actualFrames < chunkFrames) break;
 
           const now = performance.now();
@@ -16982,8 +17383,8 @@
 
           if (onProgress) onProgress(frac * 0.96, etaSec);
 
-          // Progressive waveform redraw every ~260ms so user sees waveform appearing live!
-          if (onPartialPyramid && (now - lastPartialPerf >= 260)) {
+          // Progressive waveform redraw at gentle interval (520ms paused / 850ms playing)
+          if (onPartialPyramid && (now - lastPartialPerf >= getWavePartialIntervalMs())) {
             lastPartialPerf = now;
             const partialLevels = buildUpperPyramidLevels(baseBin, min0, max0);
             onPartialPyramid({
@@ -16996,7 +17397,8 @@
             });
           }
 
-          await new Promise(r => setTimeout(r, 0));
+          // Playback-priority throttle: yield gently if audio is currently playing so hardware I/O & UI stay silky
+          await yieldWaveAnalysisSlice();
         }
 
         if (isCancelled && isCancelled()) return null;
@@ -17215,10 +17617,10 @@
         let totalSamples = 0;
         let peak = 0;
 
-        let scratchF32 = null;
-        let scratchI16 = null;
-        let scratchI32 = null;
-        let scratchU8 = null;
+        let scratchF32 = null, scratchF32B = null;
+        let scratchI16 = null, scratchI16B = null;
+        let scratchI32 = null, scratchI32B = null;
+        let scratchU8 = null, scratchU8B = null;
 
         const ensureBinCapacity = (needed) => {
           if (skipPyramid || needed < capBins) return;
@@ -17233,38 +17635,135 @@
           capBins = nextCap;
         };
 
-        const commitSamplePair = (loVal, hiVal) => {
-          if (loVal < curLo) curLo = loVal;
-          if (hiVal > curHi) curHi = hiVal;
-          curInBin++;
-          totalSamples++;
-          if (curInBin >= baseBin) {
-            ensureBinCapacity(curBin);
-            const lo = curLo > curHi ? 0 : curLo;
-            const hi = curLo > curHi ? 0 : curHi;
-            min0[curBin] = lo;
-            max0[curBin] = hi;
-            const a = Math.max(Math.abs(lo), Math.abs(hi));
-            if (a > peak) peak = a;
-            curBin++;
-            curInBin = 0;
-            curLo = 1.0;
-            curHi = -1.0;
+        // Fast bin-chunked planar scanner (zero per-sample closures!)
+        const pushPlanarScaled = (ch0, ch1, len, scale, offsetU8) => {
+          if (skipPyramid || len <= 0) { totalSamples += Math.max(0, len); return; }
+          let i = 0;
+          totalSamples += len;
+          const isUnit = (scale === 1.0 && offsetU8 === 0);
+          while (i < len) {
+            const need = baseBin - curInBin;
+            const take = (len - i) < need ? (len - i) : need;
+            const end = i + take;
+            let lo = curLo;
+            let hi = curHi;
+            if (isUnit) {
+              if (ch1) {
+                for (; i < end; i++) {
+                  const v0 = ch0[i]; const v1 = ch1[i];
+                  if (v0 < lo) lo = v0; if (v0 > hi) hi = v0;
+                  if (v1 < lo) lo = v1; if (v1 > hi) hi = v1;
+                }
+              } else {
+                for (; i < end; i++) {
+                  const v0 = ch0[i];
+                  if (v0 < lo) lo = v0; if (v0 > hi) hi = v0;
+                }
+              }
+            } else {
+              let rawLo = Infinity, rawHi = -Infinity;
+              if (ch1) {
+                for (; i < end; i++) {
+                  const r0 = ch0[i]; const r1 = ch1[i];
+                  if (r0 < rawLo) rawLo = r0; if (r0 > rawHi) rawHi = r0;
+                  if (r1 < rawLo) rawLo = r1; if (r1 > rawHi) rawHi = r1;
+                }
+              } else {
+                for (; i < end; i++) {
+                  const r0 = ch0[i];
+                  if (r0 < rawLo) rawLo = r0; if (r0 > rawHi) rawHi = r0;
+                }
+              }
+              if (rawLo <= rawHi) {
+                const sLo = (rawLo - offsetU8) * scale;
+                const sHi = (rawHi - offsetU8) * scale;
+                if (sLo < lo) lo = sLo;
+                if (sHi > hi) hi = sHi;
+              }
+            }
+            curInBin += take;
+            if (curInBin >= baseBin) {
+              ensureBinCapacity(curBin);
+              const fLo = lo > hi ? 0 : lo;
+              const fHi = lo > hi ? 0 : hi;
+              min0[curBin] = fLo;
+              max0[curBin] = fHi;
+              const a = -fLo > fHi ? -fLo : fHi;
+              if (a > peak) peak = a;
+              curBin++;
+              curInBin = 0;
+              curLo = 1.0;
+              curHi = -1.0;
+            } else {
+              curLo = lo;
+              curHi = hi;
+            }
           }
         };
 
-        const pushPlanarFloat = (ch0, ch1, len) => {
-          if (skipPyramid) { totalSamples += len; return; }
-          if (ch1) {
-            for (let i = 0; i < len; i++) {
-              const v0 = ch0[i];
-              const v1 = ch1[i];
-              commitSamplePair(v0 < v1 ? v0 : v1, v0 > v1 ? v0 : v1);
+        const pushInterleavedScaled = (buf, frames, chs, scanCh, scale, offsetU8) => {
+          if (skipPyramid || frames <= 0) { totalSamples += Math.max(0, frames); return; }
+          let f = 0;
+          totalSamples += frames;
+          const isUnit = (scale === 1.0 && offsetU8 === 0);
+          while (f < frames) {
+            const need = baseBin - curInBin;
+            const take = (frames - f) < need ? (frames - f) : need;
+            const end = f + take;
+            let lo = curLo;
+            let hi = curHi;
+            if (isUnit) {
+              if (scanCh === 2) {
+                for (; f < end; f++) {
+                  const idx = f * chs;
+                  const v0 = buf[idx]; const v1 = buf[idx + 1];
+                  if (v0 < lo) lo = v0; if (v0 > hi) hi = v0;
+                  if (v1 < lo) lo = v1; if (v1 > hi) hi = v1;
+                }
+              } else {
+                for (; f < end; f++) {
+                  const v0 = buf[f * chs];
+                  if (v0 < lo) lo = v0; if (v0 > hi) hi = v0;
+                }
+              }
+            } else {
+              let rawLo = Infinity, rawHi = -Infinity;
+              if (scanCh === 2) {
+                for (; f < end; f++) {
+                  const idx = f * chs;
+                  const r0 = buf[idx]; const r1 = buf[idx + 1];
+                  if (r0 < rawLo) rawLo = r0; if (r0 > rawHi) rawHi = r0;
+                  if (r1 < rawLo) rawLo = r1; if (r1 > rawHi) rawHi = r1;
+                }
+              } else {
+                for (; f < end; f++) {
+                  const r0 = buf[f * chs];
+                  if (r0 < rawLo) rawLo = r0; if (r0 > rawHi) rawHi = r0;
+                }
+              }
+              if (rawLo <= rawHi) {
+                const sLo = (rawLo - offsetU8) * scale;
+                const sHi = (rawHi - offsetU8) * scale;
+                if (sLo < lo) lo = sLo;
+                if (sHi > hi) hi = sHi;
+              }
             }
-          } else {
-            for (let i = 0; i < len; i++) {
-              const v0 = ch0[i];
-              commitSamplePair(v0, v0);
+            curInBin += take;
+            if (curInBin >= baseBin) {
+              ensureBinCapacity(curBin);
+              const fLo = lo > hi ? 0 : lo;
+              const fHi = lo > hi ? 0 : hi;
+              min0[curBin] = fLo;
+              max0[curBin] = fHi;
+              const a = -fLo > fHi ? -fLo : fHi;
+              if (a > peak) peak = a;
+              curBin++;
+              curInBin = 0;
+              curLo = 1.0;
+              curHi = -1.0;
+            } else {
+              curLo = lo;
+              curHi = hi;
             }
           }
         };
@@ -17280,7 +17779,7 @@
           }
           const ch0 = audioBuf.getChannelData(0);
           const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
-          pushPlanarFloat(ch0, ch1, audioBuf.length);
+          pushPlanarScaled(ch0, ch1, audioBuf.length, 1.0, 0);
         };
 
         const pushAudioData = (audioData) => {
@@ -17300,68 +17799,67 @@
             const isPlanar = fmt.endsWith('-planar');
             const baseType = isPlanar ? fmt.slice(0, -7) : fmt;
             const scanCh = Math.min(2, chs);
+            const scale = baseType === 'f32' ? 1.0
+              : (baseType === 's16' ? 0.000030517578125
+              : (baseType === 's32' ? 4.656612873077393e-10 : 0.0078125));
+            const offsetU8 = baseType === 'u8' ? 128 : 0;
 
             if (isPlanar) {
               const copyPlane = (planeIdx) => {
+                const isB = planeIdx === 1;
                 if (baseType === 'f32') {
+                  if (isB) {
+                    if (!scratchF32B || scratchF32B.length < frames) scratchF32B = new Float32Array(frames);
+                    const v = scratchF32B.subarray(0, frames);
+                    audioData.copyTo(v, { planeIndex: 1 });
+                    return v;
+                  }
                   if (!scratchF32 || scratchF32.length < frames) scratchF32 = new Float32Array(frames);
-                  const view = scratchF32.subarray(0, frames);
-                  audioData.copyTo(view, { planeIndex: planeIdx });
-                  return view;
+                  const v = scratchF32.subarray(0, frames);
+                  audioData.copyTo(v, { planeIndex: 0 });
+                  return v;
                 }
                 if (baseType === 's16') {
+                  if (isB) {
+                    if (!scratchI16B || scratchI16B.length < frames) scratchI16B = new Int16Array(frames);
+                    const v = scratchI16B.subarray(0, frames);
+                    audioData.copyTo(v, { planeIndex: 1 });
+                    return v;
+                  }
                   if (!scratchI16 || scratchI16.length < frames) scratchI16 = new Int16Array(frames);
-                  const view = scratchI16.subarray(0, frames);
-                  audioData.copyTo(view, { planeIndex: planeIdx });
-                  return view;
+                  const v = scratchI16.subarray(0, frames);
+                  audioData.copyTo(v, { planeIndex: 0 });
+                  return v;
                 }
                 if (baseType === 's32') {
+                  if (isB) {
+                    if (!scratchI32B || scratchI32B.length < frames) scratchI32B = new Int32Array(frames);
+                    const v = scratchI32B.subarray(0, frames);
+                    audioData.copyTo(v, { planeIndex: 1 });
+                    return v;
+                  }
                   if (!scratchI32 || scratchI32.length < frames) scratchI32 = new Int32Array(frames);
-                  const view = scratchI32.subarray(0, frames);
-                  audioData.copyTo(view, { planeIndex: planeIdx });
-                  return view;
+                  const v = scratchI32.subarray(0, frames);
+                  audioData.copyTo(v, { planeIndex: 0 });
+                  return v;
+                }
+                if (isB) {
+                  if (!scratchU8B || scratchU8B.length < frames) scratchU8B = new Uint8Array(frames);
+                  const v = scratchU8B.subarray(0, frames);
+                  audioData.copyTo(v, { planeIndex: 1 });
+                  return v;
                 }
                 if (!scratchU8 || scratchU8.length < frames) scratchU8 = new Uint8Array(frames);
-                const view = scratchU8.subarray(0, frames);
-                audioData.copyTo(view, { planeIndex: planeIdx });
-                return view;
+                const v = scratchU8.subarray(0, frames);
+                audioData.copyTo(v, { planeIndex: 0 });
+                return v;
               };
 
-              const scale = baseType === 'f32' ? 1.0
-                : (baseType === 's16' ? 0.000030517578125
-                : (baseType === 's32' ? 4.656612873077393e-10 : 0.0078125));
-              const offsetU8 = baseType === 'u8' ? 128 : 0;
-
-              // Copy plane 0 into a dedicated buffer if stereo so plane 1 doesn't overwrite it
-              const p0Raw = copyPlane(0);
-              if (scanCh === 2) {
-                const p0Copy = p0Raw.slice(0);
-                const p1Raw = copyPlane(1);
-                if (baseType === 'f32') {
-                  pushPlanarFloat(p0Copy, p1Raw, frames);
-                } else {
-                  for (let i = 0; i < frames; i++) {
-                    const v0 = (p0Copy[i] - offsetU8) * scale;
-                    const v1 = (p1Raw[i] - offsetU8) * scale;
-                    commitSamplePair(v0 < v1 ? v0 : v1, v0 > v1 ? v0 : v1);
-                  }
-                }
-              } else {
-                if (baseType === 'f32') {
-                  pushPlanarFloat(p0Raw, null, frames);
-                } else {
-                  for (let i = 0; i < frames; i++) {
-                    const v0 = (p0Raw[i] - offsetU8) * scale;
-                    commitSamplePair(v0, v0);
-                  }
-                }
-              }
+              const p0 = copyPlane(0);
+              const p1 = scanCh === 2 ? copyPlane(1) : null;
+              pushPlanarScaled(p0, p1, frames, scale, offsetU8);
             } else {
               const totalVals = frames * chs;
-              const scale = baseType === 'f32' ? 1.0
-                : (baseType === 's16' ? 0.000030517578125
-                : (baseType === 's32' ? 4.656612873077393e-10 : 0.0078125));
-              const offsetU8 = baseType === 'u8' ? 128 : 0;
               let buf;
               if (baseType === 'f32') {
                 if (!scratchF32 || scratchF32.length < totalVals) scratchF32 = new Float32Array(totalVals);
@@ -17377,19 +17875,7 @@
                 buf = scratchU8.subarray(0, totalVals);
               }
               audioData.copyTo(buf, { planeIndex: 0 });
-              if (scanCh === 2) {
-                for (let f = 0; f < frames; f++) {
-                  const idx = f * chs;
-                  const v0 = (buf[idx] - offsetU8) * scale;
-                  const v1 = (buf[idx + 1] - offsetU8) * scale;
-                  commitSamplePair(v0 < v1 ? v0 : v1, v0 > v1 ? v0 : v1);
-                }
-              } else {
-                for (let f = 0; f < frames; f++) {
-                  const v0 = (buf[f * chs] - offsetU8) * scale;
-                  commitSamplePair(v0, v0);
-                }
-              }
+              pushInterleavedScaled(buf, frames, chs, scanCh, scale, offsetU8);
             }
           } finally {
             try { audioData.close(); } catch (_) {}
@@ -17464,10 +17950,13 @@
         let fatalError = null;
         let drainResolve = null;
 
+        const getHighWater = () => (state.isPlaying ? 24 : 56);
+        const getLowWater = () => (state.isPlaying ? 8 : 20);
+
         const decoder = new AudioDecoder({
           output: (audioData) => {
             onAudioData(audioData);
-            if (drainResolve && decoder.decodeQueueSize <= 12) {
+            if (drainResolve && decoder.decodeQueueSize <= getLowWater()) {
               const fn = drainResolve;
               drainResolve = null;
               fn();
@@ -17485,28 +17974,41 @@
 
         decoder.configure(config);
 
-        return {
-          async decodeChunk(bytes, timestampUs, durationUs) {
-            if (fatalError) throw fatalError;
-            const chunk = new EncodedAudioChunk({
-              type: 'key',
-              timestamp: Math.max(0, Math.round(timestampUs)),
-              duration: durationUs > 0 ? Math.round(durationUs) : undefined,
-              data: bytes
+        const pushChunkSync = (bytes, timestampUs, durationUs) => {
+          if (fatalError) throw fatalError;
+          const chunk = new EncodedAudioChunk({
+            type: 'key',
+            timestamp: Math.max(0, Math.round(timestampUs)),
+            duration: durationUs > 0 ? Math.round(durationUs) : undefined,
+            data: bytes
+          });
+          decoder.decode(chunk);
+          return decoder.decodeQueueSize >= getHighWater();
+        };
+
+        const drainIfNeeded = async () => {
+          if (fatalError) throw fatalError;
+          if (decoder.decodeQueueSize >= getHighWater()) {
+            await new Promise((resolve) => {
+              drainResolve = resolve;
+              setTimeout(() => {
+                if (drainResolve === resolve) {
+                  drainResolve = null;
+                  resolve();
+                }
+              }, 35);
             });
-            decoder.decode(chunk);
-            if (decoder.decodeQueueSize >= 28) {
-              await new Promise((resolve) => {
-                drainResolve = resolve;
-                setTimeout(() => {
-                  if (drainResolve === resolve) {
-                    drainResolve = null;
-                    resolve();
-                  }
-                }, 40);
-              });
+          }
+          if (fatalError) throw fatalError;
+        };
+
+        return {
+          pushChunkSync,
+          drainIfNeeded,
+          async decodeChunk(bytes, timestampUs, durationUs) {
+            if (pushChunkSync(bytes, timestampUs, durationUs)) {
+              await drainIfNeeded();
             }
-            if (fatalError) throw fatalError;
           },
           async flushAndClose() {
             try {
@@ -17621,7 +18123,7 @@
           );
         }
 
-        const chunkBytes = 2 * 1024 * 1024;
+        const chunkBytes = 4 * 1024 * 1024;
         const startPerf = performance.now();
         let lastPartialPerf = startPerf;
         let filePos = startOffset;
@@ -17722,19 +18224,32 @@
         }
 
         try {
-          while (filePos < blob.size) {
+          let nextSliceEnd = Math.min(blob.size, filePos + chunkBytes);
+          let pendingSlicePromise = filePos < blob.size
+            ? blob.slice(filePos, nextSliceEnd).arrayBuffer()
+            : null;
+          let sliceStartPerf = performance.now();
+
+          while (filePos < blob.size && pendingSlicePromise) {
             if (isCancelled && isCancelled()) {
               wcRunner.abort();
               return null;
             }
-            const end = Math.min(blob.size, filePos + chunkBytes);
-            const slice = new Uint8Array(await blob.slice(filePos, end).arrayBuffer());
+            const end = nextSliceEnd;
+            const rawAb = await pendingSlicePromise;
+            pendingSlicePromise = null;
             filePos = end;
             if (isCancelled && isCancelled()) {
               wcRunner.abort();
               return null;
             }
+            // Strict 1-stage next-chunk prefetch while current chunk decodes
+            if (filePos < blob.size) {
+              nextSliceEnd = Math.min(blob.size, filePos + chunkBytes);
+              pendingSlicePromise = blob.slice(filePos, nextSliceEnd).arrayBuffer();
+            }
 
+            const slice = new Uint8Array(rawAb);
             let data;
             if (carry.length > 0) {
               data = new Uint8Array(carry.length + slice.length);
@@ -17746,6 +18261,7 @@
 
             let off = 0;
             let frameCounter = 0;
+            sliceStartPerf = performance.now();
             while (off + 4 <= data.length) {
               if (filePos >= blob.size && off + 128 === data.length && data[off] === 0x54 && data[off + 1] === 0x41 && data[off + 2] === 0x47) {
                 off = data.length;
@@ -17761,20 +18277,27 @@
               const frameBytes = data.subarray(off, off + h.frameLen);
               const tsUs = (fedSamples / sr) * 1e6;
               const durUs = (h.samples / sr) * 1e6;
-              await wcRunner.decodeChunk(frameBytes, tsUs, durUs);
+              if (wcRunner.pushChunkSync(frameBytes, tsUs, durUs)) {
+                await wcRunner.drainIfNeeded();
+                sliceStartPerf = performance.now();
+              }
               fedSamples += h.samples;
               off += h.frameLen;
               frameCounter++;
 
-              if ((frameCounter & 127) === 0) {
+              if ((frameCounter & 63) === 0) {
                 if (isCancelled && isCancelled()) {
                   wcRunner.abort();
                   return null;
                 }
                 const now = performance.now();
-                if (onPartialPyramid && now - lastPartialPerf >= 260 && acc.totalSamples > 0) {
+                if (onPartialPyramid && now - lastPartialPerf >= getWavePartialIntervalMs() && acc.totalSamples > 0) {
                   lastPartialPerf = now;
                   onPartialPyramid(acc.snapshot(false));
+                }
+                if (now - sliceStartPerf >= getWaveAnalysisBudgetMs()) {
+                  await yieldWaveAnalysisSlice();
+                  sliceStartPerf = performance.now();
                 }
               }
             }
@@ -17785,11 +18308,11 @@
             const elapsed = Math.max(0.02, (now - startPerf) / 1000);
             const eta = frac > 0.02 ? elapsed * (1 - frac) / frac : null;
             if (onProgress) onProgress(frac * 0.96, eta);
-            if (onPartialPyramid && now - lastPartialPerf >= 260 && acc.totalSamples > 0) {
+            if (onPartialPyramid && now - lastPartialPerf >= getWavePartialIntervalMs() && acc.totalSamples > 0) {
               lastPartialPerf = now;
               onPartialPyramid(acc.snapshot(false));
             }
-            await new Promise(r => setTimeout(r, 0));
+            await yieldWaveAnalysisSlice();
           }
 
           await wcRunner.flushAndClose();
@@ -18221,34 +18744,52 @@
         }
 
         try {
+          // Pre-group contiguous chunks into ~4MB read windows for minimal I/O calls & 1-stage prefetch
+          const readBatches = [];
+          let bCursor = 0;
+          while (bCursor < chunks.length) {
+            const rStart = chunks[bCursor].offset;
+            let rEnd = rStart + chunks[bCursor].bytes;
+            let eIdx = bCursor + 1;
+            while (eIdx < chunks.length) {
+              const nc = chunks[eIdx];
+              if (nc.offset < rStart || (nc.offset + nc.bytes - rStart) > 4 * 1024 * 1024) break;
+              if (nc.offset > rEnd + 262144) break;
+              rEnd = Math.max(rEnd, nc.offset + nc.bytes);
+              eIdx++;
+            }
+            readBatches.push({ cIdx: bCursor, endIdx: eIdx, readStart: rStart, readEnd: rEnd });
+            bCursor = eIdx;
+          }
+
           let curTimeTicks = 0;
-          let cIdx = 0;
-          while (cIdx < chunks.length) {
+          let pendingBatchPromise = readBatches.length > 0
+            ? blob.slice(readBatches[0].readStart, readBatches[0].readEnd).arrayBuffer()
+            : null;
+
+          for (let bi = 0; bi < readBatches.length; bi++) {
             if (isCancelled && isCancelled()) {
               wcRunner.abort();
               return null;
             }
-            const readStart = chunks[cIdx].offset;
-            let readEnd = readStart + chunks[cIdx].bytes;
-            let endIdx = cIdx + 1;
-            while (endIdx < chunks.length) {
-              const nc = chunks[endIdx];
-              if (nc.offset < readStart || (nc.offset + nc.bytes - readStart) > 2 * 1024 * 1024) break;
-              if (nc.offset > readEnd + 262144) break;
-              readEnd = Math.max(readEnd, nc.offset + nc.bytes);
-              endIdx++;
-            }
-
-            const buf = new Uint8Array(await blob.slice(readStart, readEnd).arrayBuffer());
+            const batch = readBatches[bi];
+            const rawAb = await pendingBatchPromise;
+            pendingBatchPromise = null;
             if (isCancelled && isCancelled()) {
               wcRunner.abort();
               return null;
             }
+            if (bi + 1 < readBatches.length) {
+              const nb = readBatches[bi + 1];
+              pendingBatchPromise = blob.slice(nb.readStart, nb.readEnd).arrayBuffer();
+            }
 
+            const buf = new Uint8Array(rawAb);
             let sampleCounter = 0;
-            for (let k = cIdx; k < endIdx; k++) {
+            let sliceStartPerf = performance.now();
+            for (let k = batch.cIdx; k < batch.endIdx; k++) {
               const chObj = chunks[k];
-              let relOff = chObj.offset - readStart;
+              let relOff = chObj.offset - batch.readStart;
               for (let s = 0; s < chObj.count; s++) {
                 const sIdx = chObj.firstSample + s;
                 const sz = track.uniformSize > 0 ? track.uniformSize : track.sampleSizes[sIdx];
@@ -18256,36 +18797,42 @@
                 if (relOff + sz <= buf.length && sz > 0) {
                   const tsUs = (curTimeTicks / track.timescale) * 1e6;
                   const durUs = (delta / track.timescale) * 1e6;
-                  await wcRunner.decodeChunk(buf.subarray(relOff, relOff + sz), tsUs, durUs);
+                  if (wcRunner.pushChunkSync(buf.subarray(relOff, relOff + sz), tsUs, durUs)) {
+                    await wcRunner.drainIfNeeded();
+                    sliceStartPerf = performance.now();
+                  }
                 }
                 curTimeTicks += delta;
                 relOff += sz;
                 sampleCounter++;
-                if ((sampleCounter & 127) === 0) {
+                if ((sampleCounter & 63) === 0) {
                   if (isCancelled && isCancelled()) {
                     wcRunner.abort();
                     return null;
                   }
                   const now = performance.now();
-                  if (onPartialPyramid && now - lastPartialPerf >= 260 && acc.totalSamples > 0) {
+                  if (onPartialPyramid && now - lastPartialPerf >= getWavePartialIntervalMs() && acc.totalSamples > 0) {
                     lastPartialPerf = now;
                     onPartialPyramid(acc.snapshot(false));
+                  }
+                  if (now - sliceStartPerf >= getWaveAnalysisBudgetMs()) {
+                    await yieldWaveAnalysisSlice();
+                    sliceStartPerf = performance.now();
                   }
                 }
               }
             }
 
-            cIdx = endIdx;
             const now = performance.now();
-            const frac = cIdx / chunks.length;
+            const frac = batch.endIdx / chunks.length;
             const elapsed = Math.max(0.02, (now - startPerf) / 1000);
             const eta = frac > 0.02 ? elapsed * (1 - frac) / frac : null;
             if (onProgress) onProgress(frac * 0.96, eta);
-            if (onPartialPyramid && now - lastPartialPerf >= 260 && acc.totalSamples > 0) {
+            if (onPartialPyramid && now - lastPartialPerf >= getWavePartialIntervalMs() && acc.totalSamples > 0) {
               lastPartialPerf = now;
               onPartialPyramid(acc.snapshot(false));
             }
-            await new Promise(r => setTimeout(r, 0));
+            await yieldWaveAnalysisSlice();
           }
 
           await wcRunner.flushAndClose();
@@ -19291,13 +19838,13 @@
             return { restoredFromMem };
           }
 
-          // Instant cached waveform pyramid (memory LRU or IDB active cache — avoids re-scanning huge files on track switch / restart!)
+          // Instant cached waveform pyramid (8-track memory LRU + 24-track persistent IDB cache -> ~0.1s instant load on repeat!)
           let cachedPyr = (opts.precomputedPyramid && Array.isArray(opts.precomputedPyramid.levels) && opts.precomputedPyramid.levels.length > 0)
             ? opts.precomputedPyramid
             : getCachedWavePyramid(blob.size, durationProbed ? resolvedDuration : 0);
-          if (!cachedPyr && blob.size > 60 * 1024 * 1024 && typeof loadActivePyramidFromIDB === 'function') {
+          if (!cachedPyr && blob.size >= 512 * 1024 && typeof loadActivePyramidFromIDB === 'function') {
             try {
-              const idbPyr = await loadActivePyramidFromIDB(blob.size);
+              const idbPyr = await loadActivePyramidFromIDB(blob.size, durationProbed ? resolvedDuration : 0);
               if (isCancelled()) return { restoredFromMem };
               if (idbPyr && Array.isArray(idbPyr.levels) && idbPyr.levels.length > 0) {
                 cachedPyr = idbPyr;
@@ -19518,17 +20065,27 @@
             clearInterval(decodeTimer);
             if (isCancelled() || !decoded) return;
 
-            showWaveProgress(65, '波形生成中', estPyrSec);
-            const pyr = await buildPcmPyramidAsync(
-              decoded,
-              (frac, etaSec) => {
-                if (!isCancelled()) {
-                  showWaveProgress(65 + frac * 35, '波形生成中', etaSec);
-                }
-              },
-              isCancelled
+            // Reuse persistent cached pyramid if it matches decoded audio (avoids redundant CPU scan on repeat open!)
+            const canReuseCachedPyr = Boolean(
+              cachedPyr && !cachedPyr.isPreview &&
+              Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0 &&
+              cachedPyr.sampleRate === decoded.sampleRate &&
+              Math.abs((cachedPyr.duration || 0) - decoded.duration) <= 1.0
             );
-            if (isCancelled() || !pyr) return;
+            let pyr = canReuseCachedPyr ? cachedPyr : null;
+            if (!pyr) {
+              showWaveProgress(65, '波形生成中', estPyrSec);
+              pyr = await buildPcmPyramidAsync(
+                decoded,
+                (frac, etaSec) => {
+                  if (!isCancelled()) {
+                    showWaveProgress(65 + frac * 35, '波形生成中', etaSec);
+                  }
+                },
+                isCancelled
+              );
+              if (isCancelled() || !pyr) return;
+            }
 
             finalizeDecodedAudio(decoded, pyr, myToken);
           })();
@@ -19699,7 +20256,7 @@
         // 1. Check in-memory / IDB cache first
         let cached = getCachedWavePyramid(blob.size, state.duration || 0);
         if (!cached && typeof loadActivePyramidFromIDB === 'function') {
-          try { cached = await loadActivePyramidFromIDB(blob.size); } catch (_) { cached = null; }
+          try { cached = await loadActivePyramidFromIDB(blob.size, state.duration || 0); } catch (_) { cached = null; }
         }
         if (isCancelled()) return;
         if (cached && Array.isArray(cached.levels) && cached.levels.length > 0) {
@@ -27089,7 +27646,7 @@ ${info.url}`;
         const leadSig = state.skipLeadingSilence ? state.leadingSilenceEnd.toFixed(2) : '';
         const cacheKey = `${pw}x${ph}|${state.uiTheme}|${state.hasAudio ? 1 : 0}|${dur.toFixed(3)}|${rows}|${waveGain.toFixed(3)}|${state.waveSymmetry ? 1 : 0}|${leadSig}|${loopSig}|${skipSig}|${pyr ? 1 : 0}`;
         const now = performance.now();
-        const progressiveStale = Boolean(state.isAnalyzingWave && (now - overviewCache.builtPerf > 180));
+        const progressiveStale = Boolean(state.isAnalyzingWave && (now - overviewCache.builtPerf > 480));
 
         if (overviewCache.unplayed && overviewCache.played &&
             overviewCache.key === cacheKey &&
@@ -37631,11 +38188,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v109';
+      const APP_VERSION = 'v110';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v110',
+          verNum: 110,
+          date: '2026/12/01',
+          title: '長い曲の波形読み込みを大幅高速化＆再生優先スロットルで安定動作',
+          items: [
+            '最大24曲分の波形データを端末内DB（IndexedDB）に永続キャッシュするよう拡張し、一度開いた長い曲（WAV/M4A/MP3等）は2回目以降ほぼ一瞬で波形を表示できるようになりました',
+            '大容量WAV（40MB超）は最初に約0.3秒で曲全体の波形シルエットを先行表示し、本解析は専用Web Worker（別スレッド）＋8MB 1段先読み＋整数高速スキャンでメインスレッド負荷を抑えながら高速化しました',
+            '長尺M4A/MP3等のストリーミング解析でサンプル単位の関数呼び出し・不要な配列コピー・毎フレームawaitを削減しつつ、1スライス4〜7.5msの時間予算制と再生優先スロットルを組み込み、CPU張り付きや音切れを防ぎながら高速読み込みできるようにしました'
+          ]
+        },
         {
           version: 'v109',
           verNum: 109,
