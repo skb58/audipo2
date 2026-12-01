@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v112">
+  <meta name="app-version" content="v113">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10944,7 +10944,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v112</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v113</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11158,7 +11158,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v112 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v113 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -16154,7 +16154,12 @@
           // Master Volume Boost + Transparent Unity-Gain Soft-Clipper
           // (Linear 1:1 up to 0.88 so 120% is genuinely louder than 100% without compressor ducking!)
           masterBoostNode = audioCtx.createGain();
-          masterBoostNode.gain.value = getEffectiveBoost();
+          {
+            const initEff = Math.max(0.05, Math.min(5.0, Number(getEffectiveBoost()) || 1.0));
+            const initFx = Boolean(isUsingAudioEl() && needsWebAudioForMediaEl() && fxAudioEl);
+            const initMob = Boolean(window.__AUDIPO_NATIVE_APP__ || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || '')));
+            masterBoostNode.gain.value = (initFx && initMob) ? (initEff * 3.15) : initEff;
+          }
 
           masterLimiterNode = audioCtx.createWaveShaper();
           const clipSamples = 8192;
@@ -16402,11 +16407,15 @@
           try { fxAudioEl.volume = 1.0; } catch (_) {}
         }
         syncActiveMediaElRoute();
-        // On Android/mobile, Web Audio PCM output sits ~4.8dB lower than native OS MediaPlayer (audioEl).
-        // Apply +4.8dB (1.72x) makeup compensation ONLY when fxAudioEl is routed through Web Audio so 120% > 100%!
+        // On Android/mobile, Web Audio MediaElementSource outputs ~10dB lower than native OS MediaPlayer (audioEl).
+        // Apply +10dB (3.15x) makeup compensation when fxAudioEl is routed through Web Audio so 120%/150% > native 100%!
         const usingFxMediaRoute = Boolean(isUsingAudioEl() && needsWebAudioForMediaEl() && fxAudioEl);
-        const isMobileUa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        const webAudioGain = usingFxMediaRoute && isMobileUa ? (eff * 1.72) : eff;
+        const isMobilePlatform = Boolean(
+          window.__AUDIPO_NATIVE_APP__ ||
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+          (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || ''))
+        );
+        const webAudioGain = (usingFxMediaRoute && isMobilePlatform) ? (eff * 3.15) : eff;
         if (audioCtx && masterBoostNode) {
           masterBoostNode.gain.setTargetAtTime(webAudioGain, audioCtx.currentTime, 0.02);
           updateAudioRouting();
@@ -38234,11 +38243,20 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v112';
+      const APP_VERSION = 'v113';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v113',
+          verNum: 113,
+          date: '2026/12/01',
+          title: '長い曲の150%音量ブーストが100%より小さくなる問題を再補正',
+          items: [
+            'Android端末の省メモリ再生中に100%（OS標準再生）から150%（Web Audio経路）へ切り替えた際の出力差補正を +4.7dB（1.72倍）から +10.0dB（3.15倍）へ引き上げ、PC版サイト表示時も含めて100%より150%が確実に大きく鳴るよう修正しました'
+          ]
+        },
         {
           version: 'v112',
           verNum: 112,
