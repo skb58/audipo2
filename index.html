@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v107">
+  <meta name="app-version" content="v108">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -9688,8 +9688,10 @@
 </head>
 <body>
 
-  <!-- Hidden Audio Element for OS Standard engine & extreme-large fallback -->
-  <audio id="audioEl" preload="auto" playsinline crossorigin="anonymous"></audio>
+  <!-- Pure Native OS Audio Element (NEVER captured by Web Audio -> zero crackles on large files!) -->
+  <audio id="audioEl" preload="auto" playsinline></audio>
+  <!-- Web Audio FX-Routed Audio Element (used ONLY when Reverb / Boost / Slow-LPF is active on large files) -->
+  <audio id="fxAudioEl" preload="none" playsinline crossorigin="anonymous"></audio>
   <!-- Independent silent keep-alive audio (NOT routed to Web Audio) so OS keeps background/screen-off audio & MediaSession alive -->
   <audio id="bgKeepAliveAudio" loop playsinline preload="auto" class="sr-only"></audio>
 
@@ -10935,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v107</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v108</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11149,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v107 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v108 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12632,6 +12634,7 @@
 
       // ==================== DOM ELEMENTS ====================
       const audioEl = document.getElementById('audioEl');
+      const fxAudioEl = document.getElementById('fxAudioEl');
       const bgKeepAliveAudio = document.getElementById('bgKeepAliveAudio');
       const fileInput = document.getElementById('fileInput');
       const overviewCanvas = document.getElementById('overviewCanvas');
@@ -15205,6 +15208,137 @@
       let postFilterNode = null;
       let vocoderNode = null;
       let mediaElSource = null;
+      let activeMediaEl = audioEl; // audioEl = pure native OS pipeline; fxAudioEl = Web Audio FX pipeline
+      let mediaRouteSwitchToken = 0;
+
+      function needsWebAudioForMediaEl() {
+        if (state.reverbIndex > 0) return true;
+        if (getEffectiveBoost() > 1.02) return true;
+        if (state.lpfLevel !== 'off' && state.playbackRate < 0.98) return true;
+        return false;
+      }
+
+      function getActiveMediaEl() {
+        return activeMediaEl || audioEl;
+      }
+
+      function pauseAllMediaEls() {
+        try { if (audioEl && !audioEl.paused) audioEl.pause(); } catch (_) {}
+        try { if (fxAudioEl && !fxAudioEl.paused) fxAudioEl.pause(); } catch (_) {}
+      }
+
+      function resetFxAudioEl() {
+        mediaRouteSwitchToken++;
+        try {
+          if (fxAudioEl) {
+            if (!fxAudioEl.paused) fxAudioEl.pause();
+            fxAudioEl.removeAttribute('src');
+            fxAudioEl.dataset.url = '';
+            fxAudioEl.load();
+          }
+        } catch (_) {}
+        activeMediaEl = audioEl;
+      }
+
+      function syncMediaElPlaybackRate(rate) {
+        try {
+          audioEl.preservesPitch = true;
+          audioEl.mozPreservesPitch = true;
+          audioEl.webkitPreservesPitch = true;
+          audioEl.playbackRate = rate;
+        } catch (_) {}
+        if (fxAudioEl) {
+          try {
+            fxAudioEl.preservesPitch = true;
+            fxAudioEl.mozPreservesPitch = true;
+            fxAudioEl.webkitPreservesPitch = true;
+            fxAudioEl.playbackRate = rate;
+          } catch (_) {}
+        }
+      }
+
+      function ensureFxMediaElSource() {
+        if (!audioCtx || !audioGraphReady || !inputBusNode || !fxAudioEl) return;
+        if (!mediaElSource) {
+          try {
+            mediaElSource = audioCtx.createMediaElementSource(fxAudioEl);
+            mediaElSource.connect(inputBusNode);
+          } catch (err) {
+            console.warn('fxAudioEl MediaElementSource error:', err);
+          }
+        }
+      }
+
+      function playActiveMediaElAt(timeSec) {
+        const url = audioEl && audioEl.dataset ? audioEl.dataset.url : '';
+        if (!url) return;
+        const clamped = Math.max(0, Math.min(state.duration || timeSec || 0, Number(timeSec) || 0));
+        const wantFx = needsWebAudioForMediaEl() && Boolean(fxAudioEl);
+        const targetEl = wantFx ? fxAudioEl : audioEl;
+        const otherEl = wantFx ? audioEl : fxAudioEl;
+        const mySwitchTok = ++mediaRouteSwitchToken;
+
+        try { if (otherEl && !otherEl.paused) otherEl.pause(); } catch (_) {}
+        activeMediaEl = targetEl;
+        syncMediaElPlaybackRate(state.playbackRate);
+
+        const startTargetNow = () => {
+          if (mySwitchTok !== mediaRouteSwitchToken || !state.isPlaying || !state.hasAudio || !isUsingAudioEl()) return;
+          const finishSeekAndPlay = () => {
+            if (mySwitchTok !== mediaRouteSwitchToken || !state.isPlaying || !state.hasAudio || !isUsingAudioEl()) return;
+            try {
+              const maxT = (isFinite(targetEl.duration) && targetEl.duration > 0) ? targetEl.duration : (state.duration || clamped);
+              targetEl.currentTime = Math.max(0, Math.min(maxT, clamped));
+            } catch (_) {}
+            targetEl.playbackRate = state.playbackRate;
+            targetEl.play().catch(() => {});
+          };
+
+          if (targetEl.readyState >= 1) {
+            finishSeekAndPlay();
+          } else {
+            targetEl.addEventListener('loadedmetadata', finishSeekAndPlay, { once: true });
+            try { targetEl.load(); } catch (_) {}
+          }
+        };
+
+        if (wantFx) {
+          initAudioGraph();
+          ensureFxMediaElSource();
+          syncReverbAudioState({ immediate: true });
+          updateAudioRouting();
+          if (fxAudioEl.dataset.url !== url) {
+            fxAudioEl.crossOrigin = 'anonymous';
+            fxAudioEl.dataset.url = url;
+            fxAudioEl.src = url;
+          }
+          if (audioCtx && audioCtx.state !== 'running') {
+            ensureAudioCtxRunning(700).then(startTargetNow);
+          } else {
+            startTargetNow();
+          }
+        } else {
+          startTargetNow();
+        }
+      }
+
+      function syncActiveMediaElRoute() {
+        if (!state.hasAudio || !isUsingAudioEl()) return;
+        const wantFx = needsWebAudioForMediaEl() && Boolean(fxAudioEl);
+        const curIsFx = (activeMediaEl === fxAudioEl);
+        if (wantFx === curIsFx) return;
+
+        if (state.isPlaying) {
+          const curT = getLivePlayheadTime();
+          state.currentTime = curT;
+          state.lastSyncTime = curT;
+          state.lastSyncPerf = performance.now();
+          playActiveMediaElAt(curT);
+        } else {
+          pauseAllMediaEls();
+          activeMediaEl = wantFx ? fxAudioEl : audioEl;
+        }
+      }
       let tapeSourceNode = null;
       let tapeAnchorCtxTime = 0;
       let tapeAnchorOffset = 0;
@@ -15635,13 +15769,24 @@
       }
 
       function syncVocoderConnection() {
-        if (!audioGraphReady || !vocoderNode || !inputBusNode) return;
+        if (!audioGraphReady || !inputBusNode) return;
         const shouldConnect = Boolean(
           state.isPlaying &&
           state.hasAudio &&
           !state.isRecording &&
           getActivePlaybackPath() === 'vocoderDsp'
         );
+        if (shouldConnect && !vocoderNode && audioCtx) {
+          try {
+            // Lazily allocate 4096-sample ScriptProcessor ONLY when slow/pitch DSP is actually active
+            vocoderNode = audioCtx.createScriptProcessor(4096, 0, 2);
+            vocoderNode.onaudioprocess = onVocoderProcess;
+          } catch (err) {
+            console.warn('Vocoder ScriptProcessor init issue:', err);
+            return;
+          }
+        }
+        if (!vocoderNode) return;
         if (shouldConnect && !vocoderConnected) {
           try {
             vocoderNode.connect(inputBusNode);
@@ -15859,7 +16004,12 @@
       function initAudioGraph() {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new Ctx();
+          try {
+            // Use 'playback' latencyHint for generous hardware audio buffer on mobile (prevents crackles/underruns)
+            audioCtx = new Ctx({ latencyHint: 'playback' });
+          } catch (_) {
+            audioCtx = new Ctx();
+          }
           audioCtx.onstatechange = () => {
             if (!audioCtx) return;
             if (audioCtx.state === 'running' && audioGraphReady) {
@@ -15887,9 +16037,7 @@
           postFilterNode = audioCtx.createGain();
           postFilterNode.gain.value = 1.0;
 
-          // 4096-sample buffer (~85ms) halves main-thread interrupt rate & is disconnected when not in vocoderDsp mode!
-          vocoderNode = audioCtx.createScriptProcessor(4096, 0, 2);
-          vocoderNode.onaudioprocess = onVocoderProcess;
+          // vocoderNode is allocated lazily inside syncVocoderConnection() only when speed != 1.00x or pitch != 0
           vocoderConnected = false;
 
           lowpassNode = audioCtx.createBiquadFilter();
@@ -15914,9 +16062,8 @@
           masterLimiterNode.attack.value = 0.001;
           masterLimiterNode.release.value = 0.06;
 
-          mediaElSource = audioCtx.createMediaElementSource(audioEl);
-          mediaElSource.connect(inputBusNode);
-
+          // IMPORTANT: audioEl is NEVER captured by createMediaElementSource so pure native OS playback stays 100% glitch-free!
+          // fxAudioEl is captured lazily via ensureFxMediaElSource() only when Reverb / Boost / Slow-LPF is engaged.
           dryGainNode.connect(masterBoostNode);
           convolverNode.connect(wetGainNode);
           wetGainNode.connect(masterBoostNode);
@@ -16059,6 +16206,7 @@
         state.reverbIndex = ((idx % len) + len) % len;
         const p = state.reverbPresets[state.reverbIndex];
         syncReverbAudioState({ immediate: false, forceBuffer: state.reverbIndex > 0 });
+        syncActiveMediaElRoute();
         saveAppPrefs();
         showToast(`音響エフェクト: ${p.name}`);
       }
@@ -16081,6 +16229,7 @@
           lowpassNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.025);
           updateAudioRouting();
         }
+        syncActiveMediaElRoute();
         const lvlLabels = { off: 'OFF', light: '弱', normal: '標準', strong: '強' };
         const el = document.getElementById('lpfStatusText');
         if (el) {
@@ -16136,6 +16285,7 @@
           masterBoostNode.gain.setTargetAtTime(eff, audioCtx.currentTime, 0.02);
           updateAudioRouting();
         }
+        syncActiveMediaElRoute();
         const pct = Math.round(eff * 100);
         if (state.boostMode === 'auto') {
           btnBoostQuick.textContent = pct > 103 ? `音量:自動(${pct}%)` : '音量:自動';
@@ -16448,14 +16598,12 @@
         stopTapeSource();
         syncVocoderConnection();
         stopBgKeepAlive();
-        audioEl.preservesPitch = true;
-        audioEl.mozPreservesPitch = true;
-        audioEl.webkitPreservesPitch = true;
-        audioEl.playbackRate = state.playbackRate;
+        syncMediaElPlaybackRate(state.playbackRate);
         if (state.hasAudio) {
-          try { audioEl.currentTime = curT; } catch (_) {}
-          if (wasPlaying && audioEl.paused) {
-            audioEl.play().catch(() => {});
+          if (wasPlaying) {
+            playActiveMediaElAt(curT);
+          } else {
+            try { getActiveMediaEl().currentTime = curT; } catch (_) {}
           }
         }
         updateVocoderUI();
@@ -18931,16 +19079,13 @@
           state.autoWaveGain = 1.0;
           state.autoBoostGain = 1.0;
 
+          resetFxAudioEl();
           if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
             URL.revokeObjectURL(audioEl.dataset.url);
           }
-          audioEl.crossOrigin = 'anonymous';
           audioEl.dataset.url = url;
           audioEl.src = url;
-          audioEl.preservesPitch = true;
-          audioEl.mozPreservesPitch = true;
-          audioEl.webkitPreservesPitch = true;
-          audioEl.playbackRate = state.playbackRate;
+          syncMediaElPlaybackRate(state.playbackRate);
 
           const onAudioElMetaOrDur = () => {
             if (isCancelled()) return;
@@ -19687,11 +19832,11 @@
           if (wasPlaying) {
             const path = getActivePlaybackPath();
             if (path === 'bufferDirect') {
-              if (!audioEl.paused) audioEl.pause();
+              pauseAllMediaEls();
               startTapeSourceAt(clampedT);
               startBgKeepAlive();
             } else if (path === 'vocoderDsp') {
-              if (!audioEl.paused) audioEl.pause();
+              pauseAllMediaEls();
               resetVocoderAtSample(Math.floor(clampedT * decoded.sampleRate));
               syncVocoderConnection();
               startBgKeepAlive();
@@ -24416,9 +24561,26 @@ ${info.url}`;
         return Math.max(0.2, Math.min(0.5, state.zoomWindowSeconds * 0.1));
       }
 
+      let lastPinBtnsUiKey = '';
       function updatePinButtonsUI() {
+        const hasTemp = state.tempMarker !== null;
+        const tol = getYellowPinHitTolerance();
+        const atGreen = isAtGreenTempPin();
+        const nearYellow = findYellowMarkerNear(state.currentTime, tol);
+
+        let convState = 'idle';
+        if (atGreen && (!nearYellow || Math.abs(state.currentTime - state.tempMarker) <= Math.abs(state.currentTime - nearYellow.time))) {
+          convState = 'g2y';
+        } else if (nearYellow) {
+          convState = 'y2g';
+        }
+        const isOnYellow = !state.isRecording && Boolean(nearYellow);
+        const uiKey = `${hasTemp ? 1 : 0}_${convState}_${isOnYellow ? 1 : 0}`;
+        if (uiKey === lastPinBtnsUiKey) return;
+        lastPinBtnsUiKey = uiKey;
+
         // Left-2 button: Jump to Green Temporary Pin
-        if (state.tempMarker === null) {
+        if (!hasTemp) {
           btnJumpTemp.classList.add('dimmed');
           btnJumpTemp.classList.remove('active-green');
         } else {
@@ -24426,16 +24588,12 @@ ${info.url}`;
           btnJumpTemp.classList.add('active-green');
         }
 
-        const tol = getYellowPinHitTolerance();
-        const atGreen = isAtGreenTempPin();
-        const nearYellow = findYellowMarkerNear(state.currentTime, tol);
-
         // Top-left Col 1 button: Bidirectional Green <-> Yellow conversion
-        if (atGreen && (!nearYellow || Math.abs(state.currentTime - state.tempMarker) <= Math.abs(state.currentTime - nearYellow.time))) {
+        if (convState === 'g2y') {
           setConvertButtonIcon('greenToYellow');
           btnPromoteTemp.classList.remove('dimmed', 'active-green-glow');
           btnPromoteTemp.classList.add('active-yellow-glow');
-        } else if (nearYellow) {
+        } else if (convState === 'y2g') {
           setConvertButtonIcon('yellowToGreen');
           btnPromoteTemp.classList.remove('dimmed', 'active-yellow-glow');
           btnPromoteTemp.classList.add('active-green-glow');
@@ -24446,7 +24604,6 @@ ${info.url}`;
         }
 
         // Col 4 button (▼+ / ▼-): Show delete state when playhead is on an existing yellow pin
-        const isOnYellow = !state.isRecording && Boolean(nearYellow);
         addYellowPlusSign.classList.toggle('hidden', isOnYellow);
         addYellowMinusSign.classList.toggle('hidden', !isOnYellow);
         btnAddYellow.classList.toggle('active-red-glow', isOnYellow);
@@ -25060,39 +25217,56 @@ ${info.url}`;
       // ==================== SECTION SKIP & YELLOW-TO-YELLOW AUDIO CUT ====================
       const SKIP_ICON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7l8 5-8 5Z"/><path d="M14 17V7l6 5-6 5Z"/><path d="M21 7v10"/></svg>';
 
+      let lastSectionBarUiKey = '';
+      let lastSectionHighlightKey = '';
       function updateSectionBarUI(opts = {}) {
         if (!state.hasAudio) {
-          currentSectionInfo.innerHTML = '区間: 0:00 〜 0:00';
-          btnToggleSectionSkip.classList.remove('skip-active');
-          btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>区間スキップ</span>`;
-          btnToggleSectionSkip.disabled = true;
-          btnCutYellowSection.disabled = true;
+          if (lastSectionBarUiKey !== '__empty__') {
+            lastSectionBarUiKey = '__empty__';
+            lastSectionHighlightKey = '';
+            currentSectionInfo.innerHTML = '区間: 0:00 〜 0:00';
+            btnToggleSectionSkip.classList.remove('skip-active');
+            btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>区間スキップ</span>`;
+            btnToggleSectionSkip.disabled = true;
+            btnCutYellowSection.disabled = true;
+          }
           return;
         }
-        btnToggleSectionSkip.disabled = false;
-        btnCutYellowSection.disabled = state.isYouTubeMode || !(state.audioBuffer || state.wavMeta);
-
+        const cutDisabled = state.isYouTubeMode || !(state.audioBuffer || state.wavMeta);
         const sec = getCurrentYellowSection(state.currentTime);
         if (!sec) return;
 
         const rangeStr = `${formatTime(sec.start)} 〜 ${formatTime(sec.end)}`;
         const mkObj = sec.markerObj || null;
-        const colStyle = mkObj && mkObj.color && mkObj.color !== 'yellow' ? getPinColorStyle(mkObj.color) : null;
-        const dotPart = colStyle ? ` <span class="pin-color-dot" style="background:${colStyle.fill};vertical-align:0px;"></span>` : '';
-        const namePart = sec.name ? ` <strong>[${escapeHtml(sec.name)}]</strong>` : '';
-        const memoFirstLine = mkObj && mkObj.memo ? String(mkObj.memo).split(/\r?\n/)[0].trim() : '';
-        const memoPart = memoFirstLine ? ` <span style="opacity:0.8;">✎${escapeHtml(memoFirstLine.slice(0, 20))}</span>` : '';
-        const skipTag = !sec.sectionEnabled ? ' <span style="color:#fcd34d;font-weight:700;">(スキップ設定中)</span>' : '';
-        currentSectionInfo.innerHTML = `区間: ${rangeStr}${dotPart}${namePart}${memoPart}${skipTag}`;
+        const colKey = (mkObj && mkObj.color) ? mkObj.color : 'yellow';
+        const memoFirstLine = mkObj && mkObj.memo ? String(mkObj.memo).split(/\r?\n/)[0].trim().slice(0, 20) : '';
+        const uiKey = `${rangeStr}|${colKey}|${sec.name || ''}|${memoFirstLine}|${sec.sectionEnabled ? 1 : 0}|${cutDisabled ? 1 : 0}`;
+        const secHlKey = sec.markerId === null ? '__start__' : String(sec.markerId);
 
-        if (!sec.sectionEnabled) {
-          btnToggleSectionSkip.classList.add('skip-active');
-          btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>スキップ中</span>`;
-        } else {
-          btnToggleSectionSkip.classList.remove('skip-active');
-          btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>区間スキップ</span>`;
+        if (uiKey !== lastSectionBarUiKey) {
+          lastSectionBarUiKey = uiKey;
+          btnToggleSectionSkip.disabled = false;
+          btnCutYellowSection.disabled = cutDisabled;
+
+          const colStyle = colKey !== 'yellow' ? getPinColorStyle(colKey) : null;
+          const dotPart = colStyle ? ` <span class="pin-color-dot" style="background:${colStyle.fill};vertical-align:0px;"></span>` : '';
+          const namePart = sec.name ? ` <strong>[${escapeHtml(sec.name)}]</strong>` : '';
+          const memoPart = memoFirstLine ? ` <span style="opacity:0.8;">✎${escapeHtml(memoFirstLine)}</span>` : '';
+          const skipTag = !sec.sectionEnabled ? ' <span style="color:#fcd34d;font-weight:700;">(スキップ設定中)</span>' : '';
+          currentSectionInfo.innerHTML = `区間: ${rangeStr}${dotPart}${namePart}${memoPart}${skipTag}`;
+
+          if (!sec.sectionEnabled) {
+            btnToggleSectionSkip.classList.add('skip-active');
+            btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>スキップ中</span>`;
+          } else {
+            btnToggleSectionSkip.classList.remove('skip-active');
+            btnToggleSectionSkip.innerHTML = `${SKIP_ICON_SVG}<span>区間スキップ</span>`;
+          }
         }
-        syncActiveSectionHighlightInLists(sec);
+        if (secHlKey !== lastSectionHighlightKey) {
+          lastSectionHighlightKey = secHlKey;
+          syncActiveSectionHighlightInLists(sec);
+        }
         syncActiveTranscriptHighlight(opts && opts.skipTranscriptAutoScroll ? { skipAutoScroll: true } : undefined);
       }
 
@@ -25368,10 +25542,10 @@ ${info.url}`;
         state.numRows = computeRows(state.duration);
         saveSessionAudioToIDB(newBlob, state.currentFileOrigName, trackTitleEl.textContent.trim(), state.isUnsavedRecording, newBuf.duration);
 
+        resetFxAudioEl();
         if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
           URL.revokeObjectURL(audioEl.dataset.url);
         }
-        audioEl.crossOrigin = 'anonymous';
         audioEl.dataset.url = newUrl;
         audioEl.src = newUrl;
 
@@ -26353,7 +26527,8 @@ ${info.url}`;
           return getYouTubeCurrentTime();
         }
         if (state.isPlaying && path === 'audioEl') {
-          return audioEl.seeking ? state.currentTime : audioEl.currentTime;
+          const mel = getActiveMediaEl();
+          return mel.seeking ? state.currentTime : mel.currentTime;
         }
         return state.currentTime;
       }
@@ -26398,7 +26573,7 @@ ${info.url}`;
         }
         // Cleanly transition between direct native AudioBufferSourceNode and Vocoder DSP mid-playback
         stopTapeSource();
-        if (!audioEl.paused) audioEl.pause();
+        pauseAllMediaEls();
         state.currentTime = curTimeSec;
         state.lastSyncTime = curTimeSec;
         state.lastSyncPerf = performance.now();
@@ -26420,9 +26595,7 @@ ${info.url}`;
         } else {
           syncVocoderConnection();
           stopBgKeepAlive();
-          audioEl.currentTime = curTimeSec;
-          audioEl.playbackRate = state.playbackRate;
-          audioEl.play().catch(() => {});
+          playActiveMediaElAt(curTimeSec);
         }
         syncMediaSessionState();
       }
@@ -26469,7 +26642,8 @@ ${info.url}`;
               startTapeSourceAt(clamped);
             }
           } else {
-            audioEl.currentTime = clamped;
+            const mel = getActiveMediaEl();
+            try { mel.currentTime = clamped; } catch (_) {}
           }
         }
 
@@ -26485,7 +26659,12 @@ ${info.url}`;
       function startPlayback() {
         if (!state.hasAudio) return;
         stopInertia();
-        initAudioGraph();
+
+        const initPath = getActivePlaybackPath();
+        const pureNativeAudioEl = (initPath === 'audioEl' && !needsWebAudioForMediaEl());
+        if (initPath !== 'youtube' && !pureNativeAudioEl) {
+          initAudioGraph();
+        }
 
         if (state.currentTime >= state.duration - 0.05) {
           state.manualLeadingPlay = false;
@@ -26510,9 +26689,11 @@ ${info.url}`;
         playbackStallTracker.ctxTime = audioCtx ? audioCtx.currentTime : -1;
         playbackStallTracker.perf = performance.now();
 
-        updateLowpassFilter();
-        syncReverbAudioState({ immediate: true });
-        updateAudioRouting();
+        if (!pureNativeAudioEl) {
+          updateLowpassFilter();
+          syncReverbAudioState({ immediate: true });
+          updateAudioRouting();
+        }
 
         const path = getActivePlaybackPath();
         if (path === 'youtube') {
@@ -26533,27 +26714,29 @@ ${info.url}`;
 
         const beginActiveAudio = () => {
           if (myPlayTok !== playSessionToken || !state.isPlaying || !state.hasAudio) return;
-          syncReverbAudioState({ immediate: true });
           const livePath = getActivePlaybackPath();
           if (livePath === 'vocoderDsp') {
+            syncReverbAudioState({ immediate: true });
             resetVocoderAtSample(Math.floor(state.currentTime * state.audioBuffer.sampleRate));
             syncVocoderConnection();
           } else if (livePath === 'bufferDirect') {
+            syncReverbAudioState({ immediate: true });
             syncVocoderConnection();
             startTapeSourceAt(state.currentTime);
           } else if (livePath === 'audioEl') {
             syncVocoderConnection();
-            audioEl.currentTime = state.currentTime;
-            audioEl.playbackRate = state.playbackRate;
-            audioEl.play().catch(() => {});
+            playActiveMediaElAt(state.currentTime);
           }
           syncMediaSessionState();
         };
 
         updatePlayUI();
 
-        // Wait for AudioContext to leave suspended/interrupted state (critical right after mic recording on iOS/Android!)
-        if (audioCtx && audioCtx.state !== 'running') {
+        // For pure native <audio> playback (no Reverb/Boost/LPF), start synchronously without touching AudioContext!
+        if (path === 'audioEl' && !needsWebAudioForMediaEl()) {
+          beginActiveAudio();
+        } else if (audioCtx && audioCtx.state !== 'running') {
+          // Wait for AudioContext to leave suspended/interrupted state (critical right after mic recording on iOS/Android!)
           ensureAudioCtxRunning(700).then(() => {
             beginActiveAudio();
           });
@@ -26578,7 +26761,8 @@ ${info.url}`;
         stopTapeSource();
         syncVocoderConnection();
         stopBgKeepAlive();
-        if (!audioEl.paused) audioEl.pause();
+        mediaRouteSwitchToken++;
+        pauseAllMediaEls();
         if (state.isYouTubeMode) pauseYouTubePlayer();
         updatePlayUI();
         syncMediaSessionState();
@@ -26611,9 +26795,19 @@ ${info.url}`;
         }
       }
 
+      let lastRenderedCurTimeStr = '';
+      let lastRenderedTotTimeStr = '';
       function updateTimeUI() {
-        currentTimeText.textContent = formatTime(state.currentTime);
-        totalTimeText.textContent = formatTime(state.duration);
+        const curStr = formatTime(state.currentTime);
+        const totStr = formatTime(state.duration);
+        if (curStr !== lastRenderedCurTimeStr) {
+          lastRenderedCurTimeStr = curStr;
+          currentTimeText.textContent = curStr;
+        }
+        if (totStr !== lastRenderedTotTimeStr) {
+          lastRenderedTotTimeStr = totStr;
+          totalTimeText.textContent = totStr;
+        }
       }
 
       const LOCAL_SPEED_PRESETS = [0.30, 0.50, 1.00, 1.35, 1.70];
@@ -26652,7 +26846,7 @@ ${info.url}`;
           const prevPath = getActivePlaybackPath();
           const curT = getLivePlayheadTime();
           state.playbackRate = clamped;
-          audioEl.playbackRate = clamped;
+          syncMediaElPlaybackRate(clamped);
           updateLowpassFilter();
           syncPlaybackPathTransition(prevPath, curT);
         }
@@ -27921,6 +28115,7 @@ ${info.url}`;
       }, { passive: false });
 
       // ==================== 60/120FPS ANIMATION & PLAYBACK SYNC LOOP ====================
+      let lastOverviewPlayDrawPerf = 0;
       function animationLoop() {
         if (state.hasAudio && state.isPlaying && isWaveScrubbing()) {
           // Audio keeps playing smoothly without seeking while user drags/glides waveform; refresh live audio line
@@ -27949,9 +28144,7 @@ ${info.url}`;
                   stopTapeSource();
                   stopBgKeepAlive();
                   state.isFallbackLargeFile = true;
-                  audioEl.currentTime = state.currentTime;
-                  audioEl.playbackRate = state.playbackRate;
-                  audioEl.play().catch(() => {});
+                  playActiveMediaElAt(state.currentTime);
                   updateVocoderUI();
                 }
               }
@@ -28008,12 +28201,13 @@ ${info.url}`;
               }
             }
           } else if (isUsingAudioEl()) {
-            if (!audioEl.seeking) {
-              if (Math.abs(audioEl.currentTime - state.lastSyncTime) > 0.002) {
-                state.lastSyncTime = audioEl.currentTime;
+            const mel = getActiveMediaEl();
+            if (!mel.seeking) {
+              if (Math.abs(mel.currentTime - state.lastSyncTime) > 0.002) {
+                state.lastSyncTime = mel.currentTime;
                 state.lastSyncPerf = performance.now();
               }
-              state.currentTime = audioEl.currentTime;
+              state.currentTime = mel.currentTime;
             }
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
@@ -28022,7 +28216,7 @@ ${info.url}`;
                 requestAnimationFrame(animationLoop);
                 return;
               }
-              audioEl.currentTime = skipDest;
+              mel.currentTime = skipDest;
               state.currentTime = skipDest;
               state.lastSyncTime = skipDest;
               state.lastSyncPerf = performance.now();
@@ -28030,18 +28224,32 @@ ${info.url}`;
             if (state.sectionRepeat) {
               const sec = getActiveLoopSection();
               if (sec.end - sec.start > 0.15 && state.currentTime >= sec.end - 0.03) {
-                audioEl.currentTime = sec.start;
+                mel.currentTime = sec.start;
                 state.currentTime = sec.start;
                 state.lastSyncTime = sec.start;
                 state.lastSyncPerf = performance.now();
               }
             }
           }
+          const framePerf = performance.now();
           updateTimeUI();
           updatePinButtonsUI();
           updateSectionBarUI();
-          renderAllCanvases();
-          if (performance.now() - lastPeriodicSavePerf > 10000) {
+          // Keep Zoom waveform buttery at 60/120fps while throttling heavy multi-row Overview redraws (~10fps)
+          // and skipping hidden canvases so main-thread CPU stays ultra-low during audio playback!
+          const settingsOpen = settingsModal && !settingsModal.classList.contains('hidden');
+          if (!settingsOpen) {
+            if (state.upperPage === 'wave' && (framePerf - lastOverviewPlayDrawPerf >= 95)) {
+              lastOverviewPlayDrawPerf = framePerf;
+              if (state.isYouTubeMode) renderYouTubeOverviewCanvas();
+              else renderOverviewCanvas();
+            }
+            renderZoomCanvas();
+          } else if (framePerf - lastOverviewPlayDrawPerf >= 250) {
+            lastOverviewPlayDrawPerf = framePerf;
+            renderZoomCanvas();
+          }
+          if (framePerf - lastPeriodicSavePerf > 10000) {
             saveCurrentFileMemory(true);
           }
         }
@@ -28049,8 +28257,13 @@ ${info.url}`;
       }
 
       audioEl.addEventListener('ended', () => {
-        if (isUsingAudioEl()) handleTrackEnded();
+        if (isUsingAudioEl() && activeMediaEl === audioEl) handleTrackEnded();
       });
+      if (fxAudioEl) {
+        fxAudioEl.addEventListener('ended', () => {
+          if (isUsingAudioEl() && activeMediaEl === fxAudioEl) handleTrackEnded();
+        });
+      }
 
 
       // ==================== YOUTUBE OFFICIAL IFRAME PLAYER PRACTICE MODE ====================
@@ -32617,6 +32830,7 @@ ${info.url}`;
 
       // Audipo-style Marker List synced to BOTH Upper Right Page and Settings Modal tab
       function renderMarkerList() {
+        lastSectionHighlightKey = '';
         const countStr = String(state.markers.length);
         document.getElementById('markerTabCount').textContent = countStr;
         renderPinFilterBars();
@@ -37191,11 +37405,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v107';
+      const APP_VERSION = 'v108';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v108',
+          verNum: 108,
+          date: '2026/12/01',
+          title: '再生時のプツプツ音（音切れ・ノイズ）を解消＆再生負荷を大幅軽減',
+          items: [
+            '省メモリ再生中（大容量WAV等）にリバーブなし・音量100%のときは、Web Audioを一切通さない純粋なOSネイティブ再生経路で鳴らすようにし、別プレーヤーと同等のクリアな音質にしました（リバーブや音量ブーストON時のみ自動でエフェクト経路へ切替）',
+            'Web AudioのAudioContextを再生向けの大容量バッファ設定（latencyHint: playback）に変更し、使わないボコーダー処理ノードはスロー・ピッチ変更時のみ遅延生成することで、リバーブ・ブースト・スロー再生時の音切れも大幅に軽減しました',
+            '再生中の毎フレームDOM再生成（時間・区間バー・ピンボタン）を差分更新化し、全体波形キャンバスの再生中再描画も最適化してメインスレッド負荷を大幅に削減しました'
+          ]
+        },
         {
           version: 'v107',
           verNum: 107,
@@ -40753,8 +40978,9 @@ ${info.url}`;
           showToast('YouTube公式モードではリバーブは使えません（ローカル音源のみ対応）');
           return;
         }
-        initAudioGraph();
-        applyReverb(state.reverbIndex + 1);
+        const nextIdx = (state.reverbIndex + 1) % state.reverbPresets.length;
+        if (nextIdx > 0) initAudioGraph();
+        applyReverb(nextIdx);
       });
 
       // Row 3: Speed Presets, Marker Delete/List, Settings
