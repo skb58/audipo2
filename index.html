@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v115">
+  <meta name="app-version" content="v116">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v115</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v116</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v115 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v116 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -27195,11 +27195,14 @@ ${info.url}`;
         return getLiveAudioPlayheadTime();
       }
 
-      // Continuous Monotonic PLL Smooth Clock for silky 60/120fps playhead rendering on native <audio> & YouTube
+      // Continuous Monotonic Rate-Modulated PLL Smooth Clock for silky 60/120fps playhead rendering
+      // Never snaps backward on coarse ~250ms Android <audio> ticks or ~170ms Vocoder DSP hops; instead smoothly
+      // modulates playback speed (0.55x..1.45x) to converge on the true media clock with zero stutter.
       const smoothClock = {
         time: 0,
         lastFramePerf: 0,
         lastRawTime: -1,
+        rateScale: 1.0,
         hasTicked: false
       };
 
@@ -27208,6 +27211,7 @@ ${info.url}`;
         smoothClock.time = clamped;
         smoothClock.lastFramePerf = performance.now();
         smoothClock.lastRawTime = clamped;
+        smoothClock.rateScale = 1.0;
         smoothClock.hasTicked = false;
       }
 
@@ -27226,31 +27230,33 @@ ${info.url}`;
 
         if (!isAdvancing) {
           smoothClock.time = rawT;
+          smoothClock.rateScale = 1.0;
           return smoothClock.time;
-        }
-
-        if (smoothClock.hasTicked) {
-          smoothClock.time += dt * state.playbackRate;
         }
 
         if (rawChanged) {
           const diff = rawT - smoothClock.time;
-          if (Math.abs(diff) > 0.45) {
-            // Hard resync after real seek, loop, or background tab resume
+          if (Math.abs(diff) > 0.55) {
+            // Hard resync ONLY after a real seek, loop jump, or background tab return
             smoothClock.time = rawT;
+            smoothClock.rateScale = 1.0;
           } else {
-            // Gentle PLL pull eliminates both drift and staircase jumps from coarse ~250ms Android currentTime ticks
-            const next = smoothClock.time + diff * 0.22;
-            // Prevent tiny backward micro-jitter during steady forward playback
-            if (next >= smoothClock.time - 0.003 || diff < -0.18) {
-              smoothClock.time = Math.max(0, next);
-            }
+            // Smoothly steer rateScale (0.55..1.45) to close phase error without ever stepping backward
+            const targetScale = Math.max(0.55, Math.min(1.45, 1.0 + diff * 2.2));
+            smoothClock.rateScale = smoothClock.rateScale * 0.45 + targetScale * 0.55;
           }
-        } else if (smoothClock.hasTicked) {
+        } else {
+          // Relax rateScale gently back toward 1.0 between media clock updates
+          smoothClock.rateScale += (1.0 - smoothClock.rateScale) * Math.min(1, dt * 3.5);
+        }
+
+        if (smoothClock.hasTicked) {
+          smoothClock.time += dt * state.playbackRate * smoothClock.rateScale;
           // Guard against runaway extrapolation if media truly stalls/buffers
-          const maxLead = 0.36 * Math.max(0.5, state.playbackRate);
+          const maxLead = 0.42 * Math.max(0.5, state.playbackRate);
           if (smoothClock.time > rawT + maxLead) {
             smoothClock.time = rawT + maxLead;
+            smoothClock.rateScale = 0.6;
           }
         }
 
@@ -27267,20 +27273,7 @@ ${info.url}`;
         if (path === 'bufferDirect' && tapeSourceNode) {
           return getTapeCurrentTime();
         }
-        if (path === 'audioEl' || path === 'youtube') {
-          let t = smoothClock.time;
-          if (state.sectionRepeat) {
-            const sec = getActiveLoopSection();
-            if (sec.end - sec.start > 0.15 && t >= sec.end) {
-              t = sec.start;
-            }
-          }
-          return Math.min(state.duration, Math.max(0, t));
-        }
-        // vocoderDsp (updates every ~85ms at 4096 samples -> extrapolate smoothly up to 0.14s)
-        const dtSec = Math.max(0, (performance.now() - state.lastSyncPerf) / 1000);
-        const adv = Math.min(0.14, dtSec) * state.playbackRate;
-        let t = state.lastSyncTime + adv;
+        let t = smoothClock.time;
         if (state.sectionRepeat) {
           const sec = getActiveLoopSection();
           if (sec.end - sec.start > 0.15 && t >= sec.end) {
@@ -27306,6 +27299,7 @@ ${info.url}`;
         state.currentTime = curTimeSec;
         state.lastSyncTime = curTimeSec;
         state.lastSyncPerf = performance.now();
+        resetSmoothClock(curTimeSec);
 
         if (!state.hasAudio || !state.isPlaying) {
           syncVocoderConnection();
@@ -27969,24 +27963,30 @@ ${info.url}`;
         // 1. Blit full unplayed base in a single GPU call
         ctx.drawImage(overviewCache.unplayed, 0, 0);
 
-        // 2. Blit played region cleanly over completed rows & left half of active row
+        // 2. Blit played region cleanly with sub-pixel accuracy over completed rows & active row
         if (state.hasAudio && displayTime > 0) {
           const clampedT = Math.min(dur, displayTime);
           const curRow = Math.min(rows - 1, Math.floor(clampedT / rowDur));
-          if (curRow > 0) {
-            const topRowsH = Math.round(curRow * slotH * dpr);
-            if (topRowsH > 0) {
-              ctx.drawImage(overviewCache.played, 0, 0, pw, topRowsH, 0, 0, pw, topRowsH);
-            }
+          const rowY0 = curRow * slotH * dpr;
+          if (curRow > 0 && rowY0 > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, pw, rowY0);
+            ctx.clip();
+            ctx.drawImage(overviewCache.played, 0, 0);
+            ctx.restore();
           }
           const rStart = curRow * rowDur;
           const frac = Math.max(0, Math.min(1, (clampedT - rStart) / rowDur));
-          const cutX = Math.round((waveX + frac * waveW) * dpr);
-          const rowY0 = Math.round(curRow * slotH * dpr);
-          const rowY1 = Math.round((curRow + 1) * slotH * dpr);
-          const rowPxH = Math.max(0, rowY1 - rowY0);
+          const cutX = (waveX + frac * waveW) * dpr;
+          const rowPxH = slotH * dpr;
           if (cutX > 0 && rowPxH > 0) {
-            ctx.drawImage(overviewCache.played, 0, rowY0, cutX, rowPxH, 0, rowY0, cutX, rowPxH);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, rowY0, cutX, rowPxH);
+            ctx.clip();
+            ctx.drawImage(overviewCache.played, 0, 0);
+            ctx.restore();
           }
         }
 
@@ -28049,14 +28049,17 @@ ${info.url}`;
             ctx.stroke();
           }
 
-          // Vertical Playhead Bar
+          // Vertical Playhead Bar (sub-pixel smooth, zero shadowBlur frame drops)
           if (state.hasAudio && displayTime >= rStart && displayTime <= rEnd) {
             const cx = waveX + ((displayTime - rStart) / rowDur) * waveW;
+            const headW = isMin ? 2.6 : 3.2;
+            ctx.save();
             ctx.fillStyle = pal.playhead;
-            ctx.shadowColor = pal.playheadShadow;
-            ctx.shadowBlur = isMin ? 3 : 4;
-            ctx.fillRect(cx - (isMin ? 1.5 : 2), barTop - 2, isMin ? 3 : 4, barH + 4);
-            ctx.shadowBlur = 0;
+            ctx.globalAlpha = isMin ? 0.18 : 0.26;
+            ctx.fillRect(cx - headW, barTop - 2.5, headW * 2, barH + 5);
+            ctx.globalAlpha = 1.0;
+            ctx.fillRect(cx - headW * 0.5, barTop - 2, headW, barH + 4);
+            ctx.restore();
           }
         }
 
@@ -28972,7 +28975,10 @@ ${info.url}`;
           // Audio keeps playing smoothly without seeking while user drags/glides waveform; refresh live audio line
           renderAllCanvases();
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
-          if (getActivePlaybackPath() === 'bufferDirect' && tapeSourceNode) {
+          const animPath = getActivePlaybackPath();
+          if (animPath === 'vocoderDsp') {
+            stepSmoothClockFromMedia(state.currentTime, state.isPlaying);
+          } else if (animPath === 'bufferDirect' && tapeSourceNode) {
             // Post-recording AudioContext stall watchdog (only active while foregrounded so background rAF throttling never re-seeks!)
             if (audioCtx && !document.hidden) {
               const ctxNow = audioCtx.currentTime;
@@ -38261,11 +38267,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v115';
+      const APP_VERSION = 'v116';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v116',
+          verNum: 116,
+          date: '2026/12/03',
+          title: 'メイン上側波形の現在位置バー（再生ヘッド）の動きを滑らかに改善',
+          items: [
+            '長い曲（省メモリ再生モード）やスロー・ピッチ変更再生時に、時刻同期の補正が急に跳ねて再生位置バーがガタガタ動く問題を解消し、後退やジャンプを一切起こさない連続フェーズロック補間（60/120fps）に改良しました',
+            '上側全体波形の再生済み色塗り境界と再生位置バーをサブピクセル精度で同期描画し、毎フレームの重いぼかし処理を軽量化してフレーム落ちを防ぎました'
+          ]
+        },
         {
           version: 'v115',
           verNum: 115,
