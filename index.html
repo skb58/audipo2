@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v117">
+  <meta name="app-version" content="v118">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v117</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v118</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v117 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v118 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15377,8 +15377,8 @@
               const maxT = (isFinite(targetEl.duration) && targetEl.duration > 0) ? targetEl.duration : (state.duration || clamped);
               const desired = Math.max(0, Math.min(maxT, clamped));
               const curElT = isFinite(targetEl.currentTime) ? targetEl.currentTime : -999;
-              // Skip redundant currentTime assignment on Resume to avoid 200-400ms Android MediaPlayer seek-flush lag!
-              if (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.08) {
+              // Sync exact stopped position on Resume whenever media clock drifted by >15ms
+              if (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.015) {
                 targetEl.currentTime = desired;
               }
             } catch (_) {}
@@ -15563,6 +15563,20 @@
         return p;
       }
 
+      function getAudioOutputLatencySec() {
+        if (!audioCtx) return 0.06;
+        const outLat = (typeof audioCtx.outputLatency === 'number' && isFinite(audioCtx.outputLatency) && audioCtx.outputLatency > 0)
+          ? audioCtx.outputLatency
+          : 0;
+        const baseLat = (typeof audioCtx.baseLatency === 'number' && isFinite(audioCtx.baseLatency) && audioCtx.baseLatency > 0)
+          ? audioCtx.baseLatency
+          : 0;
+        // Android WebView/Chrome sometimes reports outputLatency = 0 even when playback buffer is ~70-120ms
+        const raw = outLat + baseLat;
+        const effective = raw > 0.005 ? raw : 0.075;
+        return Math.max(0, Math.min(0.45, effective));
+      }
+
       function resetVocoderAtSample(sampleIdx) {
         const maxS = state.audioBuffer ? Math.max(0, state.audioBuffer.length - 1) : 0;
         pv.analysisPos = Math.max(0, Math.min(maxS, sampleIdx));
@@ -15572,6 +15586,26 @@
         pv.needsPhaseReset = true;
         pv.prevMagMono.fill(0);
         pv.transientCooldown = 0;
+        const bufSr = state.audioBuffer ? state.audioBuffer.sampleRate : 48000;
+        pv.chunkStartAudioSec = pv.analysisPos / bufSr;
+        pv.chunkAnchorCtxTime = audioCtx ? audioCtx.currentTime : 0;
+        pv.chunkAnchorPerf = performance.now();
+        pv.hasChunkAnchor = false;
+      }
+
+      function getVocoderCurrentTime() {
+        if (!state.audioBuffer) return state.currentTime;
+        const bufSr = state.audioBuffer.sampleRate;
+        if (!state.isPlaying || !audioCtx || !pv.hasChunkAnchor) {
+          return Math.min(state.duration, Math.max(0, pv.analysisPos / bufSr));
+        }
+        const hwLatency = getAudioOutputLatencySec();
+        const ctxElapsed = Math.max(0, audioCtx.currentTime - pv.chunkAnchorCtxTime);
+        const perfElapsed = Math.max(0, (performance.now() - pv.chunkAnchorPerf) / 1000);
+        // Use audioCtx clock when advancing, smoothly bridged by high-res performance clock at 60/120fps
+        const elapsed = Math.abs(perfElapsed - ctxElapsed) < 0.08 ? perfElapsed : ctxElapsed;
+        const audibleElapsed = Math.max(0, elapsed - hwLatency);
+        return Math.min(state.duration, Math.max(0, pv.chunkStartAudioSec + audibleElapsed * state.playbackRate));
       }
 
       function readLinear(arr, pos) {
@@ -15827,10 +15861,17 @@
           }
         }
 
+        // Anchor the start of this audio chunk BEFORE synthesizing future samples into outputBuffer
+        const chunkStartPos = pv.analysisPos;
+        const chunkStartPerf = performance.now();
+        const chunkStartCtx = audioCtx ? audioCtx.currentTime : 0;
+
         const len = outL.length;
+        let jumpedInChunk = false;
         for (let i = 0; i < len; i++) {
           if (useSectionLoop && pv.analysisPos >= loopEndS) {
             resetVocoderAtSample(loopStartS);
+            jumpedInChunk = true;
           }
 
           // Check skipped sections
@@ -15838,6 +15879,7 @@
             const [sk0, sk1] = skipRanges[s];
             if (pv.analysisPos >= sk0 && pv.analysisPos < sk1 - 32) {
               resetVocoderAtSample(sk1);
+              jumpedInChunk = true;
               break;
             }
           }
@@ -15856,10 +15898,17 @@
           pv.olaReadPos++;
         }
 
+        if (!jumpedInChunk) {
+          pv.chunkStartAudioSec = chunkStartPos / bufSr;
+          pv.chunkAnchorCtxTime = chunkStartCtx;
+          pv.chunkAnchorPerf = chunkStartPerf;
+          pv.hasChunkAnchor = true;
+        }
+
         if (!isWaveScrubbing()) {
-          state.currentTime = Math.min(state.duration, pv.analysisPos / bufSr);
+          state.currentTime = getVocoderCurrentTime();
           state.lastSyncTime = state.currentTime;
-          state.lastSyncPerf = performance.now();
+          state.lastSyncPerf = chunkStartPerf;
         }
 
         if (pv.pendingEnd) {
@@ -15878,8 +15927,8 @@
         );
         if (shouldConnect && !vocoderNode && audioCtx) {
           try {
-            // Lazily allocate 8192-sample ScriptProcessor ONLY when slow/pitch DSP is actually active (prevents background crackles)
-            vocoderNode = audioCtx.createScriptProcessor(8192, 0, 2);
+            // 4096-sample (~85ms) ScriptProcessor balances low latency with background anti-underrun stability
+            vocoderNode = audioCtx.createScriptProcessor(4096, 0, 2);
             vocoderNode.onaudioprocess = onVocoderProcess;
           } catch (err) {
             console.warn('Vocoder ScriptProcessor init issue:', err);
@@ -16242,8 +16291,10 @@
 
       function getTapeCurrentTime() {
         if (!audioCtx || !tapeSourceNode) return state.currentTime;
-        const elapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
-        return Math.min(state.duration, tapeAnchorOffset + elapsed * state.playbackRate);
+        const hwLatency = getAudioOutputLatencySec();
+        const rawElapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
+        const audibleElapsed = Math.max(0, rawElapsed - hwLatency);
+        return Math.min(state.duration, tapeAnchorOffset + audibleElapsed * state.playbackRate);
       }
 
       // ==================== REVERB, FILTER, GAIN & BOOST CONTROLS ====================
@@ -27168,28 +27219,38 @@ ${info.url}`;
         return Boolean(state.isDraggingZoom || state.isPinchingZoom || state.isInertiaActive);
       }
 
+      function getMediaAudibleTime(mel) {
+        if (!mel || !isFinite(mel.currentTime)) return state.currentTime;
+        const raw = mel.currentTime;
+        if (!state.isPlaying || mel.paused || raw <= 0.02) return raw;
+        if (state.duration > 0 && raw >= state.duration - 0.06) return Math.min(state.duration, raw);
+        const mediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : 0.035;
+        return Math.max(0, raw - mediaLag * state.playbackRate);
+      }
+
       function getLiveAudioPlayheadTime() {
         if (!state.hasAudio) return 0;
         const path = getActivePlaybackPath();
         if (state.isPlaying && path === 'vocoderDsp' && state.audioBuffer) {
-          return Math.min(state.duration, pv.analysisPos / state.audioBuffer.sampleRate);
+          return getVocoderCurrentTime();
         }
         if (state.isPlaying && path === 'bufferDirect' && tapeSourceNode) {
           return getTapeCurrentTime();
         }
         if (path === 'youtube') {
-          return getYouTubeCurrentTime();
+          return state.isPlaying ? smoothClock.time : getYouTubeCurrentTime();
         }
         if (state.isPlaying && path === 'audioEl') {
           const mel = getActiveMediaEl();
-          return mel.seeking ? state.currentTime : mel.currentTime;
+          if (mel.seeking) return state.currentTime;
+          return smoothClock.hasTicked ? smoothClock.time : getMediaAudibleTime(mel);
         }
         return state.currentTime;
       }
 
       function getLivePlayheadTime() {
         if (!state.hasAudio) return 0;
-        if (isWaveScrubbing()) {
+        if (state.isDraggingOverview || isWaveScrubbing()) {
           return state.currentTime;
         }
         return getLiveAudioPlayheadTime();
@@ -27265,6 +27326,9 @@ ${info.url}`;
         const path = getActivePlaybackPath();
         if (path === 'bufferDirect' && tapeSourceNode) {
           return getTapeCurrentTime();
+        }
+        if (path === 'vocoderDsp' && state.audioBuffer) {
+          return getVocoderCurrentTime();
         }
         let t = smoothClock.time;
         if (state.sectionRepeat) {
@@ -27468,13 +27532,12 @@ ${info.url}`;
         playSessionToken++;
         mediaRouteSwitchToken++;
         const wasPlaying = state.isPlaying;
-        const wasScrubbing = isWaveScrubbing();
         const prevPath = getActivePlaybackPath();
 
-        // 1. Cut audio output IMMEDIATELY first (zero lag before UI/storage work)
-        const preStopTime = (wasPlaying && !wasScrubbing && prevPath !== 'audioEl')
-          ? getLivePlayheadTime()
-          : state.currentTime;
+        // 1. Capture the EXACT displayed/audible playhead position BEFORE halting any audio clock!
+        const exactStopTime = wasPlaying ? getSmoothPlayheadTime() : state.currentTime;
+
+        // 2. Cut audio output immediately
         state.isPlaying = false;
         stopTapeSource();
         pauseAllMediaEls();
@@ -27482,23 +27545,28 @@ ${info.url}`;
         stopBgKeepAlive();
         if (state.isYouTubeMode) pauseYouTubePlayer();
 
-        // 2. Capture exact stopped timestamp so Resume needs zero seek flush
+        // 3. Freeze waveform & state at that exact stopped timestamp (zero jump on pause or resume)
         stopInertia(false);
         state.isDraggingZoom = false;
         state.isPinchingZoom = false;
         state.zoomWasInertiaOnDown = false;
-        if (wasPlaying && !wasScrubbing) {
-          if (prevPath === 'audioEl') {
-            const mel = getActiveMediaEl();
-            const stoppedT = (mel && !mel.seeking && isFinite(mel.currentTime)) ? mel.currentTime : smoothClock.time;
-            state.currentTime = Math.max(0, Math.min(state.duration || stoppedT, stoppedT));
-          } else {
-            state.currentTime = preStopTime;
+        const frozenT = Math.max(0, Math.min(state.duration || exactStopTime, exactStopTime));
+        state.currentTime = frozenT;
+        state.lastSyncTime = frozenT;
+        state.lastSyncPerf = performance.now();
+        resetSmoothClock(frozenT);
+
+        // Align underlying <audio> element clock while paused so Resume starts at the exact frozen spot
+        if (prevPath === 'audioEl') {
+          const mel = getActiveMediaEl();
+          if (mel && mel.readyState >= 1) {
+            try {
+              if (Math.abs((mel.currentTime || 0) - frozenT) > 0.015) {
+                mel.currentTime = frozenT;
+              }
+            } catch (_) {}
           }
         }
-        state.lastSyncTime = state.currentTime;
-        state.lastSyncPerf = performance.now();
-        resetSmoothClock(state.currentTime);
 
         updatePlayUI();
         updateTimeUI();
@@ -28961,7 +29029,7 @@ ${info.url}`;
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
           const animPath = getActivePlaybackPath();
           if (animPath === 'vocoderDsp') {
-            stepSmoothClockFromMedia(state.currentTime, state.isPlaying);
+            state.currentTime = getVocoderCurrentTime();
           } else if (animPath === 'bufferDirect' && tapeSourceNode) {
             // Post-recording AudioContext stall watchdog (only active while foregrounded so background rAF throttling never re-seeks!)
             if (audioCtx && !document.hidden) {
@@ -29047,13 +29115,13 @@ ${info.url}`;
           } else if (isUsingAudioEl()) {
             const mel = getActiveMediaEl();
             if (!mel.seeking) {
-              const rawT = isFinite(mel.currentTime) ? mel.currentTime : state.currentTime;
-              if (Math.abs(rawT - state.lastSyncTime) > 0.002) {
-                state.lastSyncTime = rawT;
+              const audibleRawT = getMediaAudibleTime(mel);
+              if (Math.abs(audibleRawT - state.lastSyncTime) > 0.002) {
+                state.lastSyncTime = audibleRawT;
                 state.lastSyncPerf = performance.now();
               }
-              stepSmoothClockFromMedia(rawT, !mel.paused && mel.readyState >= 2);
-              state.currentTime = rawT;
+              const smoothT = stepSmoothClockFromMedia(audibleRawT, !mel.paused && mel.readyState >= 2);
+              state.currentTime = smoothT;
             }
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
@@ -38251,11 +38319,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v117';
+      const APP_VERSION = 'v118';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v118',
+          verNum: 118,
+          date: '2026/12/03',
+          title: 'スピーカーから出る音と波形位置の完全同期＆一時停止時のズレ解消',
+          items: [
+            '一時停止を押した瞬間に画面の波形が停めた位置から前後へジャンプする不具合（Android標準再生の粗い時刻取得や停止時のバッファフラッシュ上書き）を修正し、停めたその場の波形位置でピタッと止まるようにしました',
+            'スロー・ピッチ変更再生（ボコーダー）と通常再生の両方で、Web Audioの先行合成バッファ分とOS音声出力レイテンシ（outputLatency / baseLatency）を正確に差し引くことで、スピーカーから実際に聞こえる音と上下の波形位置が完全に一致するよう修正しました'
+          ]
+        },
         {
           version: 'v117',
           verNum: 117,
@@ -41912,9 +41990,9 @@ ${info.url}`;
           switchTrack(state.currentTrackIndex - 1, state.isPlaying);
         }
       });
-      document.getElementById('btnRewind3').addEventListener('click', () => seekTo(state.currentTime - 3, { setGreenPin: false }));
+      document.getElementById('btnRewind3').addEventListener('click', () => seekTo(getLivePlayheadTime() - 3, { setGreenPin: false }));
       btnPlayPause.addEventListener('click', togglePlayPause);
-      document.getElementById('btnForward3').addEventListener('click', () => seekTo(state.currentTime + 3, { setGreenPin: false }));
+      document.getElementById('btnForward3').addEventListener('click', () => seekTo(getLivePlayheadTime() + 3, { setGreenPin: false }));
       document.getElementById('btnNextTrack').addEventListener('click', () => {
         if (!state.hasAudio) return;
         if (state.playlist.length > 1) switchTrack(state.currentTrackIndex + 1, state.isPlaying);
