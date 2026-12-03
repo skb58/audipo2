@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v114">
+  <meta name="app-version" content="v115">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v114</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v115</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v114 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v115 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13034,12 +13034,12 @@
         shareQualityByFormat: { wav: '16bit', m4a: '128', ogg: '96', orig: 'copy' },
         micDeviceId: '',
 
-        // Acoustic Reverb Presets
+        // Acoustic Reverb Presets (with preDelay & HF air-damping so sustained notes never clip)
         reverbPresets: [
-          { name: 'なし', wet: 0.0, decay: 0.1, duration: 0.1 },
-          { name: '部屋', wet: 0.24, decay: 2.8, duration: 0.75 },
-          { name: 'ホール', wet: 0.40, decay: 2.0, duration: 1.85 },
-          { name: '風呂場', wet: 0.56, decay: 1.35, duration: 2.45 }
+          { name: 'なし', wet: 0.0, decay: 0.1, duration: 0.1, preDelay: 0.0, damp: 0.5 },
+          { name: '部屋', wet: 0.22, decay: 2.9, duration: 0.72, preDelay: 0.008, damp: 0.36 },
+          { name: 'ホール', wet: 0.34, decay: 2.1, duration: 1.75, preDelay: 0.020, damp: 0.28 },
+          { name: '風呂場', wet: 0.45, decay: 1.45, duration: 2.25, preDelay: 0.006, damp: 0.44 }
         ],
         reverbIndex: 0,
 
@@ -15427,6 +15427,8 @@
         if (wantFx === curIsFx) return;
 
         if (state.isPlaying) {
+          if (wantFx) startBgKeepAlive();
+          else stopBgKeepAlive();
           const curT = getLivePlayheadTime();
           state.currentTime = curT;
           state.lastSyncTime = curT;
@@ -15876,8 +15878,8 @@
         );
         if (shouldConnect && !vocoderNode && audioCtx) {
           try {
-            // Lazily allocate 4096-sample ScriptProcessor ONLY when slow/pitch DSP is actually active
-            vocoderNode = audioCtx.createScriptProcessor(4096, 0, 2);
+            // Lazily allocate 8192-sample ScriptProcessor ONLY when slow/pitch DSP is actually active (prevents background crackles)
+            vocoderNode = audioCtx.createScriptProcessor(8192, 0, 2);
             vocoderNode.onaudioprocess = onVocoderProcess;
           } catch (err) {
             console.warn('Vocoder ScriptProcessor init issue:', err);
@@ -15920,29 +15922,35 @@
       }
 
       // ---------- Silent Keep-Alive <audio> + Media Session API (prevents screen-off / background audio cut-out) ----------
+      let bgKeepAliveSampleRate = 0;
       function ensureBgKeepAliveUrl() {
-        if (bgKeepAliveBlobUrl) return bgKeepAliveBlobUrl;
-        // Generate a tiny 1-second silent 8kHz 8-bit mono WAV in memory (zero network/external dependency)
-        const sr = 8000;
+        const targetSr = (audioCtx && audioCtx.sampleRate) ? audioCtx.sampleRate : 48000;
+        if (bgKeepAliveBlobUrl && bgKeepAliveSampleRate === targetSr) return bgKeepAliveBlobUrl;
+        if (bgKeepAliveBlobUrl) {
+          try { URL.revokeObjectURL(bgKeepAliveBlobUrl); } catch (_) {}
+          bgKeepAliveBlobUrl = '';
+        }
+        // Generate a 1-second silent 16-bit mono WAV matching AudioContext sample rate (prevents 8kHz->48kHz Android mixer rate-skew!)
+        const sr = targetSr;
         const numSamples = sr;
-        const ab = new ArrayBuffer(44 + numSamples);
+        const dataBytes = numSamples * 2;
+        const ab = new ArrayBuffer(44 + dataBytes);
         const dv = new DataView(ab);
-        const u8 = new Uint8Array(ab);
         const wStr = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
         wStr(0, 'RIFF');
-        dv.setUint32(4, 36 + numSamples, true);
+        dv.setUint32(4, 36 + dataBytes, true);
         wStr(8, 'WAVE');
         wStr(12, 'fmt ');
         dv.setUint32(16, 16, true);
         dv.setUint16(20, 1, true);
         dv.setUint16(22, 1, true);
         dv.setUint32(24, sr, true);
-        dv.setUint32(28, sr, true);
-        dv.setUint16(32, 1, true);
-        dv.setUint16(34, 8, true);
+        dv.setUint32(28, sr * 2, true);
+        dv.setUint16(32, 2, true);
+        dv.setUint16(34, 16, true);
         wStr(36, 'data');
-        dv.setUint32(40, numSamples, true);
-        u8.fill(128, 44); // 8-bit unsigned PCM silence = 0x80
+        dv.setUint32(40, dataBytes, true);
+        bgKeepAliveSampleRate = sr;
         bgKeepAliveBlobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
         return bgKeepAliveBlobUrl;
       }
@@ -15950,7 +15958,8 @@
       function startBgKeepAlive() {
         if (!bgKeepAliveAudio || state.isRecording || state.isYouTubeMode) return;
         const path = getActivePlaybackPath();
-        if (path !== 'bufferDirect' && path !== 'vocoderDsp') {
+        const needsWebAudio = (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl()));
+        if (!needsWebAudio) {
           stopBgKeepAlive();
           return;
         }
@@ -15959,7 +15968,7 @@
           if (bgKeepAliveAudio.src !== url) {
             bgKeepAliveAudio.src = url;
           }
-          bgKeepAliveAudio.volume = 0.001;
+          bgKeepAliveAudio.volume = 0.005;
           if (bgKeepAliveAudio.paused) {
             bgKeepAliveAudio.play().catch(() => {});
           }
@@ -16038,8 +16047,8 @@
         const needLpf = state.lpfLevel !== 'off' && state.playbackRate < 0.98 && !isDirectPassthrough();
         // Only engage Reverb convolver when reverb preset is selected
         const needReverb = state.reverbIndex > 0;
-        // Only engage Limiter when volume boost > 102% (bypass completely at 100% so zero dynamics compression!)
-        const needLimiter = getEffectiveBoost() > 1.02;
+        // Engage unity-gain soft-clipper when volume boost > 102% OR Reverb is active so dry+wet sums never clip!
+        const needLimiter = getEffectiveBoost() > 1.02 || needReverb;
 
         const key = `${needLpf ? 1 : 0}_${needReverb ? 1 : 0}_${needLimiter ? 1 : 0}`;
         if (key === currentRouteKey) {
@@ -16103,9 +16112,8 @@
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           try {
-            // Keep default low-latency 'interactive' buffer for snappy Play/Stop, Metronome & Keyboard response
-            // (Large-file crackles are solved cleanly by keeping pure native audioEl outside Web Audio)
-            audioCtx = new Ctx({ latencyHint: 'interactive' });
+            // Use 'playback' buffer sizing so screen-off / background playback never starves or crackles on Android
+            audioCtx = new Ctx({ latencyHint: 'playback' });
           } catch (_) {
             audioCtx = new Ctx();
           }
@@ -16242,15 +16250,30 @@
       const reverbIRCache = new Map();
       let appliedReverbPresetKey = '';
 
-      function createReverbIR(durationSec, decay) {
+      function createReverbIR(durationSec, decay, preDelaySec = 0.01, damp = 0.35) {
         if (!audioCtx) return null;
         const sr = audioCtx.sampleRate;
         const len = Math.max(1, Math.floor(sr * durationSec));
+        const preSamples = Math.min(Math.floor(len * 0.25), Math.max(0, Math.floor(sr * preDelaySec)));
+        const fadeInSamples = Math.max(1, Math.floor(sr * 0.014));
         const ir = audioCtx.createBuffer(2, len, sr);
         for (let ch = 0; ch < 2; ch++) {
           const d = ir.getChannelData(ch);
+          let lp = 0;
           for (let i = 0; i < len; i++) {
-            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+            if (i < preSamples) {
+              d[i] = 0;
+              continue;
+            }
+            const tIdx = i - preSamples;
+            const span = Math.max(1, len - preSamples);
+            const env = Math.pow(1 - tIdx / span, decay);
+            const fadeIn = tIdx < fadeInSamples ? 0.5 * (1 - Math.cos((Math.PI * tIdx) / fadeInSamples)) : 1.0;
+            const raw = (Math.random() * 2 - 1) * env * fadeIn;
+            // Progressive high-frequency air/wall absorption damping prevents metallic flute harmonic buildup
+            const alpha = Math.max(0.08, damp * (1 - 0.55 * (tIdx / span)));
+            lp += alpha * (raw - lp);
+            d[i] = lp;
           }
         }
         return ir;
@@ -16261,7 +16284,7 @@
         const cacheKey = `${presetIdx}_${audioCtx.sampleRate}`;
         let ir = reverbIRCache.get(cacheKey);
         if (!ir) {
-          ir = createReverbIR(preset.duration, preset.decay);
+          ir = createReverbIR(preset.duration, preset.decay, preset.preDelay || 0.01, preset.damp || 0.35);
           if (ir) reverbIRCache.set(cacheKey, ir);
         }
         return ir;
@@ -16285,7 +16308,7 @@
         const p = state.reverbPresets[state.reverbIndex] || state.reverbPresets[0];
         const now = audioCtx.currentTime;
         const targetWet = p.wet <= 0.001 ? 0.0 : p.wet;
-        const targetDry = p.wet <= 0.001 ? 1.0 : (1.0 - p.wet * 0.25);
+        const targetDry = p.wet <= 0.001 ? 1.0 : Math.max(0.68, 1.0 - p.wet * 0.52);
 
         if (targetWet > 0.001) {
           const presetKey = `${state.reverbIndex}_${audioCtx.sampleRate}`;
@@ -27300,7 +27323,8 @@ ${info.url}`;
           startBgKeepAlive();
         } else {
           syncVocoderConnection();
-          stopBgKeepAlive();
+          if (needsWebAudioForMediaEl()) startBgKeepAlive();
+          else stopBgKeepAlive();
           playActiveMediaElAt(curTimeSec);
         }
         syncMediaSessionState();
@@ -27414,7 +27438,7 @@ ${info.url}`;
         }
 
         // Kick off silent keep-alive <audio> synchronously inside user gesture so screen-off won't kill Web Audio
-        if (path === 'bufferDirect' || path === 'vocoderDsp') {
+        if (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl())) {
           startBgKeepAlive();
         } else {
           stopBgKeepAlive();
@@ -28949,15 +28973,15 @@ ${info.url}`;
           renderAllCanvases();
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
           if (getActivePlaybackPath() === 'bufferDirect' && tapeSourceNode) {
-            // Post-recording AudioContext stall watchdog: auto-recovers if OS audio route froze after mic release
-            if (audioCtx) {
+            // Post-recording AudioContext stall watchdog (only active while foregrounded so background rAF throttling never re-seeks!)
+            if (audioCtx && !document.hidden) {
               const ctxNow = audioCtx.currentTime;
               const perfNow = performance.now();
               if (Math.abs(ctxNow - playbackStallTracker.ctxTime) > 0.004) {
                 playbackStallTracker.ctxTime = ctxNow;
                 playbackStallTracker.perf = perfNow;
                 playbackStallTracker.recoveryCount = 0;
-              } else if (perfNow - playbackStallTracker.perf > 750) {
+              } else if (perfNow - playbackStallTracker.perf > 900) {
                 playbackStallTracker.perf = perfNow;
                 playbackStallTracker.recoveryCount += 1;
                 if (playbackStallTracker.recoveryCount === 1) {
@@ -38237,11 +38261,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v114';
+      const APP_VERSION = 'v115';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v115',
+          verNum: 115,
+          date: '2026/12/03',
+          title: 'リバーブON時の音割れ防止＆バックグラウンド再生の安定化',
+          items: [
+            'リバーブ（部屋・ホール・風呂場）ON時も原音＋残響の合成ピークを保護するソフトクリッパーを有効化し、さらにリバーブの初期反射プレディレイと高域減衰を整えることで、伸びる音でも音が割れにくい自然な響きに改善しました',
+            'Web Audioのバッファを再生向け大容量（playback）へ変更し、バックグラウンド中の無音キープ音源のサンプルレート統一（48kHz）・不要な再シーク監視の抑止・バックグラウンド維持タイマーを追加して、画面オフや他アプリ切替時の早送り化・ブツブツ音切れを解消しました'
+          ]
+        },
         {
           version: 'v114',
           verNum: 114,
@@ -42681,13 +42715,89 @@ ${info.url}`;
         }
       });
 
+      // Background playback maintenance timer (runs every 1s only while hidden & playing so OS keeps audio running smoothly)
+      let bgPlaybackHeartbeatId = null;
+      function startBgPlaybackHeartbeat() {
+        if (bgPlaybackHeartbeatId !== null) return;
+        bgPlaybackHeartbeatId = setInterval(() => {
+          if (!document.hidden || !state.isPlaying || !state.hasAudio) {
+            stopBgPlaybackHeartbeat();
+            return;
+          }
+          const path = getActivePlaybackPath();
+          if (path === 'youtube') return;
+          if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().catch(() => {});
+          }
+          if (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl())) {
+            startBgKeepAlive();
+          }
+          // Keep Section Skip / Section Repeat working even when screen is off and rAF is paused
+          if (path === 'bufferDirect' && tapeSourceNode) {
+            const curT = getTapeCurrentTime();
+            state.currentTime = curT;
+            const skipDest = resolveSkipTarget(curT);
+            if (skipDest !== null) {
+              if (skipDest >= state.duration - 0.05) {
+                handleTrackEnded();
+                return;
+              }
+              startTapeSourceAt(skipDest);
+              state.currentTime = skipDest;
+            } else if (state.sectionRepeat) {
+              const sec = getActiveLoopSection();
+              if (sec.end - sec.start > 0.15 && curT >= sec.end - 0.03) {
+                startTapeSourceAt(sec.start);
+                state.currentTime = sec.start;
+              }
+            }
+          } else if (path === 'audioEl') {
+            const mel = getActiveMediaEl();
+            if (mel && !mel.seeking) {
+              const rawT = isFinite(mel.currentTime) ? mel.currentTime : state.currentTime;
+              state.currentTime = rawT;
+              const skipDest = resolveSkipTarget(rawT);
+              if (skipDest !== null) {
+                if (skipDest >= state.duration - 0.05) {
+                  handleTrackEnded();
+                  return;
+                }
+                try { mel.currentTime = skipDest; } catch (_) {}
+                state.currentTime = skipDest;
+              } else if (state.sectionRepeat) {
+                const sec = getActiveLoopSection();
+                if (sec.end - sec.start > 0.15 && rawT >= sec.end - 0.04) {
+                  try { mel.currentTime = sec.start; } catch (_) {}
+                  state.currentTime = sec.start;
+                }
+              }
+            }
+          }
+          syncMediaSessionState();
+        }, 1000);
+      }
+
+      function stopBgPlaybackHeartbeat() {
+        if (bgPlaybackHeartbeatId !== null) {
+          clearInterval(bgPlaybackHeartbeatId);
+          bgPlaybackHeartbeatId = null;
+        }
+      }
+
       // Lifecycle persistence: save immediately when switching apps or closing browser, and redraw canvas on return
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           stopAllKeyboardNotes();
+          if (state.isPlaying && state.hasAudio) {
+            startBgPlaybackHeartbeat();
+          }
           saveCurrentFileMemory(true);
           saveAppPrefs();
         } else {
+          stopBgPlaybackHeartbeat();
+          playbackStallTracker.ctxTime = audioCtx ? audioCtx.currentTime : -1;
+          playbackStallTracker.perf = performance.now();
+          playbackStallTracker.recoveryCount = 0;
           syncAppViewportHeight(true);
           if (state.isRecording) {
             acquireScreenWakeLock();
