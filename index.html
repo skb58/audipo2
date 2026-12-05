@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v120">
+  <meta name="app-version" content="v121">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v120</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v121</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v120 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v121 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -30965,6 +30965,43 @@ ${info.url}`;
         });
 
         transcriptListWrap.appendChild(frag);
+
+        // If transcription stopped midway due to an error/rate-limit, show diagnostic + "Resume from stopped point" banner!
+        if (state.transcriptLastError && !state.transcriptRunning) {
+          const lastSeg = segs[segs.length - 1];
+          const resumeSec = lastSeg ? Math.max(0, lastSeg.end) : 0;
+          const warnBox = document.createElement('div');
+          warnBox.className = 'tr-empty-box';
+          warnBox.style.borderColor = 'rgba(248,113,113,0.65)';
+          warnBox.style.textAlign = 'left';
+          warnBox.style.marginTop = '8px';
+          warnBox.innerHTML = `
+            <div style="font-weight:800;color:#fca5a5;margin-bottom:4px;">⚠ 途中で停止しました（${formatTime(resumeSec)} まで完了）</div>
+            <div class="mono" style="font-size:11px;line-height:1.5;color:#fde68a;word-break:break-word;margin-bottom:8px;">${escapeHtml(state.transcriptLastError)}</div>
+            <div id="trPartialDiagRow" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          `;
+          const pRow = warnBox.querySelector('#trPartialDiagRow');
+          if (state.transcriptEngine === 'gemini' && state.duration > resumeSec + 0.5) {
+            const btnResume = document.createElement('button');
+            btnResume.type = 'button';
+            btnResume.className = 'tr-mini-pill active';
+            btnResume.textContent = `続きから再試行 (${formatTime(resumeSec)}〜)`;
+            btnResume.addEventListener('click', () => {
+              startOrCancelTranscription({ resumeFromSec: resumeSec });
+            });
+            pRow.appendChild(btnResume);
+          }
+          const btnRetryAll = document.createElement('button');
+          btnRetryAll.type = 'button';
+          btnRetryAll.className = 'tr-mini-pill';
+          btnRetryAll.textContent = '最初から再実行';
+          btnRetryAll.addEventListener('click', () => {
+            startOrCancelTranscription();
+          });
+          pRow.appendChild(btnRetryAll);
+          transcriptListWrap.appendChild(warnBox);
+        }
+
         updateTranscriptUI();
       }
 
@@ -31239,7 +31276,7 @@ ${info.url}`;
         let tonalPairs = 0;
         let highPitchCount = 0;
         for (let i = 0; i < actF0.length; i++) {
-          if (actF0[i] > 285.0) highPitchCount++;
+          if (actF0[i] > 395.0) highPitchCount++;
           if (i > 0) {
             tonalPairs++;
             const ratio = actF0[i] / actF0[i - 1];
@@ -31942,7 +31979,64 @@ ${info.url}`;
         return defaults;
       }
 
-      async function callGeminiTranscribeBlob(apiKey, modelCandidates, blob, mimeType, pauseSec) {
+      let activeTranscriptAbortCtrl = null;
+
+      function abortActiveTranscriptFetch() {
+        if (activeTranscriptAbortCtrl) {
+          try { activeTranscriptAbortCtrl.abort(); } catch (_) {}
+          activeTranscriptAbortCtrl = null;
+        }
+      }
+
+      async function sleepAbortable(ms) {
+        if (ms <= 0 || state.transcriptCancelled) return;
+        await new Promise((resolve) => {
+          const t = setTimeout(resolve, ms);
+          const check = setInterval(() => {
+            if (state.transcriptCancelled) {
+              clearTimeout(t);
+              clearInterval(check);
+              resolve();
+            }
+          }, 120);
+          setTimeout(() => clearInterval(check), ms + 150);
+        });
+      }
+
+      async function fetchWithTranscriptTimeout(url, options, timeoutMs = 65000) {
+        abortActiveTranscriptFetch();
+        const ctrl = new AbortController();
+        activeTranscriptAbortCtrl = ctrl;
+        let timedOut = false;
+        const timer = setTimeout(() => {
+          timedOut = true;
+          try { ctrl.abort(); } catch (_) {}
+        }, timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: ctrl.signal });
+        } catch (err) {
+          if (state.transcriptCancelled) {
+            const cancelErr = new Error('CANCELLED');
+            cancelErr.isCancelled = true;
+            throw cancelErr;
+          }
+          if (timedOut) {
+            const toErr = new Error('通信タイムアウト（応答が65秒以上止まったため自動再試行します）');
+            toErr.isRetryable = true;
+            throw toErr;
+          }
+          const netErr = new Error('通信エラー: Gemini APIへ接続できませんでした（ネット接続を確認してください）');
+          netErr.isRetryable = true;
+          throw netErr;
+        } finally {
+          clearTimeout(timer);
+          if (activeTranscriptAbortCtrl === ctrl) {
+            activeTranscriptAbortCtrl = null;
+          }
+        }
+      }
+
+      async function callGeminiTranscribeBlob(apiKey, modelCandidates, blob, mimeType, pauseSec, statusBaseMsg = '') {
         const b64 = await blobToBase64(blob);
         const pauseLabel = pauseSec <= 0.6 ? '短めの間（約0.5秒）' : (pauseSec >= 1.1 ? '長めの間（約1.3秒）' : '自然な間（約0.8秒）');
         const prompt = [
@@ -31965,11 +32059,15 @@ ${info.url}`;
           }
         };
 
-        const makeBody = (useSchema, useJsonMime) => {
+        // Disable thinking tokens (thinkingBudget: 0) and grant 32768 output tokens so transcription never truncates mid-chunk!
+        const makeBody = (useThinkingZero, useSchema, useJsonMime) => {
           const genCfg = {
             temperature: 0.1,
-            maxOutputTokens: 8192
+            maxOutputTokens: 32768
           };
+          if (useThinkingZero) {
+            genCfg.thinkingConfig = { thinkingBudget: 0 };
+          }
           if (useJsonMime) {
             genCfg.responseMimeType = 'application/json';
             if (useSchema) genCfg.responseSchema = responseSchema;
@@ -31988,79 +32086,120 @@ ${info.url}`;
 
         let lastErrMsg = 'Gemini APIリクエストに失敗しました';
         let sawQuota429 = false;
+        const maxRetriesPerModel = 2;
+
         for (let i = 0; i < modelCandidates.length; i++) {
           if (state.transcriptCancelled) return { text: '', modelUsed: '', finishReason: '' };
           const modelId = modelCandidates[i];
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-          // Try with strict responseSchema first; if a model rejects schema with 400, retry once without schema
-          let res = null;
-          let errDetail = '';
-          let status = 0;
-          const schemaAttempts = [
-            { useSchema: true, useJsonMime: true },
-            { useSchema: false, useJsonMime: true }
-          ];
-          for (let a = 0; a < schemaAttempts.length; a++) {
-            const cfg = schemaAttempts[a];
+          let useThinkingZero = true;
+          let useSchema = true;
+
+          for (let attempt = 0; attempt <= maxRetriesPerModel; attempt++) {
+            if (state.transcriptCancelled) return { text: '', modelUsed: '', finishReason: '' };
+            let res = null;
+            let errDetail = '';
+            let status = 0;
+
             try {
-              res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(makeBody(cfg.useSchema, cfg.useJsonMime))
-              });
+              res = await fetchWithTranscriptTimeout(
+                url,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(makeBody(useThinkingZero, useSchema, true))
+                },
+                65000
+              );
               status = res.status;
-            } catch (netErr) {
-              throw new Error(`通信エラー: Gemini APIへ接続できませんでした（ネット接続を確認してください）`);
+            } catch (reqErr) {
+              if (reqErr && reqErr.isCancelled) return { text: '', modelUsed: '', finishReason: '' };
+              lastErrMsg = (reqErr && reqErr.message) ? reqErr.message : '通信エラー';
+              if (attempt < maxRetriesPerModel) {
+                const waitMs = 2000 * (attempt + 1);
+                if (statusBaseMsg) {
+                  updateTranscriptProgress(true, `${statusBaseMsg}（通信再試行 ${attempt + 1}/${maxRetriesPerModel}...）`, Number(trProgressPct.textContent.replace('%', '')) || 40);
+                }
+                await sleepAbortable(waitMs);
+                continue;
+              }
+              if (i < modelCandidates.length - 1) break;
+              throw new Error(lastErrMsg);
             }
-            if (res.ok) break;
+
+            if (res && res.ok) {
+              const data = await res.json();
+              const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+              const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+              // Exclude thinking parts (thought: true) so JSON parsing is never polluted by reasoning text!
+              const answerParts = parts.filter(p => p && !p.thought && typeof p.text === 'string');
+              const outText = answerParts.length > 0
+                ? answerParts.map(p => p.text).join('\n')
+                : parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
+              const finishReason = (cand && cand.finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
+              return { text: outText, modelUsed: modelId, finishReason };
+            }
+
             errDetail = '';
             try {
               const errJson = await res.json();
               errDetail = errJson && errJson.error && errJson.error.message ? errJson.error.message : '';
             } catch (_) {}
-            const isSchemaErr = status === 400 && /schema|response_schema|responseSchema|json/i.test(errDetail);
-            if (a === 0 && isSchemaErr) {
+
+            // Immediately strip unsupported thinkingConfig or responseSchema on 400 without counting against network retries
+            if (status === 400 && useThinkingZero && /thinking/i.test(errDetail)) {
+              useThinkingZero = false;
+              attempt--;
               continue;
             }
-            break;
-          }
+            if (status === 400 && useSchema && /schema|response_schema|responseSchema|json/i.test(errDetail)) {
+              useSchema = false;
+              attempt--;
+              continue;
+            }
 
-          if (res && res.ok) {
-            const data = await res.json();
-            const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
-            const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
-            // Exclude thinking parts (thought: true) so JSON parsing is never polluted by reasoning text!
-            const answerParts = parts.filter(p => p && !p.thought && typeof p.text === 'string');
-            const outText = answerParts.length > 0
-              ? answerParts.map(p => p.text).join('\n')
-              : parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
-            const finishReason = (cand && cand.finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
-            return { text: outText, modelUsed: modelId, finishReason };
-          }
+            const isKeyInvalid = (status === 400 || status === 401 || status === 403) &&
+              /API key not valid|API_KEY_INVALID|invalid api key|API key expired|PERMISSION_DENIED.*API has not been used/i.test(errDetail);
+            if (isKeyInvalid) {
+              throw new Error(`APIキーまたは権限エラー (${status}): ${errDetail}`);
+            }
 
-          const isKeyInvalid = (status === 400 || status === 401 || status === 403) &&
-            /API key not valid|API_KEY_INVALID|invalid api key|API key expired|PERMISSION_DENIED.*API has not been used/i.test(errDetail);
-          if (isKeyInvalid) {
-            throw new Error(`APIキーまたは権限エラー (${status}): ${errDetail}`);
-          }
+            if (status === 429) {
+              sawQuota429 = true;
+              lastErrMsg = `利用上限(429): ${errDetail || modelId}`;
+              if (attempt < maxRetriesPerModel) {
+                const waitSec = 3 + attempt * 3;
+                if (statusBaseMsg) {
+                  updateTranscriptProgress(true, `${statusBaseMsg}（利用上限待機 ${waitSec}秒...）`, Number(trProgressPct.textContent.replace('%', '')) || 40);
+                }
+                await sleepAbortable(waitSec * 1000);
+                continue;
+              }
+              if (i < modelCandidates.length - 1) break;
+              throw new Error(`Gemini APIの利用上限(429)に達しました。少し待ってから「続きから再試行」を押してください (${errDetail || modelId})`);
+            }
 
-          if (status === 429) {
-            sawQuota429 = true;
-            lastErrMsg = `モデル ${modelId} が利用上限(429)のため別モデルを試行: ${errDetail}`;
-            if (i < modelCandidates.length - 1) continue;
-            throw new Error(`Gemini APIの利用上限(429)に達しました。少し待ってから再試行してください (${errDetail || modelId})`);
-          }
+            if (status >= 500) {
+              lastErrMsg = `Geminiサーバー一時混雑 (${status}): ${errDetail || '応答遅延'}`;
+              if (attempt < maxRetriesPerModel) {
+                await sleepAbortable(2000 * (attempt + 1));
+                continue;
+              }
+              if (i < modelCandidates.length - 1) break;
+              throw new Error(lastErrMsg);
+            }
 
-          // Fallback to next model candidate on 404, model-specific 400/403 (e.g. deprecated 2.5 restricted to existing users), or transient 5xx
-          lastErrMsg = `モデル ${modelId} エラー (${status}): ${errDetail || '応答なし'}`;
-          if (i < modelCandidates.length - 1 && (status === 404 || status === 403 || status === 400 || status >= 500)) {
-            continue;
+            // Fallback to next model candidate on 404 or model-specific 400/403
+            lastErrMsg = `モデル ${modelId} エラー (${status}): ${errDetail || '応答なし'}`;
+            if (i < modelCandidates.length - 1 && (status === 404 || status === 403 || status === 400)) {
+              break;
+            }
+            if (status === 400 || status === 401 || status === 403) {
+              throw new Error(`APIキーまたは権限エラー (${status}): ${errDetail || '設定を確認してください'}`);
+            }
+            throw new Error(`Gemini APIエラー (${status}): ${errDetail || '通信に失敗しました'}`);
           }
-          if (status === 400 || status === 401 || status === 403) {
-            throw new Error(`APIキーまたは権限エラー (${status}): ${errDetail || '設定を確認してください'}`);
-          }
-          throw new Error(`Gemini APIエラー (${status}): ${errDetail || '通信に失敗しました'}`);
         }
         if (sawQuota429) {
           throw new Error('Gemini APIの利用上限(429)に達しました。少し待ってから再試行してください');
@@ -32068,7 +32207,8 @@ ${info.url}`;
         throw new Error(lastErrMsg);
       }
 
-      async function runGeminiTranscription() {
+      async function runGeminiTranscription(opts = {}) {
+        const resumeFromSec = Math.max(0, Number(opts.resumeFromSec) || 0);
         const apiKey = getSavedGeminiApiKey();
         if (!apiKey) {
           trSettingsDrawer.classList.remove('hidden');
@@ -32078,7 +32218,10 @@ ${info.url}`;
         }
 
         const skipMusic = Boolean(state.transcriptSkipMusic);
-        state.transcriptLastSkippedSec = 0;
+        if (resumeFromSec <= 0) {
+          state.transcriptLastSkippedSec = 0;
+          state.transcriptSegments = [];
+        }
         state.transcriptLastModel = '';
         let lastUsedModel = '';
         let lastFinishReason = '';
@@ -32087,30 +32230,32 @@ ${info.url}`;
         const candidates = await resolveGeminiModelCandidates(apiKey);
         if (state.transcriptCancelled) return;
 
-        // Fast path: if skipMusic is OFF and original compressed blob (non-WAV) is <= 12MB and duration <= 10 min, send directly!
+        // Single-shot fast path ONLY for short files (<= 90s and <= 3MB) so long recordings never hit MAX_TOKENS or upload timeout
         const origExt = getOrigFileExt();
         const canSendRawCompressed = Boolean(
+          resumeFromSec <= 0 &&
           !skipMusic &&
           state.rawBlob &&
           origExt !== '.wav' &&
           state.rawBlob.size > 0 &&
-          state.rawBlob.size <= 12 * 1024 * 1024 &&
-          state.duration <= 600
+          state.rawBlob.size <= 3 * 1024 * 1024 &&
+          state.duration > 0 &&
+          state.duration <= 90
         );
 
-        state.transcriptSegments = [];
         renderTranscriptList();
 
         if (canSendRawCompressed) {
           const mime = getMimeTypeForExt(origExt, state.rawBlob.type || 'audio/mp4');
           updateTranscriptProgress(true, 'Gemini APIで文字起こし中...', 45);
-          const res = await callGeminiTranscribeBlob(apiKey, candidates, state.rawBlob, mime, state.transcriptPauseSec);
+          const res = await callGeminiTranscribeBlob(apiKey, candidates, state.rawBlob, mime, state.transcriptPauseSec, 'Gemini APIで文字起こし中');
           if (state.transcriptCancelled) return;
           lastUsedModel = res.modelUsed || lastUsedModel;
           lastFinishReason = res.finishReason || lastFinishReason;
           const segs = parseGeminiTranscriptJson(res.text, 0, state.duration || 99999);
           state.transcriptSegments = segs;
           renderTranscriptList();
+          saveCurrentFileMemory(true);
         } else {
           // Downsample to compact 16kHz mono 16-bit WAV (streaming Zero-OOM)
           updateTranscriptProgress(true, '送信用の軽量音声(16kHz)を作成中...', 12);
@@ -32126,7 +32271,7 @@ ${info.url}`;
 
           if (skipMusic) {
             updateTranscriptProgress(true, '演奏区間をスキップして発話部分を抽出中...', 27);
-            const { segments: speechGroups, skippedMusicSec } = await detectUtteranceGroupsAsync(
+            const { segments: speechGroupsAll, skippedMusicSec } = await detectUtteranceGroupsAsync(
               pcm16k,
               16000,
               state.transcriptPauseSec,
@@ -32137,22 +32282,36 @@ ${info.url}`;
               }
             );
             if (state.transcriptCancelled) return;
-            state.transcriptLastSkippedSec = skippedMusicSec;
+            if (resumeFromSec <= 0) {
+              state.transcriptLastSkippedSec = skippedMusicSec;
+            }
+
+            const speechGroups = resumeFromSec > 0
+              ? speechGroupsAll.filter(g => g.end > resumeFromSec + 0.15).map(g => ({
+                  start: Math.max(g.start, resumeFromSec),
+                  end: g.end
+                }))
+              : speechGroupsAll;
 
             if (speechGroups.length === 0) {
+              if (resumeFromSec > 0 && state.transcriptSegments.length > 0) {
+                updateTranscriptProgress(true, '文字起こし完了', 100);
+                saveCurrentFileMemory(true);
+                return;
+              }
               if (skippedMusicSec > 0) {
                 throw new Error('演奏区間のみ検出されました（設定で「演奏中をスキップ」をOFFにすると全体を実行できます）');
               }
               throw new Error('発話区間を検出できませんでした（設定で「演奏中をスキップ」をOFFにしてお試しください）');
             }
 
-            // Batch speech groups into ~180-second packed WAV blocks (~5.8MB WAV -> well within 20MB inline limit)
+            // Pack speech groups into ~90-second WAV blocks (~2.8MB WAV -> fast upload & zero MAX_TOKENS truncation)
             const batches = [];
             let curBatch = [];
             let curDur = 0;
             for (const g of speechGroups) {
               const gd = Math.max(0.1, g.end - g.start);
-              if (curBatch.length > 0 && curDur + gd > 180) {
+              if (curBatch.length > 0 && curDur + gd > 90) {
                 batches.push(curBatch);
                 curBatch = [];
                 curDur = 0;
@@ -32162,20 +32321,31 @@ ${info.url}`;
             }
             if (curBatch.length > 0) batches.push(curBatch);
 
-            const skipHint = skippedMusicSec >= 5 ? ` [演奏${formatTime(skippedMusicSec)}スキップ]` : '';
-            for (let b = 0; b < batches.length; b++) {
-              if (state.transcriptCancelled) return;
-              const packed = encodeSpeechRangesWavBlob(pcm16k, batches[b]);
-              const pct = 35 + Math.round((b / batches.length) * 60);
-              const msg = batches.length > 1
-                ? `Gemini APIで発話区間を文字起こし中 (${b + 1} / ${batches.length})${skipHint}...`
-                : `Gemini APIで発話区間を文字起こし中${skipHint}...`;
-              updateTranscriptProgress(true, msg, pct);
-
-              const res = await callGeminiTranscribeBlob(apiKey, candidates, packed.blob, 'audio/wav', state.transcriptPauseSec);
+            const transcribeBatchRecursive = async (groupList, statusMsg, depth = 0) => {
+              if (state.transcriptCancelled || !groupList || groupList.length === 0) return;
+              const packed = encodeSpeechRangesWavBlob(pcm16k, groupList);
+              const res = await callGeminiTranscribeBlob(apiKey, candidates, packed.blob, 'audio/wav', state.transcriptPauseSec, statusMsg);
               if (state.transcriptCancelled) return;
               lastUsedModel = res.modelUsed || lastUsedModel;
               lastFinishReason = res.finishReason || lastFinishReason;
+
+              // Auto-bisect if output hit MAX_TOKENS so not a single sentence is lost!
+              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && packed.totalSec > 20) {
+                if (groupList.length > 1) {
+                  const mid = Math.ceil(groupList.length / 2);
+                  await transcribeBatchRecursive(groupList.slice(0, mid), statusMsg, depth + 1);
+                  await transcribeBatchRecursive(groupList.slice(mid), statusMsg, depth + 1);
+                  return;
+                } else {
+                  const single = groupList[0];
+                  const midT = (single.start + single.end) * 0.5;
+                  if (midT - single.start >= 10) {
+                    await transcribeBatchRecursive([{ start: single.start, end: midT }], statusMsg, depth + 1);
+                    await transcribeBatchRecursive([{ start: midT, end: single.end }], statusMsg, depth + 1);
+                    return;
+                  }
+                }
+              }
 
               const rawSegs = parseGeminiTranscriptJson(res.text, 0, packed.totalSec + 5);
               if (rawSegs.length > 0) {
@@ -32190,19 +32360,63 @@ ${info.url}`;
                 }
                 state.transcriptSegments.sort((a, b) => a.start - b.start);
                 renderTranscriptList();
+                saveCurrentFileMemory(true);
+              }
+            };
+
+            const skipHint = skippedMusicSec >= 5 ? ` [演奏${formatTime(skippedMusicSec)}スキップ]` : '';
+            for (let b = 0; b < batches.length; b++) {
+              if (state.transcriptCancelled) return;
+              const pct = 35 + Math.round((b / batches.length) * 60);
+              const msg = batches.length > 1
+                ? `Gemini APIで発話区間を文字起こし中 (${b + 1} / ${batches.length})${skipHint}...`
+                : `Gemini APIで発話区間を文字起こし中${skipHint}...`;
+              updateTranscriptProgress(true, msg, pct);
+
+              await transcribeBatchRecursive(batches[b], msg, 0);
+              if (b < batches.length - 1 && !state.transcriptCancelled) {
+                await sleepAbortable(250);
               }
             }
           } else {
-            const chunkSec = 180; // 3 minutes (~5.8MB WAV -> Base64 ~7.7MB, reliable & fast)
+            const chunkSec = 90; // 90 seconds (~2.8MB WAV -> fast upload & zero MAX_TOKENS truncation)
             const chunkSamples = chunkSec * 16000;
-            const totalChunks = Math.max(1, Math.ceil(pcm16k.length / chunkSamples));
+            const startSample = Math.min(pcm16k.length, Math.floor(resumeFromSec * 16000));
+            const remainingSamples = Math.max(0, pcm16k.length - startSample);
+            const totalChunks = Math.max(1, Math.ceil(remainingSamples / chunkSamples));
+
+            const transcribeSampleRangeRecursive = async (s0, s1, statusMsg, depth = 0) => {
+              if (state.transcriptCancelled || s1 <= s0 + 800) return;
+              const offsetSec = s0 / 16000;
+              const spanSec = (s1 - s0) / 16000;
+              const wavBlob = encodeMono16kWavBlob(pcm16k, s0, s1);
+              const res = await callGeminiTranscribeBlob(apiKey, candidates, wavBlob, 'audio/wav', state.transcriptPauseSec, statusMsg);
+              if (state.transcriptCancelled) return;
+              lastUsedModel = res.modelUsed || lastUsedModel;
+              lastFinishReason = res.finishReason || lastFinishReason;
+
+              // Auto-bisect if output hit MAX_TOKENS so dense speech never truncates midway!
+              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && spanSec > 20) {
+                const midS = Math.floor((s0 + s1) * 0.5);
+                await transcribeSampleRangeRecursive(s0, midS, statusMsg, depth + 1);
+                await transcribeSampleRangeRecursive(midS, s1, statusMsg, depth + 1);
+                return;
+              }
+
+              const segs = parseGeminiTranscriptJson(res.text, offsetSec, maxDurSec);
+              if (segs.length > 0) {
+                state.transcriptSegments.push(...segs);
+                state.transcriptSegments.sort((a, b) => a.start - b.start);
+                renderTranscriptList();
+                saveCurrentFileMemory(true);
+              }
+            };
 
             for (let c = 0; c < totalChunks; c++) {
               if (state.transcriptCancelled) return;
-              const s0 = c * chunkSamples;
+              const s0 = startSample + c * chunkSamples;
               const s1 = Math.min(pcm16k.length, s0 + chunkSamples);
-              const offsetSec = s0 / 16000;
-              const wavBlob = encodeMono16kWavBlob(pcm16k, s0, s1);
+              if (s1 <= s0 + 800) break;
 
               const pct = 30 + Math.round((c / totalChunks) * 65);
               const chunkMsg = totalChunks > 1
@@ -32210,16 +32424,9 @@ ${info.url}`;
                 : 'Gemini APIで文字起こし中...';
               updateTranscriptProgress(true, chunkMsg, pct);
 
-              const res = await callGeminiTranscribeBlob(apiKey, candidates, wavBlob, 'audio/wav', state.transcriptPauseSec);
-              if (state.transcriptCancelled) return;
-              lastUsedModel = res.modelUsed || lastUsedModel;
-              lastFinishReason = res.finishReason || lastFinishReason;
-
-              const segs = parseGeminiTranscriptJson(res.text, offsetSec, maxDurSec);
-              if (segs.length > 0) {
-                state.transcriptSegments.push(...segs);
-                state.transcriptSegments.sort((a, b) => a.start - b.start);
-                renderTranscriptList();
+              await transcribeSampleRangeRecursive(s0, s1, chunkMsg, 0);
+              if (c < totalChunks - 1 && !state.transcriptCancelled) {
+                await sleepAbortable(250);
               }
             }
           }
@@ -32236,13 +32443,14 @@ ${info.url}`;
         saveCurrentFileMemory(true);
       }
 
-      async function startOrCancelTranscription() {
+      async function startOrCancelTranscription(opts = {}) {
         if (state.isYouTubeMode) {
           showToast('文字起こしはローカル音源・録音ファイルのみ対応しています');
           return;
         }
         if (state.transcriptRunning) {
           state.transcriptCancelled = true;
+          abortActiveTranscriptFetch();
           updateTranscriptProgress(true, '中止しています...', 0);
           return;
         }
@@ -32256,14 +32464,16 @@ ${info.url}`;
         state.transcriptLastError = '';
         state.transcriptLastNotice = '';
         updateTranscriptUI();
+        acquireScreenWakeLock();
 
         try {
           if (state.transcriptEngine === 'gemini') {
-            await runGeminiTranscription();
+            await runGeminiTranscription(opts);
           } else {
             await runWhisperTranscription();
           }
           if (state.transcriptCancelled) {
+            saveCurrentFileMemory(true);
             showToast('文字起こしを中止しました');
           } else {
             const cnt = state.transcriptSegments.length;
@@ -32285,12 +32495,19 @@ ${info.url}`;
           if (!state.transcriptCancelled) {
             const msg = (err && err.message) ? err.message : '文字起こしに失敗しました';
             state.transcriptLastError = msg;
+            if (state.transcriptSegments.length > 0) {
+              saveCurrentFileMemory(true);
+            }
             renderTranscriptList();
             showToast(msg);
           }
         } finally {
+          abortActiveTranscriptFetch();
           state.transcriptRunning = false;
           state.transcriptCancelled = false;
+          if (!state.isRecording && !state.isPlaying) {
+            releaseScreenWakeLock();
+          }
           updateTranscriptUI();
           setTimeout(() => {
             if (!state.transcriptRunning) updateTranscriptProgress(false);
@@ -38754,11 +38971,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v120';
+      const APP_VERSION = 'v121';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v121',
+          verNum: 121,
+          date: '2026/12/06',
+          title: 'Gemini API文字起こしが途中で止まる問題を根本解消・続きから再開対応',
+          items: [
+            'Gemini 2.5 / 3.x の思考トークン消費と出力上限（8,192トークン）によって長文や数分以上の音声が途中で打ち切られていた問題を、出力上限32,768トークン化＋思考トークン無効化（thinkingBudget: 0）＋MAX_TOKENS検出時の自動2分割再試行で根本解消しました',
+            '1回の送信単位を最大10分・3分から90秒（約2.8MB）へ最適化し、65秒タイムアウト・429利用制限時の自動待機リトライ・処理中の画面スリープ防止（WakeLock）を追加しました',
+            '万一通信切断などで途中停止した場合も完了分を自動保存し、リスト末尾の「続きから再試行」ボタンで停止位置からそのまま再開できるようにしました'
+          ]
+        },
         {
           version: 'v120',
           verNum: 120,
