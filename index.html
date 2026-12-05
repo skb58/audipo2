@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v119">
+  <meta name="app-version" content="v120">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10937,7 +10937,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v119</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v120</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11151,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v119 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v120 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15283,7 +15283,6 @@
 
       function needsWebAudioForMediaEl() {
         if (state.reverbIndex > 0) return true;
-        if (state.lpfLevel !== 'off' && state.playbackRate < 0.98) return true;
         if (getEffectiveBoost() > 1.02 && canMediaElBenefitFromWebAudioBoost()) return true;
         return false;
       }
@@ -15534,6 +15533,7 @@
         analysisPos: 0,
         needsPhaseReset: true,
         pendingEnd: false,
+        fadeInRemaining: 0,
         olaL: new Float32Array(PV_N),
         olaR: new Float32Array(PV_N),
         olaReadPos: PV_HOP_SYN,
@@ -15557,6 +15557,353 @@
         rotR: new Float32Array(PV_HALF)
       };
 
+      // Real-Time Dedicated Audio-Thread Phase Vocoder Worklet (zero main-thread underruns/crackles!)
+      const VOCODER_WORKLET_CODE = [
+        'const PV_N = 2048;',
+        'const PV_HALF = 1025;',
+        'const PV_HOP_SYN = 512;',
+        'const PV_TWO_PI = 2 * Math.PI;',
+        'const PV_COLA = 1.0 / 1.5;',
+        'const pvHann = new Float32Array(PV_N);',
+        'const pvBitRev = new Uint16Array(PV_N);',
+        'const pvCos = new Float32Array(PV_N >> 1);',
+        'const pvSin = new Float32Array(PV_N >> 1);',
+        'for (let i = 0; i < PV_N; i++) {',
+        '  pvHann[i] = 0.5 * (1.0 - Math.cos((PV_TWO_PI * i) / PV_N));',
+        '  let x = i, y = 0;',
+        '  for (let b = 0; b < 11; b++) { y = (y << 1) | (x & 1); x >>= 1; }',
+        '  pvBitRev[i] = y;',
+        '}',
+        'for (let i = 0; i < (PV_N >> 1); i++) {',
+        '  const ang = (-PV_TWO_PI * i) / PV_N;',
+        '  pvCos[i] = Math.cos(ang);',
+        '  pvSin[i] = Math.sin(ang);',
+        '}',
+        'function fft2048(re, im, inverse) {',
+        '  for (let i = 0; i < PV_N; i++) {',
+        '    const j = pvBitRev[i];',
+        '    if (i < j) { const tr = re[i]; re[i] = re[j]; re[j] = tr; const ti = im[i]; im[i] = im[j]; im[j] = ti; }',
+        '  }',
+        '  const sign = inverse ? -1.0 : 1.0;',
+        '  for (let len = 2; len <= PV_N; len <<= 1) {',
+        '    const half = len >> 1;',
+        '    const step = PV_N / len;',
+        '    for (let i = 0; i < PV_N; i += len) {',
+        '      let tidx = 0;',
+        '      for (let j = 0; j < half; j++) {',
+        '        const wr = pvCos[tidx], wi = sign * pvSin[tidx]; tidx += step;',
+        '        const e = i + j, o = e + half;',
+        '        const oRe = re[o], oIm = im[o];',
+        '        const tRe = wr * oRe - wi * oIm, tIm = wr * oIm + wi * oRe;',
+        '        re[o] = re[e] - tRe; im[o] = im[e] - tIm; re[e] += tRe; im[e] += tIm;',
+        '      }',
+        '    }',
+        '  }',
+        '  if (inverse) { const invN = 1.0 / PV_N; for (let i = 0; i < PV_N; i++) { re[i] *= invN; im[i] *= invN; } }',
+        '}',
+        'function wrapPi(p) {',
+        '  p = p % PV_TWO_PI;',
+        '  if (p > Math.PI) p -= PV_TWO_PI; else if (p <= -Math.PI) p += PV_TWO_PI;',
+        '  return p;',
+        '}',
+        'function readLinear(arr, pos) {',
+        '  const len = arr.length;',
+        '  if (pos <= 0) return arr[0] || 0;',
+        '  const idx = pos | 0;',
+        '  if (idx >= len - 1) return arr[len - 1] || 0;',
+        '  const frac = pos - idx;',
+        '  return arr[idx] * (1.0 - frac) + arr[idx + 1] * frac;',
+        '}',
+        'class PhaseVocoderProcessor extends AudioWorkletProcessor {',
+        '  constructor() {',
+        '    super();',
+        '    this.bufL = null; this.bufR = null; this.bufSr = 48000;',
+        '    this.active = false; this.playbackRate = 1.0; this.pitchSemitones = 0; this.vocoderTone = "balanced";',
+        '    this.sectionRepeat = false; this.loopStartS = 0; this.loopEndS = 0; this.skipRanges = [];',
+        '    this.analysisPos = 0; this.needsPhaseReset = true; this.fadeInRemaining = 0; this.quantumCount = 0;',
+        '    this.olaL = new Float32Array(PV_N); this.olaR = new Float32Array(PV_N); this.olaReadPos = PV_HOP_SYN;',
+        '    this.reL = new Float32Array(PV_N); this.imL = new Float32Array(PV_N);',
+        '    this.reR = new Float32Array(PV_N); this.imR = new Float32Array(PV_N);',
+        '    this.magL = new Float32Array(PV_HALF); this.magR = new Float32Array(PV_HALF); this.magMono = new Float32Array(PV_HALF);',
+        '    this.anaL = new Float32Array(PV_HALF); this.anaR = new Float32Array(PV_HALF);',
+        '    this.prevL = new Float32Array(PV_HALF); this.prevR = new Float32Array(PV_HALF);',
+        '    this.synL = new Float32Array(PV_HALF); this.synR = new Float32Array(PV_HALF);',
+        '    this.prevMag = new Float32Array(PV_HALF); this.transientCooldown = 0;',
+        '    this.peaks = new Uint16Array(PV_HALF); this.rotL = new Float32Array(PV_HALF); this.rotR = new Float32Array(PV_HALF);',
+        '    this.port.onmessage = (e) => {',
+        '      const d = e.data; if (!d) return;',
+        '      if (d.type === "setBuffer") {',
+        '        this.bufL = d.bufL; this.bufR = d.bufR || d.bufL; this.bufSr = d.sampleRate || 48000;',
+        '        this.seekToSample(d.seekSample || 0);',
+        '      } else if (d.type === "seek") {',
+        '        this.seekToSample(d.sampleIdx || 0);',
+        '      } else if (d.type === "params") {',
+        '        if (typeof d.active === "boolean") this.active = d.active;',
+        '        if (typeof d.playbackRate === "number") this.playbackRate = d.playbackRate;',
+        '        if (typeof d.pitchSemitones === "number") this.pitchSemitones = d.pitchSemitones;',
+        '        if (typeof d.vocoderTone === "string") this.vocoderTone = d.vocoderTone;',
+        '        if (typeof d.sectionRepeat === "boolean") this.sectionRepeat = d.sectionRepeat;',
+        '        if (typeof d.loopStartS === "number") this.loopStartS = d.loopStartS;',
+        '        if (typeof d.loopEndS === "number") this.loopEndS = d.loopEndS;',
+        '        if (Array.isArray(d.skipRanges)) this.skipRanges = d.skipRanges;',
+        '      }',
+        '    };',
+        '  }',
+        '  seekToSample(sampleIdx) {',
+        '    const maxS = this.bufL ? Math.max(0, this.bufL.length - 1) : 0;',
+        '    this.analysisPos = Math.max(0, Math.min(maxS, sampleIdx));',
+        '    this.olaL.fill(0); this.olaR.fill(0); this.olaReadPos = PV_HOP_SYN;',
+        '    this.needsPhaseReset = true; this.prevMag.fill(0); this.transientCooldown = 0; this.fadeInRemaining = 128;',
+        '  }',
+        '  synthHop() {',
+        '    const bufL = this.bufL, bufR = this.bufR, totalSamples = bufL.length;',
+        '    const srRatio = this.bufSr / sampleRate;',
+        '    const pitchRatio = Math.pow(2, this.pitchSemitones / 12);',
+        '    const resampleStep = srRatio * pitchRatio;',
+        '    const hopAnaResampled = Math.max(1e-4, (PV_HOP_SYN * this.playbackRate) / pitchRatio);',
+        '    const inputAdvance = PV_HOP_SYN * this.playbackRate * srRatio;',
+        '    this.olaL.copyWithin(0, PV_HOP_SYN, PV_N); this.olaR.copyWithin(0, PV_HOP_SYN, PV_N);',
+        '    this.olaL.fill(0, PV_N - PV_HOP_SYN, PV_N); this.olaR.fill(0, PV_N - PV_HOP_SYN, PV_N);',
+        '    const startPos = this.analysisPos;',
+        '    const reL = this.reL, imL = this.imL, reR = this.reR, imR = this.imR;',
+        '    for (let n = 0; n < PV_N; n++) {',
+        '      const p = startPos + n * resampleStep;',
+        '      const w = pvHann[n];',
+        '      if (p >= 0 && p < totalSamples) { reL[n] = readLinear(bufL, p) * w; reR[n] = readLinear(bufR, p) * w; }',
+        '      else { reL[n] = 0; reR[n] = 0; }',
+        '      imL[n] = 0; imR[n] = 0;',
+        '    }',
+        '    this.analysisPos += inputAdvance;',
+        '    fft2048(reL, imL, false); fft2048(reR, imR, false);',
+        '    const magL = this.magL, magR = this.magR, magMono = this.magMono, anaL = this.anaL, anaR = this.anaR;',
+        '    for (let k = 0; k < PV_HALF; k++) {',
+        '      const rL = reL[k], iL = imL[k], rR = reR[k], iR = imR[k];',
+        '      const mL = Math.hypot(rL, iL), mR = Math.hypot(rR, iR);',
+        '      magL[k] = mL; magR[k] = mR; magMono[k] = mL + mR;',
+        '      anaL[k] = Math.atan2(iL, rL); anaR[k] = Math.atan2(iR, rR);',
+        '    }',
+        '    const prevL = this.prevL, prevR = this.prevR, synL = this.synL, synR = this.synR, prevMag = this.prevMag;',
+        '    const tone = this.vocoderTone;',
+        '    let peakRadius = tone === "crisp" ? 1 : (tone === "smooth" ? 3 : 2);',
+        '    const fluxThresh = tone === "crisp" ? 0.34 : (tone === "balanced" ? 0.50 : 999);',
+        '    const cooldownHops = tone === "crisp" ? 3 : 5;',
+        '    if (this.transientCooldown > 0) this.transientCooldown--;',
+        '    if (!this.needsPhaseReset && fluxThresh < 10) {',
+        '      let flux = 0, totalMag = 0;',
+        '      for (let k = 2; k < PV_HALF - 1; k++) {',
+        '        const cur = magMono[k]; totalMag += cur;',
+        '        const diff = cur - prevMag[k]; if (diff > 0) flux += diff;',
+        '      }',
+        '      if (totalMag > 1.2 && (flux / totalMag) > fluxThresh && this.transientCooldown <= 0) {',
+        '        peakRadius = 1;',
+        '        this.transientCooldown = cooldownHops;',
+        '      }',
+        '    }',
+        '    if (this.needsPhaseReset) {',
+        '      this.needsPhaseReset = false;',
+        '      prevL.set(anaL); prevR.set(anaR); synL.set(anaL); synR.set(anaR);',
+        '    } else {',
+        '      const peaks = this.peaks; let numPeaks = 0; peaks[numPeaks++] = 0;',
+        '      for (let k = 1; k < PV_HALF - 1; k++) {',
+        '        const m = magMono[k]; if (m <= 1e-9) continue;',
+        '        let isPeak = true;',
+        '        const loK = Math.max(0, k - peakRadius), hiK = Math.min(PV_HALF - 1, k + peakRadius);',
+        '        for (let j = loK; j <= hiK; j++) { if (j !== k && magMono[j] > m) { isPeak = false; break; } }',
+        '        if (isPeak) peaks[numPeaks++] = k;',
+        '      }',
+        '      if (peaks[numPeaks - 1] !== PV_HALF - 1) peaks[numPeaks++] = PV_HALF - 1;',
+        '      const rotL = this.rotL, rotR = this.rotR, binStep = PV_TWO_PI / PV_N, invHopAna = 1.0 / hopAnaResampled;',
+        '      for (let i = 0; i < numPeaks; i++) {',
+        '        const p = peaks[i], omega = p * binStep, expAdv = omega * hopAnaResampled;',
+        '        const devL = wrapPi((anaL[p] - prevL[p]) - expAdv);',
+        '        const nextSynL = wrapPi(synL[p] + (omega + devL * invHopAna) * PV_HOP_SYN);',
+        '        synL[p] = nextSynL; rotL[p] = nextSynL - anaL[p];',
+        '        const devR = wrapPi((anaR[p] - prevR[p]) - expAdv);',
+        '        const nextSynR = wrapPi(synR[p] + (omega + devR * invHopAna) * PV_HOP_SYN);',
+        '        synR[p] = nextSynR; rotR[p] = nextSynR - anaR[p];',
+        '      }',
+        '      for (let i = 0; i < numPeaks; i++) {',
+        '        const p = peaks[i];',
+        '        const rStart = i === 0 ? 0 : ((peaks[i - 1] + p) >> 1) + 1;',
+        '        const rEnd = i === numPeaks - 1 ? PV_HALF - 1 : ((p + peaks[i + 1]) >> 1);',
+        '        const rL = rotL[p], rR = rotR[p];',
+        '        for (let k = rStart; k <= rEnd; k++) {',
+        '          if (k !== p) { synL[k] = wrapPi(anaL[k] + rL); synR[k] = wrapPi(anaR[k] + rR); }',
+        '        }',
+        '      }',
+        '      prevL.set(anaL); prevR.set(anaR);',
+        '    }',
+        '    prevMag.set(magMono);',
+        '    reL[0] = magL[0] * Math.cos(synL[0]); imL[0] = 0;',
+        '    reR[0] = magR[0] * Math.cos(synR[0]); imR[0] = 0;',
+        '    const nyq = PV_N >> 1;',
+        '    reL[nyq] = magL[nyq] * Math.cos(synL[nyq]); imL[nyq] = 0;',
+        '    reR[nyq] = magR[nyq] * Math.cos(synR[nyq]); imR[nyq] = 0;',
+        '    for (let k = 1; k < nyq; k++) {',
+        '      const sL = synL[k], mL = magL[k], cReL = mL * Math.cos(sL), cImL = mL * Math.sin(sL);',
+        '      reL[k] = cReL; imL[k] = cImL; reL[PV_N - k] = cReL; imL[PV_N - k] = -cImL;',
+        '      const sR = synR[k], mR = magR[k], cReR = mR * Math.cos(sR), cImR = mR * Math.sin(sR);',
+        '      reR[k] = cReR; imR[k] = cImR; reR[PV_N - k] = cReR; imR[PV_N - k] = -cImR;',
+        '    }',
+        '    fft2048(reL, imL, true); fft2048(reR, imR, true);',
+        '    for (let n = 0; n < PV_N; n++) {',
+        '      const s = pvHann[n] * PV_COLA;',
+        '      this.olaL[n] += reL[n] * s; this.olaR[n] += reR[n] * s;',
+        '    }',
+        '    this.olaReadPos = 0;',
+        '  }',
+        '  process(inputs, outputs) {',
+        '    const out = outputs[0];',
+        '    if (!out || out.length === 0) return true;',
+        '    const outL = out[0], outR = out.length > 1 ? out[1] : out[0];',
+        '    if (!this.active || !this.bufL) {',
+        '      outL.fill(0); if (outR !== outL) outR.fill(0);',
+        '      return true;',
+        '    }',
+        '    const totalSamples = this.bufL.length;',
+        '    const len = outL.length;',
+        '    const chunkStartPos = this.analysisPos;',
+        '    let pendingEnd = false, jumped = false;',
+        '    for (let i = 0; i < len; i++) {',
+        '      if (this.sectionRepeat && this.loopEndS - this.loopStartS > 32 && this.analysisPos >= this.loopEndS) {',
+        '        this.seekToSample(this.loopStartS); jumped = true;',
+        '      }',
+        '      for (let s = 0; s < this.skipRanges.length; s++) {',
+        '        const r = this.skipRanges[s];',
+        '        if (this.analysisPos >= r[0] && this.analysisPos < r[1] - 32) {',
+        '          this.seekToSample(r[1]); jumped = true; break;',
+        '        }',
+        '      }',
+        '      if (this.analysisPos >= totalSamples) {',
+        '        outL[i] = 0; if (outR !== outL) outR[i] = 0; pendingEnd = true; continue;',
+        '      }',
+        '      if (this.olaReadPos >= PV_HOP_SYN) this.synthHop();',
+        '      let g = 1.0;',
+        '      if (this.fadeInRemaining > 0) { g = (128 - this.fadeInRemaining) / 128; this.fadeInRemaining--; }',
+        '      outL[i] = this.olaL[this.olaReadPos] * g;',
+        '      if (outR !== outL) outR[i] = this.olaR[this.olaReadPos] * g;',
+        '      this.olaReadPos++;',
+        '    }',
+        '    this.quantumCount = (this.quantumCount + 1) & 15;',
+        '    if (this.quantumCount === 0 || jumped || pendingEnd) {',
+        '      this.port.postMessage({ type: "sync", analysisPos: this.analysisPos, chunkStartPos, jumped, pendingEnd });',
+        '    }',
+        '    return true;',
+        '  }',
+        '}',
+        'registerProcessor("phase-vocoder-processor", PhaseVocoderProcessor);'
+      ].join('\n');
+
+      let vocoderWorkletNode = null;
+      let vocoderWorkletLoaded = false;
+      let vocoderWorkletLoadingPromise = null;
+      let vocoderWorkletConnected = false;
+      let vocoderWorkletBufferRef = null;
+
+      async function ensureVocoderWorkletLoaded() {
+        if (!audioCtx || !audioCtx.audioWorklet) return false;
+        if (vocoderWorkletLoaded) return true;
+        if (vocoderWorkletLoadingPromise) return vocoderWorkletLoadingPromise;
+        vocoderWorkletLoadingPromise = (async () => {
+          try {
+            const blob = new Blob([VOCODER_WORKLET_CODE], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            await audioCtx.audioWorklet.addModule(url);
+            URL.revokeObjectURL(url);
+            vocoderWorkletLoaded = true;
+            if (state.isPlaying && getActivePlaybackPath() === 'vocoderDsp') {
+              syncVocoderConnection();
+            }
+            return true;
+          } catch (err) {
+            console.warn('Vocoder AudioWorklet fallback to ScriptProcessor:', err);
+            return false;
+          } finally {
+            vocoderWorkletLoadingPromise = null;
+          }
+        })();
+        return vocoderWorkletLoadingPromise;
+      }
+
+      function buildVocoderSkipRangesForWorklet() {
+        if (!state.audioBuffer) return [];
+        const bufSr = state.audioBuffer.sampleRate;
+        const totalSamples = state.audioBuffer.length;
+        const ranges = [];
+        const leadStart = getEffectiveTrackStartTime();
+        if (leadStart >= 0.25 && !state.manualLeadingPlay) {
+          const leadSample = Math.min(totalSamples, Math.floor(leadStart * bufSr));
+          if (pv.analysisPos < leadSample - 32) {
+            ranges.push([0, leadSample]);
+          }
+        }
+        const allSecs = getAllSections();
+        for (let i = 0; i < allSecs.length; i++) {
+          if (!allSecs[i].sectionEnabled) {
+            ranges.push([
+              Math.floor(allSecs[i].start * bufSr),
+              Math.min(totalSamples, Math.floor(allSecs[i].end * bufSr))
+            ]);
+          }
+        }
+        return ranges;
+      }
+
+      function syncVocoderWorkletBuffer(seekSampleOverride = null) {
+        if (!vocoderWorkletNode || !state.audioBuffer) return;
+        if (vocoderWorkletBufferRef === state.audioBuffer) return;
+        vocoderWorkletBufferRef = state.audioBuffer;
+        const buf = state.audioBuffer;
+        const copyL = new Float32Array(buf.getChannelData(0));
+        const copyR = buf.numberOfChannels > 1 ? new Float32Array(buf.getChannelData(1)) : null;
+        const seekS = typeof seekSampleOverride === 'number' ? seekSampleOverride : pv.analysisPos;
+        try {
+          vocoderWorkletNode.port.postMessage(
+            {
+              type: 'setBuffer',
+              bufL: copyL,
+              bufR: copyR,
+              sampleRate: buf.sampleRate,
+              seekSample: seekS
+            },
+            copyR ? [copyL.buffer, copyR.buffer] : [copyL.buffer]
+          );
+        } catch (err) {
+          console.warn('Vocoder Worklet buffer post issue:', err);
+        }
+      }
+
+      function syncVocoderWorkletParams(activeOverride = null) {
+        if (!vocoderWorkletNode) return;
+        const isAct = activeOverride !== null
+          ? activeOverride
+          : Boolean(state.isPlaying && state.hasAudio && !state.isRecording && getActivePlaybackPath() === 'vocoderDsp');
+        const bufSr = state.audioBuffer ? state.audioBuffer.sampleRate : 48000;
+        const totalSamples = state.audioBuffer ? state.audioBuffer.length : 0;
+        let loopStartS = 0;
+        let loopEndS = totalSamples;
+        if (state.sectionRepeat) {
+          const sec = getActiveLoopSection();
+          if (sec.end - sec.start > 0.15) {
+            loopStartS = Math.floor(sec.start * bufSr);
+            loopEndS = Math.min(totalSamples, Math.floor(sec.end * bufSr));
+          }
+        }
+        try {
+          vocoderWorkletNode.port.postMessage({
+            type: 'params',
+            active: isAct,
+            playbackRate: state.playbackRate,
+            pitchSemitones: state.pitchSemitones,
+            vocoderTone: state.vocoderTone || 'balanced',
+            sectionRepeat: Boolean(state.sectionRepeat),
+            loopStartS,
+            loopEndS,
+            skipRanges: buildVocoderSkipRangesForWorklet()
+          });
+        } catch (_) {}
+      }
+
       function wrapPi(p) {
         p = p % PV_TWO_PI;
         if (p > Math.PI) p -= PV_TWO_PI;
@@ -15579,20 +15926,27 @@
 
       function resetVocoderAtSample(sampleIdx) {
         const maxS = state.audioBuffer ? Math.max(0, state.audioBuffer.length - 1) : 0;
-        pv.analysisPos = Math.max(0, Math.min(maxS, sampleIdx));
+        const clampedS = Math.max(0, Math.min(maxS, sampleIdx));
+        pv.analysisPos = clampedS;
         pv.olaL.fill(0);
         pv.olaR.fill(0);
         pv.olaReadPos = PV_HOP_SYN;
         pv.needsPhaseReset = true;
         pv.prevMagMono.fill(0);
         pv.transientCooldown = 0;
+        pv.fadeInRemaining = 128;
         const bufSr = state.audioBuffer ? state.audioBuffer.sampleRate : 48000;
-        pv.chunkStartAudioSec = pv.analysisPos / bufSr;
+        pv.chunkStartAudioSec = clampedS / bufSr;
         pv.chunkAnchorCtxTime = audioCtx ? audioCtx.currentTime : 0;
         pv.chunkAnchorPerf = performance.now();
         // Keep scrolling immediately from the exact release point while playing (never freeze waiting for next DSP block)
         pv.hasChunkAnchor = Boolean(state.isPlaying && audioCtx);
         pv.seekAnchorPerf = pv.chunkAnchorPerf;
+        if (vocoderWorkletNode) {
+          try {
+            vocoderWorkletNode.port.postMessage({ type: 'seek', sampleIdx: clampedS });
+          } catch (_) {}
+        }
       }
 
       function getVocoderCurrentTime() {
@@ -15626,7 +15980,6 @@
         const totalSamples = bufL.length;
         const pitchRatio = Math.pow(2, state.pitchSemitones / 12);
         const resampleStep = srRatio * pitchRatio;
-        const unitResample = Math.abs(resampleStep - 1.0) < 1e-5;
 
         const hopAnaResampled = Math.max(1e-4, (PV_HOP_SYN * state.playbackRate) / pitchRatio);
         const inputAdvance = PV_HOP_SYN * state.playbackRate * srRatio;
@@ -15639,35 +15992,19 @@
         const startPos = pv.analysisPos;
         const reL = pv.reL, imL = pv.imL, reR = pv.reR, imR = pv.imR;
 
-        if (unitResample) {
-          const base = Math.floor(startPos);
-          for (let n = 0; n < PV_N; n++) {
-            const idx = base + n;
-            const w = pvHann[n];
-            if (idx >= 0 && idx < totalSamples) {
-              reL[n] = bufL[idx] * w;
-              reR[n] = bufR[idx] * w;
-            } else {
-              reL[n] = 0;
-              reR[n] = 0;
-            }
-            imL[n] = 0;
-            imR[n] = 0;
+        // Always use sub-sample linear interpolation so non-integer hops (e.g. 0.30x = 153.6 samples) never suffer integer truncation jitter
+        for (let n = 0; n < PV_N; n++) {
+          const p = startPos + n * resampleStep;
+          const w = pvHann[n];
+          if (p >= 0 && p < totalSamples) {
+            reL[n] = readLinear(bufL, p) * w;
+            reR[n] = readLinear(bufR, p) * w;
+          } else {
+            reL[n] = 0;
+            reR[n] = 0;
           }
-        } else {
-          for (let n = 0; n < PV_N; n++) {
-            const p = startPos + n * resampleStep;
-            const w = pvHann[n];
-            if (p >= 0 && p < totalSamples) {
-              reL[n] = readLinear(bufL, p) * w;
-              reR[n] = readLinear(bufR, p) * w;
-            } else {
-              reL[n] = 0;
-              reR[n] = 0;
-            }
-            imL[n] = 0;
-            imR[n] = 0;
-          }
+          imL[n] = 0;
+          imR[n] = 0;
         }
 
         pv.analysisPos += inputAdvance;
@@ -15695,13 +16032,12 @@
 
         const prevMag = pv.prevMagMono;
         const tone = state.vocoderTone || 'balanced';
-        const peakRadius = tone === 'crisp' ? 1 : (tone === 'smooth' ? 3 : 2);
+        let peakRadius = tone === 'crisp' ? 1 : (tone === 'smooth' ? 3 : 2);
         const fluxThresh = tone === 'crisp' ? 0.34 : (tone === 'balanced' ? 0.50 : 999);
         const cooldownHops = tone === 'crisp' ? 3 : 5;
 
         if (pv.transientCooldown > 0) pv.transientCooldown--;
 
-        let isTransientAttack = false;
         if (!pv.needsPhaseReset && fluxThresh < 10) {
           let flux = 0;
           let totalMag = 0;
@@ -15712,12 +16048,13 @@
             if (diff > 0) flux += diff;
           }
           if (totalMag > 1.2 && (flux / totalMag) > fluxThresh && pv.transientCooldown <= 0) {
-            isTransientAttack = true;
+            // Tighten harmonic peak radius on transients while preserving phase continuity across overlapping frames
+            peakRadius = 1;
             pv.transientCooldown = cooldownHops;
           }
         }
 
-        if (pv.needsPhaseReset || isTransientAttack) {
+        if (pv.needsPhaseReset) {
           pv.needsPhaseReset = false;
           prevL.set(anaL);
           prevR.set(anaR);
@@ -15821,7 +16158,7 @@
       function onVocoderProcess(event) {
         const outL = event.outputBuffer.getChannelData(0);
         const outR = event.outputBuffer.getChannelData(1);
-        if (!state.isPlaying || !state.hasAudio || getActivePlaybackPath() !== 'vocoderDsp') {
+        if (!state.isPlaying || !state.hasAudio || getActivePlaybackPath() !== 'vocoderDsp' || vocoderWorkletConnected) {
           outL.fill(0);
           outR.fill(0);
           return;
@@ -15898,8 +16235,13 @@
           if (pv.olaReadPos >= PV_HOP_SYN) {
             synthVocoderHop(bufL, bufR, srRatio);
           }
-          outL[i] = pv.olaL[pv.olaReadPos];
-          outR[i] = pv.olaR[pv.olaReadPos];
+          let g = 1.0;
+          if (pv.fadeInRemaining > 0) {
+            g = (128 - pv.fadeInRemaining) / 128;
+            pv.fadeInRemaining--;
+          }
+          outL[i] = pv.olaL[pv.olaReadPos] * g;
+          outR[i] = pv.olaR[pv.olaReadPos] * g;
           pv.olaReadPos++;
         }
 
@@ -15930,10 +16272,67 @@
           !state.isRecording &&
           getActivePlaybackPath() === 'vocoderDsp'
         );
+
+        if (shouldConnect && audioCtx && audioCtx.audioWorklet && !vocoderWorkletLoaded) {
+          ensureVocoderWorkletLoaded();
+        }
+
+        // Primary path: Real-time dedicated AudioWorklet thread (immune to UI/canvas/GC stutter)
+        if (shouldConnect && vocoderWorkletLoaded && audioCtx) {
+          if (!vocoderWorkletNode) {
+            try {
+              vocoderWorkletNode = new AudioWorkletNode(audioCtx, 'phase-vocoder-processor', {
+                numberOfInputs: 0,
+                numberOfOutputs: 1,
+                outputChannelCount: [2]
+              });
+              vocoderWorkletNode.port.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg || msg.type !== 'sync' || !state.audioBuffer) return;
+                const bufSr = state.audioBuffer.sampleRate;
+                pv.analysisPos = msg.analysisPos;
+                if (typeof msg.chunkStartPos === 'number') {
+                  pv.chunkStartAudioSec = msg.chunkStartPos / bufSr;
+                  pv.chunkAnchorCtxTime = audioCtx ? audioCtx.currentTime : 0;
+                  pv.chunkAnchorPerf = performance.now();
+                  pv.hasChunkAnchor = true;
+                }
+                if (msg.pendingEnd && state.isPlaying && getActivePlaybackPath() === 'vocoderDsp') {
+                  handleTrackEnded();
+                }
+              };
+            } catch (err) {
+              console.warn('AudioWorkletNode create fallback:', err);
+              vocoderWorkletLoaded = false;
+            }
+          }
+          if (vocoderWorkletNode) {
+            if (vocoderConnected && vocoderNode) {
+              try { vocoderNode.disconnect(); } catch (_) {}
+              vocoderConnected = false;
+            }
+            syncVocoderWorkletBuffer(pv.analysisPos);
+            syncVocoderWorkletParams(true);
+            if (!vocoderWorkletConnected) {
+              try {
+                vocoderWorkletNode.connect(inputBusNode);
+                vocoderWorkletConnected = true;
+              } catch (_) {}
+            }
+            return;
+          }
+        }
+
+        if (!shouldConnect && vocoderWorkletConnected && vocoderWorkletNode) {
+          syncVocoderWorkletParams(false);
+          try { vocoderWorkletNode.disconnect(); } catch (_) {}
+          vocoderWorkletConnected = false;
+        }
+
+        // Fallback path: Large-buffer (16384-sample = ~341ms) ScriptProcessorNode if AudioWorklet is unavailable
         if (shouldConnect && !vocoderNode && audioCtx) {
           try {
-            // 4096-sample (~85ms) ScriptProcessor balances low latency with background anti-underrun stability
-            vocoderNode = audioCtx.createScriptProcessor(4096, 0, 2);
+            vocoderNode = audioCtx.createScriptProcessor(16384, 0, 2);
             vocoderNode.onaudioprocess = onVocoderProcess;
           } catch (err) {
             console.warn('Vocoder ScriptProcessor init issue:', err);
@@ -16198,8 +16597,9 @@
           postFilterNode = audioCtx.createGain();
           postFilterNode.gain.value = 1.0;
 
-          // vocoderNode is allocated lazily inside syncVocoderConnection() only when speed != 1.00x or pitch != 0
+          // Preload dedicated AudioWorklet thread for zero-crackle slow/pitch playback
           vocoderConnected = false;
+          ensureVocoderWorkletLoaded();
 
           lowpassNode = audioCtx.createBiquadFilter();
           lowpassNode.type = 'lowpass';
@@ -16800,6 +17200,7 @@
         if (!VOCODER_TONE_META[nextTone]) return;
         state.vocoderTone = nextTone;
         pv.transientCooldown = 0;
+        syncVocoderWorkletParams();
         updateVocoderUI();
         saveAppPrefs();
         if (announce) {
@@ -16838,10 +17239,11 @@
 
       function buildUpperPyramidLevels(baseBin, min0, max0) {
         const levels = [{ binSize: baseBin, min: min0, max: max0 }];
-        const factor = 8;
-        for (let lvl = 1; lvl <= 3; lvl++) {
+        const factor = 2;
+        for (let lvl = 1; lvl <= 9; lvl++) {
           const prev = levels[lvl - 1];
           const pLen = prev.min.length;
+          if (pLen <= 128) break;
           const nLen = Math.max(1, Math.ceil(pLen / factor));
           const nMin = new Float32Array(nLen);
           const nMax = new Float32Array(nLen);
@@ -16860,6 +17262,15 @@
           levels.push({ binSize: prev.binSize * factor, min: nMin, max: nMax });
         }
         return levels;
+      }
+
+      function ensureFinePyramidLevels(pyr) {
+        if (!pyr || !Array.isArray(pyr.levels) || pyr.levels.length === 0) return pyr;
+        const base = pyr.levels[0];
+        if (pyr.levels.length <= 5 && base && base.min && base.min.length > 256) {
+          pyr.levels = buildUpperPyramidLevels(base.binSize, base.min, base.max);
+        }
+        return pyr;
       }
 
       function buildPcmPyramid(audioBuffer) {
@@ -26002,6 +26413,7 @@ ${info.url}`;
           state.startSectionEnabled = nextEnabled;
         }
 
+        syncVocoderWorkletParams();
         syncCurrentPlaylistMarkers();
         updateSectionBarUI();
         renderAllCanvases();
@@ -27270,18 +27682,12 @@ ${info.url}`;
 
       function getLiveAudioPlayheadTime() {
         if (!state.hasAudio) return 0;
-        const path = getActivePlaybackPath();
-        if (state.isPlaying && path === 'vocoderDsp' && state.audioBuffer) {
-          return getVocoderCurrentTime();
-        }
-        if (state.isPlaying && path === 'bufferDirect' && tapeSourceNode) {
-          return getTapeCurrentTime();
-        }
-        if (path === 'youtube') {
-          return state.isPlaying ? smoothClock.time : getYouTubeCurrentTime();
-        }
-        if (state.isPlaying && path === 'audioEl') {
+        if (state.isPlaying) {
           return smoothClock.time;
+        }
+        const path = getActivePlaybackPath();
+        if (path === 'youtube') {
+          return getYouTubeCurrentTime();
         }
         return state.currentTime;
       }
@@ -27294,8 +27700,9 @@ ${info.url}`;
         return getLiveAudioPlayheadTime();
       }
 
-      // Continuous Monotonic Anchor-PLL Smooth Clock for silky 60/120fps playhead & scrolling waveform
-      // Starts advancing immediately from resetSmoothClock(t) with zero post-seek stall or backward snap.
+      // Universal 60/120fps Continuous Wall-Clock Bridge for ALL Playback Engines
+      // Eliminates 20-42ms Web Audio hardware quantum steps (normal 1.00x), 42ms Vocoder chunks, and 250ms <audio> steps
+      // so zoomed waveform scrolling at 20s / 8s / 2s moves by exact sub-pixel increments on every display refresh.
       const smoothClock = {
         time: 0,
         lastFramePerf: 0,
@@ -27331,24 +27738,24 @@ ${info.url}`;
         }
 
         if (!ignoreMediaSample) {
-          const rawChanged = Math.abs(rawT - smoothClock.lastRawTime) > 0.0008;
+          const rawChanged = Math.abs(rawT - smoothClock.lastRawTime) > 0.0005;
           if (rawChanged) {
             smoothClock.hasTicked = true;
             smoothClock.lastRawTime = rawT;
             smoothClock.lastTickPerf = now;
-            if (Math.abs(rawT - smoothClock.time) > 0.55) {
-              // Hard resync ONLY on real large jump / background tab return
+            if (Math.abs(rawT - smoothClock.time) > 0.45) {
+              // Hard resync ONLY on real seek/loop jump or background tab return
               smoothClock.time = rawT;
             }
           }
         }
 
-        // Advance smoothly from the very first frame (even before the first ~250ms OS media tick arrives)
+        // Advance smoothly at full 60/120fps between hardware audio callbacks
         const sinceTickSec = Math.min(0.45, Math.max(0, (now - smoothClock.lastTickPerf) / 1000));
         const targetT = smoothClock.lastRawTime + sinceTickSec * state.playbackRate;
         const phaseErr = targetT - smoothClock.time;
-        // Continuous rate trim (0.85x..1.15x) smoothly absorbs decoder frame rounding without any jump
-        const rateTrim = Math.max(0.85, Math.min(1.15, 1.0 + phaseErr * 3.0));
+        // Ultra-gentle continuous rate trim (0.92x..1.08x) absorbs hardware quantum jitter with zero visible wobble
+        const rateTrim = Math.max(0.92, Math.min(1.08, 1.0 + phaseErr * 2.5));
         const step = dt * state.playbackRate * rateTrim;
         if (step > 0) {
           smoothClock.time += step;
@@ -27362,13 +27769,6 @@ ${info.url}`;
         if (!state.hasAudio) return 0;
         if (!state.isPlaying || state.isDraggingOverview || isWaveScrubbing()) {
           return state.currentTime;
-        }
-        const path = getActivePlaybackPath();
-        if (path === 'bufferDirect' && tapeSourceNode) {
-          return getTapeCurrentTime();
-        }
-        if (path === 'vocoderDsp' && state.audioBuffer) {
-          return getVocoderCurrentTime();
         }
         let t = smoothClock.time;
         if (state.sectionRepeat) {
@@ -27697,6 +28097,7 @@ ${info.url}`;
           syncMediaElPlaybackRate(clamped);
           updateLowpassFilter();
           syncPlaybackPathTransition(prevPath, curT);
+          syncVocoderWorkletParams();
         }
 
         updateSpeedPresetsUI(clamped);
@@ -27715,6 +28116,7 @@ ${info.url}`;
         state.pitchSemitones = clamped;
         updateLowpassFilter();
         syncPlaybackPathTransition(prevPath, curT);
+        syncVocoderWorkletParams();
 
         const txt = clamped === 0 ? '#:±0' : (clamped > 0 ? `#:+${clamped}` : `#:${clamped}`);
         pitchBadgeText.textContent = txt;
@@ -27737,6 +28139,7 @@ ${info.url}`;
 
       function toggleSectionRepeat() {
         state.sectionRepeat = !state.sectionRepeat;
+        syncVocoderWorkletParams();
         btnSectionRepeat.classList.toggle('active-green', state.sectionRepeat);
         sectionRepeatLabel.textContent = state.sectionRepeat ? '区間ON' : '区間OFF';
         renderAllCanvases();
@@ -28167,19 +28570,14 @@ ${info.url}`;
         else btnZoomSpanReset.textContent = `${Math.round(s)}s`;
       }
 
-      function drawZoomWaveformClip(ctx, W, H, midY, halfH, winStart, winEnd, pxPerSec, clipLeft, clipRight, fillColor, strokeColor) {
-        if (clipRight <= clipLeft || !state.waveformPyramid) return;
-        const pyr = state.waveformPyramid;
+      function buildZoomWaveGeometry(W, H, midY, halfH, winStart, winEnd, pxPerSec) {
+        if (!state.waveformPyramid) return null;
+        const pyr = ensureFinePyramidLevels(state.waveformPyramid);
         const buf = state.audioBuffer;
         const sr = pyr.sampleRate;
         const visStart = Math.max(0, winStart);
         const visEnd = Math.min(state.duration, winEnd);
-        if (visEnd <= visStart) return;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(clipLeft, 0, clipRight - clipLeft, H);
-        ctx.clip();
+        if (visEnd <= visStart) return null;
 
         const visSamples = (winEnd - winStart) * sr;
         const samplesPerPx = visSamples / W;
@@ -28190,57 +28588,36 @@ ${info.url}`;
           const ch0 = buf.getChannelData(0);
           const s0 = Math.max(0, Math.floor(visStart * sr) - 1);
           const s1 = Math.min(ch0.length - 1, Math.ceil(visEnd * sr) + 1);
-          if (s1 >= s0) {
-            // In extreme sample-level zoom, subtract local DC drift (~25ms window) when correction is ON
-            let dcOffset = 0;
-            if (useSym) {
-              const pad = Math.round(sr * 0.025);
-              const m0 = Math.max(0, s0 - pad);
-              const m1 = Math.min(ch0.length - 1, s1 + pad);
-              let sum = 0;
-              for (let s = m0; s <= m1; s++) sum += ch0[s];
-              dcOffset = sum / Math.max(1, m1 - m0 + 1);
-            }
-
-            ctx.beginPath();
-            ctx.moveTo(((s0 / sr) - winStart) * pxPerSec, midY);
-            for (let s = s0; s <= s1; s++) {
-              const x = ((s / sr) - winStart) * pxPerSec;
-              const y = midY - Math.max(-1, Math.min(1, (ch0[s] - dcOffset) * waveGain)) * halfH;
-              ctx.lineTo(x, y);
-            }
-            ctx.lineTo(((s1 / sr) - winStart) * pxPerSec, midY);
-            ctx.closePath();
-            ctx.fillStyle = fillColor;
-            ctx.fill();
-
-            ctx.beginPath();
-            for (let s = s0; s <= s1; s++) {
-              const x = ((s / sr) - winStart) * pxPerSec;
-              const y = midY - Math.max(-1, Math.min(1, (ch0[s] - dcOffset) * waveGain)) * halfH;
-              if (s === s0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-
-            if (samplesPerPx <= 0.35) {
-              ctx.fillStyle = '#ffffff';
-              for (let s = s0; s <= s1; s++) {
-                const x = ((s / sr) - winStart) * pxPerSec;
-                const y = midY - Math.max(-1, Math.min(1, (ch0[s] - dcOffset) * waveGain)) * halfH;
-                ctx.beginPath();
-                ctx.arc(x, y, 2.0, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
+          if (s1 < s0) return null;
+          let dcOffset = 0;
+          if (useSym) {
+            const pad = Math.round(sr * 0.025);
+            const m0 = Math.max(0, s0 - pad);
+            const m1 = Math.min(ch0.length - 1, s1 + pad);
+            let sum = 0;
+            for (let s = m0; s <= m1; s++) sum += ch0[s];
+            dcOffset = sum / Math.max(1, m1 - m0 + 1);
           }
-          ctx.restore();
-          return;
+          const fillPath = new Path2D();
+          const strokePath = new Path2D();
+          const dots = samplesPerPx <= 0.35 ? [] : null;
+          fillPath.moveTo(((s0 / sr) - winStart) * pxPerSec, midY);
+          for (let s = s0; s <= s1; s++) {
+            const x = ((s / sr) - winStart) * pxPerSec;
+            const y = midY - Math.max(-1, Math.min(1, (ch0[s] - dcOffset) * waveGain)) * halfH;
+            fillPath.lineTo(x, y);
+            if (s === s0) strokePath.moveTo(x, y);
+            else strokePath.lineTo(x, y);
+            if (dots) dots.push(x, y);
+          }
+          fillPath.lineTo(((s1 / sr) - winStart) * pxPerSec, midY);
+          fillPath.closePath();
+          return { fillPath, strokePath, lineWidth: 1.6, dots };
         }
 
-        const maxBinsForScreen = Math.max(240, Math.round(W * 2.2));
+        // Target ~1.35 bins per physical pixel so 20s and short zoom spans render crisp, continuous envelopes
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const maxBinsForScreen = Math.max(720, Math.round(W * dpr * 1.35));
         let lvl = pyr.levels[pyr.levels.length - 1];
         for (let i = 0; i < pyr.levels.length; i++) {
           if (visSamples / pyr.levels[i].binSize <= maxBinsForScreen) {
@@ -28251,79 +28628,91 @@ ${info.url}`;
         const binDur = lvl.binSize / sr;
         const b0 = Math.max(0, Math.floor(visStart / binDur) - 1);
         const b1 = Math.min(lvl.min.length - 1, Math.ceil(visEnd / binDur) + 1);
+        if (b1 < b0) return null;
 
-        if (b1 >= b0) {
-          if (useSym) {
-            const winR = binDur < 0.025 ? Math.max(1, Math.round(0.025 / Math.max(0.0001, binDur))) : 0;
-            const p0 = Math.max(0, b0 - winR);
-            const p1 = Math.min(lvl.min.length - 1, b1 + winR);
-            let prefix = null;
-            if (winR > 0) {
-              const pLen = p1 - p0 + 1;
-              prefix = new Float64Array(pLen + 1);
-              for (let i = 0; i < pLen; i++) {
-                const idx = p0 + i;
-                prefix[i + 1] = prefix[i] + 0.5 * (lvl.min[idx] + lvl.max[idx]);
-              }
+        const path = new Path2D();
+        if (useSym) {
+          const winR = binDur < 0.025 ? Math.max(1, Math.round(0.025 / Math.max(0.0001, binDur))) : 0;
+          const p0 = Math.max(0, b0 - winR);
+          const p1 = Math.min(lvl.min.length - 1, b1 + winR);
+          let prefix = null;
+          if (winR > 0) {
+            const pLen = p1 - p0 + 1;
+            prefix = new Float64Array(pLen + 1);
+            for (let i = 0; i < pLen; i++) {
+              const idx = p0 + i;
+              prefix[i + 1] = prefix[i] + 0.5 * (lvl.min[idx] + lvl.max[idx]);
             }
+          }
 
-            const count = b1 - b0 + 1;
-            const symAmps = new Float32Array(count);
-            for (let i = 0; i < count; i++) {
-              const b = b0 + i;
-              const lo = lvl.min[b];
-              const hi = lvl.max[b];
-              let amp = Math.max(0, 0.5 * (hi - lo));
-              if (prefix) {
-                const rel = b - p0;
-                const a = Math.max(0, rel - winR);
-                const e = Math.min(prefix.length - 1, rel + winR + 1);
-                const center = (prefix[e] - prefix[a]) / Math.max(1, e - a);
-                const dev = Math.max(Math.abs(hi - center), Math.abs(lo - center));
-                if (dev > amp) amp = dev;
-              }
-              symAmps[i] = Math.min(1, amp * waveGain);
+          const count = b1 - b0 + 1;
+          const symAmps = new Float32Array(count);
+          for (let i = 0; i < count; i++) {
+            const b = b0 + i;
+            const lo = lvl.min[b];
+            const hi = lvl.max[b];
+            let amp = Math.max(0, 0.5 * (hi - lo));
+            if (prefix) {
+              const rel = b - p0;
+              const a = Math.max(0, rel - winR);
+              const e = Math.min(prefix.length - 1, rel + winR + 1);
+              const center = (prefix[e] - prefix[a]) / Math.max(1, e - a);
+              const dev = Math.max(Math.abs(hi - center), Math.abs(lo - center));
+              if (dev > amp) amp = dev;
             }
+            symAmps[i] = Math.min(1, amp * waveGain);
+          }
 
+          for (let i = 0; i < count; i++) {
+            const b = b0 + i;
+            const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
+            const yTop = midY - symAmps[i] * halfH;
+            if (i === 0) path.moveTo(x, yTop);
+            else path.lineTo(x, yTop);
+          }
+          for (let i = count - 1; i >= 0; i--) {
+            const b = b0 + i;
+            const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
+            const yBot = midY + symAmps[i] * halfH;
+            path.lineTo(x, yBot);
+          }
+          path.closePath();
+        } else {
+          for (let b = b0; b <= b1; b++) {
+            const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
+            const yTop = midY - Math.max(-1, Math.min(1, lvl.max[b] * waveGain)) * halfH;
+            if (b === b0) path.moveTo(x, yTop);
+            else path.lineTo(x, yTop);
+          }
+          for (let b = b1; b >= b0; b--) {
+            const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
+            const yBot = midY - Math.max(-1, Math.min(1, lvl.min[b] * waveGain)) * halfH;
+            path.lineTo(x, yBot);
+          }
+          path.closePath();
+        }
+        return { fillPath: path, strokePath: path, lineWidth: 0.85, dots: null };
+      }
+
+      function paintZoomWaveClip(ctx, H, geom, clipLeft, clipRight, fillColor, strokeColor) {
+        if (!geom || clipRight <= clipLeft) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(clipLeft, 0, clipRight - clipLeft, H);
+        ctx.clip();
+        ctx.fillStyle = fillColor;
+        ctx.fill(geom.fillPath);
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = geom.lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.stroke(geom.strokePath);
+        if (geom.dots) {
+          ctx.fillStyle = '#ffffff';
+          const d = geom.dots;
+          for (let i = 0; i < d.length; i += 2) {
             ctx.beginPath();
-            for (let i = 0; i < count; i++) {
-              const b = b0 + i;
-              const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
-              const yTop = midY - symAmps[i] * halfH;
-              if (i === 0) ctx.moveTo(x, yTop);
-              else ctx.lineTo(x, yTop);
-            }
-            for (let i = count - 1; i >= 0; i--) {
-              const b = b0 + i;
-              const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
-              const yBot = midY + symAmps[i] * halfH;
-              ctx.lineTo(x, yBot);
-            }
-            ctx.closePath();
-            ctx.fillStyle = fillColor;
+            ctx.arc(d[i], d[i + 1], 2.0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
-          } else {
-            ctx.beginPath();
-            for (let b = b0; b <= b1; b++) {
-              const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
-              const yTop = midY - Math.max(-1, Math.min(1, lvl.max[b] * waveGain)) * halfH;
-              if (b === b0) ctx.moveTo(x, yTop);
-              else ctx.lineTo(x, yTop);
-            }
-            for (let b = b1; b >= b0; b--) {
-              const x = ((b + 0.5) * binDur - winStart) * pxPerSec;
-              const yBot = midY - Math.max(-1, Math.min(1, lvl.min[b] * waveGain)) * halfH;
-              ctx.lineTo(x, yBot);
-            }
-            ctx.closePath();
-            ctx.fillStyle = fillColor;
-            ctx.fill();
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
           }
         }
         ctx.restore();
@@ -28433,16 +28822,9 @@ ${info.url}`;
         if (state.hasAudio && state.isYouTubeMode) {
           drawYouTubeZoomTimeline(ctx, W, H, midY, winStart, winEnd, pxPerSec, centerX, isMin);
         } else if (state.hasAudio && state.waveformPyramid) {
-          drawZoomWaveformClip(
-            ctx, W, H, midY, halfH, winStart, winEnd, pxPerSec, 0, centerX,
-            pal.zoomPlayedFill,
-            pal.zoomPlayedStroke
-          );
-          drawZoomWaveformClip(
-            ctx, W, H, midY, halfH, winStart, winEnd, pxPerSec, centerX, W,
-            pal.zoomUnplayedFill,
-            pal.zoomUnplayedStroke
-          );
+          const zoomGeom = buildZoomWaveGeometry(W, H, midY, halfH, winStart, winEnd, pxPerSec);
+          paintZoomWaveClip(ctx, H, zoomGeom, 0, centerX, pal.zoomPlayedFill, pal.zoomPlayedStroke);
+          paintZoomWaveClip(ctx, H, zoomGeom, centerX, W, pal.zoomUnplayedFill, pal.zoomUnplayedStroke);
         }
 
         // Draw Confirmed Pins (color-coded) + Names & Memo in zoom window
@@ -29076,7 +29458,8 @@ ${info.url}`;
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
           const animPath = getActivePlaybackPath();
           if (animPath === 'vocoderDsp') {
-            state.currentTime = getVocoderCurrentTime();
+            const rawVocT = getVocoderCurrentTime();
+            state.currentTime = stepSmoothClockFromMedia(rawVocT, true);
           } else if (animPath === 'bufferDirect' && tapeSourceNode) {
             // Post-recording AudioContext stall watchdog (only active while foregrounded so background rAF throttling never re-seeks!)
             if (audioCtx && !document.hidden) {
@@ -29105,7 +29488,8 @@ ${info.url}`;
                 }
               }
             }
-            state.currentTime = getTapeCurrentTime();
+            const rawTapeT = getTapeCurrentTime();
+            state.currentTime = stepSmoothClockFromMedia(rawTapeT, true);
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
@@ -29115,12 +29499,14 @@ ${info.url}`;
               }
               startTapeSourceAt(skipDest);
               state.currentTime = skipDest;
+              resetSmoothClock(skipDest);
             }
             if (state.sectionRepeat) {
               const sec = getActiveLoopSection();
               if (sec.end - sec.start > 0.15 && state.currentTime >= sec.end - 0.025) {
                 startTapeSourceAt(sec.start);
                 state.currentTime = sec.start;
+                resetSmoothClock(sec.start);
               }
             }
           } else if (getActivePlaybackPath() === 'youtube') {
@@ -38368,11 +38754,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v119';
+      const APP_VERSION = 'v120';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v120',
+          verNum: 120,
+          date: '2026/12/06',
+          title: 'スロー再生のブツブツ音解消＆20秒・短区間ズームの超滑らか60/120fpsスクロール',
+          items: [
+            'スロー・ピッチ変更再生（フェーズボコーダー）をUIスレッドから独立したリアルタイム専用AudioWorkletスレッドへ移行し、さらに非整数ホップ時のサブサンプル線形補間と重なりフレーム間の位相連続化・128サンプル反クリックフェードを導入してブツブツ音（クリック・バッファ途切れ）を根本解消しました',
+            '通常再生（1.00x）やスロー再生時も、ハードウェア音声バッファ間隔（20〜42ms）の階段状ステップを60/120fps高精細タイマーで連続補間するとともに、ズーム波形のピラミッド階層を従来の8倍刻みから2倍刻み（10段階・物理ピクセル等倍解像度）へ細分化し、20秒や短距離のズームでも波形がぬるぬる滑らかに流れるよう改善しました'
+          ]
+        },
         {
           version: 'v119',
           verNum: 119,
