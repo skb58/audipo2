@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v122">
+  <meta name="app-version" content="v123">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11022,7 +11022,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v122</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v123</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11236,7 +11236,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v122 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v123 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -32034,22 +32034,30 @@ ${info.url}`;
         return out;
       }
 
+      let lastVerifiedGeminiModel = '';
+
       async function resolveGeminiModelCandidates(apiKey) {
         const rawPref = state.transcriptGeminiModel || 'auto';
         const preferred = (rawPref === 'gemini-3.5-flash' || rawPref === 'gemini-2.0-flash') ? 'auto' : rawPref;
         const defaults = [
-          'gemini-3.8-flash',
           'gemini-3.6-flash',
           'gemini-3.5-flash-lite',
-          'gemini-3.1-flash-lite',
-          'gemini-2.5-flash'
+          'gemini-2.5-flash',
+          'gemini-3.1-flash-lite'
         ];
         if (preferred !== 'auto') {
-          return [preferred, ...defaults.filter(m => m !== preferred)];
+          return [...new Set([preferred, ...defaults])].slice(0, 4);
         }
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-          if (res.ok) {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 10000);
+          let res = null;
+          try {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: ctrl.signal });
+          } finally {
+            clearTimeout(t);
+          }
+          if (res && res.ok) {
             const data = await res.json();
             const list = Array.isArray(data && data.models) ? data.models : [];
             const flashIds = list
@@ -32065,6 +32073,7 @@ ${info.url}`;
               .map(m => m.name.replace(/^models\//, ''));
             if (flashIds.length > 0) {
               const rank = (id) => {
+                if (lastVerifiedGeminiModel && id === lastVerifiedGeminiModel) return 2000;
                 const idx = defaults.indexOf(id);
                 if (idx >= 0) return 1000 - idx * 10;
                 const verM = id.match(/gemini-(\d+(?:\.\d+)?)/i);
@@ -32074,11 +32083,11 @@ ${info.url}`;
                 return ver * 10 + litePenalty + expPenalty;
               };
               flashIds.sort((a, b) => rank(b) - rank(a));
-              return [...new Set([...flashIds.slice(0, 5), ...defaults])];
+              return [...new Set([...(lastVerifiedGeminiModel ? [lastVerifiedGeminiModel] : []), ...flashIds.slice(0, 4)])].slice(0, 4);
             }
           }
         } catch (_) {}
-        return defaults;
+        return [...new Set([...(lastVerifiedGeminiModel ? [lastVerifiedGeminiModel] : []), ...defaults])].slice(0, 4);
       }
 
       let activeTranscriptAbortCtrl = null;
@@ -32123,8 +32132,10 @@ ${info.url}`;
             throw cancelErr;
           }
           if (timedOut) {
-            const toErr = new Error('通信タイムアウト（応答が65秒以上止まったため自動再試行します）');
+            const secLabel = Math.max(1, Math.round(timeoutMs / 1000));
+            const toErr = new Error(`通信タイムアウト（応答が${secLabel}秒以上止まったため別モデルへ切り替えます）`);
             toErr.isRetryable = true;
+            toErr.isTimeout = true;
             throw toErr;
           }
           const netErr = new Error('通信エラー: Gemini APIへ接続できませんでした（ネット接続を確認してください）');
@@ -32309,6 +32320,7 @@ ${info.url}`;
           const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
 
           if (genOkModel) {
+            lastVerifiedGeminiModel = genOkModel;
             let autoSavedNote = '';
             if (typedKey && typedKey !== savedKey) {
               setSavedGeminiApiKey(typedKey);
@@ -32380,41 +32392,35 @@ ${info.url}`;
         }
       }
 
-      async function callGeminiTranscribeBlob(apiKey, modelCandidates, blob, mimeType, pauseSec, statusBaseMsg = '') {
+      async function callGeminiTranscribeBlob(apiKey, modelCandidates, blob, mimeType, pauseSec, statusBaseMsg = '', progBand = null) {
         const b64 = await blobToBase64(blob);
         const pauseLabel = pauseSec <= 0.6 ? '短めの間（約0.5秒）' : (pauseSec >= 1.1 ? '長めの間（約1.3秒）' : '自然な間（約0.8秒）');
         const prompt = [
           'この音声に含まれる人の話し声（MC・アナウンス・講評・会話・つぶやき等）を正確に日本語で文字起こししてください。',
           `発話のまとまりごと（${pauseLabel}や文の切れ目ごと）に区切り、JSON配列のみを出力してください。`,
-          '各要素は {"start": 開始秒数(数値), "end": 終了秒数(数値), "text": "発話テキスト"} にしてください。',
-          '楽器演奏のみ・無音・拍手だけの区間は含めないでください。人の声が全く無い場合のみ空配列 [] を返してください。'
+          '出力形式: [{"start": 開始秒数, "end": 終了秒数, "text": "発話テキスト"}]',
+          '楽器演奏のみ・無音・拍手だけの区間は含めないでください。人の声が全く無い場合のみ [] を返してください。'
         ].join('\n');
 
-        const responseSchema = {
-          type: 'ARRAY',
-          items: {
-            type: 'OBJECT',
-            properties: {
-              start: { type: 'NUMBER' },
-              end: { type: 'NUMBER' },
-              text: { type: 'STRING' }
-            },
-            required: ['start', 'end', 'text']
-          }
-        };
+        const audioDurSec = (progBand && typeof progBand.audioDurSec === 'number' && progBand.audioDurSec > 0)
+          ? progBand.audioDurSec
+          : Math.max(2, (blob && blob.size ? blob.size / 32000 : 15));
 
-        // Disable thinking tokens (thinkingBudget: 0) and grant 32768 output tokens so transcription never truncates mid-chunk!
-        const makeBody = (useThinkingZero, useSchema, useJsonMime) => {
+        // Scale maxOutputTokens & timeout to audio length so short clips never stall in runaway generation
+        const targetMaxTokens = Math.min(16384, Math.max(1024, Math.ceil(audioDurSec * 150)));
+        const reqTimeoutMs = audioDurSec <= 15 ? 20000 : (audioDurSec <= 45 ? 30000 : 45000);
+
+        // Use responseMimeType='application/json' WITHOUT heavy responseSchema FSM so audio multimodal requests respond fast
+        const makeBody = (useThinkingZero, useJsonMime) => {
           const genCfg = {
             temperature: 0.1,
-            maxOutputTokens: 32768
+            maxOutputTokens: targetMaxTokens
           };
           if (useThinkingZero) {
             genCfg.thinkingConfig = { thinkingBudget: 0 };
           }
           if (useJsonMime) {
             genCfg.responseMimeType = 'application/json';
-            if (useSchema) genCfg.responseSchema = responseSchema;
           }
           return {
             contents: [{
@@ -32430,7 +32436,10 @@ ${info.url}`;
 
         let lastErrMsg = 'Gemini APIリクエストに失敗しました';
         let sawQuota429 = false;
-        const maxRetriesPerModel = 2;
+        const maxRetriesPerModel = 1;
+        const baseCleanMsg = String(statusBaseMsg || 'Gemini APIで文字起こし中').replace(/\.\.\.$/, '');
+        const bandStart = (progBand && typeof progBand.startPct === 'number') ? progBand.startPct : (Number(trProgressPct.textContent.replace('%', '')) || 35);
+        const bandEnd = (progBand && typeof progBand.endPct === 'number') ? progBand.endPct : Math.min(95, bandStart + 50);
 
         for (let i = 0; i < modelCandidates.length; i++) {
           if (state.transcriptCancelled) return { text: '', modelUsed: '', finishReason: '' };
@@ -32438,7 +32447,7 @@ ${info.url}`;
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
           let useThinkingZero = true;
-          let useSchema = true;
+          let useJsonMime = true;
 
           for (let attempt = 0; attempt <= maxRetriesPerModel; attempt++) {
             if (state.transcriptCancelled) return { text: '', modelUsed: '', finishReason: '' };
@@ -32446,30 +32455,45 @@ ${info.url}`;
             let errDetail = '';
             let status = 0;
 
+            const reqStartPerf = performance.now();
+            updateTranscriptProgress(true, `${baseCleanMsg} [${modelId}]...`, bandStart);
+            const liveTimer = setInterval(() => {
+              if (state.transcriptCancelled) return;
+              const sec = Math.max(1, Math.floor((performance.now() - reqStartPerf) / 1000));
+              const frac = Math.min(0.92, sec / Math.max(6, reqTimeoutMs / 1000));
+              const curPct = Math.round(bandStart + (bandEnd - bandStart) * frac);
+              updateTranscriptProgress(true, `${baseCleanMsg} [${modelId}] (${sec}秒経過)...`, curPct);
+            }, 500);
+
             try {
               res = await fetchWithTranscriptTimeout(
                 url,
                 {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(makeBody(useThinkingZero, useSchema, true))
+                  body: JSON.stringify(makeBody(useThinkingZero, useJsonMime))
                 },
-                65000
+                reqTimeoutMs
               );
               status = res.status;
             } catch (reqErr) {
               if (reqErr && reqErr.isCancelled) return { text: '', modelUsed: '', finishReason: '' };
               lastErrMsg = (reqErr && reqErr.message) ? reqErr.message : '通信エラー';
+              // On timeout, immediately switch to next Flash model rather than stalling again on the same endpoint
+              if (reqErr && reqErr.isTimeout) {
+                if (i < modelCandidates.length - 1) break;
+                throw new Error(lastErrMsg);
+              }
               if (attempt < maxRetriesPerModel) {
-                const waitMs = 2000 * (attempt + 1);
-                if (statusBaseMsg) {
-                  updateTranscriptProgress(true, `${statusBaseMsg}（通信再試行 ${attempt + 1}/${maxRetriesPerModel}...）`, Number(trProgressPct.textContent.replace('%', '')) || 40);
-                }
+                const waitMs = 1500 * (attempt + 1);
+                updateTranscriptProgress(true, `${baseCleanMsg} [${modelId}]（通信再試行...）`, bandStart);
                 await sleepAbortable(waitMs);
                 continue;
               }
               if (i < modelCandidates.length - 1) break;
               throw new Error(lastErrMsg);
+            } finally {
+              clearInterval(liveTimer);
             }
 
             if (res && res.ok) {
@@ -32482,6 +32506,7 @@ ${info.url}`;
                 ? answerParts.map(p => p.text).join('\n')
                 : parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
               const finishReason = (cand && cand.finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
+              lastVerifiedGeminiModel = modelId;
               return { text: outText, modelUsed: modelId, finishReason };
             }
 
@@ -32491,14 +32516,14 @@ ${info.url}`;
               errDetail = errJson && errJson.error && errJson.error.message ? errJson.error.message : '';
             } catch (_) {}
 
-            // Immediately strip unsupported thinkingConfig or responseSchema on 400 without counting against network retries
+            // Immediately strip unsupported thinkingConfig or responseMimeType on 400 without counting against network retries
             if (status === 400 && useThinkingZero && /thinking/i.test(errDetail)) {
               useThinkingZero = false;
               attempt--;
               continue;
             }
-            if (status === 400 && useSchema && /schema|response_schema|responseSchema|json/i.test(errDetail)) {
-              useSchema = false;
+            if (status === 400 && useJsonMime && /response_mime_type|responseMimeType|json/i.test(errDetail)) {
+              useJsonMime = false;
               attempt--;
               continue;
             }
@@ -32513,10 +32538,8 @@ ${info.url}`;
               sawQuota429 = true;
               lastErrMsg = `利用上限(429): ${errDetail || modelId}`;
               if (attempt < maxRetriesPerModel) {
-                const waitSec = 3 + attempt * 3;
-                if (statusBaseMsg) {
-                  updateTranscriptProgress(true, `${statusBaseMsg}（利用上限待機 ${waitSec}秒...）`, Number(trProgressPct.textContent.replace('%', '')) || 40);
-                }
+                const waitSec = 3;
+                updateTranscriptProgress(true, `${baseCleanMsg} [${modelId}]（利用上限待機 ${waitSec}秒...）`, bandStart);
                 await sleepAbortable(waitSec * 1000);
                 continue;
               }
@@ -32527,7 +32550,7 @@ ${info.url}`;
             if (status >= 500) {
               lastErrMsg = `Geminiサーバー一時混雑 (${status}): ${errDetail || '応答遅延'}`;
               if (attempt < maxRetriesPerModel) {
-                await sleepAbortable(2000 * (attempt + 1));
+                await sleepAbortable(1500);
                 continue;
               }
               if (i < modelCandidates.length - 1) break;
@@ -32574,7 +32597,7 @@ ${info.url}`;
         const candidates = await resolveGeminiModelCandidates(apiKey);
         if (state.transcriptCancelled) return;
 
-        // Single-shot fast path ONLY for short files (<= 90s and <= 3MB) so long recordings never hit MAX_TOKENS or upload timeout
+        // Single-shot fast path ONLY for short compressed files (<= 90s and <= 3MB)
         const origExt = getOrigFileExt();
         const canSendRawCompressed = Boolean(
           resumeFromSec <= 0 &&
@@ -32591,8 +32614,16 @@ ${info.url}`;
 
         if (canSendRawCompressed) {
           const mime = getMimeTypeForExt(origExt, state.rawBlob.type || 'audio/mp4');
-          updateTranscriptProgress(true, 'Gemini APIで文字起こし中...', 45);
-          const res = await callGeminiTranscribeBlob(apiKey, candidates, state.rawBlob, mime, state.transcriptPauseSec, 'Gemini APIで文字起こし中');
+          updateTranscriptProgress(true, 'Gemini APIで文字起こし中...', 35);
+          const res = await callGeminiTranscribeBlob(
+            apiKey,
+            candidates,
+            state.rawBlob,
+            mime,
+            state.transcriptPauseSec,
+            'Gemini APIで文字起こし中',
+            { startPct: 35, endPct: 95, audioDurSec: state.duration || 20 }
+          );
           if (state.transcriptCancelled) return;
           lastUsedModel = res.modelUsed || lastUsedModel;
           lastFinishReason = res.finishReason || lastFinishReason;
@@ -32665,27 +32696,36 @@ ${info.url}`;
             }
             if (curBatch.length > 0) batches.push(curBatch);
 
-            const transcribeBatchRecursive = async (groupList, statusMsg, depth = 0) => {
+            const transcribeBatchRecursive = async (groupList, statusMsg, band, depth = 0) => {
               if (state.transcriptCancelled || !groupList || groupList.length === 0) return;
               const packed = encodeSpeechRangesWavBlob(pcm16k, groupList);
-              const res = await callGeminiTranscribeBlob(apiKey, candidates, packed.blob, 'audio/wav', state.transcriptPauseSec, statusMsg);
+              const res = await callGeminiTranscribeBlob(
+                apiKey,
+                candidates,
+                packed.blob,
+                'audio/wav',
+                state.transcriptPauseSec,
+                statusMsg,
+                { startPct: band.startPct, endPct: band.endPct, audioDurSec: packed.totalSec }
+              );
               if (state.transcriptCancelled) return;
               lastUsedModel = res.modelUsed || lastUsedModel;
               lastFinishReason = res.finishReason || lastFinishReason;
 
               // Auto-bisect if output hit MAX_TOKENS so not a single sentence is lost!
-              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && packed.totalSec > 20) {
+              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && packed.totalSec > 10) {
+                const midBandPct = (band.startPct + band.endPct) * 0.5;
                 if (groupList.length > 1) {
                   const mid = Math.ceil(groupList.length / 2);
-                  await transcribeBatchRecursive(groupList.slice(0, mid), statusMsg, depth + 1);
-                  await transcribeBatchRecursive(groupList.slice(mid), statusMsg, depth + 1);
+                  await transcribeBatchRecursive(groupList.slice(0, mid), statusMsg, { startPct: band.startPct, endPct: midBandPct }, depth + 1);
+                  await transcribeBatchRecursive(groupList.slice(mid), statusMsg, { startPct: midBandPct, endPct: band.endPct }, depth + 1);
                   return;
                 } else {
                   const single = groupList[0];
                   const midT = (single.start + single.end) * 0.5;
-                  if (midT - single.start >= 10) {
-                    await transcribeBatchRecursive([{ start: single.start, end: midT }], statusMsg, depth + 1);
-                    await transcribeBatchRecursive([{ start: midT, end: single.end }], statusMsg, depth + 1);
+                  if (midT - single.start >= 5) {
+                    await transcribeBatchRecursive([{ start: single.start, end: midT }], statusMsg, { startPct: band.startPct, endPct: midBandPct }, depth + 1);
+                    await transcribeBatchRecursive([{ start: midT, end: single.end }], statusMsg, { startPct: midBandPct, endPct: band.endPct }, depth + 1);
                     return;
                   }
                 }
@@ -32711,13 +32751,14 @@ ${info.url}`;
             const skipHint = skippedMusicSec >= 5 ? ` [演奏${formatTime(skippedMusicSec)}スキップ]` : '';
             for (let b = 0; b < batches.length; b++) {
               if (state.transcriptCancelled) return;
-              const pct = 35 + Math.round((b / batches.length) * 60);
+              const startPct = 35 + Math.round((b / batches.length) * 60);
+              const endPct = 35 + Math.round(((b + 1) / batches.length) * 60);
               const msg = batches.length > 1
                 ? `Gemini APIで発話区間を文字起こし中 (${b + 1} / ${batches.length})${skipHint}...`
                 : `Gemini APIで発話区間を文字起こし中${skipHint}...`;
-              updateTranscriptProgress(true, msg, pct);
+              updateTranscriptProgress(true, msg, startPct);
 
-              await transcribeBatchRecursive(batches[b], msg, 0);
+              await transcribeBatchRecursive(batches[b], msg, { startPct, endPct }, 0);
               if (b < batches.length - 1 && !state.transcriptCancelled) {
                 await sleepAbortable(250);
               }
@@ -32729,21 +32770,30 @@ ${info.url}`;
             const remainingSamples = Math.max(0, pcm16k.length - startSample);
             const totalChunks = Math.max(1, Math.ceil(remainingSamples / chunkSamples));
 
-            const transcribeSampleRangeRecursive = async (s0, s1, statusMsg, depth = 0) => {
+            const transcribeSampleRangeRecursive = async (s0, s1, statusMsg, band, depth = 0) => {
               if (state.transcriptCancelled || s1 <= s0 + 800) return;
               const offsetSec = s0 / 16000;
               const spanSec = (s1 - s0) / 16000;
               const wavBlob = encodeMono16kWavBlob(pcm16k, s0, s1);
-              const res = await callGeminiTranscribeBlob(apiKey, candidates, wavBlob, 'audio/wav', state.transcriptPauseSec, statusMsg);
+              const res = await callGeminiTranscribeBlob(
+                apiKey,
+                candidates,
+                wavBlob,
+                'audio/wav',
+                state.transcriptPauseSec,
+                statusMsg,
+                { startPct: band.startPct, endPct: band.endPct, audioDurSec: spanSec }
+              );
               if (state.transcriptCancelled) return;
               lastUsedModel = res.modelUsed || lastUsedModel;
               lastFinishReason = res.finishReason || lastFinishReason;
 
               // Auto-bisect if output hit MAX_TOKENS so dense speech never truncates midway!
-              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && spanSec > 20) {
+              if (res.finishReason === 'MAX_TOKENS' && depth < 3 && spanSec > 10) {
                 const midS = Math.floor((s0 + s1) * 0.5);
-                await transcribeSampleRangeRecursive(s0, midS, statusMsg, depth + 1);
-                await transcribeSampleRangeRecursive(midS, s1, statusMsg, depth + 1);
+                const midBandPct = (band.startPct + band.endPct) * 0.5;
+                await transcribeSampleRangeRecursive(s0, midS, statusMsg, { startPct: band.startPct, endPct: midBandPct }, depth + 1);
+                await transcribeSampleRangeRecursive(midS, s1, statusMsg, { startPct: midBandPct, endPct: band.endPct }, depth + 1);
                 return;
               }
 
@@ -32762,13 +32812,14 @@ ${info.url}`;
               const s1 = Math.min(pcm16k.length, s0 + chunkSamples);
               if (s1 <= s0 + 800) break;
 
-              const pct = 30 + Math.round((c / totalChunks) * 65);
+              const startPct = 30 + Math.round((c / totalChunks) * 65);
+              const endPct = 30 + Math.round(((c + 1) / totalChunks) * 65);
               const chunkMsg = totalChunks > 1
                 ? `Gemini APIで文字起こし中 (${c + 1} / ${totalChunks})...`
                 : 'Gemini APIで文字起こし中...';
-              updateTranscriptProgress(true, chunkMsg, pct);
+              updateTranscriptProgress(true, chunkMsg, startPct);
 
-              await transcribeSampleRangeRecursive(s0, s1, chunkMsg, 0);
+              await transcribeSampleRangeRecursive(s0, s1, chunkMsg, { startPct, endPct }, 0);
               if (c < totalChunks - 1 && !state.transcriptCancelled) {
                 await sleepAbortable(250);
               }
@@ -39315,11 +39366,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v122';
+      const APP_VERSION = 'v123';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v123',
+          verNum: 123,
+          date: '2026/12/06',
+          title: 'Gemini API文字起こしが「35%」で止まる不具合を修正・経過時間表示を追加',
+          items: [
+            '音声送信時にサーバー側の厳格なスキーマ制約コンパイル（responseSchema）と過大な出力トークン上限が重なってGemini 3.x APIの応答が35%でハングする問題を解消し、短い録音でも数秒で完了するよう高速化しました',
+            '送信音声の長さに合わせてタイムアウト（20〜45秒）と最大出力トークン数を自動最適化し、応答が遅いモデルを検出した場合は同じモデルで粘らず即座に次のFlashモデルへ切り替えるよう改善しました',
+            'API通信中に使用中のモデル名と経過秒数（例: [gemini-3.6-flash] 4秒経過）をリアルタイム表示し、進行状況がひと目で分かるようにしました'
+          ]
+        },
         {
           version: 'v122',
           verNum: 122,
