@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v121">
+  <meta name="app-version" content="v122">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -2113,6 +2113,53 @@
       font-size: 10px;
       line-height: 1.4;
       color: var(--text-sub);
+    }
+
+    .tr-key-test-btn {
+      background: rgba(66, 165, 245, 0.18);
+      border-color: rgba(96, 165, 250, 0.58);
+      color: #bae6fd;
+      font-weight: 800;
+    }
+
+    .tr-key-test-btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .tr-key-test-result {
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      line-height: 1.46;
+      word-break: break-word;
+      border: 1px solid var(--border-strong);
+      background: #121218;
+      color: #e4e4e7;
+    }
+
+    .tr-key-test-result.is-testing {
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(66, 165, 245, 0.10);
+      color: #bae6fd;
+    }
+
+    .tr-key-test-result.is-ok {
+      border-color: rgba(34, 197, 94, 0.62);
+      background: rgba(34, 197, 94, 0.13);
+      color: #bbf7d0;
+    }
+
+    .tr-key-test-result.is-warn {
+      border-color: rgba(250, 204, 21, 0.62);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    .tr-key-test-result.is-err {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fecaca;
     }
 
     .tr-progress-box {
@@ -8099,6 +8146,42 @@
       color: var(--lt-ink);
     }
 
+    body.theme-light .tr-key-test-btn {
+      background: var(--lt-accent-soft);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .tr-key-test-result {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border-strong);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .tr-key-test-result.is-testing {
+      background: var(--lt-accent-soft);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .tr-key-test-result.is-ok {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+
+    body.theme-light .tr-key-test-result.is-warn {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    body.theme-light .tr-key-test-result.is-err {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
     body.theme-light .tr-progress-box {
       background: var(--lt-card);
       border-color: rgba(17, 17, 17, 0.09);
@@ -10182,9 +10265,11 @@
                 </div>
                 <div class="tr-key-row">
                   <input id="inputTrGeminiKey" type="password" class="tr-key-input mono" placeholder="AIza... (Google AI Studioのキー)" autocomplete="off">
-                  <button id="btnTrKeyShow" type="button" class="tr-mini-pill" style="height:32px;">表示</button>
-                  <button id="btnTrKeySave" type="button" class="tr-mini-pill active" style="height:32px;">保存</button>
+                  <button id="btnTrKeyShow" type="button" class="tr-mini-pill" style="height:32px;padding:0 7px;">表示</button>
+                  <button id="btnTrKeySave" type="button" class="tr-mini-pill active" style="height:32px;padding:0 8px;">保存</button>
+                  <button id="btnTrKeyTest" type="button" class="tr-mini-pill tr-key-test-btn" style="height:32px;padding:0 8px;" title="入力中または保存済みのAPIキーで実際にGemini APIへ接続テストを行います">テスト</button>
                 </div>
+                <div id="trGeminiKeyTestResult" class="tr-key-test-result hidden" role="status" aria-live="polite"></div>
                 <div class="tr-set-row">
                   <span class="tr-set-label-group">
                     <span class="tr-set-label">使用モデル</span>
@@ -10937,7 +11022,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v121</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v122</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11151,7 +11236,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v121 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v122 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12791,6 +12876,8 @@
       const inputTrGeminiKey = document.getElementById('inputTrGeminiKey');
       const btnTrKeyShow = document.getElementById('btnTrKeyShow');
       const btnTrKeySave = document.getElementById('btnTrKeySave');
+      const btnTrKeyTest = document.getElementById('btnTrKeyTest');
+      const trGeminiKeyTestResult = document.getElementById('trGeminiKeyTestResult');
       const selectTrGeminiModel = document.getElementById('selectTrGeminiModel');
       const trProgressBox = document.getElementById('trProgressBox');
       const trProgressText = document.getElementById('trProgressText');
@@ -30859,6 +30946,21 @@ ${info.url}`;
               actRow.appendChild(btnOff);
             }
             if (state.transcriptEngine === 'gemini') {
+              const btnTestNow = document.createElement('button');
+              btnTestNow.type = 'button';
+              btnTestNow.className = 'tr-mini-pill tr-key-test-btn';
+              btnTestNow.textContent = 'APIキーをテスト';
+              btnTestNow.addEventListener('click', () => {
+                trSettingsDrawer.classList.remove('hidden');
+                btnTrSettingsToggle.classList.add('open');
+                if (!inputTrGeminiKey.value.trim()) {
+                  inputTrGeminiKey.value = getSavedGeminiApiKey();
+                }
+                updateTranscriptUI();
+                testGeminiApiKey();
+              });
+              actRow.appendChild(btnTestNow);
+
               const btnOpenCfg = document.createElement('button');
               btnOpenCfg.type = 'button';
               btnOpenCfg.className = 'tr-mini-pill';
@@ -32032,6 +32134,248 @@ ${info.url}`;
           clearTimeout(timer);
           if (activeTranscriptAbortCtrl === ctrl) {
             activeTranscriptAbortCtrl = null;
+          }
+        }
+      }
+
+      let geminiKeyTestRunning = false;
+
+      function renderGeminiKeyTestResult(kind, title, detail = '') {
+        if (!trGeminiKeyTestResult) return;
+        if (!kind) {
+          trGeminiKeyTestResult.classList.add('hidden');
+          trGeminiKeyTestResult.classList.remove('is-testing', 'is-ok', 'is-warn', 'is-err');
+          trGeminiKeyTestResult.innerHTML = '';
+          return;
+        }
+        trGeminiKeyTestResult.classList.remove('hidden', 'is-testing', 'is-ok', 'is-warn', 'is-err');
+        trGeminiKeyTestResult.classList.add(`is-${kind}`);
+        const safeTitle = escapeHtml(title);
+        const safeDetail = detail ? `<div style="margin-top:3px;opacity:0.92;">${escapeHtml(detail)}</div>` : '';
+        trGeminiKeyTestResult.innerHTML = `<div style="font-weight:800;">${safeTitle}</div>${safeDetail}`;
+      }
+
+      async function testGeminiApiKey() {
+        if (geminiKeyTestRunning) return;
+        const typedKey = inputTrGeminiKey ? inputTrGeminiKey.value.trim() : '';
+        const savedKey = getSavedGeminiApiKey();
+        const apiKey = typedKey || savedKey;
+
+        if (!apiKey) {
+          renderGeminiKeyTestResult(
+            'warn',
+            '⚠ テストするAPIキーが未入力です',
+            'Google AI Studio で取得した「AIza...」で始まるAPIキーを上の欄に貼り付けてから「テスト」を押してください。'
+          );
+          if (inputTrGeminiKey) inputTrGeminiKey.focus();
+          showToast('APIキーを入力してください');
+          return;
+        }
+
+        geminiKeyTestRunning = true;
+        if (btnTrKeyTest) {
+          btnTrKeyTest.disabled = true;
+          btnTrKeyTest.textContent = '確認中...';
+        }
+        if (trGeminiKeyStatus) {
+          trGeminiKeyStatus.textContent = 'テスト中...';
+          trGeminiKeyStatus.style.color = '#93c5fd';
+        }
+
+        const formatHint = !/^AIza[0-9A-Za-z_-]{20,}$/.test(apiKey)
+          ? '※ キー形式が一般的な「AIza...」と異なる可能性があります。'
+          : '';
+        renderGeminiKeyTestResult('testing', 'Gemini APIへ接続テスト中...', 'APIキーの有効性と利用可能なモデル・生成権限を確認しています。');
+
+        const fetchJsonTimed = async (url, opts, timeoutMs = 15000) => {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs);
+          try {
+            const res = await fetch(url, { ...opts, signal: ctrl.signal });
+            let data = null;
+            try { data = await res.json(); } catch (_) {}
+            return { ok: res.ok, status: res.status, data };
+          } finally {
+            clearTimeout(timer);
+          }
+        };
+
+        const t0 = performance.now();
+        try {
+          // Step 1: Verify key & list enabled Gemini models on the project
+          const modelsUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+          const mRes = await fetchJsonTimed(modelsUrl, { method: 'GET' }, 15000);
+
+          if (!mRes.ok) {
+            const errMsg = (mRes.data && mRes.data.error && mRes.data.error.message) ? mRes.data.error.message : '';
+            if (trGeminiKeyStatus) {
+              trGeminiKeyStatus.textContent = 'エラー ✕';
+              trGeminiKeyStatus.style.color = '#fca5a5';
+            }
+            if (mRes.status === 400 && /API key not valid|API_KEY_INVALID|invalid api key|API key expired/i.test(errMsg)) {
+              renderGeminiKeyTestResult(
+                'err',
+                '✕ APIキーが無効です（400）',
+                `前後の空白が入っていないか、Google AI Studio でキーが削除・無効化されていないか確認してください。${formatHint ? ' ' + formatHint : ''}`
+              );
+              showToast('APIキーが無効です (400)');
+              return;
+            }
+            if (mRes.status === 403) {
+              renderGeminiKeyTestResult(
+                'err',
+                '✕ アクセス権限エラー（403）',
+                `Google AI Studio / Google Cloud で「Generative Language API」が有効か、またAPIキーの「ウェブサイトの制限（HTTPリファラー）」で現在のURLがブロックされていないか確認してください。${errMsg ? ' [' + errMsg + ']' : ''}`
+              );
+              showToast('アクセス権限エラー (403)');
+              return;
+            }
+            if (mRes.status === 429) {
+              renderGeminiKeyTestResult(
+                'warn',
+                '⚠ 利用上限（429）に達しています',
+                `APIキー自体は認識されていますが、リクエスト上限に達しています。少し待ってから再度お試しください。${errMsg ? ' [' + errMsg + ']' : ''}`
+              );
+              showToast('利用上限 (429)');
+              return;
+            }
+            renderGeminiKeyTestResult(
+              'err',
+              `✕ APIエラー（${mRes.status}）`,
+              errMsg || 'Google AI Studio のAPIキー設定とネットワーク接続を確認してください。'
+            );
+            showToast(`APIエラー (${mRes.status})`);
+            return;
+          }
+
+          const modelList = (mRes.data && Array.isArray(mRes.data.models)) ? mRes.data.models : [];
+          const availableFlash = modelList
+            .filter(m =>
+              m &&
+              typeof m.name === 'string' &&
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              /gemini/i.test(m.name) &&
+              /flash/i.test(m.name) &&
+              !/tts|image|embedding|aqa|veo|imagen|live|native-audio|translate|robotics|computer-use|deep-research|omni|vision/i.test(m.name)
+            )
+            .map(m => m.name.replace(/^models\//, ''));
+
+          const candidates = await resolveGeminiModelCandidates(apiKey);
+          const probeModels = candidates.slice(0, 3);
+
+          // Step 2: Send a minimal real generateContent ping (~5 tokens) to confirm generation & quota
+          let genOkModel = '';
+          let lastGenStatus = 0;
+          let lastGenErr = '';
+
+          for (let i = 0; i < probeModels.length; i++) {
+            const mId = probeModels[i];
+            const genUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            let useThinkingZero = true;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const genCfg = { maxOutputTokens: 8, temperature: 0 };
+              if (useThinkingZero) genCfg.thinkingConfig = { thinkingBudget: 0 };
+              const gRes = await fetchJsonTimed(
+                genUrl,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
+                    generationConfig: genCfg
+                  })
+                },
+                15000
+              );
+              lastGenStatus = gRes.status;
+              if (gRes.ok) {
+                genOkModel = mId;
+                break;
+              }
+              lastGenErr = (gRes.data && gRes.data.error && gRes.data.error.message) ? gRes.data.error.message : '';
+              if (gRes.status === 400 && useThinkingZero && /thinking/i.test(lastGenErr)) {
+                useThinkingZero = false;
+                continue;
+              }
+              break;
+            }
+            if (genOkModel) break;
+            if (lastGenStatus === 403 && /API key not valid|API_KEY_INVALID|PERMISSION_DENIED.*API has not been used/i.test(lastGenErr)) {
+              break;
+            }
+          }
+
+          const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+
+          if (genOkModel) {
+            let autoSavedNote = '';
+            if (typedKey && typedKey !== savedKey) {
+              setSavedGeminiApiKey(typedKey);
+              autoSavedNote = ' • キーを自動保存しました';
+            }
+            if (trGeminiKeyStatus) {
+              trGeminiKeyStatus.textContent = '有効 ✓';
+              trGeminiKeyStatus.style.color = '#86efac';
+            }
+            const flashCountNote = availableFlash.length > 0 ? `利用可能Flash: ${availableFlash.length}件` : 'モデル接続OK';
+            renderGeminiKeyTestResult(
+              'ok',
+              `✓ APIキーは有効です（${elapsedMs}ms）`,
+              `確認モデル: ${genOkModel} • ${flashCountNote}${autoSavedNote}`
+            );
+            showToast(`Gemini APIキーは有効です ✓ (${genOkModel})`);
+            return;
+          }
+
+          // Models endpoint worked, so key exists, but generateContent hit quota/model restriction
+          let savedValidNote = '';
+          if (typedKey && typedKey !== savedKey) {
+            setSavedGeminiApiKey(typedKey);
+            savedValidNote = '（キー自体は有効なため端末に保存しました）';
+          }
+
+          if (lastGenStatus === 429) {
+            if (trGeminiKeyStatus) {
+              trGeminiKeyStatus.textContent = '上限待機 (429)';
+              trGeminiKeyStatus.style.color = '#fde047';
+            }
+            renderGeminiKeyTestResult(
+              'warn',
+              `⚠ キーは有効ですが利用上限（429）中です${savedValidNote}`,
+              `無料枠の1分あたり上限に達したか、選択中モデルに無料枠が割り当てられていません。少し待つか「使用モデル」を変更して再テストしてください。${lastGenErr ? ' [' + lastGenErr + ']' : ''}`
+            );
+            showToast('キーは有効ですが利用上限 (429) です');
+            return;
+          }
+
+          if (trGeminiKeyStatus) {
+            trGeminiKeyStatus.textContent = 'エラー ✕';
+            trGeminiKeyStatus.style.color = '#fca5a5';
+          }
+          renderGeminiKeyTestResult(
+            'err',
+            `✕ 生成テストに失敗しました（${lastGenStatus || 'エラー'}）`,
+            `${lastGenErr || '使用モデルを「自動選択（推奨Flash）」に変更して再試行してください。'}`
+          );
+          showToast(`生成テスト失敗 (${lastGenStatus || 'エラー'})`);
+        } catch (err) {
+          const isAbort = err && err.name === 'AbortError';
+          if (trGeminiKeyStatus) {
+            trGeminiKeyStatus.textContent = isAbort ? 'タイムアウト' : '通信エラー';
+            trGeminiKeyStatus.style.color = '#fca5a5';
+          }
+          renderGeminiKeyTestResult(
+            'err',
+            isAbort ? '✕ 接続タイムアウト（15秒）' : '✕ 通信エラー（接続できませんでした）',
+            'インターネット接続やVPN・広告ブロッカー等を確認してから再度「テスト」を押してください。'
+          );
+          showToast(isAbort ? '接続がタイムアウトしました' : '通信エラーが発生しました');
+        } finally {
+          geminiKeyTestRunning = false;
+          if (btnTrKeyTest) {
+            btnTrKeyTest.disabled = false;
+            btnTrKeyTest.textContent = 'テスト';
           }
         }
       }
@@ -38971,11 +39315,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v121';
+      const APP_VERSION = 'v122';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v122',
+          verNum: 122,
+          date: '2026/12/06',
+          title: 'Gemini APIキーの有効性・接続テスト機能を追加',
+          items: [
+            '文字起こし設定のGemini APIキー欄に「テスト」ボタンを追加し、実際にGemini APIへ接続してキーの有効性・モデル生成権限・応答速度を即座に確認できるようにしました',
+            'キー無効（400）・権限やリファラー制限（403）・利用上限（429）などの原因を日本語で分かりやすく診断表示し、有効なキーを入力欄から直接テストした場合は自動で端末に保存します'
+          ]
+        },
         {
           version: 'v121',
           verNum: 121,
@@ -40527,15 +40881,22 @@ ${info.url}`;
           ]
         },
         trGeminiKey: {
-          title: 'Gemini APIキー',
-          sub: 'Google AI Studio の無料／有料APIキー設定',
-          summary: 'Google AI Studio で発行した「AIza...」から始まるAPIキーを貼り付けて「保存」を押すと、Gemini APIによる高精度な文字起こしが使えるようになります。',
+          title: 'Gemini APIキー・接続テスト',
+          sub: 'Google AI Studio の無料／有料APIキー設定と動作確認',
+          summary: 'Google AI Studio で発行した「AIza...」から始まるAPIキーを貼り付けて「テスト」または「保存」を押すと、Gemini APIによる高精度な文字起こしが使えるようになります。',
           sections: [
+            {
+              title: 'APIキー接続テストの見方',
+              bullets: [
+                ['有効 ✓', 'APIキーとモデル生成権限の両方が正常です。未保存のキーを入力していた場合は自動で端末に保存されます。'],
+                ['権限エラー (403)', 'Google AI Studio / Google Cloud で「Generative Language API」が有効か、またAPIキーの「HTTPリファラー制限」でアクセスが制限されていないか確認してください。'],
+                ['利用上限 (429)', 'APIキー自体は有効ですが、無料枠の1分あたり回数上限等に達しています。少し待つか使用モデルを変更して再テストしてください。']
+              ]
+            },
             {
               title: 'プライバシーとセキュリティ',
               bullets: [
-                ['端末内のみに保存', '入力したAPIキーはお使いのブラウザ（localStorage）内にのみ保存され、GoogleのGemini APIサーバー以外へ送信されることは一切ありません。'],
-                ['軽量音声で高速送信', '長いファイルでも自動で16kHzモノラルに圧縮・分割して送信するため、通信量を抑えつつ高速に処理できます。']
+                ['端末内のみに保存', '入力したAPIキーはお使いのブラウザ（localStorage）内にのみ保存され、GoogleのGemini APIサーバー以外へ送信されることは一切ありません。']
               ]
             }
           ]
@@ -42473,11 +42834,20 @@ ${info.url}`;
         btnTrKeyShow.textContent = showing ? '表示' : '隠す';
       });
 
+      inputTrGeminiKey.addEventListener('input', () => {
+        renderGeminiKeyTestResult(null);
+      });
+
       btnTrKeySave.addEventListener('click', () => {
         const val = inputTrGeminiKey.value.trim();
         setSavedGeminiApiKey(val);
+        renderGeminiKeyTestResult(null);
         updateTranscriptUI();
         showToast(val ? 'Gemini APIキーを端末に保存しました' : 'Gemini APIキーを削除しました');
+      });
+
+      btnTrKeyTest.addEventListener('click', () => {
+        testGeminiApiKey();
       });
 
       selectTrGeminiModel.addEventListener('change', () => {
