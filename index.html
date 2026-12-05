@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v124">
+  <meta name="app-version" content="v125">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10987,43 +10987,48 @@
           </div>
         </div>
 
-        <!-- Slow-down Vocoder Tone & High-Freq Smoothing -->
+        <!-- Slow-down Engine (WSOLA Raw Acoustic vs Phase Vocoder) & High-Freq Smoothing -->
         <div class="modal-section">
           <div class="sec-head">
             <span class="sec-title-group">
-              <span class="sec-title">スロー再生の質感（ボコーダー加減）</span>
-              <button type="button" class="setting-help-btn" data-help-key="vocoderTone" aria-label="ボコーダー加減の説明">?</button>
+              <span class="sec-title">スロー再生エンジン（生音WSOLA / ボコーダー）</span>
+              <button type="button" class="setting-help-btn" data-help-key="vocoderTone" aria-label="スロー再生エンジンの説明">?</button>
             </span>
-            <span id="modalVocoderToneVal" class="sec-value">標準</span>
+            <span id="modalVocoderToneVal" class="sec-value">生音WSOLA</span>
           </div>
-          <div class="sec-mini-hint">1.00x・原曲キー時はボコーダーを完全バイパス（原音そのまま）。大容量ファイル時のみ一時的に省メモリ再生し、通常曲や録音へ戻ると自動でボコーダーに復帰します。</div>
+          <div class="sec-mini-hint">1.00x・原曲キー時は完全バイパス（原音そのまま）。生音モード（WSOLA）はFFT変換を行わず生の波形を相関接続するため、加工感のない自然な楽器・声の響きでスロー再生できます。</div>
 
-          <button type="button" data-vocoder-tone="crisp" class="engine-card vocoder-tone-card">
-            <div class="engine-name">○ くっきり（アタック重視）</div>
-            <div class="engine-desc">音の立ち上がりで位相を揃え、タンギングやリズムの輪郭をくっきり保ちます。</div>
+          <button type="button" data-vocoder-tone="natural" class="engine-card vocoder-tone-card active">
+            <div class="engine-name">● 生音・ナチュラル（WSOLA波形接続・おすすめ）</div>
+            <div class="engine-desc">生の時間波形を周期相関で直接つなぐ高音質エンジン。FFT加工による位相のうねりや人工感がなく、楽器の倍音・息遣い・ホールの空気感がそのまま残ります。</div>
           </button>
 
-          <button type="button" data-vocoder-tone="balanced" class="engine-card vocoder-tone-card active">
-            <div class="engine-name">● 標準（バランス・おすすめ）</div>
-            <div class="engine-desc">音の輪郭と響きの自然さを両立する標準設定。普段のスロー練習全般に向いています。</div>
+          <button type="button" data-vocoder-tone="crisp" class="engine-card vocoder-tone-card">
+            <div class="engine-name">○ アタック明瞭（短窓WSOLA）</div>
+            <div class="engine-desc">短い時間窓（21ms）のWSOLA波形接続で、速いタンギング・連符・打鍵・話し声の立ち上がりを二重音なくシャープに再現します。</div>
+          </button>
+
+          <button type="button" data-vocoder-tone="balanced" class="engine-card vocoder-tone-card">
+            <div class="engine-name">○ 標準（位相ボコーダー）</div>
+            <div class="engine-desc">周波数領域で位相を揃えて伸縮する従来方式。極端なスロー（0.25x〜0.35x）や和音の持続音に向いています。</div>
           </button>
 
           <button type="button" data-vocoder-tone="smooth" class="engine-card vocoder-tone-card">
-            <div class="engine-name">○ なめらか（響き重視）</div>
-            <div class="engine-desc">広い帯域を滑らかに位相ロックし、伸ばす音やホールの残響のうねり・金属音を抑えます。</div>
+            <div class="engine-name">○ 残響なめらか（広帯域ボコーダー）</div>
+            <div class="engine-desc">広い周波数帯域を滑らかに位相ロックし、ロングトーンや残響の継ぎ目を目立たなくします。</div>
           </button>
 
           <div class="sec-head" style="margin-top:12px;">
             <span class="sec-title-group">
-              <span class="sec-title">高域スムージング（ロボット声・金属音対策）</span>
+              <span class="sec-title">高域スムージング（高音ノイズ・金属音対策）</span>
               <button type="button" class="setting-help-btn" data-help-key="lpf" aria-label="高域スムージングの説明">?</button>
             </span>
-            <span id="lpfStatusText" class="sec-value mono" style="color:#86efac;">標準</span>
+            <span id="lpfStatusText" class="sec-value mono" style="color:#86efac;">OFF（原音そのまま）</span>
           </div>
           <div class="opt-grid-4">
-            <button type="button" data-lpf-level="off" class="opt-pill lpf-level-opt">OFF</button>
+            <button type="button" data-lpf-level="off" class="opt-pill lpf-level-opt active-blue">OFF</button>
             <button type="button" data-lpf-level="light" class="opt-pill lpf-level-opt">弱</button>
-            <button type="button" data-lpf-level="normal" class="opt-pill lpf-level-opt active-blue">標準</button>
+            <button type="button" data-lpf-level="normal" class="opt-pill lpf-level-opt">標準</button>
             <button type="button" data-lpf-level="strong" class="opt-pill lpf-level-opt">強</button>
           </div>
         </div>
@@ -11197,7 +11202,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v124</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v125</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11411,7 +11416,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v124 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v125 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13206,8 +13211,8 @@
         playbackRate: 1.0,
         pitchSemitones: 0,
         uiTheme: 'dark', // 'dark' | 'clean' | 'monotone'
-        vocoderTone: 'balanced', // 'crisp' | 'balanced' | 'smooth'
-        lpfLevel: 'normal', // 'off' | 'light' | 'normal' | 'strong'
+        vocoderTone: 'natural', // 'natural' | 'crisp' | 'balanced' | 'smooth'
+        lpfLevel: 'off', // 'off' | 'light' | 'normal' | 'strong'
 
         // Track order mode & independent A-B section repeat toggle
         orderMode: 'stop', // 'loop1' | 'loopAll' | 'stop' | 'shuffle'
@@ -14002,7 +14007,9 @@
           localStorage.setItem(LS_APP_PREFS_KEY, JSON.stringify({
             uiTheme: state.uiTheme,
             vocoderTone: state.vocoderTone,
+            wsolaDefaultV1: true,
             lpfLevel: state.lpfLevel,
+            lpfDefaultOffV1: true,
             orderMode: state.orderMode,
             skipLeadingSilence: Boolean(state.skipLeadingSilence),
             leadingSilenceSensitivity: state.leadingSilenceSensitivity,
@@ -14058,11 +14065,13 @@
             state.uiTheme = p.uiTheme;
           }
           applyUiTheme(state.uiTheme, false);
-          if (['crisp', 'balanced', 'smooth'].includes(p.vocoderTone)) {
-            state.vocoderTone = p.vocoderTone;
+          if (['natural', 'crisp', 'balanced', 'smooth'].includes(p.vocoderTone)) {
+            // Upgrade old untouched default 'balanced' to new raw WSOLA 'natural' once so existing users immediately experience raw acoustic playback
+            state.vocoderTone = (!p.wsolaDefaultV1 && p.vocoderTone === 'balanced') ? 'natural' : p.vocoderTone;
           }
           if (['off', 'light', 'normal', 'strong'].includes(p.lpfLevel)) {
-            state.lpfLevel = p.lpfLevel;
+            // Upgrade old untouched default 'normal' LPF to 'off' once so raw acoustic air is not dulled
+            state.lpfLevel = (!p.lpfDefaultOffV1 && p.lpfLevel === 'normal') ? 'off' : p.lpfLevel;
           } else if (typeof p.lpfEnabled === 'boolean') {
             state.lpfLevel = p.lpfEnabled ? 'normal' : 'off';
           }
@@ -15552,6 +15561,7 @@
 
       function needsWebAudioForMediaEl() {
         if (state.reverbIndex > 0) return true;
+        if (state.lpfLevel !== 'off' && state.playbackRate < 0.98 && !isDirectPassthrough()) return true;
         if (getEffectiveBoost() > 1.02 && canMediaElBenefitFromWebAudioBoost()) return true;
         return false;
       }
@@ -15712,6 +15722,7 @@
       let tapeAnchorCtxTime = 0;
       let tapeAnchorOffset = 0;
       let lowpassNode = null;
+      let lowpassNode2 = null;
       let dryGainNode = null;
       let wetGainNode = null;
       let convolverNode = null;
@@ -15728,14 +15739,20 @@
       let mediaSessionHandlersBound = false;
       let recTimeDomainBuf = null;
 
-      // ---------- Identity Phase-Locked Phase Vocoder (Laroche & Dolson, FFT 2048, Hop 512) ----------
+      // ---------- Hybrid Slow-Playback DSP Engine: Raw Acoustic WSOLA + Identity Phase-Locked Phase Vocoder ----------
       const PV_N = 2048;
       const PV_HALF = 1025;
-      const PV_HOP_SYN = 512; // 75% overlap
+      const PV_HOP_SYN = 512; // 75% overlap for Phase Vocoder
+      const WSOLA_N_NAT = 2048; // 42.7ms @ 48kHz (50% Hann overlap -> exact 1.0 COLA, rich acoustic timbre)
+      const WSOLA_HOP_NAT = 1024;
+      const WSOLA_N_CRISP = 1024; // 21.3ms @ 48kHz (50% Hann overlap -> ultra-crisp attack transients)
+      const WSOLA_HOP_CRISP = 512;
       const PV_TWO_PI = 2 * Math.PI;
       const PV_COLA = 1.0 / 1.5; // Exact Hann^2 COLA factor at 75% overlap
 
       const pvHann = new Float32Array(PV_N);
+      const wsolaHannNat = new Float32Array(WSOLA_N_NAT);
+      const wsolaHannCrisp = new Float32Array(WSOLA_N_CRISP);
       const pvBitRev = new Uint16Array(PV_N);
       const pvCos = new Float32Array(PV_N >> 1);
       const pvSin = new Float32Array(PV_N >> 1);
@@ -15743,12 +15760,16 @@
       (() => {
         for (let i = 0; i < PV_N; i++) {
           pvHann[i] = 0.5 * (1.0 - Math.cos((PV_TWO_PI * i) / PV_N));
+          wsolaHannNat[i] = pvHann[i];
           let x = i, y = 0;
           for (let b = 0; b < 11; b++) {
             y = (y << 1) | (x & 1);
             x >>= 1;
           }
           pvBitRev[i] = y;
+        }
+        for (let i = 0; i < WSOLA_N_CRISP; i++) {
+          wsolaHannCrisp[i] = 0.5 * (1.0 - Math.cos((PV_TWO_PI * i) / WSOLA_N_CRISP));
         }
         for (let i = 0; i < (PV_N >> 1); i++) {
           const ang = (-PV_TWO_PI * i) / PV_N;
@@ -15800,12 +15821,15 @@
 
       const pv = {
         analysisPos: 0,
+        lastWsolaReadPos: -1,
+        curHopSize: WSOLA_HOP_NAT,
         needsPhaseReset: true,
         pendingEnd: false,
         fadeInRemaining: 0,
         olaL: new Float32Array(PV_N),
         olaR: new Float32Array(PV_N),
-        olaReadPos: PV_HOP_SYN,
+        olaReadPos: WSOLA_HOP_NAT,
+        wsolaRef: new Float32Array(256),
         reL: new Float32Array(PV_N),
         imL: new Float32Array(PV_N),
         reR: new Float32Array(PV_N),
@@ -15826,22 +15850,32 @@
         rotR: new Float32Array(PV_HALF)
       };
 
-      // Real-Time Dedicated Audio-Thread Phase Vocoder Worklet (zero main-thread underruns/crackles!)
+      // Real-Time Dedicated Audio-Thread Hybrid Engine (WSOLA Raw Acoustic + Phase Vocoder)
       const VOCODER_WORKLET_CODE = [
         'const PV_N = 2048;',
         'const PV_HALF = 1025;',
         'const PV_HOP_SYN = 512;',
+        'const WSOLA_N_NAT = 2048;',
+        'const WSOLA_HOP_NAT = 1024;',
+        'const WSOLA_N_CRISP = 1024;',
+        'const WSOLA_HOP_CRISP = 512;',
         'const PV_TWO_PI = 2 * Math.PI;',
         'const PV_COLA = 1.0 / 1.5;',
         'const pvHann = new Float32Array(PV_N);',
+        'const wsolaHannNat = new Float32Array(WSOLA_N_NAT);',
+        'const wsolaHannCrisp = new Float32Array(WSOLA_N_CRISP);',
         'const pvBitRev = new Uint16Array(PV_N);',
         'const pvCos = new Float32Array(PV_N >> 1);',
         'const pvSin = new Float32Array(PV_N >> 1);',
         'for (let i = 0; i < PV_N; i++) {',
         '  pvHann[i] = 0.5 * (1.0 - Math.cos((PV_TWO_PI * i) / PV_N));',
+        '  wsolaHannNat[i] = pvHann[i];',
         '  let x = i, y = 0;',
         '  for (let b = 0; b < 11; b++) { y = (y << 1) | (x & 1); x >>= 1; }',
         '  pvBitRev[i] = y;',
+        '}',
+        'for (let i = 0; i < WSOLA_N_CRISP; i++) {',
+        '  wsolaHannCrisp[i] = 0.5 * (1.0 - Math.cos((PV_TWO_PI * i) / WSOLA_N_CRISP));',
         '}',
         'for (let i = 0; i < (PV_N >> 1); i++) {',
         '  const ang = (-PV_TWO_PI * i) / PV_N;',
@@ -15887,10 +15921,12 @@
         '  constructor() {',
         '    super();',
         '    this.bufL = null; this.bufR = null; this.bufSr = 48000;',
-        '    this.active = false; this.playbackRate = 1.0; this.pitchSemitones = 0; this.vocoderTone = "balanced";',
+        '    this.active = false; this.playbackRate = 1.0; this.pitchSemitones = 0; this.vocoderTone = "natural";',
         '    this.sectionRepeat = false; this.loopStartS = 0; this.loopEndS = 0; this.skipRanges = [];',
-        '    this.analysisPos = 0; this.needsPhaseReset = true; this.fadeInRemaining = 0; this.quantumCount = 0;',
-        '    this.olaL = new Float32Array(PV_N); this.olaR = new Float32Array(PV_N); this.olaReadPos = PV_HOP_SYN;',
+        '    this.analysisPos = 0; this.lastWsolaReadPos = -1; this.curHopSize = WSOLA_HOP_NAT;',
+        '    this.needsPhaseReset = true; this.fadeInRemaining = 0; this.quantumCount = 0;',
+        '    this.olaL = new Float32Array(PV_N); this.olaR = new Float32Array(PV_N); this.olaReadPos = WSOLA_HOP_NAT;',
+        '    this.wsolaRef = new Float32Array(256);',
         '    this.reL = new Float32Array(PV_N); this.imL = new Float32Array(PV_N);',
         '    this.reR = new Float32Array(PV_N); this.imR = new Float32Array(PV_N);',
         '    this.magL = new Float32Array(PV_HALF); this.magR = new Float32Array(PV_HALF); this.magMono = new Float32Array(PV_HALF);',
@@ -15907,6 +15943,7 @@
         '      } else if (d.type === "seek") {',
         '        this.seekToSample(d.sampleIdx || 0);',
         '      } else if (d.type === "params") {',
+        '        const prevTone = this.vocoderTone;',
         '        if (typeof d.active === "boolean") this.active = d.active;',
         '        if (typeof d.playbackRate === "number") this.playbackRate = d.playbackRate;',
         '        if (typeof d.pitchSemitones === "number") this.pitchSemitones = d.pitchSemitones;',
@@ -15915,16 +15952,102 @@
         '        if (typeof d.loopStartS === "number") this.loopStartS = d.loopStartS;',
         '        if (typeof d.loopEndS === "number") this.loopEndS = d.loopEndS;',
         '        if (Array.isArray(d.skipRanges)) this.skipRanges = d.skipRanges;',
+        '        if (prevTone !== this.vocoderTone) {',
+        '          const nextHop = this.vocoderTone === "natural" ? WSOLA_HOP_NAT : PV_HOP_SYN;',
+        '          this.curHopSize = nextHop; this.olaReadPos = nextHop; this.olaL.fill(0); this.olaR.fill(0);',
+        '          this.lastWsolaReadPos = -1; this.needsPhaseReset = true; this.fadeInRemaining = 128;',
+        '        }',
         '      }',
         '    };',
         '  }',
         '  seekToSample(sampleIdx) {',
         '    const maxS = this.bufL ? Math.max(0, this.bufL.length - 1) : 0;',
+        '    const nextHop = this.vocoderTone === "natural" ? WSOLA_HOP_NAT : PV_HOP_SYN;',
         '    this.analysisPos = Math.max(0, Math.min(maxS, sampleIdx));',
-        '    this.olaL.fill(0); this.olaR.fill(0); this.olaReadPos = PV_HOP_SYN;',
+        '    this.lastWsolaReadPos = -1; this.curHopSize = nextHop;',
+        '    this.olaL.fill(0); this.olaR.fill(0); this.olaReadPos = nextHop;',
         '    this.needsPhaseReset = true; this.prevMag.fill(0); this.transientCooldown = 0; this.fadeInRemaining = 128;',
         '  }',
+        '  synthWsolaHop(isCrisp) {',
+        '    const bufL = this.bufL, bufR = this.bufR, totalSamples = bufL.length;',
+        '    const winN = isCrisp ? WSOLA_N_CRISP : WSOLA_N_NAT;',
+        '    const hopN = isCrisp ? WSOLA_HOP_CRISP : WSOLA_HOP_NAT;',
+        '    const winArr = isCrisp ? wsolaHannCrisp : wsolaHannNat;',
+        '    const searchRad = isCrisp ? 480 : 768;',
+        '    const srRatio = this.bufSr / sampleRate;',
+        '    const pitchRatio = Math.pow(2, this.pitchSemitones / 12);',
+        '    const resampleStep = srRatio * pitchRatio;',
+        '    const inputAdvance = hopN * this.playbackRate * srRatio;',
+        '    this.olaL.copyWithin(0, hopN, winN); this.olaR.copyWithin(0, hopN, winN);',
+        '    this.olaL.fill(0, winN - hopN, PV_N); this.olaR.fill(0, winN - hopN, PV_N);',
+        '    const nomPos = this.analysisPos;',
+        '    this.analysisPos += inputAdvance;',
+        '    let bestPos = nomPos;',
+        '    const maxStart = Math.max(0, totalSamples - winN * resampleStep - 2);',
+        '    if (this.lastWsolaReadPos >= 0 && maxStart > 32) {',
+        '      const natPos = this.lastWsolaReadPos + hopN * resampleStep;',
+        '      const stride = 4;',
+        '      const refLen = hopN >> 2;',
+        '      const ref = this.wsolaRef;',
+        '      let refNormSq = 0;',
+        '      for (let i = 0; i < refLen; i++) {',
+        '        const idx = Math.max(0, Math.min(totalSamples - 1, (natPos + i * stride * resampleStep) | 0));',
+        '        const v = bufL[idx] + bufR[idx];',
+        '        ref[i] = v; refNormSq += v * v;',
+        '      }',
+        '      if (refNormSq > 1e-7) {',
+        '        const radBuf = searchRad * resampleStep;',
+        '        const lo = Math.max(0, nomPos - radBuf);',
+        '        const hi = Math.min(maxStart, nomPos + radBuf);',
+        '        const coarseStep = stride * resampleStep;',
+        '        let bestScore = -2.0, coarseBest = nomPos;',
+        '        for (let cand = lo; cand <= hi; cand += coarseStep) {',
+        '          let dot = 0, cNormSq = 0;',
+        '          for (let i = 0; i < refLen; i++) {',
+        '            const idx = (cand + i * coarseStep) | 0;',
+        '            const cv = bufL[idx] + bufR[idx];',
+        '            dot += ref[i] * cv; cNormSq += cv * cv;',
+        '          }',
+        '          if (cNormSq > 1e-7) {',
+        '            const sc = dot / Math.sqrt(refNormSq * cNormSq);',
+        '            if (sc > bestScore) { bestScore = sc; coarseBest = cand; }',
+        '          }',
+        '        }',
+        '        const fineRad = 6 * resampleStep;',
+        '        const fLo = Math.max(0, coarseBest - fineRad);',
+        '        const fHi = Math.min(maxStart, coarseBest + fineRad);',
+        '        for (let cand = fLo; cand <= fHi; cand += resampleStep) {',
+        '          let dot = 0, cNormSq = 0;',
+        '          for (let i = 0; i < refLen; i++) {',
+        '            const idx = (cand + i * coarseStep) | 0;',
+        '            const cv = bufL[idx] + bufR[idx];',
+        '            dot += ref[i] * cv; cNormSq += cv * cv;',
+        '          }',
+        '          if (cNormSq > 1e-7) {',
+        '            const sc = dot / Math.sqrt(refNormSq * cNormSq);',
+        '            if (sc > bestScore) { bestScore = sc; bestPos = cand; }',
+        '          }',
+        '        }',
+        '      }',
+        '    }',
+        '    this.lastWsolaReadPos = bestPos;',
+        '    for (let n = 0; n < winN; n++) {',
+        '      const p = bestPos + n * resampleStep;',
+        '      const w = winArr[n];',
+        '      if (p >= 0 && p < totalSamples) {',
+        '        this.olaL[n] += readLinear(bufL, p) * w;',
+        '        this.olaR[n] += readLinear(bufR, p) * w;',
+        '      }',
+        '    }',
+        '    this.curHopSize = hopN;',
+        '    this.olaReadPos = 0;',
+        '  }',
         '  synthHop() {',
+        '    const tone = this.vocoderTone;',
+        '    if (tone === "natural" || tone === "crisp") {',
+        '      this.synthWsolaHop(tone === "crisp");',
+        '      return;',
+        '    }',
         '    const bufL = this.bufL, bufR = this.bufR, totalSamples = bufL.length;',
         '    const srRatio = this.bufSr / sampleRate;',
         '    const pitchRatio = Math.pow(2, this.pitchSemitones / 12);',
@@ -15952,10 +16075,8 @@
         '      anaL[k] = Math.atan2(iL, rL); anaR[k] = Math.atan2(iR, rR);',
         '    }',
         '    const prevL = this.prevL, prevR = this.prevR, synL = this.synL, synR = this.synR, prevMag = this.prevMag;',
-        '    const tone = this.vocoderTone;',
-        '    let peakRadius = tone === "crisp" ? 1 : (tone === "smooth" ? 3 : 2);',
-        '    const fluxThresh = tone === "crisp" ? 0.34 : (tone === "balanced" ? 0.50 : 999);',
-        '    const cooldownHops = tone === "crisp" ? 3 : 5;',
+        '    let peakRadius = tone === "smooth" ? 4 : 2;',
+        '    const fluxThresh = tone === "balanced" ? 0.50 : 999;',
         '    if (this.transientCooldown > 0) this.transientCooldown--;',
         '    if (!this.needsPhaseReset && fluxThresh < 10) {',
         '      let flux = 0, totalMag = 0;',
@@ -15965,7 +16086,7 @@
         '      }',
         '      if (totalMag > 1.2 && (flux / totalMag) > fluxThresh && this.transientCooldown <= 0) {',
         '        peakRadius = 1;',
-        '        this.transientCooldown = cooldownHops;',
+        '        this.transientCooldown = 5;',
         '      }',
         '    }',
         '    if (this.needsPhaseReset) {',
@@ -16019,6 +16140,7 @@
         '      const s = pvHann[n] * PV_COLA;',
         '      this.olaL[n] += reL[n] * s; this.olaR[n] += reR[n] * s;',
         '    }',
+        '    this.curHopSize = PV_HOP_SYN;',
         '    this.olaReadPos = 0;',
         '  }',
         '  process(inputs, outputs) {',
@@ -16046,7 +16168,7 @@
         '      if (this.analysisPos >= totalSamples) {',
         '        outL[i] = 0; if (outR !== outL) outR[i] = 0; pendingEnd = true; continue;',
         '      }',
-        '      if (this.olaReadPos >= PV_HOP_SYN) this.synthHop();',
+        '      if (this.olaReadPos >= this.curHopSize) this.synthHop();',
         '      let g = 1.0;',
         '      if (this.fadeInRemaining > 0) { g = (128 - this.fadeInRemaining) / 128; this.fadeInRemaining--; }',
         '      outL[i] = this.olaL[this.olaReadPos] * g;',
@@ -16196,10 +16318,13 @@
       function resetVocoderAtSample(sampleIdx) {
         const maxS = state.audioBuffer ? Math.max(0, state.audioBuffer.length - 1) : 0;
         const clampedS = Math.max(0, Math.min(maxS, sampleIdx));
+        const nextHop = state.vocoderTone === 'natural' ? WSOLA_HOP_NAT : PV_HOP_SYN;
         pv.analysisPos = clampedS;
+        pv.lastWsolaReadPos = -1;
+        pv.curHopSize = nextHop;
         pv.olaL.fill(0);
         pv.olaR.fill(0);
-        pv.olaReadPos = PV_HOP_SYN;
+        pv.olaReadPos = nextHop;
         pv.needsPhaseReset = true;
         pv.prevMagMono.fill(0);
         pv.transientCooldown = 0;
@@ -16245,7 +16370,95 @@
         return arr[idx] * (1.0 - frac) + arr[idx + 1] * frac;
       }
 
+      function synthWsolaHopMain(bufL, bufR, srRatio, isCrisp) {
+        const totalSamples = bufL.length;
+        const winN = isCrisp ? WSOLA_N_CRISP : WSOLA_N_NAT;
+        const hopN = isCrisp ? WSOLA_HOP_CRISP : WSOLA_HOP_NAT;
+        const winArr = isCrisp ? wsolaHannCrisp : wsolaHannNat;
+        const searchRad = isCrisp ? 480 : 768;
+        const pitchRatio = Math.pow(2, state.pitchSemitones / 12);
+        const resampleStep = srRatio * pitchRatio;
+        const inputAdvance = hopN * state.playbackRate * srRatio;
+
+        pv.olaL.copyWithin(0, hopN, winN);
+        pv.olaR.copyWithin(0, hopN, winN);
+        pv.olaL.fill(0, winN - hopN, PV_N);
+        pv.olaR.fill(0, winN - hopN, PV_N);
+
+        const nomPos = pv.analysisPos;
+        pv.analysisPos += inputAdvance;
+
+        let bestPos = nomPos;
+        const maxStart = Math.max(0, totalSamples - winN * resampleStep - 2);
+        if (pv.lastWsolaReadPos >= 0 && maxStart > 32) {
+          const natPos = pv.lastWsolaReadPos + hopN * resampleStep;
+          const stride = 4;
+          const refLen = hopN >> 2;
+          const ref = pv.wsolaRef;
+          let refNormSq = 0;
+          for (let i = 0; i < refLen; i++) {
+            const idx = Math.max(0, Math.min(totalSamples - 1, (natPos + i * stride * resampleStep) | 0));
+            const v = bufL[idx] + bufR[idx];
+            ref[i] = v;
+            refNormSq += v * v;
+          }
+          if (refNormSq > 1e-7) {
+            const radBuf = searchRad * resampleStep;
+            const lo = Math.max(0, nomPos - radBuf);
+            const hi = Math.min(maxStart, nomPos + radBuf);
+            const coarseStep = stride * resampleStep;
+            let bestScore = -2.0;
+            let coarseBest = nomPos;
+            for (let cand = lo; cand <= hi; cand += coarseStep) {
+              let dot = 0, cNormSq = 0;
+              for (let i = 0; i < refLen; i++) {
+                const idx = (cand + i * coarseStep) | 0;
+                const cv = bufL[idx] + bufR[idx];
+                dot += ref[i] * cv;
+                cNormSq += cv * cv;
+              }
+              if (cNormSq > 1e-7) {
+                const sc = dot / Math.sqrt(refNormSq * cNormSq);
+                if (sc > bestScore) { bestScore = sc; coarseBest = cand; }
+              }
+            }
+            const fineRad = 6 * resampleStep;
+            const fLo = Math.max(0, coarseBest - fineRad);
+            const fHi = Math.min(maxStart, coarseBest + fineRad);
+            for (let cand = fLo; cand <= fHi; cand += resampleStep) {
+              let dot = 0, cNormSq = 0;
+              for (let i = 0; i < refLen; i++) {
+                const idx = (cand + i * coarseStep) | 0;
+                const cv = bufL[idx] + bufR[idx];
+                dot += ref[i] * cv;
+                cNormSq += cv * cv;
+              }
+              if (cNormSq > 1e-7) {
+                const sc = dot / Math.sqrt(refNormSq * cNormSq);
+                if (sc > bestScore) { bestScore = sc; bestPos = cand; }
+              }
+            }
+          }
+        }
+        pv.lastWsolaReadPos = bestPos;
+        for (let n = 0; n < winN; n++) {
+          const p = bestPos + n * resampleStep;
+          const w = winArr[n];
+          if (p >= 0 && p < totalSamples) {
+            pv.olaL[n] += readLinear(bufL, p) * w;
+            pv.olaR[n] += readLinear(bufR, p) * w;
+          }
+        }
+        pv.curHopSize = hopN;
+        pv.olaReadPos = 0;
+      }
+
       function synthVocoderHop(bufL, bufR, srRatio) {
+        const tone = state.vocoderTone || 'natural';
+        if (tone === 'natural' || tone === 'crisp') {
+          synthWsolaHopMain(bufL, bufR, srRatio, tone === 'crisp');
+          return;
+        }
         const totalSamples = bufL.length;
         const pitchRatio = Math.pow(2, state.pitchSemitones / 12);
         const resampleStep = srRatio * pitchRatio;
@@ -16300,10 +16513,8 @@
         const synL = pv.synPhaseL, synR = pv.synPhaseR;
 
         const prevMag = pv.prevMagMono;
-        const tone = state.vocoderTone || 'balanced';
-        let peakRadius = tone === 'crisp' ? 1 : (tone === 'smooth' ? 3 : 2);
-        const fluxThresh = tone === 'crisp' ? 0.34 : (tone === 'balanced' ? 0.50 : 999);
-        const cooldownHops = tone === 'crisp' ? 3 : 5;
+        let peakRadius = tone === 'smooth' ? 4 : 2;
+        const fluxThresh = tone === 'balanced' ? 0.50 : 999;
 
         if (pv.transientCooldown > 0) pv.transientCooldown--;
 
@@ -16317,9 +16528,8 @@
             if (diff > 0) flux += diff;
           }
           if (totalMag > 1.2 && (flux / totalMag) > fluxThresh && pv.transientCooldown <= 0) {
-            // Tighten harmonic peak radius on transients while preserving phase continuity across overlapping frames
             peakRadius = 1;
-            pv.transientCooldown = cooldownHops;
+            pv.transientCooldown = 5;
           }
         }
 
@@ -16421,6 +16631,7 @@
           pv.olaL[n] += reL[n] * s;
           pv.olaR[n] += reR[n] * s;
         }
+        pv.curHopSize = PV_HOP_SYN;
         pv.olaReadPos = 0;
       }
 
@@ -16501,7 +16712,7 @@
             pv.pendingEnd = true;
             continue;
           }
-          if (pv.olaReadPos >= PV_HOP_SYN) {
+          if (pv.olaReadPos >= pv.curHopSize) {
             synthVocoderHop(bufL, bufR, srRatio);
           }
           let g = 1.0;
@@ -16785,7 +16996,8 @@
         if (prev.lpf !== needLpf) {
           if (needLpf) {
             try { inputBusNode.connect(lowpassNode); } catch (_) {}
-            try { lowpassNode.connect(postFilterNode); } catch (_) {}
+            try { lowpassNode.connect(lowpassNode2); } catch (_) {}
+            try { lowpassNode2.connect(postFilterNode); } catch (_) {}
             if (prev.lpf === false) {
               try { inputBusNode.disconnect(postFilterNode); } catch (_) {}
             }
@@ -16793,7 +17005,8 @@
             try { inputBusNode.connect(postFilterNode); } catch (_) {}
             if (prev.lpf === true) {
               try { inputBusNode.disconnect(lowpassNode); } catch (_) {}
-              try { lowpassNode.disconnect(postFilterNode); } catch (_) {}
+              try { lowpassNode.disconnect(lowpassNode2); } catch (_) {}
+              try { lowpassNode2.disconnect(postFilterNode); } catch (_) {}
             }
           }
         }
@@ -16873,7 +17086,12 @@
           lowpassNode = audioCtx.createBiquadFilter();
           lowpassNode.type = 'lowpass';
           lowpassNode.frequency.value = 20000;
-          lowpassNode.Q.value = 0.65;
+          lowpassNode.Q.value = 0.707;
+
+          lowpassNode2 = audioCtx.createBiquadFilter();
+          lowpassNode2.type = 'lowpass';
+          lowpassNode2.frequency.value = 20000;
+          lowpassNode2.Q.value = 0.707;
 
           dryGainNode = audioCtx.createGain();
           wetGainNode = audioCtx.createGain();
@@ -17079,21 +17297,24 @@
       }
 
       function updateLowpassFilter() {
-        const lvl = state.lpfLevel || 'normal';
+        const lvl = ['off', 'light', 'normal', 'strong'].includes(state.lpfLevel) ? state.lpfLevel : 'off';
         const activeSlowLpf = lvl !== 'off' && state.playbackRate < 0.98 && !isDirectPassthrough();
         let cutoff = 20000;
         if (activeSlowLpf) {
           const r = state.playbackRate;
           if (lvl === 'light') {
-            cutoff = Math.max(7000, Math.min(18500, 5800 + 13500 * r));
+            cutoff = Math.max(8500, Math.min(16500, 7200 + 8600 * r));
           } else if (lvl === 'strong') {
-            cutoff = Math.max(3200, Math.min(15000, 2200 + 9500 * r));
+            cutoff = Math.max(2400, Math.min(7200, 1800 + 3600 * r));
           } else {
-            cutoff = Math.max(4800, Math.min(17500, 3800 + 12500 * r));
+            cutoff = Math.max(4600, Math.min(11500, 3600 + 6400 * r));
           }
         }
         if (audioCtx && lowpassNode) {
-          lowpassNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.025);
+          lowpassNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
+          if (lowpassNode2) {
+            lowpassNode2.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.02);
+          }
           updateAudioRouting();
         }
         syncActiveMediaElRoute();
@@ -17101,11 +17322,11 @@
         const el = document.getElementById('lpfStatusText');
         if (el) {
           if (lvl === 'off') {
-            el.textContent = 'OFF（加工なし）';
+            el.textContent = 'OFF（原音そのまま）';
           } else if (!activeSlowLpf) {
             el.textContent = `${lvlLabels[lvl]}（等速時はバイパス）`;
           } else {
-            el.textContent = `${lvlLabels[lvl]} (${(cutoff / 1000).toFixed(1)}kHz)`;
+            el.textContent = `${lvlLabels[lvl]} (${(cutoff / 1000).toFixed(1)}kHz / -24dB)`;
           }
         }
         document.querySelectorAll('.lpf-level-opt').forEach(btn => {
@@ -17254,9 +17475,10 @@
       }
 
       const VOCODER_TONE_META = {
-        crisp: { pill: 'スロー:明瞭', short: 'くっきり', full: 'くっきり（アタック重視）' },
-        balanced: { pill: 'スロー:標準', short: '標準', full: '標準（バランス・おすすめ）' },
-        smooth: { pill: 'スロー:滑らか', short: 'なめらか', full: 'なめらか（響き重視）' }
+        natural: { pill: 'スロー:生音', short: '生音WSOLA', full: '生音・ナチュラル（WSOLA波形接続・おすすめ）' },
+        crisp: { pill: 'スロー:明瞭', short: 'アタック明瞭', full: 'アタック明瞭（短窓WSOLA）' },
+        balanced: { pill: 'スロー:標準PV', short: '標準PV', full: '標準（位相ボコーダー）' },
+        smooth: { pill: 'スロー:滑らかPV', short: '残響なめらか', full: '残響なめらか（広帯域ボコーダー）' }
       };
 
       const UI_THEME_PALETTES = {
@@ -17432,7 +17654,7 @@
       }
 
       function updateVocoderUI() {
-        const tone = VOCODER_TONE_META[state.vocoderTone] ? state.vocoderTone : 'balanced';
+        const tone = VOCODER_TONE_META[state.vocoderTone] ? state.vocoderTone : 'natural';
         state.vocoderTone = tone;
         const meta = VOCODER_TONE_META[tone];
         const isLowMem = Boolean(state.hasAudio && state.isFallbackLargeFile);
@@ -17467,13 +17689,24 @@
 
       function setVocoderTone(nextTone, announce = false) {
         if (!VOCODER_TONE_META[nextTone]) return;
+        const prevTone = state.vocoderTone;
         state.vocoderTone = nextTone;
+        if (prevTone !== nextTone) {
+          const nextHop = nextTone === 'natural' ? WSOLA_HOP_NAT : PV_HOP_SYN;
+          pv.curHopSize = nextHop;
+          pv.olaReadPos = nextHop;
+          pv.olaL.fill(0);
+          pv.olaR.fill(0);
+          pv.lastWsolaReadPos = -1;
+          pv.needsPhaseReset = true;
+          pv.fadeInRemaining = 128;
+        }
         pv.transientCooldown = 0;
         syncVocoderWorkletParams();
         updateVocoderUI();
         saveAppPrefs();
         if (announce) {
-          showToast(`ボコーダー加減: ${VOCODER_TONE_META[nextTone].full}`);
+          showToast(`スロー再生: ${VOCODER_TONE_META[nextTone].full}`);
         }
       }
 
@@ -39721,11 +39954,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v124';
+      const APP_VERSION = 'v125';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v125',
+          verNum: 125,
+          date: '2026/12/06',
+          title: '加工感のない「生音・ナチュラル（WSOLA波形接続）」スロー再生エンジンを追加・高域スムージング強化',
+          items: [
+            '従来の位相ボコーダー（FFT周波数変換）特有の加工感・位相のうねりを解消するため、録音データの「生の時間波形」を周期相関で直接つなぎ合わせる高音質 WSOLA エンジン（生音・ナチュラル / アタック明瞭）を新搭載し、初期設定にしました',
+            'スロー再生設定から「生音・ナチュラル（WSOLA）」「アタック明瞭（短窓WSOLA）」「標準（位相ボコーダー）」「残響なめらか（広帯域ボコーダー）」を再生中にリアルタイム切り替えして音質の違いを明確に聴き比べられるようにしました',
+            '高域スムージングの初期設定を「OFF（原音そのまま）」に変更して生音の空気感を保ちつつ、ON時（弱・標準・強）は2段（24dB/oct）フィルターで効果がはっきり分かるよう改良しました'
+          ]
+        },
         {
           version: 'v124',
           verNum: 124,
@@ -41118,46 +41362,41 @@ ${info.url}`;
           ]
         },
         vocoderTone: {
-          title: 'スロー再生の質感（ボコーダー加減）',
-          sub: 'ゆっくり再生したときの音の輪郭となめらかさを調整',
-          summary: 'スロー再生・ピッチ変更時に働く高音質フェーズボコーダーの掛かり具合を3段階で調整できます。1.00x・原曲キー時は完全に素通りして原音のまま再生されます。',
+          title: 'スロー再生エンジン（生音WSOLA / ボコーダー）',
+          sub: '生の時間波形接続（WSOLA）と位相ボコーダーの切り替え',
+          summary: 'スロー再生・ピッチ変更時に使う時間伸縮エンジンを4種類から選べます。1.00x・原曲キー時は完全にバイパスされ原音のまま鳴ります。',
           sections: [
             {
-              title: '3つの加減の違い',
+              title: '4つのエンジンの違い',
               bullets: [
-                ['くっきり（アタック重視）', '音の立ち上がりを検知して位相をリセットします。フルートのタンギングやピアノの打鍵、速いパッセージの粒立ちをはっきり聴きたいときに最適です。'],
-                ['標準（バランス・おすすめ）', '強い立ち上がりの明瞭さと、伸ばす音の自然さをバランス良く両立します。普段の練習全般におすすめです。'],
-                ['なめらか（響き重視）', '広い帯域を連続して位相ロックします。ロングトーンやホールの豊かな残響で金属音・うねりを極力抑えたいときに最適です。']
-              ]
-            },
-            {
-              title: '大容量ファイル時の自動動作',
-              bullets: [
-                ['一時的な省メモリ再生と自動復帰', '1時間を超える長尺ファイルなどでは端末のメモリ保護のため一時的に「省メモリ」再生になりますが、通常の曲や録音へ戻ると自動でボコーダーに復帰します。']
+                ['生音・ナチュラル（WSOLA波形接続・おすすめ）', 'FFT周波数分解を行わず、元の録音データの「生の時間波形」を周期相関で位相を揃えて直接つなぎます。位相のうねりやボコーダー特有の加工感がなく、楽器の倍音・息遣い・ホールの空気感がそのまま残ります。'],
+                ['アタック明瞭（短窓WSOLA）', '短い時間窓（21ms）のWSOLA波形接続です。フルートのタンギング・速い連符・打鍵・話し声の輪郭を二重音なくくっきり再現します。'],
+                ['標準（位相ボコーダー）', '周波数スペクトルの位相を揃えて伸縮する従来方式です。0.25x〜0.35xの極スロー再生や和音の持続音に向いています。'],
+                ['残響なめらか（広帯域ボコーダー）', '広い帯域を連続して位相ロックし、ロングトーンやホールの残響の継ぎ目を目立たなくします。']
               ]
             }
           ],
           tableTitle: '選び方の目安',
-          tableHeaders: ['設定', '向いている練習'],
+          tableHeaders: ['設定', '音の特徴・向いている場面'],
           tableRows: [
-            ['くっきり', '速い連符・タンギング・リズムの粒立ち確認'],
-            ['標準', '耳コピ・運指確認・普段のスロー練習全般'],
-            ['なめらか', 'ロングトーン・音程確認・響きの大きいホール録音']
+            ['生音・ナチュラル', '最も自然な生音。管楽器・弦楽器・ピアノ・声の練習全般'],
+            ['アタック明瞭', 'タンギング・リズムの粒立ち・早いパッセージ確認'],
+            ['標準PV', '0.30x前後の極スロー再生・和音の響き確認'],
+            ['残響なめらか', 'ロングトーン・豊かな残響のホールの響き確認']
           ]
         },
         lpf: {
-          title: '高域スムージング（ロボット声・金属音対策）',
-          sub: 'スロー再生時の耳障りな高音ノイズを4段階で軽減',
-          summary: 'ゆっくり再生したときに目立ちやすい「シャリシャリ・ザラザラした高い音」をなめらかに整えるフィルターの強さを選べます。基本は「標準」でOKです。',
+          title: '高域スムージング（高音ノイズ・金属音対策）',
+          sub: '24dB/oct 2段ローパスフィルターで高域の耳障り感を調整',
+          summary: '生音WSOLAモードでは不要なため初期設定は「OFF（原音そのまま）」です。位相ボコーダー使用時や極スロー再生で高い音のザラつきを抑えたいときだけONにします。',
           sections: [
             {
               title: '4段階の使い分け',
               bullets: [
-                ['OFF', '高い周波数を一切カットせずそのまま出します。息遣いや倍音の細部まで確認したいとき向け。'],
-                ['弱', '高域の明るさを保ちつつ、耳に刺さる帯域だけ軽く抑えます。'],
-                ['標準（おすすめ）', '速度に応じて自動で最適に丸め、聴き疲れしにくい自然な音にします。'],
-                ['強', '0.30x〜0.50xの極スロー再生で金属音やロボット声っぽさをしっかり抑えたいとき向け。'],
-                ['等速(1.00x)のとき', 'どの強さを選んでいても、1.00x・原曲キーの通常再生時は完全にバイパスされ、原音のまま鳴ります。']
+                ['OFF（おすすめ）', '高い周波数を一切カットせず、楽器の倍音や息遣いをそのまま出します。'],
+                ['弱（約11kHz）', '楽器の明るさを残したまま、超高域のヒスノイズだけ軽く整えます。'],
+                ['標準（約6.8kHz）', '高域のザラつき・シャリシャリ感をしっかり丸めて聴きやすくします。'],
+                ['強（約3.6kHz）', '0.30xなどの極スローやボコーダー使用時に、金属音・ロボット声っぽさを強力に抑えます。']
               ]
             }
           ]
@@ -43437,7 +43676,7 @@ ${info.url}`;
           showToast('大容量ファイルのため省メモリ再生中（通常ファイル・録音では自動でボコーダーに戻ります）');
           return;
         }
-        const seq = ['crisp', 'balanced', 'smooth'];
+        const seq = ['natural', 'crisp', 'balanced', 'smooth'];
         const next = seq[(seq.indexOf(state.vocoderTone) + 1) % seq.length];
         setVocoderTone(next, true);
       });
