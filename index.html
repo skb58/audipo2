@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v123">
+  <meta name="app-version" content="v124">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -2160,6 +2160,118 @@
       border-color: rgba(248, 113, 113, 0.65);
       background: rgba(239, 68, 68, 0.14);
       color: #fecaca;
+    }
+
+    .tr-usage-card {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(16, 18, 26, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.30);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tr-usage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tr-usage-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tr-usage-link-btn {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: rgba(66, 165, 245, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tr-usage-link-btn:active {
+      transform: scale(0.95);
+      background: rgba(66, 165, 245, 0.30);
+    }
+
+    .tr-usage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .tr-usage-cell {
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 0;
+    }
+
+    .tr-usage-cell-lbl {
+      font-size: 9.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .tr-usage-cell-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f4f4f6;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tr-usage-cell-sub {
+      font-size: 9.5px;
+      color: #a1a1aa;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tr-usage-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #fde68a;
+    }
+
+    .tr-usage-reset-btn {
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #a1a1aa;
+      font-size: 9.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tr-usage-reset-btn:active {
+      transform: scale(0.94);
     }
 
     .tr-progress-box {
@@ -8182,6 +8294,44 @@
       color: #b91c1c;
     }
 
+    body.theme-light .tr-usage-card {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border-strong);
+    }
+
+    body.theme-light .tr-usage-title {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .tr-usage-link-btn {
+      background: var(--lt-card);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .tr-usage-cell {
+      background: var(--lt-card);
+      border-color: var(--lt-border);
+    }
+
+    body.theme-light .tr-usage-cell-val {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .tr-usage-cell-sub {
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .tr-usage-foot {
+      color: #92400e;
+    }
+
+    body.theme-light .tr-usage-reset-btn {
+      background: var(--lt-card);
+      border-color: var(--lt-border);
+      color: var(--lt-ink-sub);
+    }
+
     body.theme-light .tr-progress-box {
       background: var(--lt-card);
       border-color: rgba(17, 17, 17, 0.09);
@@ -10284,6 +10434,31 @@
                     <option value="gemini-2.5-flash">gemini-2.5-flash（旧版）</option>
                   </select>
                 </div>
+                <div class="tr-usage-card">
+                  <div class="tr-usage-head">
+                    <span class="tr-usage-title">消費トークン＆無料枠モニター</span>
+                    <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer" class="tr-usage-link-btn" title="Google AI Studio の使用量・無料枠ダッシュボードを開く">
+                      <span>AI Studioで残枠確認</span>
+                      <span>↗</span>
+                    </a>
+                  </div>
+                  <div class="tr-usage-grid">
+                    <div class="tr-usage-cell">
+                      <div class="tr-usage-cell-lbl">直近の文字起こし</div>
+                      <div id="trUsageLastVal" class="tr-usage-cell-val mono">0 tok (0回)</div>
+                      <div id="trUsageLastSub" class="tr-usage-cell-sub mono">入力 0 / 出力 0</div>
+                    </div>
+                    <div class="tr-usage-cell">
+                      <div class="tr-usage-cell-lbl">本日の累計（このアプリ）</div>
+                      <div id="trUsageTodayVal" class="tr-usage-cell-val mono">0 tok (0回)</div>
+                      <div id="trUsageTodaySub" class="tr-usage-cell-sub mono">音声合計 0:00</div>
+                    </div>
+                  </div>
+                  <div class="tr-usage-foot">
+                    <span id="trUsageResetCountdown" class="mono">無料枠リセットまで計算中...</span>
+                    <button id="btnTrUsageReset" type="button" class="tr-usage-reset-btn" title="このアプリ内の累計表示を0にリセット">累計0に戻す</button>
+                  </div>
+                </div>
                 <div class="tr-key-note">APIキーはこの端末内にのみ保存され、GoogleのGemini API以外へ送信されません。</div>
               </div>
 
@@ -11022,7 +11197,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v123</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v124</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11236,7 +11411,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v123 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v124 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -12878,6 +13053,12 @@
       const btnTrKeySave = document.getElementById('btnTrKeySave');
       const btnTrKeyTest = document.getElementById('btnTrKeyTest');
       const trGeminiKeyTestResult = document.getElementById('trGeminiKeyTestResult');
+      const trUsageLastVal = document.getElementById('trUsageLastVal');
+      const trUsageLastSub = document.getElementById('trUsageLastSub');
+      const trUsageTodayVal = document.getElementById('trUsageTodayVal');
+      const trUsageTodaySub = document.getElementById('trUsageTodaySub');
+      const trUsageResetCountdown = document.getElementById('trUsageResetCountdown');
+      const btnTrUsageReset = document.getElementById('btnTrUsageReset');
       const selectTrGeminiModel = document.getElementById('selectTrGeminiModel');
       const trProgressBox = document.getElementById('trProgressBox');
       const trProgressText = document.getElementById('trProgressText');
@@ -13329,6 +13510,7 @@
       const LS_TEMP_SESSION_STATE_KEY = 'audipo2_temp_session_state_v1';
       const LS_LAST_SEEN_VERSION_KEY = 'audipo2_last_seen_version_v1';
       const LS_GEMINI_API_KEY = 'audipo2_gemini_api_key_v1';
+      const LS_GEMINI_USAGE_KEY = 'audipo2_gemini_usage_v1';
       const LS_TRANSCRIPTS_KEY = 'audipo2_transcripts_v1';
       const LS_FAV_FOLDERS_KEY = 'audipo2_fav_folders_v1';
       const LS_OPEN_HISTORY_KEY = 'audipo2_open_history_v1';
@@ -30755,6 +30937,173 @@ ${info.url}`;
         } catch (_) {}
       }
 
+      // ---------- Gemini API Token Usage & Daily Quota Reset Countdown (Pacific Time 00:00) ----------
+      function getGeminiPacificResetInfo(nowDate = new Date()) {
+        // Gemini API daily RPD quota resets at 00:00 America/Los_Angeles (16:00 JST in PDT, 17:00 JST in PST)
+        try {
+          const fmt = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          const parts = {};
+          fmt.formatToParts(nowDate).forEach(p => { if (p.type !== 'literal') parts[p.type] = p.value; });
+          const y = Number(parts.year) || nowDate.getUTCFullYear();
+          const m = Number(parts.month) || (nowDate.getUTCMonth() + 1);
+          const d = Number(parts.day) || nowDate.getUTCDate();
+          const hr = (Number(parts.hour) || 0) % 24;
+          const min = Number(parts.minute) || 0;
+          const sec = Number(parts.second) || 0;
+          const ptDayKey = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const elapsedTodaySec = hr * 3600 + min * 60 + sec;
+          const remainSec = Math.max(1, 86400 - elapsedTodaySec);
+          const nextResetDate = new Date(nowDate.getTime() + remainSec * 1000);
+          const jstHour = nextResetDate.getHours();
+          const jstMin = nextResetDate.getMinutes();
+          const resetClockLabel = `${String(jstHour).padStart(2, '0')}:${String(jstMin).padStart(2, '0')}`;
+          return { ptDayKey, remainSec, resetClockLabel };
+        } catch (_) {
+          // Fallback: PST (UTC-8 -> 17:00 JST)
+          const pstMs = nowDate.getTime() - 8 * 3600 * 1000;
+          const pstDate = new Date(pstMs);
+          const ptDayKey = pstDate.toISOString().slice(0, 10);
+          const elapsedTodaySec = pstDate.getUTCHours() * 3600 + pstDate.getUTCMinutes() * 60 + pstDate.getUTCSeconds();
+          const remainSec = Math.max(1, 86400 - elapsedTodaySec);
+          return { ptDayKey, remainSec, resetClockLabel: '17:00' };
+        }
+      }
+
+      function loadGeminiUsageStats() {
+        const { ptDayKey } = getGeminiPacificResetInfo();
+        const fresh = {
+          ptDay: ptDayKey,
+          todayRequests: 0,
+          todayPromptTokens: 0,
+          todayCandidatesTokens: 0,
+          todayTotalTokens: 0,
+          todayAudioSec: 0,
+          lastRunRequests: 0,
+          lastRunPromptTokens: 0,
+          lastRunCandidatesTokens: 0,
+          lastRunTotalTokens: 0,
+          lastRunEstimated: false
+        };
+        try {
+          const raw = localStorage.getItem(LS_GEMINI_USAGE_KEY);
+          if (!raw) return fresh;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return fresh;
+          const merged = { ...fresh, ...parsed };
+          if (merged.ptDay !== ptDayKey) {
+            merged.ptDay = ptDayKey;
+            merged.todayRequests = 0;
+            merged.todayPromptTokens = 0;
+            merged.todayCandidatesTokens = 0;
+            merged.todayTotalTokens = 0;
+            merged.todayAudioSec = 0;
+            try { localStorage.setItem(LS_GEMINI_USAGE_KEY, JSON.stringify(merged)); } catch (_) {}
+          }
+          return merged;
+        } catch (_) {
+          return fresh;
+        }
+      }
+
+      function saveGeminiUsageStats(stats) {
+        try {
+          localStorage.setItem(LS_GEMINI_USAGE_KEY, JSON.stringify(stats));
+        } catch (_) {}
+      }
+
+      let activeTranscribeSessionUsage = null;
+
+      function beginGeminiTranscribeUsageSession() {
+        activeTranscribeSessionUsage = {
+          requests: 0,
+          promptTokens: 0,
+          candidatesTokens: 0,
+          totalTokens: 0,
+          estimated: false
+        };
+      }
+
+      function recordGeminiApiUsage(usageMeta, audioDurSec = 0, kind = 'transcribe') {
+        const stats = loadGeminiUsageStats();
+        let pTok = 0;
+        let cTok = 0;
+        let tTok = 0;
+        let isEst = false;
+
+        if (usageMeta && typeof usageMeta === 'object' && (usageMeta.totalTokenCount || usageMeta.promptTokenCount || usageMeta.candidatesTokenCount)) {
+          pTok = Math.max(0, Number(usageMeta.promptTokenCount) || 0);
+          cTok = Math.max(0, Number(usageMeta.candidatesTokenCount) || 0);
+          tTok = Math.max(pTok + cTok, Number(usageMeta.totalTokenCount) || 0);
+        } else {
+          // Gemini audio tokenization is 32 tokens/sec + ~120 prompt/output tokens
+          pTok = Math.max(8, Math.round(Math.max(0, audioDurSec) * 32) + (audioDurSec > 0 ? 90 : 8));
+          cTok = audioDurSec > 0 ? Math.max(16, Math.round(audioDurSec * 6)) : 4;
+          tTok = pTok + cTok;
+          isEst = true;
+        }
+
+        stats.todayRequests += 1;
+        stats.todayPromptTokens += pTok;
+        stats.todayCandidatesTokens += cTok;
+        stats.todayTotalTokens += tTok;
+        if (audioDurSec > 0) {
+          stats.todayAudioSec += audioDurSec;
+        }
+
+        if (kind === 'transcribe') {
+          if (!activeTranscribeSessionUsage) beginGeminiTranscribeUsageSession();
+          activeTranscribeSessionUsage.requests += 1;
+          activeTranscribeSessionUsage.promptTokens += pTok;
+          activeTranscribeSessionUsage.candidatesTokens += cTok;
+          activeTranscribeSessionUsage.totalTokens += tTok;
+          if (isEst) activeTranscribeSessionUsage.estimated = true;
+
+          stats.lastRunRequests = activeTranscribeSessionUsage.requests;
+          stats.lastRunPromptTokens = activeTranscribeSessionUsage.promptTokens;
+          stats.lastRunCandidatesTokens = activeTranscribeSessionUsage.candidatesTokens;
+          stats.lastRunTotalTokens = activeTranscribeSessionUsage.totalTokens;
+          stats.lastRunEstimated = activeTranscribeSessionUsage.estimated;
+        }
+
+        saveGeminiUsageStats(stats);
+        updateGeminiUsageUI();
+        return { pTok, cTok, tTok, isEst };
+      }
+
+      function updateGeminiUsageUI() {
+        const stats = loadGeminiUsageStats();
+        const fmtN = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString('ja-JP');
+        if (trUsageLastVal) {
+          const estTag = stats.lastRunEstimated && stats.lastRunTotalTokens > 0 ? '約' : '';
+          trUsageLastVal.textContent = `${estTag}${fmtN(stats.lastRunTotalTokens)} tok (${stats.lastRunRequests}回)`;
+        }
+        if (trUsageLastSub) {
+          trUsageLastSub.textContent = `入力 ${fmtN(stats.lastRunPromptTokens)} / 出力 ${fmtN(stats.lastRunCandidatesTokens)}`;
+        }
+        if (trUsageTodayVal) {
+          trUsageTodayVal.textContent = `${fmtN(stats.todayTotalTokens)} tok (${stats.todayRequests}回)`;
+        }
+        if (trUsageTodaySub) {
+          trUsageTodaySub.textContent = `音声合計 ${formatTime(stats.todayAudioSec || 0)}`;
+        }
+        if (trUsageResetCountdown) {
+          const { remainSec, resetClockLabel } = getGeminiPacificResetInfo();
+          const h = Math.floor(remainSec / 3600);
+          const m = Math.floor((remainSec % 3600) / 60);
+          const remTxt = h > 0 ? `${h}時間${m}分` : `${Math.max(1, m)}分`;
+          trUsageResetCountdown.textContent = `無料枠リセットまで ${remTxt}（${resetClockLabel}）`;
+        }
+      }
+
       function updateTranscriptProgress(visible, text = '', pct = 0) {
         if (!trProgressBox) return;
         trProgressBox.classList.toggle('hidden', !visible);
@@ -30795,6 +31144,7 @@ ${info.url}`;
           trGeminiKeyStatus.textContent = hasKey ? '保存済 ✓' : '未設定';
           trGeminiKeyStatus.style.color = hasKey ? '#86efac' : '#fca5a5';
         }
+        updateGeminiUsageUI();
         if (state.transcriptGeminiModel === 'gemini-3.5-flash' || state.transcriptGeminiModel === 'gemini-2.0-flash') {
           state.transcriptGeminiModel = 'auto';
         }
@@ -32302,6 +32652,7 @@ ${info.url}`;
               lastGenStatus = gRes.status;
               if (gRes.ok) {
                 genOkModel = mId;
+                recordGeminiApiUsage(gRes.data && gRes.data.usageMetadata, 0, 'test');
                 break;
               }
               lastGenErr = (gRes.data && gRes.data.error && gRes.data.error.message) ? gRes.data.error.message : '';
@@ -32506,8 +32857,9 @@ ${info.url}`;
                 ? answerParts.map(p => p.text).join('\n')
                 : parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('\n');
               const finishReason = (cand && cand.finishReason) || (data && data.promptFeedback && data.promptFeedback.blockReason) || '';
+              const usageInfo = recordGeminiApiUsage(data && data.usageMetadata, audioDurSec, 'transcribe');
               lastVerifiedGeminiModel = modelId;
-              return { text: outText, modelUsed: modelId, finishReason };
+              return { text: outText, modelUsed: modelId, finishReason, usageInfo };
             }
 
             errDetail = '';
@@ -32585,6 +32937,7 @@ ${info.url}`;
         }
 
         const skipMusic = Boolean(state.transcriptSkipMusic);
+        beginGeminiTranscribeUsageSession();
         if (resumeFromSec <= 0) {
           state.transcriptLastSkippedSec = 0;
           state.transcriptSegments = [];
@@ -32874,6 +33227,8 @@ ${info.url}`;
             const cnt = state.transcriptSegments.length;
             const sk = state.transcriptLastSkippedSec || 0;
             const skipNote = (state.transcriptSkipMusic && sk >= 5) ? ` • 演奏 ${formatTime(sk)} スキップ` : '';
+            const tokCount = (state.transcriptEngine === 'gemini' && activeTranscribeSessionUsage) ? activeTranscribeSessionUsage.totalTokens : 0;
+            const tokNote = tokCount > 0 ? ` • ${tokCount.toLocaleString('ja-JP')} tok` : '';
             const modelTag = (state.transcriptEngine === 'gemini' && state.transcriptLastModel) ? ` [${state.transcriptLastModel}]` : '';
             if (cnt === 0 && !state.transcriptLastNotice) {
               state.transcriptLastNotice = state.transcriptSkipMusic
@@ -32882,7 +33237,7 @@ ${info.url}`;
             }
             renderTranscriptList();
             showToast(cnt > 0
-              ? `文字起こし完了（${cnt}グループ${skipNote}${modelTag}）`
+              ? `文字起こし完了（${cnt}グループ${skipNote}${tokNote}${modelTag}）`
               : '発話テキストが検出されませんでした');
           }
         } catch (err) {
@@ -39366,11 +39721,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v123';
+      const APP_VERSION = 'v124';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v124',
+          verNum: 124,
+          date: '2026/12/06',
+          title: 'Gemini API 消費トークン数・無料枠リセットカウントダウン＆AI Studio残枠リンクを追加',
+          items: [
+            '文字起こし設定のGemini API欄に「消費トークン＆無料枠モニター」を追加し、直近の文字起こし消費トークン数（入力/出力内訳）と本日の累計リクエスト回数・累計トークン数・処理音声時間をリアルタイム表示するようにしました',
+            'Gemini APIの1日あたり無料枠リセット時刻（太平洋時間 0:00 ＝ 日本時間 17:00／夏時間 16:00）までの残り時間カウントダウンと、Google AI Studioの使用量ダッシュボードを1タップで開ける「AI Studioで残枠確認 ↗」ボタンを追加しました'
+          ]
+        },
         {
           version: 'v123',
           verNum: 123,
@@ -40953,6 +41318,14 @@ ${info.url}`;
                 ['有効 ✓', 'APIキーとモデル生成権限の両方が正常です。未保存のキーを入力していた場合は自動で端末に保存されます。'],
                 ['権限エラー (403)', 'Google AI Studio / Google Cloud で「Generative Language API」が有効か、またAPIキーの「HTTPリファラー制限」でアクセスが制限されていないか確認してください。'],
                 ['利用上限 (429)', 'APIキー自体は有効ですが、無料枠の1分あたり回数上限等に達しています。少し待つか使用モデルを変更して再テストしてください。']
+              ]
+            },
+            {
+              title: '消費トークン＆無料枠モニターについて',
+              bullets: [
+                ['直近・本日の消費トークン数', 'API応答（usageMetadata）から実際に消費した入力・出力トークン数とリクエスト回数を自動集計して表示します（音声は1秒あたり32トークン）。'],
+                ['無料枠リセット時刻', 'Gemini APIの1日あたり無料枠（RPD）は太平洋時間の毎日0:00（日本時間17:00／夏時間16:00）にリセットされ、アプリ内累計も自動で0に戻ります。'],
+                ['Google AI Studio で残枠確認', '正確な残り回数・プロジェクト全体の使用率は「AI Studioで残枠確認 ↗」ボタンからGoogleのダッシュボードで確認できます。']
               ]
             },
             {
@@ -42858,8 +43231,30 @@ ${info.url}`;
         if (opening) {
           inputTrGeminiKey.value = getSavedGeminiApiKey();
           updateTranscriptUI();
+          updateGeminiUsageUI();
         }
       });
+
+      if (btnTrUsageReset) {
+        btnTrUsageReset.addEventListener('click', () => {
+          const { ptDayKey } = getGeminiPacificResetInfo();
+          saveGeminiUsageStats({
+            ptDay: ptDayKey,
+            todayRequests: 0,
+            todayPromptTokens: 0,
+            todayCandidatesTokens: 0,
+            todayTotalTokens: 0,
+            todayAudioSec: 0,
+            lastRunRequests: 0,
+            lastRunPromptTokens: 0,
+            lastRunCandidatesTokens: 0,
+            lastRunTotalTokens: 0,
+            lastRunEstimated: false
+          });
+          updateGeminiUsageUI();
+          showToast('アプリ内の消費トークン累計をリセットしました');
+        });
+      }
 
       document.querySelectorAll('.tr-wmodel-btn').forEach(btn => {
         btn.addEventListener('click', () => {
