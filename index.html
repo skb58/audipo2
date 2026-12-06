@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v131">
+  <meta name="app-version" content="v132">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11046,6 +11046,7 @@
             <button id="btnSyncOffsetP10" type="button" class="step-btn mono">+10ms</button>
             <button id="btnSyncOffsetP50" type="button" class="step-btn mono">+50ms</button>
           </div>
+          <div id="modalAudioSyncDiag" class="engine-desc mono" style="margin-top:5px;text-align:center;opacity:0.85;">再生経路: 待機中</div>
         </div>
 
         <!-- Waveform Vertical Scale, Playback Boost & Mic Gain -->
@@ -11217,7 +11218,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v131</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v132</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11431,7 +11432,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v131 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v132 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13502,6 +13503,39 @@
       }
 
       function readBlobAsArrayBufferWithProgress(blob, onProgress, isCancelled) {
+        if (!blob) return Promise.reject(new Error('empty_blob'));
+        // Android Native APK direct-link URI blobs are plain JS objects (not instanceof Blob):
+        // read via chunked slice().arrayBuffer() instead of FileReader so <=90MB WAV / <=60MB MP3/M4A decode to sample-accurate PCM!
+        if (blob._isNativeUriBlob || typeof Blob === 'undefined' || !(blob instanceof Blob)) {
+          return (async () => {
+            if (isCancelled && isCancelled()) throw new Error('cancelled');
+            const total = Math.max(0, Number(blob.size) || 0);
+            const chunkBytes = 4 * 1024 * 1024;
+            if (total === 0 || total <= chunkBytes || typeof blob.slice !== 'function') {
+              const ab = await blob.arrayBuffer();
+              if (isCancelled && isCancelled()) throw new Error('cancelled');
+              if (onProgress) onProgress(1);
+              return ab;
+            }
+            const out = new Uint8Array(total);
+            let off = 0;
+            while (off < total) {
+              if (isCancelled && isCancelled()) throw new Error('cancelled');
+              const end = Math.min(total, off + chunkBytes);
+              const want = end - off;
+              const sliceAb = await blob.slice(off, end).arrayBuffer();
+              if (isCancelled && isCancelled()) throw new Error('cancelled');
+              const u8 = new Uint8Array(sliceAb);
+              const copyLen = Math.min(u8.length, total - off);
+              if (copyLen <= 0) break;
+              out.set(u8.subarray(0, copyLen), off);
+              off += copyLen;
+              if (onProgress) onProgress(Math.min(1, off / total));
+              if (u8.length < want) break;
+            }
+            return off === total ? out.buffer : out.buffer.slice(0, off);
+          })();
+        }
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onprogress = (ev) => {
@@ -14027,6 +14061,7 @@
             lpfLevel: state.lpfLevel,
             lpfDefaultOffV1: true,
             audioSyncOffsetMs: state.audioSyncOffsetMs,
+            audioSyncCalibV2: true,
             orderMode: state.orderMode,
             skipLeadingSilence: Boolean(state.skipLeadingSilence),
             leadingSilenceSensitivity: state.leadingSilenceSensitivity,
@@ -14092,8 +14127,10 @@
           } else if (typeof p.lpfEnabled === 'boolean') {
             state.lpfLevel = p.lpfEnabled ? 'normal' : 'off';
           }
-          if (typeof p.audioSyncOffsetMs === 'number' && isFinite(p.audioSyncOffsetMs)) {
+          if (p.audioSyncCalibV2 && typeof p.audioSyncOffsetMs === 'number' && isFinite(p.audioSyncOffsetMs)) {
             state.audioSyncOffsetMs = Math.max(-400, Math.min(400, Math.round(p.audioSyncOffsetMs)));
+          } else {
+            state.audioSyncOffsetMs = 0;
           }
           updateAudioSyncOffsetUI();
           updateVocoderUI();
@@ -16355,34 +16392,32 @@
         if (el) {
           el.textContent = ms === 0 ? '自動 (0ms)' : `${ms > 0 ? '+' : ''}${ms}ms`;
         }
+        const diagEl = document.getElementById('modalAudioSyncDiag');
+        if (diagEl) {
+          if (!state.hasAudio) {
+            diagEl.textContent = '再生経路: 待機中';
+          } else {
+            const p = getActivePlaybackPath();
+            const pLabel = p === 'bufferDirect' ? '原音ダイレクト (PCM高精度)'
+              : (p === 'vocoderDsp' ? 'ボコーダーDSP (PCM高精度)'
+              : (p === 'youtube' ? 'YouTube公式' : '省メモリ再生 (<audio>)'));
+            const effMs = Math.round(getAudioOutputLatencySec() * 1000);
+            diagEl.textContent = `再生経路: ${pLabel} • 補正: ${effMs >= 0 ? '+' : ''}${effMs}ms`;
+          }
+        }
       }
 
       function getAudioOutputLatencySec() {
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
-        if (!audioCtx) return Math.max(-0.25, Math.min(0.65, 0.03 + userAdjSec));
-        const outLat = (typeof audioCtx.outputLatency === 'number' && isFinite(audioCtx.outputLatency) && audioCtx.outputLatency > 0)
-          ? audioCtx.outputLatency
-          : 0;
-        const baseLat = (typeof audioCtx.baseLatency === 'number' && isFinite(audioCtx.baseLatency) && audioCtx.baseLatency > 0)
-          ? audioCtx.baseLatency
-          : 0;
         const isMob = Boolean(
           window.__AUDIPO_NATIVE_APP__ ||
           /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
           (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || ''))
         );
-        // Subtract ~22ms rAF+GPU+OLED display pipeline lag and never double-count baseLatency on top of outputLatency
-        const visualLagSec = 0.022;
-        let netAudioLat;
-        if (outLat > 0.004) {
-          netAudioLat = Math.max(0, outLat - visualLagSec);
-        } else if (isMob) {
-          // Calibrated net Android playback latency (~65-75ms) so audio onset aligns dead-center with the waveform peak
-          netAudioLat = Math.max(0.055, Math.min(0.090, 0.050 + baseLat * 0.5));
-        } else {
-          netAudioLat = Math.max(0, Math.min(0.045, baseLat * 0.5));
-        }
-        return Math.max(-0.25, Math.min(0.65, netAudioLat + userAdjSec));
+        // Net speaker-minus-display lag is ~20ms on mobile / ~15ms on desktop.
+        // Never blindly subtract Chrome/WebView's inflated latencyHint:'playback' outputLatency (often 250-450ms)!
+        const baseNetLat = isMob ? 0.020 : 0.015;
+        return Math.max(-0.40, Math.min(0.65, baseNetLat + userAdjSec));
       }
 
       function resetVocoderAtSample(sampleIdx) {
@@ -16423,8 +16458,11 @@
         }
         const hwLatency = getAudioOutputLatencySec();
         const ctxElapsed = Math.max(0, audioCtx.currentTime - pv.chunkAnchorCtxTime);
+        const sincePlaySec = pv.seekAnchorPerf ? Math.max(0, (performance.now() - pv.seekAnchorPerf) / 1000) : 10.0;
+        // Ramp any negative offset gently instead of leaping forward from the chosen start position
+        const appliedLat = hwLatency < 0 ? -Math.min(-hwLatency, sincePlaySec * 0.65) : hwLatency;
         const workletOutSec = pv.chunkStartAudioSec + ctxElapsed * state.playbackRate;
-        const audibleSec = workletOutSec - hwLatency * state.playbackRate;
+        const audibleSec = workletOutSec - appliedLat * state.playbackRate;
         return Math.min(state.duration, Math.max(floorSec, audibleSec));
       }
 
@@ -17257,7 +17295,9 @@
         const rawElapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
         if (rawElapsed <= 0.0005) return tapeAnchorOffset;
         const hwLatency = getAudioOutputLatencySec();
-        const audibleElapsed = Math.max(0, rawElapsed - hwLatency);
+        // Positive lag holds cleanly until sound leaves speaker; negative lead ramps gently so it never jumps off start spot
+        const appliedLat = hwLatency < 0 ? -Math.min(-hwLatency, rawElapsed * 0.65) : hwLatency;
+        const audibleElapsed = Math.max(0, rawElapsed - appliedLat);
         return Math.min(state.duration, tapeAnchorOffset + audibleElapsed * state.playbackRate);
       }
 
@@ -17745,6 +17785,7 @@
         if (valEl) {
           valEl.textContent = isLowMem ? `${meta.short}（この曲は省メモリ中）` : meta.short;
         }
+        updateAudioSyncOffsetUI();
 
         document.querySelectorAll('.vocoder-tone-card').forEach(card => {
           const key = card.dataset.vocoderTone;
@@ -17880,7 +17921,7 @@
         }
 
         const levels = buildUpperPyramidLevels(baseBin, min0, max0);
-        return { sampleRate: sr, totalSamples, duration: audioBuffer.duration, peak, levels };
+        return { sampleRate: sr, totalSamples, duration: audioBuffer.duration, peak, source: 'pcm', levels };
       }
 
       // Playback-priority time-budget helpers (keeps main-thread slices <= 4ms while playing, <= 7.5ms while paused)
@@ -17971,7 +18012,7 @@
         if (isCancelled && isCancelled()) return null;
         const levels = buildUpperPyramidLevels(baseBin, min0, max0);
         if (onProgress) onProgress(1.0, 0);
-        return { sampleRate: sr, totalSamples, duration: audioBuffer.duration, peak, levels };
+        return { sampleRate: sr, totalSamples, duration: audioBuffer.duration, peak, source: 'pcm', levels };
       }
 
       // ---------- Zero-OOM Streaming WAV Parser & Waveform Pyramid Builder (Supports 1GB+ WAV) ----------
@@ -21178,12 +21219,13 @@
             clearInterval(decodeTimer);
             if (isCancelled() || !decoded) return;
 
-            // Reuse persistent cached pyramid if it matches decoded audio (avoids redundant CPU scan on repeat open!)
+            // Reuse cached pyramid ONLY if it was built from exact matching PCM AudioBuffer samples (never reuse stream-decoded MP3/M4A cache!)
             const canReuseCachedPyr = Boolean(
               cachedPyr && !cachedPyr.isPreview &&
+              cachedPyr.source === 'pcm' &&
               Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0 &&
               cachedPyr.sampleRate === decoded.sampleRate &&
-              Math.abs((cachedPyr.duration || 0) - decoded.duration) <= 1.0
+              cachedPyr.totalSamples === decoded.length
             );
             let pyr = canReuseCachedPyr ? cachedPyr : null;
             if (!pyr) {
@@ -21530,11 +21572,15 @@
               pauseAllMediaEls();
               startTapeSourceAt(clampedT);
               startBgKeepAlive();
+              playStartPerf = performance.now();
+              resetSmoothClock(clampedT);
             } else if (path === 'vocoderDsp') {
               pauseAllMediaEls();
               resetVocoderAtSample(Math.floor(clampedT * decoded.sampleRate));
               syncVocoderConnection();
               startBgKeepAlive();
+              playStartPerf = performance.now();
+              resetSmoothClock(clampedT);
             }
           }
         }
@@ -28573,9 +28619,11 @@ ${info.url}`;
           }
         }
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
-        // Native Android <audio>.currentTime already compensates speaker latency; only apply user fine-tuning here
-        const baseMediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : userAdjSec;
-        const audibleT = raw + biasOffset - baseMediaLag * state.playbackRate;
+        const sincePlaySec = playStartPerf > 0 ? Math.max(0, (now - playStartPerf) / 1000) : 10.0;
+        // Native Android <audio>.currentTime already compensates speaker latency; ramp negative user offset smoothly
+        const rawLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : userAdjSec;
+        const appliedLag = rawLag < 0 ? -Math.min(-rawLag, sincePlaySec * 0.65) : rawLag;
+        const audibleT = raw + biasOffset - appliedLag * state.playbackRate;
         return Math.min(state.duration, Math.max(floorT, audibleT));
       }
 
@@ -28650,8 +28698,8 @@ ${info.url}`;
           smoothClock.hasTicked = true;
           smoothClock.lastRawTime = rawT;
           smoothClock.lastTickPerf = now;
-          // Gently step forward on first audible tick (never jump backward, never teleport)
-          const initStep = Math.min(0.05, Math.max(0, rawT - smoothClock.time));
+          // Catch up cleanly to real audible position on first tick (capped at 0.22s to prevent teleporting)
+          const initStep = Math.min(0.22, Math.max(0, rawT - smoothClock.time));
           smoothClock.time = Math.min(state.duration, smoothClock.time + initStep);
           return smoothClock.time;
         }
@@ -40515,11 +40563,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v131';
+      const APP_VERSION = 'v132';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v132',
+          verNum: 132,
+          date: '2026/12/06',
+          title: 'Android直リンク音源のPCMデコード失敗を根本修正＆波形・音の完全同期を実現',
+          items: [
+            'Android直リンク（LINEや端末ストレージのContent URI）経由で開いたMP3・M4A・WAVファイルがFileReaderの型エラーで全曲「省メモリ再生（<audio>）」へ落ちていた致命的な不具合を修正し、11MB前後のMP3等も正規のサンプル精度PCM再生（原音ダイレクト／生音WSOLAスロー対応）で再生されるようにしました',
+            'MP3のストリーミング再生特有のシークズレや旧キャッシュ波形のズレを解消し、波形データと再生音が完全に同一のPCMサンプルから動くようになりました',
+            'Android端末の過大なoutputLatency自動引き算を廃止し、マイナス補正設定時に再生開始位置からぐっと飛んでしまう現象も解消しました（初回更新時に旧テスト補正値を自動で0msへリセットします）'
+          ]
+        },
         {
           version: 'v131',
           verNum: 131,
