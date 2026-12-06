@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v129">
+  <meta name="app-version" content="v130">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11217,7 +11217,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v129</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v130</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11431,7 +11431,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v129 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v130 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15683,10 +15683,20 @@
                 (performance.now() - mediaElSeekGuard.issuedPerf) < 600 &&
                 Math.abs(mediaElSeekGuard.target - desired) <= 0.015
               );
-              // Avoid re-issuing targetEl.currentTime if an identical seek from zoom drag release is already in flight
-              if (!alreadySeekingSameTarget && (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.015)) {
+              const alreadySettledSameTarget = Boolean(
+                !forceSeek &&
+                !switchingEl &&
+                !mediaElSeekGuard.active &&
+                mediaElSeekGuard.settledTarget >= 0 &&
+                Math.abs(mediaElSeekGuard.settledTarget - desired) <= 0.015
+              );
+              // Avoid re-issuing targetEl.currentTime if an identical seek is already in flight or already settled on a packet boundary
+              if (!alreadySeekingSameTarget && !alreadySettledSameTarget && (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.015)) {
                 markMediaElSeek(desired);
                 targetEl.currentTime = desired;
+              } else if (!alreadySeekingSameTarget) {
+                mediaElSeekGuard.playStartRaw = isFinite(targetEl.currentTime) ? targetEl.currentTime : desired;
+                mediaElSeekGuard.biasSetPerf = 0;
               }
             } catch (_) {}
             targetEl.volume = 1.0;
@@ -15969,6 +15979,7 @@
         '      const d = e.data; if (!d) return;',
         '      if (d.type === "setBuffer") {',
         '        this.bufL = d.bufL; this.bufR = d.bufR || d.bufL; this.bufSr = d.sampleRate || 48000;',
+        '        if (typeof d.seekGen === "number") this.seekGen = d.seekGen;',
         '        this.seekToSample(d.seekSample || 0);',
         '      } else if (d.type === "seek") {',
         '        if (typeof d.seekGen === "number") this.seekGen = d.seekGen;',
@@ -15998,6 +16009,7 @@
         '    this.lastWsolaReadPos = -1; this.curHopSize = nextHop;',
         '    this.olaL.fill(0); this.olaR.fill(0); this.olaReadPos = nextHop;',
         '    this.needsPhaseReset = true; this.prevMag.fill(0); this.transientCooldown = 0; this.fadeInRemaining = 128;',
+        '    this.quantumCount = 15;',
         '  }',
         '  synthWsolaHop(isCrisp) {',
         '    const bufL = this.bufL, bufR = this.bufR, totalSamples = bufL.length;',
@@ -16288,7 +16300,8 @@
               bufL: copyL,
               bufR: copyR,
               sampleRate: buf.sampleRate,
-              seekSample: seekS
+              seekSample: seekS,
+              seekGen: pv.seekGen || 0
             },
             copyR ? [copyL.buffer, copyR.buffer] : [copyL.buffer]
           );
@@ -16380,10 +16393,10 @@
         pv.transientCooldown = 0;
         pv.fadeInRemaining = 128;
         const bufSr = state.audioBuffer ? state.audioBuffer.sampleRate : 48000;
-        pv.chunkStartAudioSec = clampedS / bufSr;
+        pv.seekFloorSec = clampedS / bufSr;
+        pv.chunkStartAudioSec = pv.seekFloorSec;
         pv.chunkAnchorCtxTime = audioCtx ? audioCtx.currentTime : 0;
         pv.chunkAnchorPerf = performance.now();
-        // Keep scrolling immediately from the exact release point while playing (never freeze waiting for next DSP block)
         pv.hasChunkAnchor = Boolean(state.isPlaying && audioCtx);
         pv.seekAnchorPerf = pv.chunkAnchorPerf;
         if (vocoderWorkletNode) {
@@ -16396,19 +16409,15 @@
       function getVocoderCurrentTime() {
         if (!state.audioBuffer) return state.currentTime;
         const bufSr = state.audioBuffer.sampleRate;
+        const floorSec = typeof pv.seekFloorSec === 'number' ? pv.seekFloorSec : 0;
         if (!state.isPlaying || !audioCtx || !pv.hasChunkAnchor) {
-          return Math.min(state.duration, Math.max(0, pv.analysisPos / bufSr));
+          return Math.min(state.duration, Math.max(floorSec, pv.analysisPos / bufSr));
         }
-        const now = performance.now();
         const hwLatency = getAudioOutputLatencySec();
         const ctxElapsed = Math.max(0, audioCtx.currentTime - pv.chunkAnchorCtxTime);
-        const perfElapsed = Math.max(0, (now - pv.chunkAnchorPerf) / 1000);
-        const elapsed = Math.abs(perfElapsed - ctxElapsed) < 0.08 ? perfElapsed : ctxElapsed;
-        // Monotonic latency absorption: never stalls at 0 or snaps backward when hwLatency > 0.15s
-        const sinceSeek = pv.seekAnchorPerf ? Math.max(0, (now - pv.seekAnchorPerf) / 1000) : 10.0;
-        const effectiveLat = Math.min(hwLatency, sinceSeek * 0.35);
-        const audibleElapsed = Math.max(0, elapsed - effectiveLat);
-        return Math.min(state.duration, Math.max(0, pv.chunkStartAudioSec + audibleElapsed * state.playbackRate));
+        const workletOutSec = pv.chunkStartAudioSec + ctxElapsed * state.playbackRate;
+        const audibleSec = workletOutSec - hwLatency * state.playbackRate;
+        return Math.min(state.duration, Math.max(floorSec, audibleSec));
       }
 
       function readLinear(arr, pos) {
@@ -17239,9 +17248,8 @@
         if (!audioCtx || !tapeSourceNode) return state.currentTime;
         const hwLatency = getAudioOutputLatencySec();
         const rawElapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
-        // Monotonic latency absorption: starts moving immediately from exact target spot with zero backward snap
-        const effectiveLat = Math.min(hwLatency, rawElapsed * 0.35);
-        const audibleElapsed = Math.max(0, rawElapsed - effectiveLat);
+        // Hold cleanly on exact tapeAnchorOffset until the first audio sample leaves the speaker, then glide 1:1
+        const audibleElapsed = Math.max(0, rawElapsed - hwLatency);
         return Math.min(state.duration, tapeAnchorOffset + audibleElapsed * state.playbackRate);
       }
 
@@ -28476,7 +28484,9 @@ ${info.url}`;
       const mediaElSeekGuard = {
         active: false,
         target: 0,
+        settledTarget: -1,
         preSeekRaw: -999,
+        playStartRaw: -1,
         issuedPerf: 0,
         seekBias: 0,
         biasSetPerf: 0
@@ -28486,7 +28496,9 @@ ${info.url}`;
         const mel = getActiveMediaEl();
         mediaElSeekGuard.active = true;
         mediaElSeekGuard.target = Math.max(0, Math.min(state.duration || targetSec || 0, Number(targetSec) || 0));
+        mediaElSeekGuard.settledTarget = -1;
         mediaElSeekGuard.preSeekRaw = (mel && isFinite(mel.currentTime)) ? mel.currentTime : -999;
+        mediaElSeekGuard.playStartRaw = -1;
         mediaElSeekGuard.issuedPerf = performance.now();
         mediaElSeekGuard.seekBias = 0;
         mediaElSeekGuard.biasSetPerf = 0;
@@ -28496,57 +28508,66 @@ ${info.url}`;
         if (!mediaElSeekGuard.active || !mel || !isFinite(mel.currentTime)) return;
         const raw = mel.currentTime;
         mediaElSeekGuard.active = false;
+        mediaElSeekGuard.settledTarget = mediaElSeekGuard.target;
+        mediaElSeekGuard.playStartRaw = raw;
         // Android's MP4/AAC/MP3 demuxer lands on the nearest audio packet boundary (often 40-350ms before target).
-        // Capture that packet offset so the playhead starts at the exact chosen spot with zero backward snap!
+        // Capture that packet offset and begin decaying it ONLY once playback actually starts advancing.
         const packetOffset = mediaElSeekGuard.target - raw;
-        if (Math.abs(packetOffset) <= 0.75) {
-          mediaElSeekGuard.seekBias = packetOffset;
-          mediaElSeekGuard.biasSetPerf = performance.now();
-        } else {
-          mediaElSeekGuard.seekBias = 0;
-        }
+        mediaElSeekGuard.seekBias = Math.abs(packetOffset) <= 0.75 ? packetOffset : 0;
+        mediaElSeekGuard.biasSetPerf = 0;
       }
 
       function isMediaElSeekPending(mel) {
         if (!mediaElSeekGuard.active) return false;
         const elapsedMs = performance.now() - mediaElSeekGuard.issuedPerf;
-        if (elapsedMs > 500) {
+        if (elapsedMs > 600) {
           settleMediaElSeek(mel);
           return false;
         }
         if (mel && mel.seeking) return true;
         const raw = mel && isFinite(mel.currentTime) ? mel.currentTime : -999;
-        // Wait while <audio> still reports the stale pre-seek timestamp
-        if (mediaElSeekGuard.preSeekRaw >= 0 && Math.abs(raw - mediaElSeekGuard.preSeekRaw) < 0.015 && Math.abs(mediaElSeekGuard.target - mediaElSeekGuard.preSeekRaw) > 0.03) {
+        // Arrived close to target -> seek complete
+        if (Math.abs(raw - mediaElSeekGuard.target) <= 0.12) {
+          settleMediaElSeek(mel);
+          return false;
+        }
+        // Still reporting the old pre-seek playback stream -> keep waiting for native seek to apply
+        if (mediaElSeekGuard.preSeekRaw >= 0 && Math.abs(raw - mediaElSeekGuard.preSeekRaw) <= 0.45 && Math.abs(mediaElSeekGuard.target - mediaElSeekGuard.preSeekRaw) > 0.15) {
           return true;
         }
-        // Native seek completed (even if AAC/MP3 packet framing landed 50-300ms away from target)
+        // Native seek completed on an AAC/MP3 packet boundary
         settleMediaElSeek(mel);
         return false;
       }
 
       function getMediaAudibleTime(mel) {
-        if (!mel || !isFinite(mel.currentTime)) return state.currentTime;
+        const floorT = smoothClock.floorTime || 0;
+        if (!mel || !isFinite(mel.currentTime)) return Math.max(floorT, state.currentTime);
         const raw = mel.currentTime;
-        if (!state.isPlaying || mel.paused || raw <= 0.02) return raw;
+        if (!state.isPlaying || mel.paused) return Math.max(floorT, raw);
         if (state.duration > 0 && raw >= state.duration - 0.06) return Math.min(state.duration, raw);
+        // While Android MediaPlayer is spinning up and mel.currentTime has not yet ticked forward,
+        // hold cleanly at floorT so latency subtraction NEVER walks backward behind the chosen spot!
+        if (mediaElSeekGuard.playStartRaw >= 0 && raw <= mediaElSeekGuard.playStartRaw + 0.002) {
+          return floorT;
+        }
         const now = performance.now();
-        // Smoothly decay any AAC/MP3 packet-boundary seek offset over 1.2s so playback never jumps backward
         let biasOffset = 0;
-        if (mediaElSeekGuard.seekBias !== 0 && mediaElSeekGuard.biasSetPerf > 0) {
+        if (mediaElSeekGuard.seekBias !== 0) {
+          if (mediaElSeekGuard.biasSetPerf <= 0) {
+            mediaElSeekGuard.biasSetPerf = now;
+          }
           const biasAgeSec = Math.max(0, (now - mediaElSeekGuard.biasSetPerf) / 1000);
-          if (biasAgeSec < 1.2) {
-            biasOffset = mediaElSeekGuard.seekBias * (1.0 - biasAgeSec / 1.2);
+          if (biasAgeSec < 1.5) {
+            biasOffset = mediaElSeekGuard.seekBias * (1.0 - biasAgeSec / 1.5);
           } else {
             mediaElSeekGuard.seekBias = 0;
           }
         }
-        // Anchor latency ramp to playStartPerf (when playback actually started), NEVER to a paused drag timestamp!
-        const sincePlaySec = playStartPerf > 0 ? Math.max(0, (now - playStartPerf) / 1000) : 10.0;
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
         const baseMediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : Math.max(0, 0.045 + userAdjSec);
-        const mediaLag = Math.min(baseMediaLag, sincePlaySec * 0.25);
-        return Math.max(0, Math.min(state.duration, raw + biasOffset - mediaLag * state.playbackRate));
+        const audibleT = raw + biasOffset - baseMediaLag * state.playbackRate;
+        return Math.min(state.duration, Math.max(floorT, audibleT));
       }
 
       function getLiveAudioPlayheadTime() {
@@ -28571,9 +28592,10 @@ ${info.url}`;
 
       // Universal 60/120fps Continuous Wall-Clock Bridge for ALL Playback Engines
       // Eliminates 20-42ms Web Audio hardware quantum steps (normal 1.00x), 42ms Vocoder chunks, and 250ms <audio> steps
-      // so zoomed waveform scrolling at 20s / 8s / 2s moves by exact sub-pixel increments on every display refresh.
+      // while strictly guaranteeing ZERO premature lurch and ZERO backward jump ("ガタッ") on play or seek.
       const smoothClock = {
         time: 0,
+        floorTime: 0,
         lastFramePerf: 0,
         lastRawTime: -1,
         lastTickPerf: 0,
@@ -28584,6 +28606,7 @@ ${info.url}`;
         const now = performance.now();
         const clamped = Math.max(0, Math.min(state.duration || timeSec || 0, Number(timeSec) || 0));
         smoothClock.time = clamped;
+        smoothClock.floorTime = clamped;
         smoothClock.lastFramePerf = now;
         smoothClock.lastRawTime = clamped;
         smoothClock.lastTickPerf = now;
@@ -28598,44 +28621,65 @@ ${info.url}`;
         smoothClock.lastFramePerf = now;
 
         if (!isAdvancing) {
-          if (!ignoreMediaSample) {
-            smoothClock.time = rawT;
-            smoothClock.lastRawTime = rawT;
+          if (!ignoreMediaSample && rawT >= smoothClock.floorTime) {
+            smoothClock.time = Math.max(smoothClock.time, rawT);
+            smoothClock.lastRawTime = smoothClock.time;
             smoothClock.lastTickPerf = now;
           }
+          return smoothClock.time;
+        }
+
+        // Wait until real audible audio advances past the exact start/seek spot before scrolling:
+        // completely eliminates premature forward lurch + backward snap ("ガタッ") on Android startup/seek!
+        if (!smoothClock.hasTicked) {
+          if (ignoreMediaSample || rawT <= smoothClock.floorTime + 0.0005) {
+            smoothClock.time = smoothClock.floorTime;
+            smoothClock.lastRawTime = smoothClock.floorTime;
+            smoothClock.lastTickPerf = now;
+            return smoothClock.time;
+          }
+          smoothClock.hasTicked = true;
+          smoothClock.lastRawTime = rawT;
+          smoothClock.lastTickPerf = now;
+          // Gently step forward on first audible tick (never jump backward, never teleport)
+          const initStep = Math.min(0.05, Math.max(0, rawT - smoothClock.time));
+          smoothClock.time = Math.min(state.duration, smoothClock.time + initStep);
           return smoothClock.time;
         }
 
         if (!ignoreMediaSample) {
-          const rawChanged = Math.abs(rawT - smoothClock.lastRawTime) > 0.0005;
+          const safeRaw = Math.max(smoothClock.floorTime, rawT);
+          const rawChanged = Math.abs(safeRaw - smoothClock.lastRawTime) > 0.0005;
           if (rawChanged) {
-            smoothClock.hasTicked = true;
-            smoothClock.lastRawTime = rawT;
+            smoothClock.lastRawTime = safeRaw;
             smoothClock.lastTickPerf = now;
-            if (Math.abs(rawT - smoothClock.time) > 0.14) {
-              // Immediately resync whenever drift exceeds ~140ms so half-beat lag never persists
-              smoothClock.time = rawT;
-            }
           }
         }
 
-        // Advance smoothly at full 60/120fps between hardware audio callbacks
-        const sinceTickSec = Math.min(0.35, Math.max(0, (now - smoothClock.lastTickPerf) / 1000));
+        // Advance smoothly at full 60/120fps between hardware audio callbacks — strictly non-decreasing!
+        const sinceTickSec = Math.min(0.30, Math.max(0, (now - smoothClock.lastTickPerf) / 1000));
         const targetT = smoothClock.lastRawTime + sinceTickSec * state.playbackRate;
         const phaseErr = targetT - smoothClock.time;
-        if (Math.abs(phaseErr) > 0.14) {
-          smoothClock.time = targetT;
-          smoothClock.time = Math.max(0, Math.min(state.duration, smoothClock.time));
+
+        // Only resync jump FORWARD on large lag (e.g. returning from background tab); NEVER jump backward!
+        if (phaseErr > 0.35) {
+          smoothClock.time = Math.max(smoothClock.time, Math.min(state.duration, targetT));
           return smoothClock.time;
         }
-        // Tight phase-locked rate trim absorbs hardware quantum jitter while locking within ~100ms
-        const rateTrim = Math.max(0.85, Math.min(1.15, 1.0 + phaseErr * 5.0));
+
+        // If visual is slightly ahead of hardware audio, gently brake (down to 0) so audio catches up with zero backward jolt
+        let rateTrim;
+        if (phaseErr < -0.05) {
+          rateTrim = 0;
+        } else {
+          rateTrim = Math.max(0.25, Math.min(1.25, 1.0 + phaseErr * 4.5));
+        }
         const step = dt * state.playbackRate * rateTrim;
         if (step > 0) {
           smoothClock.time += step;
         }
 
-        smoothClock.time = Math.max(0, Math.min(state.duration, smoothClock.time));
+        smoothClock.time = Math.max(smoothClock.floorTime, Math.min(state.duration, smoothClock.time));
         return smoothClock.time;
       }
 
@@ -28724,7 +28768,9 @@ ${info.url}`;
         if (state.isPlaying && !deferAudioSeek) {
           playStartPerf = performance.now();
         }
-        resetSmoothClock(clamped);
+        if (!deferAudioSeek || !state.isPlaying) {
+          resetSmoothClock(clamped);
+        }
 
         if (setGreenPin) {
           state.tempMarker = clamped;
@@ -40460,11 +40506,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v129';
+      const APP_VERSION = 'v130';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v130',
+          verNum: 130,
+          date: '2026/12/06',
+          title: '再生開始・下部波形移動時の「選択位置からの戻り・ガタつき」を構造から完全根絶',
+          items: [
+            '再生開始直後、スピーカーへ最初の音が届く前に波形だけが先走って後から後ろへ引き戻される（ガタッとなる）動作を廃止し、実音が動き出す瞬間まで選択位置にピタッと静止してそのまま1:1で滑らかに動き出す方式へ刷新しました',
+            '通常再生・スロー再生（AudioWorklet）・省メモリ再生（大容量ファイル）の全エンジンで「選択した位置より後ろへ絶対に戻らない下限ロック（floorTime）」と単調前進制御を導入し、ガタつきと後ろ戻りを完全に遮断しました',
+            'スロー再生時のAudioWorklet初回バッファ送信時の世代同期漏れと42msごとの遅延計算リセットも修正しました'
+          ]
+        },
         {
           version: 'v129',
           verNum: 129,
