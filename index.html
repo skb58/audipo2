@@ -1720,7 +1720,6 @@
       background: linear-gradient(180deg, rgba(250, 204, 21, 0.17) 0%, rgba(250, 204, 21, 0.09) 100%);
       border-color: rgba(250, 204, 21, 0.52);
       color: #fef08a;
-      touch-action: none;
     }
 
     .metro-tap-btn.tap-flash {
@@ -4437,6 +4436,125 @@
     .tab-btn.active {
       background: var(--accent-blue);
       color: #08131d;
+    }
+
+    .settings-modal-card {
+      height: min(670px, 88dvh);
+      padding: 14px 14px 13px;
+    }
+
+    .settings-hub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: #121217;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .settings-hub-tab {
+      height: 33px;
+      padding: 0 4px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.08s ease;
+    }
+
+    .settings-hub-tab:active {
+      transform: scale(0.96);
+    }
+
+    .settings-hub-tab.active-playback {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .settings-hub-tab.active-record {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.34);
+    }
+
+    .settings-hub-tab.active-display {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #032117;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.32);
+    }
+
+    .settings-hub-tab.active-manage {
+      background: linear-gradient(135deg, #ca8a04 0%, #eab308 100%);
+      color: #111113;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.30);
+    }
+
+    .settings-hub-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      overflow: clip;
+    }
+
+    .settings-hub-track {
+      display: flex;
+      width: 400%;
+      height: 100%;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .settings-hub-track.dragging {
+      transition: none;
+    }
+
+    .settings-hub-track.tab-playback {
+      transform: translate3d(0%, 0, 0);
+    }
+
+    .settings-hub-track.tab-record {
+      transform: translate3d(-25%, 0, 0);
+    }
+
+    .settings-hub-track.tab-display {
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .settings-hub-track.tab-manage {
+      transform: translate3d(-75%, 0, 0);
+    }
+
+    .settings-hub-pane {
+      width: 25%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding: 0 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .playlist-modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 84dvh;
     }
 
     /* ==================== WHAT'S NEW / UPDATE NOTICE MODAL ==================== */
@@ -8492,7 +8610,8 @@
 
     body.theme-light .tab-bar,
     body.theme-light .share-mode-tabs,
-    body.theme-light .open-hub-tabs {
+    body.theme-light .open-hub-tabs,
+    body.theme-light .settings-hub-tabs {
       background: var(--lt-track-bg);
       border-color: transparent;
       border-radius: 12px;
@@ -8500,7 +8619,8 @@
 
     body.theme-light .tab-btn,
     body.theme-light .share-mode-tab,
-    body.theme-light .open-hub-tab {
+    body.theme-light .open-hub-tab,
+    body.theme-light .settings-hub-tab {
       color: var(--lt-ink-sub);
     }
 
@@ -8509,7 +8629,11 @@
     body.theme-light .share-mode-tab.active-pin,
     body.theme-light .open-hub-tab.active-files,
     body.theme-light .open-hub-tab.active-youtube,
-    body.theme-light .open-hub-tab.active-bookmarks {
+    body.theme-light .open-hub-tab.active-bookmarks,
+    body.theme-light .settings-hub-tab.active-playback,
+    body.theme-light .settings-hub-tab.active-record,
+    body.theme-light .settings-hub-tab.active-display,
+    body.theme-light .settings-hub-tab.active-manage {
       background: var(--lt-tab-active-bg);
       color: var(--lt-ink-strong);
       box-shadow: 0 1px 3px rgba(15, 15, 20, 0.08);
@@ -10854,466 +10978,485 @@
     </div>
   </footer>
 
-  <!-- ==================== 5. SETTINGS & MARKER MANAGER MODAL ==================== -->
+  <!-- ==================== 5. FUNCTIONAL 4-TAB SETTINGS MODAL (SWIPEABLE) ==================== -->
   <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="tab-bar">
-          <button id="tabSettings" type="button" class="tab-btn active">再生・音質設定</button>
-          <button id="tabMarkers" type="button" class="tab-btn">黄色ピン一覧 (<span id="markerTabCount">0</span>)</button>
-          <button id="tabPlaylist" type="button" class="tab-btn">曲一覧 (<span id="playlistTabCount">0</span>)</button>
-        </div>
-        <button id="btnCloseSettings" type="button" class="modal-close">✕</button>
-      </div>
-
-      <!-- TAB 1: SETTINGS -->
-      <div id="panelSettings" class="modal-body">
-        <!-- Current File Properties Shortcut -->
-        <div id="settingsCurrentFilePropsSec" class="modal-section hidden" style="padding:9px 10px;">
-          <button id="btnOpenCurrentPropsFromSettings" type="button" class="props-quick-btn">
-            <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                <circle cx="12" cy="12" r="9.5"/>
-                <line x1="12" y1="10.5" x2="12" y2="16.5"/>
-                <circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/>
-              </svg>
-              <span id="settingsCurrentFilePropsLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">今開いているファイルのプロパティを見る</span>
-            </span>
-            <span class="mono" style="font-size:11px;flex-shrink:0;">詳細 ›</span>
-          </button>
-        </div>
-
-        <!-- App Visual Theme Selector -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:8px;">
-            <span class="sec-title">画面の雰囲気（テーマ）</span>
-            <span id="modalThemeVal" class="sec-value">ダーク（標準）</span>
+    <div class="modal-card settings-modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="whats-new-head" style="margin-bottom:9px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+              <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+              <line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/>
+            </svg>
           </div>
-          <div class="theme-picker-grid">
-            <button type="button" data-ui-theme="dark" class="theme-card active">
-              <div class="theme-preview theme-preview-dark" aria-hidden="true">
-                <div class="tp-bar"><span></span><span></span></div>
-                <div class="tp-wave">
-                  <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
-                </div>
-                <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
-              </div>
-              <div class="theme-card-name">ダーク</div>
-              <div class="theme-card-desc">標準・暗め</div>
-            </button>
-
-            <button type="button" data-ui-theme="clean" class="theme-card">
-              <div class="theme-preview theme-preview-clean" aria-hidden="true">
-                <div class="tp-bar"><span></span><span></span></div>
-                <div class="tp-wave">
-                  <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
-                </div>
-                <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
-              </div>
-              <div class="theme-card-name">ミルキーピンク</div>
-              <div class="theme-card-desc">ふんわり淡色パステル</div>
-            </button>
-
-            <button type="button" data-ui-theme="monotone" class="theme-card">
-              <div class="theme-preview theme-preview-monotone" aria-hidden="true">
-                <div class="tp-bar"><span></span><span></span></div>
-                <div class="tp-wave">
-                  <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
-                </div>
-                <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
-              </div>
-              <div class="theme-card-name">モノトーン</div>
-              <div class="theme-card-desc">オフホワイト×黒</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Speed Fine Control -->
-        <div class="modal-section">
-          <div class="sec-head">
-            <span class="sec-title">再生速度 (0.25x 〜 2.00x)</span>
-            <span id="modalSpeedVal" class="sec-value mono">1.00x</span>
-          </div>
-          <input type="range" id="speedSlider" min="0.25" max="2.00" step="0.01" value="1.00">
-          <div class="step-row">
-            <button id="btnSpeedM05" type="button" class="step-btn mono">-0.05x</button>
-            <button id="btnSpeedM01" type="button" class="step-btn mono">-0.01x</button>
-            <button id="btnSpeedReset" type="button" class="step-btn mono" style="color:#42a5f5;">1.00x</button>
-            <button id="btnSpeedP01" type="button" class="step-btn mono">+0.01x</button>
-            <button id="btnSpeedP05" type="button" class="step-btn mono">+0.05x</button>
-          </div>
-        </div>
-
-        <!-- Pitch Shift Control -->
-        <div class="modal-section">
-          <div class="sec-head">
-            <span class="sec-title-group">
-              <span class="sec-title">ピッチ（半音キー変更 -6 〜 +6）</span>
-              <button type="button" class="setting-help-btn" data-help-key="pitch" aria-label="ピッチの説明">?</button>
-            </span>
-            <span id="modalPitchVal" class="sec-value mono" style="color:#4ade80;">#:±0</span>
-          </div>
-          <input type="range" id="pitchSlider" min="-6" max="6" step="1" value="0">
-          <div class="step-row">
-            <button id="btnPitchM1" type="button" class="step-btn mono">-1 半音</button>
-            <button id="btnPitchReset" type="button" class="step-btn mono" style="color:#4ade80;">±0 原曲</button>
-            <button id="btnPitchP1" type="button" class="step-btn mono">+1 半音</button>
-          </div>
-        </div>
-
-        <!-- Leading Silence Auto-Skip -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:4px;">
-            <span class="sec-title-group">
-              <span class="sec-title">ファイル先頭の無音スキップ</span>
-              <button type="button" class="setting-help-btn" data-help-key="skipLeadingSilence" aria-label="ファイル先頭の無音スキップの説明">?</button>
-            </span>
-            <span id="modalSkipLeadVal" class="sec-value mono" style="color:#a1a1aa;">OFF</span>
-          </div>
-          <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
-            <div>
-              <div class="sec-title" style="font-size:11.5px;">先頭の無音区間を自動スキップ</div>
-              <div id="skipLeadStatusText" class="engine-desc">OFF（ファイルの 0:00 からそのまま再生）</div>
-            </div>
-            <button id="btnToggleSkipLeadModal" type="button" class="toggle-pill">OFF</button>
-          </div>
-          <div class="sec-head" style="margin-top:10px;margin-bottom:6px;">
-            <span class="sec-title" style="font-size:11.5px;">無音判定の感度</span>
-            <span id="modalLeadSensVal" class="sec-value" style="font-size:11px;color:#fcd34d;">標準</span>
-          </div>
-          <div class="opt-grid-3">
-            <button type="button" data-lead-sens="gentle" class="opt-pill lead-sens-opt">繊細 (弱音保護)</button>
-            <button type="button" data-lead-sens="normal" class="opt-pill lead-sens-opt active-amber">標準 (おすすめ)</button>
-            <button type="button" data-lead-sens="strong" class="opt-pill lead-sens-opt">強め (環境音)</button>
-          </div>
-        </div>
-
-        <!-- Slow-down Engine (WSOLA Raw Acoustic vs Phase Vocoder) & High-Freq Smoothing -->
-        <div class="modal-section">
-          <div class="sec-head">
-            <span class="sec-title-group">
-              <span class="sec-title">スロー再生エンジン（生音WSOLA / ボコーダー）</span>
-              <button type="button" class="setting-help-btn" data-help-key="vocoderTone" aria-label="スロー再生エンジンの説明">?</button>
-            </span>
-            <span id="modalVocoderToneVal" class="sec-value">生音WSOLA</span>
-          </div>
-          <div class="sec-mini-hint">1.00x・原曲キー時は完全バイパス（原音そのまま）。生音モード（WSOLA）はFFT変換を行わず生の波形を相関接続するため、加工感のない自然な楽器・声の響きでスロー再生できます。</div>
-
-          <button type="button" data-vocoder-tone="natural" class="engine-card vocoder-tone-card active">
-            <div class="engine-name">● 生音・ナチュラル（WSOLA波形接続・おすすめ）</div>
-            <div class="engine-desc">生の時間波形を周期相関で直接つなぐ高音質エンジン。FFT加工による位相のうねりや人工感がなく、楽器の倍音・息遣い・ホールの空気感がそのまま残ります。</div>
-          </button>
-
-          <button type="button" data-vocoder-tone="crisp" class="engine-card vocoder-tone-card">
-            <div class="engine-name">○ アタック明瞭（短窓WSOLA）</div>
-            <div class="engine-desc">短い時間窓（21ms）のWSOLA波形接続で、速いタンギング・連符・打鍵・話し声の立ち上がりを二重音なくシャープに再現します。</div>
-          </button>
-
-          <button type="button" data-vocoder-tone="balanced" class="engine-card vocoder-tone-card">
-            <div class="engine-name">○ 標準（位相ボコーダー）</div>
-            <div class="engine-desc">周波数領域で位相を揃えて伸縮する従来方式。極端なスロー（0.25x〜0.35x）や和音の持続音に向いています。</div>
-          </button>
-
-          <button type="button" data-vocoder-tone="smooth" class="engine-card vocoder-tone-card">
-            <div class="engine-name">○ 残響なめらか（広帯域ボコーダー）</div>
-            <div class="engine-desc">広い周波数帯域を滑らかに位相ロックし、ロングトーンや残響の継ぎ目を目立たなくします。</div>
-          </button>
-
-          <div class="sec-head" style="margin-top:12px;">
-            <span class="sec-title-group">
-              <span class="sec-title">高域スムージング（高音ノイズ・金属音対策）</span>
-              <button type="button" class="setting-help-btn" data-help-key="lpf" aria-label="高域スムージングの説明">?</button>
-            </span>
-            <span id="lpfStatusText" class="sec-value mono" style="color:#86efac;">OFF（原音そのまま）</span>
-          </div>
-          <div class="opt-grid-4">
-            <button type="button" data-lpf-level="off" class="opt-pill lpf-level-opt active-blue">OFF</button>
-            <button type="button" data-lpf-level="light" class="opt-pill lpf-level-opt">弱</button>
-            <button type="button" data-lpf-level="normal" class="opt-pill lpf-level-opt">標準</button>
-            <button type="button" data-lpf-level="strong" class="opt-pill lpf-level-opt">強</button>
-          </div>
-
-          <div class="sec-head" style="margin-top:12px;">
-            <span class="sec-title-group">
-              <span class="sec-title">波形・音タイミング微調整（Bluetooth・端末遅延補正）</span>
-            </span>
-            <span id="modalAudioSyncVal" class="sec-value mono" style="color:#93c5fd;">自動 (0ms)</span>
-          </div>
-          <div class="sec-mini-hint">音と波形のタイミングを微調整します（波形の手前で音が鳴るときは「-」、波形の後で音が鳴るとき・Bluetooth時は「+」）。</div>
-          <div class="step-row" style="margin-top:4px;">
-            <button id="btnSyncOffsetM50" type="button" class="step-btn mono">-50ms</button>
-            <button id="btnSyncOffsetM10" type="button" class="step-btn mono">-10ms</button>
-            <button id="btnSyncOffsetReset" type="button" class="step-btn mono" style="color:#42a5f5;">自動</button>
-            <button id="btnSyncOffsetP10" type="button" class="step-btn mono">+10ms</button>
-            <button id="btnSyncOffsetP50" type="button" class="step-btn mono">+50ms</button>
-          </div>
-          <div id="modalAudioSyncDiag" class="engine-desc mono" style="margin-top:5px;text-align:center;opacity:0.85;">再生経路: 待機中</div>
-
-          <div class="sec-head" style="margin-top:12px;">
-            <span class="sec-title-group">
-              <span class="sec-title">ワイヤレス音飛び対策（出力バッファ）</span>
-            </span>
-            <span id="modalAudioOutModeVal" class="sec-value mono" style="color:#86efac;">安定 (推奨)</span>
-          </div>
-          <div class="sec-mini-hint">Bluetoothイヤフォンで音が飛び飛びになる場合は「OS直結(1.0x)」にするとハードウェア処理で安定します。</div>
-          <div class="opt-grid-3" style="margin-top:4px;">
-            <button type="button" data-audio-out-mode="balanced" class="opt-pill audio-out-mode-opt active-green">安定 (推奨)</button>
-            <button type="button" data-audio-out-mode="native" class="opt-pill audio-out-mode-opt">OS直結 (1.0x)</button>
-            <button type="button" data-audio-out-mode="playback" class="opt-pill audio-out-mode-opt">大容量</button>
-          </div>
-        </div>
-
-        <!-- Waveform Vertical Scale, Playback Boost & Mic Gain -->
-        <div class="modal-section">
-          <div class="sec-head">
-            <span class="sec-title-group">
-              <span class="sec-title">波形の縦高さ倍率</span>
-              <button type="button" class="setting-help-btn" data-help-key="waveGain" aria-label="波形の縦高さ倍率の説明">?</button>
-            </span>
-            <span id="modalWaveGainVal" class="sec-value mono" style="color:#86efac;">自動 (1.0x)</span>
-          </div>
-          <div class="opt-grid-5">
-            <button type="button" data-wave-gain="auto" class="opt-pill wave-gain-opt active-green">自動</button>
-            <button type="button" data-wave-gain="1" class="opt-pill wave-gain-opt mono">1x</button>
-            <button type="button" data-wave-gain="2" class="opt-pill wave-gain-opt mono">2x</button>
-            <button type="button" data-wave-gain="4" class="opt-pill wave-gain-opt mono">4x</button>
-            <button type="button" data-wave-gain="8" class="opt-pill wave-gain-opt mono">8x</button>
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <div class="sec-title-group">
-                <span class="sec-title">波形のうねり除去・上下対称表示</span>
-                <button type="button" class="setting-help-btn" data-help-key="waveSymmetry" aria-label="波形のうねり除去・上下対称表示の説明">?</button>
-              </div>
-              <div id="waveSymmetryStatusText" class="engine-desc">ON（超低周波の偏りを抑えて上下対称に表示・標準）</div>
-            </div>
-            <button id="btnToggleWaveSymmetry" type="button" class="toggle-pill on">ON</button>
-          </div>
-
-          <div class="sec-head" style="margin-top:12px;">
-            <span class="sec-title-group">
-              <span class="sec-title">再生音量ブースト（リミッター保護付）</span>
-              <button type="button" class="setting-help-btn" data-help-key="boost" aria-label="再生音量ブーストの説明">?</button>
-            </span>
-            <span id="modalBoostVal" class="sec-value mono" style="color:#fcd34d;">自動 (100%)</span>
-          </div>
-          <div class="opt-grid-6">
-            <button type="button" data-boost="auto" class="opt-pill boost-opt active-amber">自動</button>
-            <button type="button" data-boost="1" class="opt-pill boost-opt mono">100%</button>
-            <button type="button" data-boost="1.5" class="opt-pill boost-opt mono">150%</button>
-            <button type="button" data-boost="2" class="opt-pill boost-opt mono">200%</button>
-            <button type="button" data-boost="3" class="opt-pill boost-opt mono">300%</button>
-            <button type="button" data-boost="5" class="opt-pill boost-opt mono">500%</button>
-          </div>
-
-          <div id="settingBlockMicGain" class="setting-focus-block">
-            <div class="sec-head">
-              <span class="sec-title-group">
-                <span class="sec-title">マイク録音感度（入力ゲイン）</span>
-                <button type="button" class="setting-help-btn" data-help-key="micGain" aria-label="マイク録音感度の説明">?</button>
-                <span id="micGainFocusBadge" class="focus-target-badge hidden">ここを変更</span>
-              </span>
-              <span id="modalMicGainVal" class="sec-value mono" style="color:#fca5a5;">1.0x (0dB・原音)</span>
-            </div>
-            <div class="sec-mini-hint">基本は 1x（自然なそのままの音）でOK。録った音が小さすぎるときだけ数字を上げます。</div>
-            <div id="recMidGainWarn" class="rec-mid-gain-warn hidden">⚠ 録音中です：ここを変えると今すぐ反映されますが、音量段差や操作音が入るため録音前の変更をおすすめします。</div>
-            <div class="opt-grid-5">
-              <button type="button" data-mic-gain="1" class="opt-pill mic-gain-opt active-red mono">1x</button>
-              <button type="button" data-mic-gain="1.5" class="opt-pill mic-gain-opt mono">1.5x</button>
-              <button type="button" data-mic-gain="2" class="opt-pill mic-gain-opt mono">2x</button>
-              <button type="button" data-mic-gain="4" class="opt-pill mic-gain-opt mono">4x</button>
-              <button type="button" data-mic-gain="6" class="opt-pill mic-gain-opt mono">6x</button>
-            </div>
-          </div>
-
-          <div class="sec-head" style="margin-top:12px;">
-            <span class="sec-title-group">
-              <span class="sec-title">録音時の音質（WAV）</span>
-              <button type="button" class="setting-help-btn" data-help-key="recFormat" aria-label="録音時の音質の説明">?</button>
-            </span>
-            <span id="modalRecBitVal" class="sec-value mono" style="color:#93c5fd;">24bit ハイレゾPCM</span>
-          </div>
-          <div class="sec-mini-hint">基本は高音質な 24bit でOK（保存時に M4A や OGG へ軽く変換して書き出すこともできます）。</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button type="button" data-rec-bits="16" class="opt-pill rec-bits-opt">16bit 標準 (CD品質)</button>
-            <button type="button" data-rec-bits="24" class="opt-pill rec-bits-opt active-green">24bit ハイレゾ (最高)</button>
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <div class="sec-title-group">
-                <span class="sec-title">録音後の自動ノーマライズ</span>
-                <button type="button" class="setting-help-btn" data-help-key="recNorm" aria-label="録音後の自動ノーマライズの説明">?</button>
-              </div>
-              <div id="recNormStatusText" class="engine-desc">OFF（無加工の原音PCMそのまま保存）</div>
-            </div>
-            <button id="btnToggleRecNorm" type="button" class="toggle-pill">OFF</button>
-          </div>
-
-          <div class="sec-head" style="margin-top:10px;">
-            <span class="sec-title-group">
-              <span class="sec-title">入力マイク選択（外部マイク対応）</span>
-              <button type="button" class="setting-help-btn" data-help-key="micSelect" aria-label="入力マイク選択の説明">?</button>
-            </span>
-            <button id="btnRefreshMics" type="button" class="step-btn" style="padding:2px 8px;font-size:10px;">更新</button>
-          </div>
-          <select id="selectMicDevice" class="text-input" style="font-size:12px;">
-            <option value="">端末の標準マイク（自動）</option>
-          </select>
-
-        </div>
-
-        <!-- Auto Pin Numbering -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:4px;">
-            <span class="sec-title-group">
-              <span class="sec-title">ピン追加時の数字自動付与</span>
-              <button type="button" class="setting-help-btn" data-help-key="pinAutoNumber" aria-label="ピン追加時の数字自動付与の説明">?</button>
-            </span>
-            <span id="modalPinAutoNumVal" class="sec-value mono" style="color:#86efac;">ON</span>
-          </div>
-          <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
-            <div>
-              <div class="sec-title" style="font-size:11.5px;">新規ピンに連番（1, 2, 3…）を自動で付ける</div>
-              <div id="pinAutoNumStatusText" class="engine-desc">ON（途中の位置に追加しても現在の最大番号＋1を自動付与）</div>
-            </div>
-            <button id="btnTogglePinAutoNum" type="button" class="toggle-pill on">ON</button>
-          </div>
-        </div>
-
-        <!-- Auto-Save Memory & Session Persistence Info -->
-        <div class="modal-section">
-          <div class="sec-head">
-            <span class="sec-title-group">
-              <span class="sec-title">ピン記憶・セッション自動復元</span>
-              <button type="button" class="setting-help-btn" data-help-key="pinMemory" aria-label="ピン記憶・セッション自動復元の説明">?</button>
-            </span>
-            <span id="modalMemoryCount" class="sec-value mono" style="color:#fde047;">0曲 記憶中</span>
-          </div>
-          <div class="engine-desc" style="margin-bottom:9px;">
-            再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を端末内データベース（IndexedDB）へ件数制限なく自動記憶します（ファイル名を変えても引き継がれます）。
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
-            <button id="btnExportCurrentPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">この曲のピンを保存</button>
-            <button id="btnExportAllPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.45);color:#bbf7d0;">全曲のピンを保存</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
-            <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
-            <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
-          </div>
-          <button id="btnClearPinMemory" type="button" class="step-btn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
-        </div>
-
-        <!-- App Full Backup & Restore -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title-group">
-              <span class="sec-title">アプリ丸ごとバックアップ・復元</span>
-              <button type="button" class="setting-help-btn" data-help-key="fullBackup" aria-label="アプリ丸ごとバックアップの説明">?</button>
-            </span>
-            <span id="modalBackupSummaryBadge" class="sec-value mono" style="font-size:10.5px;color:#86efac;">JSON形式</span>
-          </div>
-          <div class="engine-desc" style="margin-bottom:8px;">
-            全曲のピン記憶（色・メモ含む）・お気に入りブックマーク（フォルダ構造）・アプリ設定・文字起こしを1つのファイルに保存し、別端末やキャッシュ削除後に復元できます。
-          </div>
-          <label class="backup-opt-row">
-            <input type="checkbox" id="chkBackupIncludeApiKey">
-            <span>Gemini APIキーも含める（自分の端末移行用）</span>
-          </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
-            <button id="btnFullBackupDownload" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">バックアップ保存 (.json)</button>
-            <button id="btnFullBackupShare" type="button" class="step-btn" style="background:rgba(66,165,245,0.15);border-color:rgba(96,165,250,0.52);color:#bae6fd;">共有メニューで送る</button>
-          </div>
-          <button id="btnFullBackupRestorePick" type="button" class="step-btn" style="width:100%;height:34px;background:rgba(250,204,21,0.13);border-color:rgba(250,204,21,0.52);color:#fef08a;">バックアップファイルから復元</button>
-        </div>
-
-        <!-- App Version & Release History -->
-        <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
-            <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v136</div>
-          </div>
-          <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
-        </div>
-
-        <!-- Share App URL (Browser Edition) -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">このアプリをシェア（ブラウザ版）</span>
-            <span class="engine-desc">LINE・メールで共有</span>
-          </div>
-          <div class="app-share-url-box mono">https://skb58.github.io/audipo2/</div>
-          <button id="btnShareAppNative" type="button" class="app-share-primary-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
-            <span>共有メニューで送る（LINE・メール等）</span>
-          </button>
-          <div class="app-share-grid">
-            <button id="btnShareAppLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
-            <button id="btnShareAppMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
-            <button id="btnCopyAppUrl" type="button" class="app-share-btn">URLコピー</button>
+            <h3 id="settingsModalTitle" class="whats-new-title">設定</h3>
+            <p id="settingsModalSub" class="whats-new-sub">速度・ピッチ・音質・Bluetooth（左右スワイプで切替）</p>
           </div>
         </div>
-
-        <!-- Share Android App Edition (APK on Google Drive) -->
-        <div class="modal-section">
-          <div class="sec-head" style="margin-bottom:6px;">
-            <span class="sec-title">Androidアプリ版（APK）をシェア</span>
-            <span class="engine-desc">Googleドライブ配布</span>
-          </div>
-          <div class="engine-desc" style="margin-bottom:7px;">
-            50MB超の直接Quick Shareや大容量ファイルの無コピー自動復元に対応したAndroidアプリ版です。
-          </div>
-          <div class="app-share-url-box mono">https://drive.google.com/file/d/1rqTpSpEqMGeCx7jYwq5a8hnsKqhSPSfr/view?usp=drivesdk</div>
-          <button id="btnShareApkNative" type="button" class="app-share-primary-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
-            <span>共有メニューで送る（LINE・メール等）</span>
-          </button>
-          <div class="app-share-grid">
-            <button id="btnShareApkLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
-            <button id="btnShareApkMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
-            <button id="btnCopyApkUrl" type="button" class="app-share-btn">URLコピー</button>
-          </div>
-        </div>
+        <button id="btnCloseSettings" type="button" class="modal-close" aria-label="閉じる">✕</button>
       </div>
 
-      <!-- TAB 2: YELLOW MARKER LIST -->
-      <div id="panelMarkers" class="modal-body hidden">
-        <div id="modalPinFilterBar" class="pin-filter-bar hidden" style="padding:0 0 2px;" role="group" aria-label="ピンの色絞り込み"></div>
-        <div id="markerListWrap"></div>
-        <div style="display:flex;gap:5px;margin-top:4px;">
-          <button id="btnAutoPinStartsModal" type="button" class="pin-foot-btn pin-foot-btn-start" title="演奏の区切りから各曲の始まりに黄色ピンを自動追加">曲の始まり</button>
-          <button id="btnAutoPinEndsModal" type="button" class="pin-foot-btn pin-foot-btn-end" title="演奏の区切りから各曲の終わりに黄色ピンを自動追加">曲の終わり</button>
-          <button id="btnAddMarkerFromModal" type="button" class="pin-foot-btn pin-foot-btn-cur" title="現在位置に黄色ピンを追加">＋現在位置</button>
-          <button id="btnClearAllMarkers" type="button" class="pin-foot-btn pin-foot-btn-clear" title="すべての黄色ピンを削除">全削除</button>
-        </div>
+      <!-- Single-Row 4-Tab Functional Bar -->
+      <div class="settings-hub-tabs" role="tablist" aria-label="設定カテゴリを切替">
+        <button id="tabSetPlayback" type="button" data-settings-tab="playback" class="settings-hub-tab active-playback" role="tab" aria-selected="true">再生・音質</button>
+        <button id="tabSetRecord" type="button" data-settings-tab="record" class="settings-hub-tab" role="tab" aria-selected="false">録音</button>
+        <button id="tabSetDisplay" type="button" data-settings-tab="display" class="settings-hub-tab" role="tab" aria-selected="false">表示・操作</button>
+        <button id="tabSetManage" type="button" data-settings-tab="manage" class="settings-hub-tab" role="tab" aria-selected="false">管理・共有</button>
       </div>
 
-      <!-- TAB 3: PLAYLIST -->
-      <div id="panelPlaylist" class="modal-body hidden">
-        <div id="playlistWrap"></div>
-        <label for="fileInput" class="start-btn start-btn-demo btn-like" style="min-height:38px;font-size:12px;">
-          ＋ ローカル音声ファイルを追加
-        </label>
-        <button id="btnJoinAudioFromPlaylist" type="button" class="start-btn start-btn-local" style="min-height:38px;font-size:12px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"/>
-          </svg>
-          <span>音声ファイルを無劣化で結合する</span>
-        </button>
+      <!-- Swipeable 4-Pane Settings Viewport -->
+      <div id="settingsHubViewport" class="settings-hub-viewport">
+        <div id="settingsHubTrack" class="settings-hub-track tab-playback">
+
+          <!-- TAB 0: 再生・音質 (Playback, Pitch, Boost, Leading Silence, Slow Engine, Bluetooth/Sync) -->
+          <div id="panelSetPlayback" class="settings-hub-pane" role="tabpanel" aria-labelledby="tabSetPlayback">
+            <!-- Speed Fine Control -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title">再生速度 (0.25x 〜 2.00x)</span>
+                <span id="modalSpeedVal" class="sec-value mono">1.00x</span>
+              </div>
+              <input type="range" id="speedSlider" min="0.25" max="2.00" step="0.01" value="1.00">
+              <div class="step-row">
+                <button id="btnSpeedM05" type="button" class="step-btn mono">-0.05x</button>
+                <button id="btnSpeedM01" type="button" class="step-btn mono">-0.01x</button>
+                <button id="btnSpeedReset" type="button" class="step-btn mono" style="color:#42a5f5;">1.00x</button>
+                <button id="btnSpeedP01" type="button" class="step-btn mono">+0.01x</button>
+                <button id="btnSpeedP05" type="button" class="step-btn mono">+0.05x</button>
+              </div>
+            </div>
+
+            <!-- Pitch Shift Control -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">ピッチ（半音キー変更 -6 〜 +6）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="pitch" aria-label="ピッチの説明">?</button>
+                </span>
+                <span id="modalPitchVal" class="sec-value mono" style="color:#4ade80;">#:±0</span>
+              </div>
+              <input type="range" id="pitchSlider" min="-6" max="6" step="1" value="0">
+              <div class="step-row">
+                <button id="btnPitchM1" type="button" class="step-btn mono">-1 半音</button>
+                <button id="btnPitchReset" type="button" class="step-btn mono" style="color:#4ade80;">±0 原曲</button>
+                <button id="btnPitchP1" type="button" class="step-btn mono">+1 半音</button>
+              </div>
+            </div>
+
+            <!-- Playback Volume Boost -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">再生音量ブースト（リミッター保護付）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="boost" aria-label="再生音量ブーストの説明">?</button>
+                </span>
+                <span id="modalBoostVal" class="sec-value mono" style="color:#fcd34d;">自動 (100%)</span>
+              </div>
+              <div class="opt-grid-6">
+                <button type="button" data-boost="auto" class="opt-pill boost-opt active-amber">自動</button>
+                <button type="button" data-boost="1" class="opt-pill boost-opt mono">100%</button>
+                <button type="button" data-boost="1.5" class="opt-pill boost-opt mono">150%</button>
+                <button type="button" data-boost="2" class="opt-pill boost-opt mono">200%</button>
+                <button type="button" data-boost="3" class="opt-pill boost-opt mono">300%</button>
+                <button type="button" data-boost="5" class="opt-pill boost-opt mono">500%</button>
+              </div>
+            </div>
+
+            <!-- Leading Silence Auto-Skip -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span class="sec-title-group">
+                  <span class="sec-title">ファイル先頭の無音スキップ</span>
+                  <button type="button" class="setting-help-btn" data-help-key="skipLeadingSilence" aria-label="ファイル先頭の無音スキップの説明">?</button>
+                </span>
+                <span id="modalSkipLeadVal" class="sec-value mono" style="color:#a1a1aa;">OFF</span>
+              </div>
+              <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
+                <div>
+                  <div class="sec-title" style="font-size:11.5px;">先頭の無音区間を自動スキップ</div>
+                  <div id="skipLeadStatusText" class="engine-desc">OFF（ファイルの 0:00 からそのまま再生）</div>
+                </div>
+                <button id="btnToggleSkipLeadModal" type="button" class="toggle-pill">OFF</button>
+              </div>
+              <div class="sec-head" style="margin-top:10px;margin-bottom:6px;">
+                <span class="sec-title" style="font-size:11.5px;">無音判定の感度</span>
+                <span id="modalLeadSensVal" class="sec-value" style="font-size:11px;color:#fcd34d;">標準</span>
+              </div>
+              <div class="opt-grid-3">
+                <button type="button" data-lead-sens="gentle" class="opt-pill lead-sens-opt">繊細 (弱音保護)</button>
+                <button type="button" data-lead-sens="normal" class="opt-pill lead-sens-opt active-amber">標準 (おすすめ)</button>
+                <button type="button" data-lead-sens="strong" class="opt-pill lead-sens-opt">強め (環境音)</button>
+              </div>
+            </div>
+
+            <!-- Slow-down Engine & High-Freq Smoothing -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">スロー再生エンジン（生音WSOLA / ボコーダー）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="vocoderTone" aria-label="スロー再生エンジンの説明">?</button>
+                </span>
+                <span id="modalVocoderToneVal" class="sec-value">生音WSOLA</span>
+              </div>
+              <div class="sec-mini-hint">1.00x・原曲キー時は完全バイパス（原音そのまま）。生音モード（WSOLA）はFFT変換を行わず生の波形を相関接続するため、加工感のない自然な楽器・声の響きでスロー再生できます。</div>
+
+              <button type="button" data-vocoder-tone="natural" class="engine-card vocoder-tone-card active">
+                <div class="engine-name">● 生音・ナチュラル（WSOLA波形接続・おすすめ）</div>
+                <div class="engine-desc">生の時間波形を周期相関で直接つなぐ高音質エンジン。FFT加工による位相のうねりや人工感がなく、楽器の倍音・息遣い・ホールの空気感がそのまま残ります。</div>
+              </button>
+
+              <button type="button" data-vocoder-tone="crisp" class="engine-card vocoder-tone-card">
+                <div class="engine-name">○ アタック明瞭（短窓WSOLA）</div>
+                <div class="engine-desc">短い時間窓（21ms）のWSOLA波形接続で、速いタンギング・連符・打鍵・話し声の立ち上がりを二重音なくシャープに再現します。</div>
+              </button>
+
+              <button type="button" data-vocoder-tone="balanced" class="engine-card vocoder-tone-card">
+                <div class="engine-name">○ 標準（位相ボコーダー）</div>
+                <div class="engine-desc">周波数領域で位相を揃えて伸縮する従来方式。極端なスロー（0.25x〜0.35x）や和音の持続音に向いています。</div>
+              </button>
+
+              <button type="button" data-vocoder-tone="smooth" class="engine-card vocoder-tone-card">
+                <div class="engine-name">○ 残響なめらか（広帯域ボコーダー）</div>
+                <div class="engine-desc">広い周波数帯域を滑らかに位相ロックし、ロングトーンや残響の継ぎ目を目立たなくします。</div>
+              </button>
+
+              <div class="sec-head" style="margin-top:12px;">
+                <span class="sec-title-group">
+                  <span class="sec-title">高域スムージング（高音ノイズ・金属音対策）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="lpf" aria-label="高域スムージングの説明">?</button>
+                </span>
+                <span id="lpfStatusText" class="sec-value mono" style="color:#86efac;">OFF（原音そのまま）</span>
+              </div>
+              <div class="opt-grid-4">
+                <button type="button" data-lpf-level="off" class="opt-pill lpf-level-opt active-blue">OFF</button>
+                <button type="button" data-lpf-level="light" class="opt-pill lpf-level-opt">弱</button>
+                <button type="button" data-lpf-level="normal" class="opt-pill lpf-level-opt">標準</button>
+                <button type="button" data-lpf-level="strong" class="opt-pill lpf-level-opt">強</button>
+              </div>
+            </div>
+
+            <!-- Bluetooth / Output Timing & Wireless Buffer Stability -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">波形・音タイミング微調整（Bluetooth・端末遅延補正）</span>
+                </span>
+                <span id="modalAudioSyncVal" class="sec-value mono" style="color:#93c5fd;">自動 (0ms)</span>
+              </div>
+              <div class="sec-mini-hint">音と波形のタイミングを微調整します（波形の手前で音が鳴るときは「-」、波形の後で音が鳴るとき・Bluetooth時は「+」）。</div>
+              <div class="step-row" style="margin-top:4px;">
+                <button id="btnSyncOffsetM50" type="button" class="step-btn mono">-50ms</button>
+                <button id="btnSyncOffsetM10" type="button" class="step-btn mono">-10ms</button>
+                <button id="btnSyncOffsetReset" type="button" class="step-btn mono" style="color:#42a5f5;">自動</button>
+                <button id="btnSyncOffsetP10" type="button" class="step-btn mono">+10ms</button>
+                <button id="btnSyncOffsetP50" type="button" class="step-btn mono">+50ms</button>
+              </div>
+              <div id="modalAudioSyncDiag" class="engine-desc mono" style="margin-top:5px;text-align:center;opacity:0.85;">再生経路: 待機中</div>
+
+              <div class="sec-head" style="margin-top:12px;">
+                <span class="sec-title-group">
+                  <span class="sec-title">ワイヤレス音飛び対策（出力バッファ）</span>
+                </span>
+                <span id="modalAudioOutModeVal" class="sec-value mono" style="color:#86efac;">安定 (推奨)</span>
+              </div>
+              <div class="sec-mini-hint">Bluetoothイヤフォンで音が飛び飛びになる場合は「OS直結(1.0x)」にするとハードウェア処理で安定します。</div>
+              <div class="opt-grid-3" style="margin-top:4px;">
+                <button type="button" data-audio-out-mode="balanced" class="opt-pill audio-out-mode-opt active-green">安定 (推奨)</button>
+                <button type="button" data-audio-out-mode="native" class="opt-pill audio-out-mode-opt">OS直結 (1.0x)</button>
+                <button type="button" data-audio-out-mode="playback" class="opt-pill audio-out-mode-opt">大容量</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 1: 録音 (Mic Gain, WAV Bit Depth, Auto-Normalize, Mic Device) -->
+          <div id="panelSetRecord" class="settings-hub-pane" role="tabpanel" aria-labelledby="tabSetRecord">
+            <!-- Mic Input Gain -->
+            <div class="modal-section">
+              <div id="settingBlockMicGain" class="setting-focus-block" style="margin-top:0;">
+                <div class="sec-head">
+                  <span class="sec-title-group">
+                    <span class="sec-title">マイク録音感度（入力ゲイン）</span>
+                    <button type="button" class="setting-help-btn" data-help-key="micGain" aria-label="マイク録音感度の説明">?</button>
+                    <span id="micGainFocusBadge" class="focus-target-badge hidden">ここを変更</span>
+                  </span>
+                  <span id="modalMicGainVal" class="sec-value mono" style="color:#fca5a5;">1.0x (0dB・原音)</span>
+                </div>
+                <div class="sec-mini-hint">基本は 1x（自然なそのままの音）でOK。録った音が小さすぎるときだけ数字を上げます。</div>
+                <div id="recMidGainWarn" class="rec-mid-gain-warn hidden">⚠ 録音中です：ここを変えると今すぐ反映されますが、音量段差や操作音が入るため録音前の変更をおすすめします。</div>
+                <div class="opt-grid-5">
+                  <button type="button" data-mic-gain="1" class="opt-pill mic-gain-opt active-red mono">1x</button>
+                  <button type="button" data-mic-gain="1.5" class="opt-pill mic-gain-opt mono">1.5x</button>
+                  <button type="button" data-mic-gain="2" class="opt-pill mic-gain-opt mono">2x</button>
+                  <button type="button" data-mic-gain="4" class="opt-pill mic-gain-opt mono">4x</button>
+                  <button type="button" data-mic-gain="6" class="opt-pill mic-gain-opt mono">6x</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- WAV Quality & Auto-Normalize -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">録音時の音質（WAV）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="recFormat" aria-label="録音時の音質の説明">?</button>
+                </span>
+                <span id="modalRecBitVal" class="sec-value mono" style="color:#93c5fd;">24bit ハイレゾPCM</span>
+              </div>
+              <div class="sec-mini-hint">基本は高音質な 24bit でOK（保存時に M4A や OGG へ軽く変換して書き出すこともできます）。</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button type="button" data-rec-bits="16" class="opt-pill rec-bits-opt">16bit 標準 (CD品質)</button>
+                <button type="button" data-rec-bits="24" class="opt-pill rec-bits-opt active-green">24bit ハイレゾ (最高)</button>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="sec-title-group">
+                    <span class="sec-title">録音後の自動ノーマライズ</span>
+                    <button type="button" class="setting-help-btn" data-help-key="recNorm" aria-label="録音後の自動ノーマライズの説明">?</button>
+                  </div>
+                  <div id="recNormStatusText" class="engine-desc">OFF（無加工の原音PCMそのまま保存）</div>
+                </div>
+                <button id="btnToggleRecNorm" type="button" class="toggle-pill">OFF</button>
+              </div>
+            </div>
+
+            <!-- External Mic Device Selector -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">入力マイク選択（外部マイク対応）</span>
+                  <button type="button" class="setting-help-btn" data-help-key="micSelect" aria-label="入力マイク選択の説明">?</button>
+                </span>
+                <button id="btnRefreshMics" type="button" class="step-btn" style="padding:2px 8px;font-size:10px;">更新</button>
+              </div>
+              <select id="selectMicDevice" class="text-input" style="font-size:12px;">
+                <option value="">端末の標準マイク（自動）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TAB 2: 表示・操作 (Theme, Waveform Scale & Symmetry, Auto Pin Numbering) -->
+          <div id="panelSetDisplay" class="settings-hub-pane" role="tabpanel" aria-labelledby="tabSetDisplay">
+            <!-- App Visual Theme Selector -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:8px;">
+                <span class="sec-title">画面の雰囲気（テーマ）</span>
+                <span id="modalThemeVal" class="sec-value">ダーク（標準）</span>
+              </div>
+              <div class="theme-picker-grid">
+                <button type="button" data-ui-theme="dark" class="theme-card active">
+                  <div class="theme-preview theme-preview-dark" aria-hidden="true">
+                    <div class="tp-bar"><span></span><span></span></div>
+                    <div class="tp-wave">
+                      <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
+                    </div>
+                    <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
+                  </div>
+                  <div class="theme-card-name">ダーク</div>
+                  <div class="theme-card-desc">標準・暗め</div>
+                </button>
+
+                <button type="button" data-ui-theme="clean" class="theme-card">
+                  <div class="theme-preview theme-preview-clean" aria-hidden="true">
+                    <div class="tp-bar"><span></span><span></span></div>
+                    <div class="tp-wave">
+                      <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
+                    </div>
+                    <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
+                  </div>
+                  <div class="theme-card-name">ミルキーピンク</div>
+                  <div class="theme-card-desc">ふんわり淡色パステル</div>
+                </button>
+
+                <button type="button" data-ui-theme="monotone" class="theme-card">
+                  <div class="theme-preview theme-preview-monotone" aria-hidden="true">
+                    <div class="tp-bar"><span></span><span></span></div>
+                    <div class="tp-wave">
+                      <i style="height:40%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:95%"></i><i class="dim" style="height:50%"></i><i class="dim" style="height:75%"></i>
+                    </div>
+                    <div class="tp-pads"><span></span><span class="act"></span><span></span></div>
+                  </div>
+                  <div class="theme-card-name">モノトーン</div>
+                  <div class="theme-card-desc">オフホワイト×黒</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Waveform Vertical Scale & Symmetry -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">波形の縦高さ倍率</span>
+                  <button type="button" class="setting-help-btn" data-help-key="waveGain" aria-label="波形の縦高さ倍率の説明">?</button>
+                </span>
+                <span id="modalWaveGainVal" class="sec-value mono" style="color:#86efac;">自動 (1.0x)</span>
+              </div>
+              <div class="opt-grid-5">
+                <button type="button" data-wave-gain="auto" class="opt-pill wave-gain-opt active-green">自動</button>
+                <button type="button" data-wave-gain="1" class="opt-pill wave-gain-opt mono">1x</button>
+                <button type="button" data-wave-gain="2" class="opt-pill wave-gain-opt mono">2x</button>
+                <button type="button" data-wave-gain="4" class="opt-pill wave-gain-opt mono">4x</button>
+                <button type="button" data-wave-gain="8" class="opt-pill wave-gain-opt mono">8x</button>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="sec-title-group">
+                    <span class="sec-title">波形のうねり除去・上下対称表示</span>
+                    <button type="button" class="setting-help-btn" data-help-key="waveSymmetry" aria-label="波形のうねり除去・上下対称表示の説明">?</button>
+                  </div>
+                  <div id="waveSymmetryStatusText" class="engine-desc">ON（超低周波の偏りを抑えて上下対称に表示・標準）</div>
+                </div>
+                <button id="btnToggleWaveSymmetry" type="button" class="toggle-pill on">ON</button>
+              </div>
+            </div>
+
+            <!-- Auto Pin Numbering -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span class="sec-title-group">
+                  <span class="sec-title">ピン追加時の数字自動付与</span>
+                  <button type="button" class="setting-help-btn" data-help-key="pinAutoNumber" aria-label="ピン追加時の数字自動付与の説明">?</button>
+                </span>
+                <span id="modalPinAutoNumVal" class="sec-value mono" style="color:#86efac;">ON</span>
+              </div>
+              <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
+                <div>
+                  <div class="sec-title" style="font-size:11.5px;">新規ピンに連番（1, 2, 3…）を自動で付ける</div>
+                  <div id="pinAutoNumStatusText" class="engine-desc">ON（途中の位置に追加しても現在の最大番号＋1を自動付与）</div>
+                </div>
+                <button id="btnTogglePinAutoNum" type="button" class="toggle-pill on">ON</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 管理・共有 (Current File Props, Pin Memory, Full Backup, Version, App Share) -->
+          <div id="panelSetManage" class="settings-hub-pane" role="tabpanel" aria-labelledby="tabSetManage">
+            <!-- Current File Properties Shortcut -->
+            <div id="settingsCurrentFilePropsSec" class="modal-section hidden" style="padding:9px 10px;">
+              <button id="btnOpenCurrentPropsFromSettings" type="button" class="props-quick-btn">
+                <span style="display:inline-flex;align-items:center;gap:7px;min-width:0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                    <circle cx="12" cy="12" r="9.5"/>
+                    <line x1="12" y1="10.5" x2="12" y2="16.5"/>
+                    <circle cx="12" cy="7.5" r="0.9" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <span id="settingsCurrentFilePropsLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">今開いているファイルのプロパティを見る</span>
+                </span>
+                <span class="mono" style="font-size:11px;flex-shrink:0;">詳細 ›</span>
+              </button>
+            </div>
+
+            <!-- Auto-Save Memory & Session Persistence Info -->
+            <div class="modal-section">
+              <div class="sec-head">
+                <span class="sec-title-group">
+                  <span class="sec-title">ピン記憶・セッション自動復元</span>
+                  <button type="button" class="setting-help-btn" data-help-key="pinMemory" aria-label="ピン記憶・セッション自動復元の説明">?</button>
+                </span>
+                <span id="modalMemoryCount" class="sec-value mono" style="color:#fde047;">0曲 記憶中</span>
+              </div>
+              <div class="engine-desc" style="margin-bottom:9px;">
+                再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を端末内データベース（IndexedDB）へ件数制限なく自動記憶します（ファイル名を変えても引き継がれます）。
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+                <button id="btnExportCurrentPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">この曲のピンを保存</button>
+                <button id="btnExportAllPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.45);color:#bbf7d0;">全曲のピンを保存</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+                <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
+                <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
+              </div>
+              <button id="btnClearPinMemory" type="button" class="step-btn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
+            </div>
+
+            <!-- App Full Backup & Restore -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title-group">
+                  <span class="sec-title">アプリ丸ごとバックアップ・復元</span>
+                  <button type="button" class="setting-help-btn" data-help-key="fullBackup" aria-label="アプリ丸ごとバックアップの説明">?</button>
+                </span>
+                <span id="modalBackupSummaryBadge" class="sec-value mono" style="font-size:10.5px;color:#86efac;">JSON形式</span>
+              </div>
+              <div class="engine-desc" style="margin-bottom:8px;">
+                全曲のピン記憶（色・メモ含む）・お気に入りブックマーク（フォルダ構造）・アプリ設定・文字起こしを1つのファイルに保存し、別端末やキャッシュ削除後に復元できます。
+              </div>
+              <label class="backup-opt-row">
+                <input type="checkbox" id="chkBackupIncludeApiKey">
+                <span>Gemini APIキーも含める（自分の端末移行用）</span>
+              </label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+                <button id="btnFullBackupDownload" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">バックアップ保存 (.json)</button>
+                <button id="btnFullBackupShare" type="button" class="step-btn" style="background:rgba(66,165,245,0.15);border-color:rgba(96,165,250,0.52);color:#bae6fd;">共有メニューで送る</button>
+              </div>
+              <button id="btnFullBackupRestorePick" type="button" class="step-btn" style="width:100%;height:34px;background:rgba(250,204,21,0.13);border-color:rgba(250,204,21,0.52);color:#fef08a;">バックアップファイルから復元</button>
+            </div>
+
+            <!-- App Version & Release History -->
+            <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div class="sec-title">バージョン情報</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v136</div>
+              </div>
+              <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
+            </div>
+
+            <!-- Share App URL (Browser Edition) -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">このアプリをシェア（ブラウザ版）</span>
+                <span class="engine-desc">LINE・メールで共有</span>
+              </div>
+              <div class="app-share-url-box mono">https://skb58.github.io/audipo2/</div>
+              <button id="btnShareAppNative" type="button" class="app-share-primary-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <span>共有メニューで送る（LINE・メール等）</span>
+              </button>
+              <div class="app-share-grid">
+                <button id="btnShareAppLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
+                <button id="btnShareAppMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
+                <button id="btnCopyAppUrl" type="button" class="app-share-btn">URLコピー</button>
+              </div>
+            </div>
+
+            <!-- Share Android App Edition (APK on Google Drive) -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:6px;">
+                <span class="sec-title">Androidアプリ版（APK）をシェア</span>
+                <span class="engine-desc">Googleドライブ配布</span>
+              </div>
+              <div class="engine-desc" style="margin-bottom:7px;">
+                50MB超の直接Quick Shareや大容量ファイルの無コピー自動復元に対応したAndroidアプリ版です。
+              </div>
+              <div class="app-share-url-box mono">https://drive.google.com/file/d/1rqTpSpEqMGeCx7jYwq5a8hnsKqhSPSfr/view?usp=drivesdk</div>
+              <button id="btnShareApkNative" type="button" class="app-share-primary-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"/>
+                  <circle cx="6" cy="12" r="3"/>
+                  <circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+                <span>共有メニューで送る（LINE・メール等）</span>
+              </button>
+              <div class="app-share-grid">
+                <button id="btnShareApkLine" type="button" class="app-share-btn app-share-btn-line">LINEで送る</button>
+                <button id="btnShareApkMail" type="button" class="app-share-btn app-share-btn-mail">メールで送る</button>
+                <button id="btnCopyApkUrl" type="button" class="app-share-btn">URLコピー</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       <div class="modal-footer-row">
@@ -11327,6 +11470,45 @@
           <span id="appUpdateBtnLabel">更新確認</span>
         </button>
         <button id="btnDoneSettings" type="button" class="modal-footer-btn">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5.5 INDEPENDENT PLAYLIST MODAL ==================== -->
+  <div id="playlistModal" class="modal-backdrop hidden" style="z-index:62;">
+    <div class="modal-card playlist-modal-card" role="dialog" aria-modal="true" aria-labelledby="playlistModalTitle">
+      <div class="whats-new-head" style="margin-bottom:10px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="playlistModalTitle" class="whats-new-title">曲一覧 (<span id="playlistTabCount">0</span>)</h3>
+            <p class="whats-new-sub">読み込み済みファイル・無劣化結合</p>
+          </div>
+        </div>
+        <button id="btnClosePlaylistX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body" style="gap:9px;">
+        <div id="playlistWrap"></div>
+        <label for="fileInput" class="start-btn start-btn-demo btn-like" style="min-height:38px;font-size:12px;">
+          ＋ ローカル音声ファイルを追加
+        </label>
+        <button id="btnJoinAudioFromPlaylist" type="button" class="start-btn start-btn-local" style="min-height:38px;font-size:12px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"/>
+          </svg>
+          <span>音声ファイルを無劣化で結合する</span>
+        </button>
+      </div>
+
+      <div class="whats-new-footer" style="margin-top:11px;">
+        <button id="btnClosePlaylistOk" type="button" class="whats-new-ok-btn" style="height:40px;">閉じる</button>
       </div>
     </div>
   </div>
@@ -13072,7 +13254,6 @@
       const tunerGraphCtx = tunerGraphCanvas ? tunerGraphCanvas.getContext('2d') : null;
       const upperPagePins = document.getElementById('upperPagePins');
       const upperPinFilterBar = document.getElementById('upperPinFilterBar');
-      const modalPinFilterBar = document.getElementById('modalPinFilterBar');
       const upperMarkerListWrap = document.getElementById('upperMarkerListWrap');
       const dotUpperTranscript = document.getElementById('dotUpperTranscript');
       const upperPageTranscript = document.getElementById('upperPageTranscript');
@@ -28144,6 +28325,7 @@ ${info.url}`;
       async function openJoinAudioModal() {
         if (!joinAudioModal) return;
         settingsModal.classList.add('hidden');
+        closePlaylistModal();
         joinAudioState.isJoining = false;
         joinAudioState.userEditedName = false;
         joinAudioState.items = [];
@@ -30239,8 +30421,8 @@ ${info.url}`;
       }
 
       function beginPagerGesture(clientX, clientY, targetEl, sourceType) {
-        // Never hijack range sliders, inputs, piano keyboard keys, or tap-in tempo pad!
-        if (targetEl && targetEl.closest && targetEl.closest('input, select, textarea, #kbdStage, #ytOverviewCanvas, #btnMetroTap')) {
+        // Never hijack range sliders, inputs, or piano keyboard keys!
+        if (targetEl && targetEl.closest && targetEl.closest('input, select, textarea, #kbdStage, #ytOverviewCanvas')) {
           return false;
         }
         // In landscape full-screen keyboard mode, disable horizontal pager swipe so tapping toolbar controls is rock-solid
@@ -31923,22 +32105,231 @@ ${info.url}`;
         loadYouTubeVideo(parsed.videoId, { ytUrl: parsed.url, startSec: parsed.startSec, autoPlay: false });
       }
 
-      // ==================== SETTINGS / MARKER / PLAYLIST MODAL ====================
+      // ==================== FUNCTIONAL 4-TAB SETTINGS MODAL & INDEPENDENT PLAYLIST MODAL ====================
       const settingsModal = document.getElementById('settingsModal');
-      const tabSettings = document.getElementById('tabSettings');
-      const tabMarkers = document.getElementById('tabMarkers');
-      const tabPlaylist = document.getElementById('tabPlaylist');
-      const panelSettings = document.getElementById('panelSettings');
-      const panelMarkers = document.getElementById('panelMarkers');
-      const panelPlaylist = document.getElementById('panelPlaylist');
+      const playlistModal = document.getElementById('playlistModal');
+      const settingsModalSub = document.getElementById('settingsModalSub');
+      const settingsHubViewport = document.getElementById('settingsHubViewport');
+      const settingsHubTrack = document.getElementById('settingsHubTrack');
+      const tabSetPlayback = document.getElementById('tabSetPlayback');
+      const tabSetRecord = document.getElementById('tabSetRecord');
+      const tabSetDisplay = document.getElementById('tabSetDisplay');
+      const tabSetManage = document.getElementById('tabSetManage');
+
+      const SETTINGS_HUB_TABS = ['playback', 'record', 'display', 'manage'];
+      const SETTINGS_TAB_SUBTITLES = {
+        playback: '速度・ピッチ・音質・Bluetooth（左右スワイプで切替）',
+        record: 'マイク感度・WAV音質・入力デバイス（左右スワイプで切替）',
+        display: '画面テーマ・波形表示・ピン連番（左右スワイプで切替）',
+        manage: 'プロパティ・ピン記憶・バックアップ・共有（左右スワイプで切替）'
+      };
+      let activeSettingsTab = 'playback';
+
+      function normalizeSettingsTab(tab) {
+        if (SETTINGS_HUB_TABS.includes(tab)) return tab;
+        return 'playback';
+      }
 
       function switchModalTab(tab) {
-        tabSettings.classList.toggle('active', tab === 'settings');
-        tabMarkers.classList.toggle('active', tab === 'markers');
-        tabPlaylist.classList.toggle('active', tab === 'playlist');
-        panelSettings.classList.toggle('hidden', tab !== 'settings');
-        panelMarkers.classList.toggle('hidden', tab !== 'markers');
-        panelPlaylist.classList.toggle('hidden', tab !== 'playlist');
+        const target = normalizeSettingsTab(tab);
+        activeSettingsTab = target;
+        if (settingsHubTrack) {
+          settingsHubTrack.classList.remove('dragging', 'tab-playback', 'tab-record', 'tab-display', 'tab-manage');
+          settingsHubTrack.style.transform = '';
+          settingsHubTrack.classList.add(`tab-${target}`);
+        }
+        if (settingsHubViewport) settingsHubViewport.scrollLeft = 0;
+
+        if (tabSetPlayback) {
+          const isAct = target === 'playback';
+          tabSetPlayback.classList.toggle('active-playback', isAct);
+          tabSetPlayback.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        if (tabSetRecord) {
+          const isAct = target === 'record';
+          tabSetRecord.classList.toggle('active-record', isAct);
+          tabSetRecord.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        if (tabSetDisplay) {
+          const isAct = target === 'display';
+          tabSetDisplay.classList.toggle('active-display', isAct);
+          tabSetDisplay.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        if (tabSetManage) {
+          const isAct = target === 'manage';
+          tabSetManage.classList.toggle('active-manage', isAct);
+          tabSetManage.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        if (settingsModalSub) {
+          settingsModalSub.textContent = SETTINGS_TAB_SUBTITLES[target] || SETTINGS_TAB_SUBTITLES.playback;
+        }
+      }
+
+      // Smooth horizontal swipe between the 4 Settings tabs (safely ignores range sliders & selects!)
+      const settingsHubDrag = {
+        active: false,
+        sourceType: '',
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastPerf: 0,
+        velPxPerMs: 0,
+        mode: 'undecided',
+        suppressClickUntil: 0
+      };
+
+      function getSettingsTabIndex() {
+        const idx = SETTINGS_HUB_TABS.indexOf(activeSettingsTab);
+        return idx >= 0 ? idx : 0;
+      }
+
+      function applySettingsHubDragOffset(dx) {
+        if (!settingsHubViewport || !settingsHubTrack) return;
+        const vw = Math.max(1, settingsHubViewport.clientWidth);
+        const maxOffset = -(SETTINGS_HUB_TABS.length - 1) * vw;
+        const baseOffset = -getSettingsTabIndex() * vw;
+        let targetPx = baseOffset + dx;
+        if (targetPx > 0) {
+          targetPx = targetPx * 0.28;
+        } else if (targetPx < maxOffset) {
+          targetPx = maxOffset + (targetPx - maxOffset) * 0.28;
+        }
+        settingsHubViewport.scrollLeft = 0;
+        settingsHubTrack.style.transform = `translate3d(${targetPx.toFixed(1)}px, 0, 0)`;
+      }
+
+      function beginSettingsHubSwipe(clientX, clientY, targetEl, sourceType) {
+        if (!settingsHubViewport || !settingsHubTrack) return false;
+        // Never hijack range sliders, dropdowns, or text inputs inside settings!
+        if (targetEl && targetEl.closest && targetEl.closest('input, select, textarea')) {
+          return false;
+        }
+        settingsHubDrag.active = true;
+        settingsHubDrag.sourceType = sourceType;
+        settingsHubDrag.startX = clientX;
+        settingsHubDrag.startY = clientY;
+        settingsHubDrag.lastX = clientX;
+        settingsHubDrag.lastPerf = performance.now();
+        settingsHubDrag.velPxPerMs = 0;
+        settingsHubDrag.mode = 'undecided';
+        settingsHubViewport.scrollLeft = 0;
+        return true;
+      }
+
+      function moveSettingsHubSwipe(clientX, clientY, preventDefaultFn) {
+        if (!settingsHubDrag.active) return;
+        const dx = clientX - settingsHubDrag.startX;
+        const dy = clientY - settingsHubDrag.startY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        if (settingsHubDrag.mode === 'undecided') {
+          if (absDx > 10 && absDx > absDy * 1.25) {
+            settingsHubDrag.mode = 'horizontal';
+            if (settingsHubTrack) settingsHubTrack.classList.add('dragging');
+          } else if (absDy > 11 && absDy > absDx * 1.1) {
+            settingsHubDrag.mode = 'vertical';
+          }
+        }
+
+        if (settingsHubDrag.mode === 'horizontal') {
+          if (preventDefaultFn) preventDefaultFn();
+          const now = performance.now();
+          const dt = Math.max(1, now - settingsHubDrag.lastPerf);
+          const instVel = (clientX - settingsHubDrag.lastX) / dt;
+          settingsHubDrag.velPxPerMs = settingsHubDrag.velPxPerMs * 0.55 + instVel * 0.45;
+          settingsHubDrag.lastX = clientX;
+          settingsHubDrag.lastPerf = now;
+          applySettingsHubDragOffset(dx);
+        }
+      }
+
+      function endSettingsHubSwipe(clientX, cancelled = false) {
+        if (!settingsHubDrag.active) return;
+        const wasHorizontal = settingsHubDrag.mode === 'horizontal';
+        const dx = clientX - settingsHubDrag.startX;
+        const vel = settingsHubDrag.velPxPerMs;
+
+        settingsHubDrag.active = false;
+        settingsHubDrag.mode = 'undecided';
+        if (settingsHubTrack) {
+          settingsHubTrack.classList.remove('dragging');
+          settingsHubTrack.style.transform = '';
+        }
+        if (settingsHubViewport) settingsHubViewport.scrollLeft = 0;
+
+        if (cancelled) {
+          switchModalTab(activeSettingsTab);
+          return;
+        }
+
+        if (wasHorizontal) {
+          settingsHubDrag.suppressClickUntil = performance.now() + 260;
+          const vw = Math.max(1, settingsHubViewport ? settingsHubViewport.clientWidth : 320);
+          const distThreshold = vw * 0.20;
+          const velThreshold = 0.35;
+          const curIdx = getSettingsTabIndex();
+          if (dx < -distThreshold || (dx < -24 && vel < -velThreshold)) {
+            switchModalTab(SETTINGS_HUB_TABS[Math.min(SETTINGS_HUB_TABS.length - 1, curIdx + 1)]);
+          } else if (dx > distThreshold || (dx > 24 && vel > velThreshold)) {
+            switchModalTab(SETTINGS_HUB_TABS[Math.max(0, curIdx - 1)]);
+          } else {
+            switchModalTab(activeSettingsTab);
+          }
+        }
+      }
+
+      if (settingsHubViewport) {
+        settingsHubViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          const t = e.touches[0];
+          beginSettingsHubSwipe(t.clientX, t.clientY, e.target, 'touch');
+        }, { passive: true });
+        settingsHubViewport.addEventListener('touchmove', (e) => {
+          if (!settingsHubDrag.active || settingsHubDrag.sourceType !== 'touch' || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          moveSettingsHubSwipe(t.clientX, t.clientY, () => {
+            if (e.cancelable) e.preventDefault();
+          });
+        }, { passive: false });
+        settingsHubViewport.addEventListener('touchend', (e) => {
+          if (!settingsHubDrag.active || settingsHubDrag.sourceType !== 'touch') return;
+          const t = e.changedTouches[0];
+          endSettingsHubSwipe(t ? t.clientX : settingsHubDrag.lastX, false);
+        }, { passive: true });
+        settingsHubViewport.addEventListener('touchcancel', () => {
+          if (!settingsHubDrag.active || settingsHubDrag.sourceType !== 'touch') return;
+          endSettingsHubSwipe(settingsHubDrag.lastX, true);
+        }, { passive: true });
+
+        settingsHubViewport.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          beginSettingsHubSwipe(e.clientX, e.clientY, e.target, 'mouse');
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!settingsHubDrag.active || settingsHubDrag.sourceType !== 'mouse') return;
+          moveSettingsHubSwipe(e.clientX, e.clientY, () => e.preventDefault());
+        });
+        window.addEventListener('mouseup', (e) => {
+          if (!settingsHubDrag.active || settingsHubDrag.sourceType !== 'mouse') return;
+          endSettingsHubSwipe(e.clientX, false);
+        });
+        settingsHubViewport.addEventListener('click', (e) => {
+          if (performance.now() < settingsHubDrag.suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      }
+
+      function openPlaylistModal() {
+        if (settingsModal) settingsModal.classList.add('hidden');
+        renderPlaylist();
+        if (playlistModal) playlistModal.classList.remove('hidden');
+      }
+
+      function closePlaylistModal() {
+        if (playlistModal) playlistModal.classList.add('hidden');
       }
 
       // ==================== UPPER AREA 3-PAGE SWITCHER (LEFT: METRONOME / CENTER: WAVEFORM / RIGHT: PIN LIST) ====================
@@ -35108,8 +35499,6 @@ ${info.url}`;
         limiterNode: null,
         tapTimes: [],
         tapResetTimer: null,
-        tapFlashTimer: null,
-        lastTapTouchPerf: 0,
         ledTimers: [],
         // Pendulum needle phase tracking synced to audioCtx.currentTime with 120fps perf interpolation
         scheduledBeats: [], // { time, dur, seqIdx }
@@ -35569,9 +35958,8 @@ ${info.url}`;
 
       function handleMetroTapTempo() {
         const now = performance.now();
-        clearTimeout(metro.tapFlashTimer);
         btnMetroTap.classList.add('tap-flash');
-        metro.tapFlashTimer = setTimeout(() => btnMetroTap.classList.remove('tap-flash'), 110);
+        setTimeout(() => btnMetroTap.classList.remove('tap-flash'), 110);
 
         if (!state.metroRunning) {
           initAudioGraph();
@@ -36113,7 +36501,7 @@ ${info.url}`;
           state.pinColorFilter = 'all';
         }
         const showBar = state.hasAudio && state.markers.length > 0 && hasColored;
-        [upperPinFilterBar, modalPinFilterBar].forEach((bar) => {
+        [upperPinFilterBar].forEach((bar) => {
           if (!bar) return;
           bar.classList.toggle('hidden', !showBar);
           if (!showBar) return;
@@ -36238,35 +36626,30 @@ ${info.url}`;
         });
       }
 
-      // Audipo-style Marker List synced to BOTH Upper Right Page and Settings Modal tab
+      // Audipo-style Marker List synced to Upper Right Page (dedicated Pin List)
       function renderMarkerList() {
         lastSectionHighlightKey = '';
-        const countStr = String(state.markers.length);
-        document.getElementById('markerTabCount').textContent = countStr;
         renderPinFilterBars();
         populateMarkerListContainer(upperMarkerListWrap, { closeSettingsOnSeek: false });
-        populateMarkerListContainer(document.getElementById('markerListWrap'), { closeSettingsOnSeek: true });
       }
 
       // Lightweight active-section highlight update (runs during playback/seek without resetting list scroll)
       function syncActiveSectionHighlightInLists(sec) {
         const activeKey = sec ? (sec.markerId === null ? '__start__' : sec.markerId) : '';
-        [upperMarkerListWrap, document.getElementById('markerListWrap')].forEach((wrap) => {
-          if (!wrap) return;
-          const items = wrap.querySelectorAll('.list-item[data-sec-key]');
-          items.forEach((item) => {
-            const isAct = item.dataset.secKey === activeKey;
-            item.classList.toggle('active-section', isAct);
-            const badge = item.querySelector('.active-section-badge');
-            if (badge) badge.classList.toggle('hidden', !isAct);
-          });
+        if (!upperMarkerListWrap) return;
+        const items = upperMarkerListWrap.querySelectorAll('.list-item[data-sec-key]');
+        items.forEach((item) => {
+          const isAct = item.dataset.secKey === activeKey;
+          item.classList.toggle('active-section', isAct);
+          const badge = item.querySelector('.active-section-badge');
+          if (badge) badge.classList.toggle('hidden', !isAct);
         });
       }
 
       // Safe vertical-only scroll (never uses scrollIntoView(), which corrupts horizontal pager scrollLeft!)
       function scrollActiveMarkerIntoView(containerEl = null) {
-        const targetContainer = containerEl || document.getElementById('panelMarkers');
-        const listWrap = containerEl || document.getElementById('markerListWrap');
+        const targetContainer = containerEl || upperMarkerListWrap;
+        const listWrap = containerEl || upperMarkerListWrap;
         if (!targetContainer || !listWrap) return;
         const activeEl = listWrap.querySelector('.list-item.active-section');
         if (!activeEl) return;
@@ -36302,7 +36685,7 @@ ${info.url}`;
           btn.className = 'mini-act-btn';
           btn.textContent = isCur ? '再生中' : '開く';
           const openHandler = async () => {
-            settingsModal.classList.add('hidden');
+            closePlaylistModal();
             if (!isCur) await switchTrack(idx, true);
           };
           main.addEventListener('click', openHandler);
@@ -36350,12 +36733,30 @@ ${info.url}`;
         }
       }
 
-      function openSettingsModal(initialTab = 'settings', opts = {}) {
+      function openSettingsModal(initialTab = 'playback', opts = {}) {
+        // Legacy route aliases kept safe
+        if (initialTab === 'playlist') {
+          openPlaylistModal();
+          return;
+        }
+        if (initialTab === 'markers') {
+          settingsModal.classList.add('hidden');
+          setUpperPage('pins');
+          return;
+        }
+        let targetTab = normalizeSettingsTab(initialTab);
+        if (opts && opts.focusSection === 'micGain') {
+          targetTab = 'record';
+        }
+        if (playlistModal) playlistModal.classList.add('hidden');
+
         document.getElementById('speedSlider').value = state.playbackRate;
         document.getElementById('modalSpeedVal').textContent = `${state.playbackRate.toFixed(2)}x`;
         document.getElementById('pitchSlider').value = state.pitchSemitones;
         updateVocoderUI();
         updateWaveGainUI();
+        updateAudioOutputModeUI();
+        updateAudioSyncOffsetUI();
         applyMasterBoost();
         setMicGain(state.micGain);
         updateRecSettingsUI();
@@ -36363,8 +36764,6 @@ ${info.url}`;
         refreshMicDeviceList();
         updateLowpassFilter();
         updateMemoryCountBadge();
-        renderMarkerList();
-        renderPlaylist();
         const curPropsSec = document.getElementById('settingsCurrentFilePropsSec');
         const curPropsLbl = document.getElementById('settingsCurrentFilePropsLabel');
         if (curPropsSec) {
@@ -36374,16 +36773,14 @@ ${info.url}`;
             curPropsLbl.textContent = `プロパティ: ${curName}`;
           }
         }
-        switchModalTab(initialTab);
+        switchModalTab(targetTab);
         clearSettingsFocusHighlights();
         settingsModal.classList.remove('hidden');
         updateAppUpdateButtonUI();
         if (!appUpdateState.available) {
           checkForAppUpdate({ silent: true });
         }
-        if (initialTab === 'markers') {
-          scrollActiveMarkerIntoView();
-        } else if (initialTab === 'settings' && opts && opts.focusSection) {
+        if (opts && opts.focusSection) {
           focusSettingBlock(opts.focusSection);
         }
       }
@@ -40091,6 +40488,7 @@ ${info.url}`;
         }
         const safeTab = (typeof initialTab === 'string' && OPEN_HUB_TABS.includes(initialTab)) ? initialTab : 'files';
         settingsModal.classList.add('hidden');
+        closePlaylistModal();
         showFavFoldersMainView();
         renderFavoriteFoldersModal();
         if (inputYtUrl) {
@@ -40521,26 +40919,7 @@ ${info.url}`;
 
       // Precision Metronome Listeners
       btnMetroToggle.addEventListener('click', toggleMetronome);
-      btnMetroTap.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches.length > 1) return;
-        e.preventDefault();
-        e.stopPropagation();
-        metro.lastTapTouchPerf = performance.now();
-        handleMetroTapTempo();
-      }, { passive: false });
-      btnMetroTap.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        if (performance.now() - metro.lastTapTouchPerf < 500) return;
-        e.preventDefault();
-        e.stopPropagation();
-        handleMetroTapTempo();
-      });
-      btnMetroTap.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
-          e.preventDefault();
-          handleMetroTapTempo();
-        }
-      });
+      btnMetroTap.addEventListener('click', handleMetroTapTempo);
       document.getElementById('btnMetroM5').addEventListener('click', () => setMetroBpm(state.metroBpm - 5));
       document.getElementById('btnMetroM1').addEventListener('click', () => setMetroBpm(state.metroBpm - 1));
       document.getElementById('btnMetroP1').addEventListener('click', () => setMetroBpm(state.metroBpm + 1));
@@ -40715,7 +41094,7 @@ ${info.url}`;
       });
       document.getElementById('btnRecStop').addEventListener('click', stopRecording);
       document.getElementById('btnRecAddMarker').addEventListener('click', addMarkerDuringRecording);
-      btnRecOpenMicGain.addEventListener('click', () => openSettingsModal('settings', { focusSection: 'micGain' }));
+      btnRecOpenMicGain.addEventListener('click', () => openSettingsModal('record', { focusSection: 'micGain' }));
       btnSaveWav.addEventListener('click', () => openSaveExportModal('save'));
       btnShareAudio.addEventListener('click', () => openSaveExportModal('share'));
 
@@ -40843,10 +41222,11 @@ ${info.url}`;
           version: 'v136',
           verNum: 136,
           date: '2026/12/06',
-          title: 'メトロノームのタップインを押した瞬間に即時判定するよう改善',
+          title: '設定メニューを機能別4タブへ整理（横スワイプ対応＆曲一覧を独立）',
           items: [
-            'タップインボタンの判定タイミングを指を離したとき（click）から「画面に触れた／押した瞬間（touchstart / mousedown）」へ変更し、実際の拍の入りとズレずにテンポを計測できるようにしました',
-            'タップインボタン上での連続タップ時にページスワイプ誤反応やダブルタップ拡大が起きないよう最適化し、反応遅延を最小化しました'
+            '設定画面から「黄色ピン一覧（メイン画面の右ページと重複）」と「曲一覧」を切り離し、1段のまま分かりやすい機能別4タブ（再生・音質／録音／表示・操作／管理・共有）へ刷新しました',
+            '設定画面の4タブはタップだけでなく左右スワイプでもスムーズに切り替えられます（速度・ピッチのスライダー操作とは競合しない設計）',
+            '「1/1」タップ時は専用の曲一覧モーダルが直接開き、録音画面の「感度設定へ」からは録音タブへ直接ジャンプするようにしました'
           ]
         },
         {
@@ -44258,6 +44638,7 @@ ${info.url}`;
           onOpen: async () => {
             closeFilePropertiesModal();
             if (settingsModal) settingsModal.classList.add('hidden');
+            closePlaylistModal();
             await switchTrack(idx, false);
           }
         });
@@ -44383,7 +44764,7 @@ ${info.url}`;
 
       document.getElementById('headerInfo').addEventListener('click', () => {
         if (state.hasAudio) openCurrentAudioProperties();
-        else openSettingsModal('settings');
+        else openSettingsModal('playback');
       });
 
       // Upper Pin List Footer Actions
@@ -44645,7 +45026,7 @@ ${info.url}`;
       });
 
       // Status Bar Quick Buttons
-      btnPlaylistIndex.addEventListener('click', () => openSettingsModal('playlist'));
+      btnPlaylistIndex.addEventListener('click', () => openPlaylistModal());
       btnBoostQuick.addEventListener('click', () => {
         if (state.hasAudio && state.isYouTubeMode) {
           showToast('YouTube公式モードの音量は動画プレイヤー側または端末音量で調整してください');
@@ -44697,7 +45078,7 @@ ${info.url}`;
         toggleYellowPinAtCurrent();
       });
       document.getElementById('btnNextYellow').addEventListener('click', jumpNextYellowPin);
-      document.getElementById('btnSpeedPitch').addEventListener('click', () => openSettingsModal('settings'));
+      document.getElementById('btnSpeedPitch').addEventListener('click', () => openSettingsModal('playback'));
 
       // Row 2: Section Repeat, Transport & Reverb
       btnSectionRepeat.addEventListener('click', toggleSectionRepeat);
@@ -44772,12 +45153,22 @@ ${info.url}`;
         });
       });
       document.getElementById('btnDeleteOrListMarker').addEventListener('click', deleteNearestYellowOrOpenList);
-      document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal('settings'));
+      document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal('playback'));
 
-      // Settings Modal Controls
-      tabSettings.addEventListener('click', () => switchModalTab('settings'));
-      tabMarkers.addEventListener('click', () => { renderMarkerList(); switchModalTab('markers'); scrollActiveMarkerIntoView(); });
-      tabPlaylist.addEventListener('click', () => { renderPlaylist(); switchModalTab('playlist'); });
+      // Settings Modal Controls (4 Functional Tabs) & Independent Playlist Modal
+      [tabSetPlayback, tabSetRecord, tabSetDisplay, tabSetManage].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', () => switchModalTab(btn.dataset.settingsTab));
+      });
+      const btnClosePlaylistX = document.getElementById('btnClosePlaylistX');
+      const btnClosePlaylistOk = document.getElementById('btnClosePlaylistOk');
+      if (btnClosePlaylistX) btnClosePlaylistX.addEventListener('click', closePlaylistModal);
+      if (btnClosePlaylistOk) btnClosePlaylistOk.addEventListener('click', closePlaylistModal);
+      if (playlistModal) {
+        playlistModal.addEventListener('click', (e) => {
+          if (e.target === playlistModal) closePlaylistModal();
+        });
+      }
 
       const closeModal = () => {
         clearSettingsFocusHighlights();
@@ -45052,19 +45443,7 @@ ${info.url}`;
         if (e.target === clearPinMemoryConfirmModal) closeClearPinMemoryModal();
       });
 
-      document.getElementById('btnAutoPinStartsModal').addEventListener('click', () => {
-        autoAddPieceBoundaryPins('start');
-        renderMarkerList();
-      });
-      document.getElementById('btnAutoPinEndsModal').addEventListener('click', () => {
-        autoAddPieceBoundaryPins('end');
-        renderMarkerList();
-      });
-      document.getElementById('btnAddMarkerFromModal').addEventListener('click', () => {
-        addYellowPinAtCurrent();
-        renderMarkerList();
-      });
-      document.getElementById('btnClearAllMarkers').addEventListener('click', openClearAllMarkersConfirm);
+
 
       // ==================== APP FULL BACKUP & RESTORE (JSON) ====================
       const fullBackupImportInput = document.getElementById('fullBackupImportInput');
@@ -45424,6 +45803,7 @@ ${info.url}`;
           clearPinsConfirmModal,
           cutConfirmModal,
           markEditModal,
+          playlistModal,
           settingsModal
         ];
         let cnt = 0;
@@ -45543,6 +45923,9 @@ ${info.url}`;
           return true;
         } else if (!markEditModal.classList.contains('hidden')) {
           closeMarkEditModal();
+          return true;
+        } else if (playlistModal && !playlistModal.classList.contains('hidden')) {
+          closePlaylistModal();
           return true;
         } else if (!settingsModal.classList.contains('hidden')) {
           closeModal();
