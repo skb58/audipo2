@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v133">
+  <meta name="app-version" content="v134">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11047,6 +11047,19 @@
             <button id="btnSyncOffsetP50" type="button" class="step-btn mono">+50ms</button>
           </div>
           <div id="modalAudioSyncDiag" class="engine-desc mono" style="margin-top:5px;text-align:center;opacity:0.85;">再生経路: 待機中</div>
+
+          <div class="sec-head" style="margin-top:12px;">
+            <span class="sec-title-group">
+              <span class="sec-title">ワイヤレス音飛び対策（出力バッファ）</span>
+            </span>
+            <span id="modalAudioOutModeVal" class="sec-value mono" style="color:#86efac;">安定 (推奨)</span>
+          </div>
+          <div class="sec-mini-hint">Bluetoothイヤフォンで音が飛び飛びになる場合は「OS直結(1.0x)」にするとハードウェア処理で安定します。</div>
+          <div class="opt-grid-3" style="margin-top:4px;">
+            <button type="button" data-audio-out-mode="balanced" class="opt-pill audio-out-mode-opt active-green">安定 (推奨)</button>
+            <button type="button" data-audio-out-mode="native" class="opt-pill audio-out-mode-opt">OS直結 (1.0x)</button>
+            <button type="button" data-audio-out-mode="playback" class="opt-pill audio-out-mode-opt">大容量</button>
+          </div>
         </div>
 
         <!-- Waveform Vertical Scale, Playback Boost & Mic Gain -->
@@ -11218,7 +11231,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v133</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v134</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11432,7 +11445,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v133 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v134 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13230,6 +13243,7 @@
         vocoderTone: 'natural', // 'natural' | 'crisp' | 'balanced' | 'smooth'
         lpfLevel: 'off', // 'off' | 'light' | 'normal' | 'strong'
         audioSyncOffsetMs: 0, // -400..+400ms fine visual-audio alignment
+        audioOutputMode: 'balanced', // 'balanced' | 'native' | 'playback'
 
         // Track order mode & independent A-B section repeat toggle
         orderMode: 'stop', // 'loop1' | 'loopAll' | 'stop' | 'shuffle'
@@ -13456,6 +13470,10 @@
           return 'audioEl';
         }
         if (isDirectPassthrough()) {
+          // In 'native' wireless mode, route 1.00x/±0 dry playback directly through Android hardware A2DP <audio> while keeping exact PCM waveform!
+          if (state.audioOutputMode === 'native' && !needsWebAudioForMediaEl() && audioEl && audioEl.dataset && audioEl.dataset.url) {
+            return 'audioEl';
+          }
           return 'bufferDirect';
         }
         return 'vocoderDsp';
@@ -14062,6 +14080,7 @@
             lpfDefaultOffV1: true,
             audioSyncOffsetMs: state.audioSyncOffsetMs,
             audioSyncCalibV2: true,
+            audioOutputMode: state.audioOutputMode,
             orderMode: state.orderMode,
             skipLeadingSilence: Boolean(state.skipLeadingSilence),
             leadingSilenceSensitivity: state.leadingSilenceSensitivity,
@@ -14132,6 +14151,10 @@
           } else {
             state.audioSyncOffsetMs = 0;
           }
+          if (['balanced', 'native', 'playback'].includes(p.audioOutputMode)) {
+            state.audioOutputMode = p.audioOutputMode;
+          }
+          updateAudioOutputModeUI();
           updateAudioSyncOffsetUI();
           updateVocoderUI();
           if (['loop1', 'loopAll', 'stop', 'shuffle'].includes(p.orderMode)) {
@@ -16066,8 +16089,8 @@
         '    const maxStart = Math.max(0, totalSamples - winN * resampleStep - 2);',
         '    if (this.lastWsolaReadPos >= 0 && maxStart > 32) {',
         '      const natPos = this.lastWsolaReadPos + hopN * resampleStep;',
-        '      const stride = 4;',
-        '      const refLen = hopN >> 2;',
+        '      const stride = isCrisp ? 4 : 8;',
+        '      const refLen = isCrisp ? (hopN >> 2) : (hopN >> 3);',
         '      const ref = this.wsolaRef;',
         '      let refNormSq = 0;',
         '      for (let i = 0; i < refLen; i++) {',
@@ -16446,19 +16469,130 @@
         return Math.max(0, Math.min(0.55, rawHw - visualLagSec));
       }
 
-      function getAutoHardwareLatencySec() {
+      function getAutoHardwareLatencySec(forceRefresh = false) {
         const now = performance.now();
+        // Throttle getOutputTimestamp() to ~2.5Hz (400ms) so we NEVER lock-contend with the 120Hz Bluetooth audio render thread!
+        if (!forceRefresh && hwLatencyTracker.smoothedSec >= 0 && (now - hwLatencyTracker.lastSamplePerf) < 400) {
+          return hwLatencyTracker.smoothedSec;
+        }
         const raw = sampleRawHardwareAudioLatencySec();
-        if (hwLatencyTracker.smoothedSec < 0 || (now - hwLatencyTracker.lastSamplePerf) > 1500) {
+        if (hwLatencyTracker.smoothedSec < 0 || (now - hwLatencyTracker.lastSamplePerf) > 2500) {
           hwLatencyTracker.smoothedSec = raw;
         } else {
-          // Gentle EMA (~0.45s time constant) absorbs Bluetooth A2DP timestamp jitter while tracking BT connect/disconnect
-          const dt = Math.min(0.1, Math.max(0.004, (now - hwLatencyTracker.lastSamplePerf) / 1000));
-          const alpha = 1 - Math.exp(-dt / 0.45);
+          // Gentle EMA (~0.55s time constant) absorbs Bluetooth A2DP timestamp jitter while tracking BT connect/disconnect
+          const dt = Math.min(0.6, Math.max(0.05, (now - hwLatencyTracker.lastSamplePerf) / 1000));
+          const alpha = 1 - Math.exp(-dt / 0.55);
           hwLatencyTracker.smoothedSec += (raw - hwLatencyTracker.smoothedSec) * alpha;
         }
         hwLatencyTracker.lastSamplePerf = now;
         return hwLatencyTracker.smoothedSec;
+      }
+
+      function updateAudioOutputModeUI() {
+        const mode = state.audioOutputMode || 'balanced';
+        const valEl = document.getElementById('modalAudioOutModeVal');
+        if (valEl) {
+          valEl.textContent = mode === 'native' ? 'OS直結 (Bluetooth超安定)'
+            : (mode === 'playback' ? '大容量バッファ' : '安定 (推奨)');
+        }
+        document.querySelectorAll('.audio-out-mode-opt').forEach(btn => {
+          btn.classList.toggle('active-green', btn.dataset.audioOutMode === mode);
+        });
+      }
+
+      function rebuildAudioContextForMode() {
+        if (!audioCtx || state.isRecording || state.isAnalyzingWave || mediaElSource || state.metroRunning || (typeof tuner !== 'undefined' && tuner && tuner.running)) {
+          return false;
+        }
+        const wasPlaying = state.isPlaying;
+        const curT = getLivePlayheadTime();
+        const prevPath = getActivePlaybackPath();
+        if (wasPlaying && (prevPath === 'bufferDirect' || prevPath === 'vocoderDsp')) {
+          stopTapeSource();
+          if (vocoderWorkletConnected && vocoderWorkletNode) {
+            try { vocoderWorkletNode.disconnect(); } catch (_) {}
+            vocoderWorkletConnected = false;
+          }
+          if (vocoderConnected && vocoderNode) {
+            try { vocoderNode.disconnect(); } catch (_) {}
+            vocoderConnected = false;
+          }
+        }
+        const oldCtx = audioCtx;
+        audioCtx = null;
+        audioGraphReady = false;
+        inputBusNode = null;
+        postFilterNode = null;
+        lowpassNode = null;
+        lowpassNode2 = null;
+        dryGainNode = null;
+        wetGainNode = null;
+        convolverNode = null;
+        masterBoostNode = null;
+        masterLimiterNode = null;
+        vocoderNode = null;
+        vocoderConnected = false;
+        vocoderWorkletNode = null;
+        vocoderWorkletLoaded = false;
+        vocoderWorkletLoadingPromise = null;
+        vocoderWorkletConnected = false;
+        vocoderWorkletBufferRef = null;
+        reverbIRCache.clear();
+        appliedReverbPresetKey = '';
+        currentRouteKey = '';
+        currentRouteFlags = { lpf: null, reverb: null, limiter: null };
+        hwLatencyTracker.smoothedSec = -1;
+        hwLatencyTracker.lastSamplePerf = 0;
+        try { oldCtx.close().catch(() => {}); } catch (_) {}
+
+        initAudioGraph();
+        if (wasPlaying) {
+          const nextPath = getActivePlaybackPath();
+          if (nextPath === 'bufferDirect') {
+            startTapeSourceAt(curT);
+            resetSmoothClock(curT);
+          } else if (nextPath === 'vocoderDsp') {
+            resetVocoderAtSample(Math.floor(curT * state.audioBuffer.sampleRate));
+            syncVocoderConnection();
+            resetSmoothClock(curT);
+          }
+        }
+        return true;
+      }
+
+      function setAudioOutputMode(mode, announce = true) {
+        if (!['balanced', 'native', 'playback'].includes(mode)) return;
+        const prevMode = state.audioOutputMode;
+        const prevPath = state.hasAudio ? getActivePlaybackPath() : '';
+        const curT = state.hasAudio ? getLivePlayheadTime() : 0;
+        state.audioOutputMode = mode;
+        updateAudioOutputModeUI();
+        saveAppPrefs();
+
+        if (state.hasAudio) {
+          const nextPath = getActivePlaybackPath();
+          if (prevPath !== nextPath) {
+            syncPlaybackPathTransition(prevPath, curT);
+          } else if (prevMode !== mode && mode !== 'native') {
+            const rebuilt = rebuildAudioContextForMode();
+            if (!rebuilt && announce) {
+              updateVocoderUI();
+              updateAudioSyncOffsetUI();
+              showToast('出力モードを保存しました（次回起動時から反映）');
+              return;
+            }
+          }
+        } else if (prevMode !== mode && mode !== 'native' && audioCtx) {
+          rebuildAudioContextForMode();
+        }
+        updateVocoderUI();
+        updateAudioSyncOffsetUI();
+        if (announce) {
+          const msg = mode === 'native'
+            ? 'ワイヤレス対策: OS直結(1.0x) — Bluetooth音飛びを最小化'
+            : (mode === 'playback' ? 'ワイヤレス対策: 大容量バッファ' : 'ワイヤレス対策: 安定（標準）');
+          showToast(msg);
+        }
       }
 
       function updateAudioSyncOffsetUI() {
@@ -16474,9 +16608,11 @@
             diagEl.textContent = '再生経路: 待機中';
           } else {
             const p = getActivePlaybackPath();
+            const isNativeBt = (p === 'audioEl' && state.audioBuffer && state.audioOutputMode === 'native');
             const pLabel = p === 'bufferDirect' ? '原音ダイレクト(PCM)'
               : (p === 'vocoderDsp' ? 'ボコーダーDSP(PCM)'
-              : (p === 'youtube' ? 'YouTube公式' : '省メモリ(<audio>)'));
+              : (p === 'youtube' ? 'YouTube公式'
+              : (isNativeBt ? 'OS直結(Bluetooth安定)' : '省メモリ(<audio>)')));
             const autoMs = Math.round(getAutoHardwareLatencySec() * 1000);
             const effMs = Math.round(getAudioOutputLatencySec() * 1000);
             const hwInfo = hwLatencyTracker.lastTsMs > 0
@@ -17070,7 +17206,8 @@
         return bgKeepAliveBlobUrl;
       }
 
-      function startBgKeepAlive() {
+      let bgKeepAliveUnlocked = false;
+      function startBgKeepAlive(allowInForeground = false) {
         if (!bgKeepAliveAudio || state.isRecording || state.isYouTubeMode) return;
         const path = getActivePlaybackPath();
         const needsWebAudio = (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl()));
@@ -17082,6 +17219,25 @@
           const url = ensureBgKeepAliveUrl();
           if (bgKeepAliveAudio.src !== url) {
             bgKeepAliveAudio.src = url;
+          }
+          // CRITICAL for Bluetooth earphones: NEVER keep a second <audio> stream playing simultaneously while screen is ON!
+          // Only unlock once inside a user gesture and immediately pause; play only when document.hidden (screen off / background).
+          if (!document.hidden && !allowInForeground) {
+            if (!bgKeepAliveUnlocked) {
+              bgKeepAliveAudio.volume = 0.0001;
+              const p = bgKeepAliveAudio.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => {
+                  bgKeepAliveUnlocked = true;
+                  if (!document.hidden) {
+                    try { bgKeepAliveAudio.pause(); } catch (_) {}
+                  }
+                }).catch(() => {});
+              }
+            } else if (!bgKeepAliveAudio.paused) {
+              bgKeepAliveAudio.pause();
+            }
+            return;
           }
           bgKeepAliveAudio.volume = 0.005;
           if (bgKeepAliveAudio.paused) {
@@ -17229,8 +17385,9 @@
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           try {
-            // Use 'playback' buffer sizing so screen-off / background playback never starves or crackles on Android
-            audioCtx = new Ctx({ latencyHint: 'playback' });
+            // 'balanced' prevents Android AAudio Bluetooth A2DP burst starvation; 'playback' remains selectable in Settings
+            const hint = state.audioOutputMode === 'playback' ? 'playback' : 'balanced';
+            audioCtx = new Ctx({ latencyHint: hint });
           } catch (_) {
             audioCtx = new Ctx();
           }
@@ -17308,7 +17465,7 @@
             }
           }
           masterLimiterNode.curve = clipCurve;
-          masterLimiterNode.oversample = '2x';
+          masterLimiterNode.oversample = 'none';
 
           // IMPORTANT: audioEl is NEVER captured by createMediaElementSource so pure native OS playback stays 100% glitch-free!
           // fxAudioEl is captured lazily via ensureFxMediaElSource() only when Reverb / Boost / Slow-LPF is engaged.
@@ -30773,7 +30930,8 @@ ${info.url}`;
           // Both Overview (GPU offscreen-cached ~0.2ms) & Zoom run smoothly at full 60/120fps when visible!
           const settingsOpen = settingsModal && !settingsModal.classList.contains('hidden');
           if (!settingsOpen) {
-            if (state.upperPage === 'wave') {
+            if (state.upperPage === 'wave' && (framePerf - lastOverviewPlayDrawPerf >= 32)) {
+              lastOverviewPlayDrawPerf = framePerf;
               if (state.isYouTubeMode) renderYouTubeOverviewCanvas();
               else renderOverviewCanvas();
             }
@@ -40643,11 +40801,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v133';
+      const APP_VERSION = 'v134';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v134',
+          verNum: 134,
+          date: '2026/12/06',
+          title: 'ワイヤレスイヤフォン（Bluetooth）再生時の音飛び・途切れを徹底解消',
+          items: [
+            '画面表示中に裏で同時再生されていた無音ループ音声（bgKeepAliveAudio）を画面消灯・バックグラウンド時のみ稼働するよう変更し、Android Bluetoothミキサーの2系統競合による音飛びを解消しました',
+            '毎フレーム（最大120回/秒）音声スレッドとロック競合していた遅延自動計測（getOutputTimestamp）を400ms間隔（2.5回/秒）へ間引き、ピタッと合っている波形タイミングを維持したまま音声スレッド負荷を約98%削減しました',
+            'AudioContextの標準バッファをBluetooth A2DPと相性の良い「安定（balanced）」へ変更し、設定画面に「ワイヤレス音飛び対策（安定 / OS直結 1.0x / 大容量）」を追加しました（リミッターの2倍負荷解除・WSOLA軽量化・全体波形30fps間引き・イヤフォン着脱時の自動復帰も実装）'
+          ]
+        },
         {
           version: 'v133',
           verNum: 133,
@@ -43738,6 +43907,9 @@ ${info.url}`;
         if (path === 'youtube') return 'YouTube公式プレイヤー';
         if (path === 'vocoderDsp') return 'ボコーダーDSP（音程維持スロー）';
         if (path === 'bufferDirect') return '原音ダイレクト（Web Audio PCM）';
+        if (state.audioBuffer && state.audioOutputMode === 'native') {
+          return 'OS直結再生（Bluetooth音飛び対策 1.0x）';
+        }
         return '省メモリ再生（ストリーミング <audio>）';
       }
 
@@ -44587,6 +44759,25 @@ ${info.url}`;
       document.getElementById('btnSyncOffsetP10').addEventListener('click', () => adjustAudioSyncOffset(10));
       document.getElementById('btnSyncOffsetP50').addEventListener('click', () => adjustAudioSyncOffset(50));
 
+      document.querySelectorAll('.audio-out-mode-opt').forEach(btn => {
+        btn.addEventListener('click', () => setAudioOutputMode(btn.dataset.audioOutMode, true));
+      });
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+        navigator.mediaDevices.addEventListener('devicechange', () => {
+          // Immediately re-measure hardware latency & recover AudioContext when Bluetooth earphones connect/disconnect
+          hwLatencyTracker.smoothedSec = -1;
+          hwLatencyTracker.lastSamplePerf = 0;
+          if (state.isPlaying && !state.isYouTubeMode && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().catch(() => {});
+          }
+          setTimeout(() => {
+            hwLatencyTracker.lastSamplePerf = 0;
+            updateAudioSyncOffsetUI();
+          }, 450);
+        });
+      }
+
       document.querySelectorAll('.theme-card').forEach(card => {
         card.addEventListener('click', () => applyUiTheme(card.dataset.uiTheme, true));
       });
@@ -45416,12 +45607,14 @@ ${info.url}`;
         if (document.hidden) {
           stopAllKeyboardNotes();
           if (state.isPlaying && state.hasAudio) {
+            startBgKeepAlive(true);
             startBgPlaybackHeartbeat();
           }
           saveCurrentFileMemory(true);
           saveAppPrefs();
         } else {
           stopBgPlaybackHeartbeat();
+          stopBgKeepAlive();
           playbackStallTracker.ctxTime = audioCtx ? audioCtx.currentTime : -1;
           playbackStallTracker.perf = performance.now();
           playbackStallTracker.recoveryCount = 0;
