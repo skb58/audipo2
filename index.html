@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v125">
+  <meta name="app-version" content="v126">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11202,7 +11202,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v125</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v126</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11416,7 +11416,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v125 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v126 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -20755,7 +20755,7 @@
           btnSaveWav.disabled = false;
           btnShareAudio.disabled = false;
           btnToggleSectionSkip.disabled = false;
-          btnCutYellowSection.disabled = !(preDecodedBuffer || wavMeta);
+          btnCutYellowSection.disabled = false;
           trackTitleEl.textContent = finalDisplayName;
 
           if (state.playlist[state.currentTrackIndex]) {
@@ -21272,7 +21272,7 @@
         }
         computeAutoGainsFromPyramid(pyramid);
         recomputeLeadingSilence({ applyJump: !state.restoredFromMemory });
-        btnCutYellowSection.disabled = !state.wavMeta;
+        btnCutYellowSection.disabled = false;
         updateVocoderUI();
         updateWaveGainUI();
         updateSkipLeadingSilenceUI();
@@ -26857,7 +26857,7 @@ ${info.url}`;
           }
           return;
         }
-        const cutDisabled = state.isYouTubeMode || !(state.audioBuffer || state.wavMeta);
+        const cutDisabled = Boolean(state.isYouTubeMode);
         const sec = getCurrentYellowSection(state.currentTime);
         if (!sec) return;
 
@@ -26940,11 +26940,192 @@ ${info.url}`;
       const cutConfirmRangeText = document.getElementById('cutConfirmRangeText');
       let pendingCutSection = null;
 
-      function openCutSectionModal() {
-        if (!state.hasAudio || (!state.audioBuffer && !state.wavMeta)) {
-          showToast(state.isAnalyzingWave ? '波形解析の完了後に区間削除が使えます' : '音声データが読み込まれていません');
+      let cutDecodeInProgress = false;
+
+      async function decodeBlobToAudioBufferOnDemand(blob, origName, durationHint, onProgress) {
+        if (!blob) return null;
+        initAudioGraph();
+        if (!audioCtx) return null;
+
+        // 1. Zero-OOM streaming decode via WebCodecs AudioDecoder (avoids decodeAudioData C++ double-buffer spikes!)
+        if (typeof buildCompressedStreamPyramidAsync === 'function') {
+          let outSr = 0;
+          let outCh = 1;
+          const chunksL = [];
+          const chunksR = [];
+          let totalFrames = 0;
+
+          const sink = {
+            onChunk(ch0, ch1, sr, frames) {
+              if (!frames || frames <= 0) return;
+              if (!outSr) {
+                outSr = sr || 48000;
+                outCh = ch1 ? 2 : 1;
+              }
+              const copyL = new Float32Array(frames);
+              copyL.set(ch0.subarray(0, frames));
+              chunksL.push(copyL);
+              if (outCh > 1) {
+                const copyR = new Float32Array(frames);
+                if (ch1) copyR.set(ch1.subarray(0, frames));
+                else copyR.set(copyL);
+                chunksR.push(copyR);
+              }
+              totalFrames += frames;
+            }
+          };
+
+          try {
+            const ok = await buildCompressedStreamPyramidAsync(
+              blob,
+              origName || 'audio.mp3',
+              durationHint || 30,
+              (frac) => { if (onProgress) onProgress(frac); },
+              null,
+              null,
+              sink,
+              true
+            );
+            if (ok && totalFrames > 0 && outSr > 0) {
+              const audioBuf = audioCtx.createBuffer(outCh, totalFrames, outSr);
+              const dstL = audioBuf.getChannelData(0);
+              let off = 0;
+              for (let i = 0; i < chunksL.length; i++) {
+                dstL.set(chunksL[i], off);
+                off += chunksL[i].length;
+                chunksL[i] = null;
+              }
+              if (outCh > 1) {
+                const dstR = audioBuf.getChannelData(1);
+                let offR = 0;
+                for (let i = 0; i < chunksR.length; i++) {
+                  dstR.set(chunksR[i], offR);
+                  offR += chunksR[i].length;
+                  chunksR[i] = null;
+                }
+              }
+              return audioBuf;
+            }
+          } catch (streamDecErr) {
+            console.warn('Streaming AudioBuffer build fallback:', streamDecErr);
+          }
+        }
+
+        // 2. Fallback to standard decodeAudioData for <= 90MB files
+        if (blob.size <= 90 * 1024 * 1024) {
+          try {
+            const ab = await blob.arrayBuffer();
+            if (onProgress) onProgress(0.6);
+            const decoded = await audioCtx.decodeAudioData(ab);
+            if (onProgress) onProgress(1.0);
+            return decoded;
+          } catch (err) {
+            console.warn('On-demand decodeAudioData error:', err);
+          }
+        }
+        return null;
+      }
+
+      async function cutCompressedStreamToWavBlob(blob, origName, durationHint, cutStartSec, cutEndSec, bitDepth = 16, onProgress = null) {
+        let outSr = 0;
+        let outCh = 1;
+        const bits = bitDepth === 24 ? 24 : 16;
+        const bytesPerSample = bits >> 3;
+        const wavParts = [];
+        let cursorFrame = 0;
+        let outFramesTotal = 0;
+
+        const sink = {
+          onChunk(ch0, ch1, sr, frames) {
+            if (!frames || frames <= 0) return;
+            if (!outSr) {
+              outSr = sr || 48000;
+              outCh = ch1 ? 2 : 1;
+            }
+            const cutStartF = Math.floor(cutStartSec * outSr);
+            const cutEndF = Math.floor(cutEndSec * outSr);
+            const chunkStartF = cursorFrame;
+            const chunkEndF = cursorFrame + frames;
+            cursorFrame = chunkEndF;
+
+            const pushRange = (a, b) => {
+              const count = b - a;
+              if (count <= 0) return;
+              const blockAlign = outCh * bytesPerSample;
+              const bytes = new Uint8Array(count * blockAlign);
+              const dv = new DataView(bytes.buffer);
+              let pos = 0;
+              for (let i = a; i < b; i++) {
+                for (let c = 0; c < outCh; c++) {
+                  const raw = c === 0 ? ch0[i] : (ch1 ? ch1[i] : ch0[i]);
+                  const clamped = Math.max(-1, Math.min(1, raw));
+                  if (bits === 24) {
+                    const v24 = Math.round(clamped * 8388607);
+                    bytes[pos++] = v24 & 0xff;
+                    bytes[pos++] = (v24 >> 8) & 0xff;
+                    bytes[pos++] = (v24 >> 16) & 0xff;
+                  } else {
+                    const v16 = clamped < 0 ? Math.round(clamped * 32768) : Math.round(clamped * 32767);
+                    dv.setInt16(pos, v16, true);
+                    pos += 2;
+                  }
+                }
+              }
+              wavParts.push(bytes);
+              outFramesTotal += count;
+            };
+
+            if (chunkEndF <= cutStartF || chunkStartF >= cutEndF) {
+              pushRange(0, frames);
+            } else {
+              if (chunkStartF < cutStartF) {
+                pushRange(0, Math.min(frames, cutStartF - chunkStartF));
+              }
+              if (chunkEndF > cutEndF) {
+                pushRange(Math.max(0, cutEndF - chunkStartF), frames);
+              }
+            }
+          }
+        };
+
+        const ok = await buildCompressedStreamPyramidAsync(
+          blob,
+          origName || 'audio.mp3',
+          durationHint || 30,
+          (frac) => { if (onProgress) onProgress(frac); },
+          null,
+          null,
+          sink,
+          true
+        );
+        if (!ok || outFramesTotal <= 0 || outSr <= 0) return null;
+        const blockAlign = outCh * bytesPerSample;
+        const dataSize = outFramesTotal * blockAlign;
+        const hdr = buildWavHeaderArrayBuffer({
+          audioFormat: 1,
+          numChannels: outCh,
+          sampleRate: outSr,
+          blockAlign,
+          bitsPerSample: bits
+        }, dataSize);
+        const slabs = packByteArraysIntoSlabs(wavParts, 4 * 1024 * 1024);
+        return {
+          blob: new Blob([hdr, ...slabs], { type: 'audio/wav' }),
+          duration: outFramesTotal / outSr,
+          sampleRate: outSr
+        };
+      }
+
+      async function openCutSectionModal() {
+        if (!state.hasAudio || state.isYouTubeMode) {
+          showToast('音声データが読み込まれていません');
           return;
         }
+        if (state.isAnalyzingWave || cutDecodeInProgress) {
+          showToast('音声データを準備中です（あと数秒お待ちください）');
+          return;
+        }
+
         const sec = getCurrentYellowSection(state.currentTime);
         if (!sec || sec.end - sec.start < 0.05) {
           showToast('削除できる区間がありません');
@@ -26954,6 +27135,35 @@ ${info.url}`;
           showToast('曲全体をすべて削除することはできません');
           return;
         }
+
+        // If compressed file hasn't been decoded to AudioBuffer yet (e.g. cached pyramid or large file), decode on demand now
+        if (!state.audioBuffer && !state.wavMeta && state.rawBlob) {
+          cutDecodeInProgress = true;
+          const tok = state.loadToken;
+          showWaveProgress(5, '区間削除用の音声を展開中', null);
+          try {
+            const decoded = await decodeBlobToAudioBufferOnDemand(
+              state.rawBlob,
+              state.currentFileOrigName || trackTitleEl.textContent.trim(),
+              state.duration,
+              (frac) => {
+                if (tok === state.loadToken) {
+                  showWaveProgress(5 + frac * 90, '区間削除用の音声を展開中', null);
+                }
+              }
+            );
+            if (tok !== state.loadToken) return;
+            if (decoded) {
+              state.audioBuffer = decoded;
+              state.isFallbackLargeFile = false;
+              updateVocoderUI();
+            }
+          } finally {
+            cutDecodeInProgress = false;
+            hideWaveProgress(250);
+          }
+        }
+
         pendingCutSection = sec;
         const durCut = sec.end - sec.start;
         const nameLabel = sec.name ? ` (${sec.name})` : '';
@@ -26983,7 +27193,7 @@ ${info.url}`;
 
       async function executeCutYellowSection() {
         cutConfirmModal.classList.add('hidden');
-        if (!pendingCutSection || (!state.audioBuffer && !state.wavMeta)) return;
+        if (!pendingCutSection || (!state.audioBuffer && !state.wavMeta && !state.rawBlob)) return;
 
         const sec = pendingCutSection;
         pendingCutSection = null;
@@ -27065,6 +27275,73 @@ ${info.url}`;
           });
           seekTo(Math.min(state.duration, spliceTime), { setGreenPin: false });
           showToast(`区間を削除しました (-${formatTime(cutDuration)})`);
+          return;
+        }
+
+        // Zero-OOM Streaming Cut for large compressed files when AudioBuffer is unavailable
+        if (!state.audioBuffer && !state.wavMeta && state.rawBlob) {
+          showWaveProgress(5, '区間削除を実行中', null);
+          try {
+            const cutRes = await cutCompressedStreamToWavBlob(
+              state.rawBlob,
+              state.currentFileOrigName || trackTitleEl.textContent.trim(),
+              state.duration,
+              sec.start,
+              sec.end,
+              state.recBitDepth,
+              (frac) => showWaveProgress(5 + frac * 90, '区間削除を実行中', null)
+            );
+            if (!cutRes || !cutRes.blob) {
+              showToast('この音声形式の区間削除に対応できませんでした');
+              return;
+            }
+            const cutDuration = Math.max(0.01, sec.end - sec.start);
+            const newDuration = cutRes.duration;
+            const spliceTime = Math.max(0, Math.min(newDuration, sec.start));
+            const updatedMarkers = [];
+            for (const m of state.markers) {
+              if (m.time > sec.start + 0.02 && m.time < sec.end - 0.02) continue;
+              if (m.time >= sec.end - 0.02) {
+                const shifted = Math.max(0, m.time - cutDuration);
+                if (shifted > 0.05 && shifted < newDuration - 0.05) {
+                  const dupIdx = updatedMarkers.findIndex(x => Math.abs(x.time - shifted) < 0.06);
+                  if (dupIdx >= 0) {
+                    if (m.name) updatedMarkers[dupIdx].name = m.name;
+                    updatedMarkers[dupIdx].sectionEnabled = m.sectionEnabled;
+                  } else {
+                    updatedMarkers.push({ ...m, time: shifted });
+                  }
+                }
+              } else if (m.time > 0.05 && m.time < newDuration - 0.05) {
+                updatedMarkers.push({ ...m });
+              }
+            }
+            updatedMarkers.sort((a, b) => a.time - b.time);
+            let nextStartEnabled = state.startSectionEnabled;
+            if (sec.start <= 0.02) {
+              const boundaryMarker = state.markers.find(m => Math.abs(m.time - sec.end) < 0.03);
+              nextStartEnabled = boundaryMarker ? boundaryMarker.sectionEnabled : true;
+            }
+            if (state.ephemeralCutMemoryKey) {
+              removeFileMemoryKey(state.ephemeralCutMemoryKey);
+            }
+            if (state.playlist[state.currentTrackIndex]) {
+              state.playlist[state.currentTrackIndex].blob = cutRes.blob;
+              state.playlist[state.currentTrackIndex].markers = cloneMarkerList(updatedMarkers);
+              state.playlist[state.currentTrackIndex].startSectionEnabled = nextStartEnabled;
+            }
+            await loadAudioBlob(cutRes.blob, trackTitleEl.textContent.trim(), updatedMarkers, false, null, nextStartEnabled, {
+              origName: state.currentFileOrigName || trackTitleEl.textContent.trim(),
+              restoreFromMemory: false,
+              persistSession: true,
+              isUnsavedRecording: state.isUnsavedRecording,
+              fromSectionCut: true
+            });
+            seekTo(Math.min(state.duration, spliceTime), { setGreenPin: false });
+            showToast(`区間を削除しました (-${formatTime(cutDuration)})`);
+          } finally {
+            hideWaveProgress(250);
+          }
           return;
         }
 
@@ -28368,7 +28645,21 @@ ${info.url}`;
           } else {
             const mel = getActiveMediaEl();
             markMediaElSeek(clamped);
-            try { mel.currentTime = clamped; } catch (_) {}
+            const applySeekToMel = () => {
+              try {
+                const maxElDur = (isFinite(mel.duration) && mel.duration > 0) ? mel.duration : (state.duration || clamped);
+                mel.currentTime = Math.max(0, Math.min(maxElDur, clamped));
+              } catch (_) {}
+              if (state.isPlaying && mel.paused && !mel.ended) {
+                mel.play().catch(() => {});
+              }
+            };
+            if (mel.readyState >= 1) {
+              applySeekToMel();
+            } else {
+              mel.addEventListener('loadedmetadata', applySeekToMel, { once: true });
+              try { mel.load(); } catch (_) {}
+            }
           }
         }
 
@@ -29744,12 +30035,59 @@ ${info.url}`;
         return true;
       }
 
-      function setZoomSpan(sec) {
+      let zoomPersistTimer = null;
+      function scheduleZoomSpanPersist() {
+        clearTimeout(zoomPersistTimer);
+        zoomPersistTimer = setTimeout(() => {
+          saveCurrentFileMemory(false);
+          saveAppPrefs();
+        }, 250);
+      }
+
+      function setZoomSpan(sec, opts = {}) {
+        const persist = opts.persist !== false;
         state.zoomWindowSeconds = Math.max(0.03, Math.min(60.0, sec));
         updateZoomSpanLabel();
         if (state.hasAudio) updatePinButtonsUI();
-        saveCurrentFileMemory(false);
-        saveAppPrefs();
+        if (persist) {
+          saveCurrentFileMemory(false);
+          saveAppPrefs();
+        }
+      }
+
+      function finalizeZoomTouchGesture(allowInertia = true) {
+        const wasDrag = state.isDraggingZoom;
+        const wasPinch = state.isPinchingZoom;
+        const wasCoastingOnDown = state.zoomWasInertiaOnDown;
+        const wasTap = wasDrag && !state.zoomMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
+
+        state.isDraggingZoom = false;
+        state.isPinchingZoom = false;
+        state.zoomWasInertiaOnDown = false;
+
+        if (!state.hasAudio) {
+          zoomTrackSamples = [];
+          return;
+        }
+
+        const rect = zoomCanvas.getBoundingClientRect();
+        const W = Math.max(1, rect.width);
+
+        if (wasTap) {
+          const offsetFrac = ((state.zoomDragStartX - rect.left) - W * 0.5) / W;
+          seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: false, deferAudioSeek: false });
+        } else if (wasDrag) {
+          const releaseVel = allowInertia ? computeZoomReleaseVelocitySecPerMs(W) : 0;
+          if (!allowInertia || !startInertia(releaseVel)) {
+            seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+          }
+        } else if (wasPinch) {
+          seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+        }
+        if (wasPinch) {
+          scheduleZoomSpanPersist();
+        }
+        zoomTrackSamples = [];
       }
 
       zoomCanvas.addEventListener('touchstart', (e) => {
@@ -29797,6 +30135,12 @@ ${info.url}`;
       zoomCanvas.addEventListener('touchmove', (e) => {
         if (!state.hasAudio) return;
         e.preventDefault();
+        if (e.touches.length === 0) {
+          if (state.isDraggingZoom || state.isPinchingZoom) {
+            finalizeZoomTouchGesture(false);
+          }
+          return;
+        }
         const rect = zoomCanvas.getBoundingClientRect();
         const W = Math.max(1, rect.width);
 
@@ -29805,7 +30149,8 @@ ${info.url}`;
           const dist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
           const scale = dist / state.pinchStartDist;
           const newWin = Math.max(0.03, Math.min(60.0, state.pinchStartWinSec / scale));
-          setZoomSpan(newWin);
+          // Avoid synchronous localStorage serialization on every 60/120Hz touchmove frame
+          setZoomSpan(newWin, { persist: false });
 
           const midX = (t0.clientX + t1.clientX) * 0.5 - rect.left;
           const ratio = Math.max(0, Math.min(1, midX / W));
@@ -29814,9 +30159,10 @@ ${info.url}`;
         } else if (state.isDraggingZoom && e.touches.length === 1) {
           const t = e.touches[0];
           const now = performance.now();
-          if (Math.hypot(t.clientX - state.zoomDragStartX, t.clientY - state.zoomDragStartY) > 6) {
+          if (Math.hypot(t.clientX - state.zoomDragStartX, t.clientY - state.zoomDragStartY) > 7) {
             state.zoomMoved = true;
           }
+          if (!state.zoomMoved) return;
           recordZoomSample(t.clientX, now);
           state.zoomLastX = t.clientX;
           state.zoomLastPerf = now;
@@ -29829,53 +30175,49 @@ ${info.url}`;
       }, { passive: false });
 
       zoomCanvas.addEventListener('touchend', (e) => {
-        if (e.touches.length === 1 && state.isPinchingZoom) {
+        if (e.touches.length === 1 && (state.isPinchingZoom || state.isDraggingZoom)) {
           const t = e.touches[0];
           const now = performance.now();
+          if (state.isPinchingZoom) {
+            scheduleZoomSpanPersist();
+          }
           state.isPinchingZoom = false;
           state.isDraggingZoom = true;
           state.zoomDragStartX = t.clientX;
           state.zoomDragStartY = t.clientY;
           state.zoomDragStartTime = state.currentTime;
-          state.zoomMoved = true;
+          state.zoomWasInertiaOnDown = true;
+          state.zoomMoved = false;
           state.zoomLastX = t.clientX;
           state.zoomLastPerf = now;
           zoomTrackSamples = [{ x: t.clientX, t: now }];
         } else if (e.touches.length === 0) {
-          const wasDrag = state.isDraggingZoom;
-          const wasPinch = state.isPinchingZoom;
-          const wasCoastingOnDown = state.zoomWasInertiaOnDown;
-          const wasTap = wasDrag && !state.zoomMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
-          state.isDraggingZoom = false;
-          state.isPinchingZoom = false;
-          state.zoomWasInertiaOnDown = false;
-
-          const rect = zoomCanvas.getBoundingClientRect();
-          const W = Math.max(1, rect.width);
-
-          if (wasTap) {
-            const offsetFrac = ((state.zoomDragStartX - rect.left) - W * 0.5) / W;
-            seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: false, deferAudioSeek: false });
-          } else if (wasDrag) {
-            const releaseVel = computeZoomReleaseVelocitySecPerMs(W);
-            if (!startInertia(releaseVel)) {
-              seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
-            }
-          } else if (wasPinch) {
-            seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
-          }
-          zoomTrackSamples = [];
+          finalizeZoomTouchGesture(true);
         }
       });
 
       zoomCanvas.addEventListener('touchcancel', () => {
-        const hadGesture = state.isDraggingZoom || state.isPinchingZoom;
-        state.isDraggingZoom = false;
-        state.isPinchingZoom = false;
-        state.zoomWasInertiaOnDown = false;
-        zoomTrackSamples = [];
-        if (hadGesture && state.hasAudio) {
-          seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+        if (state.isDraggingZoom || state.isPinchingZoom) {
+          finalizeZoomTouchGesture(false);
+        }
+      });
+
+      // Global safety guards so a finger sliding off zoomCanvas or interrupted by OS gesture NEVER freezes isWaveScrubbing()
+      window.addEventListener('touchend', (e) => {
+        if ((state.isDraggingZoom || state.isPinchingZoom) && (!e.touches || e.touches.length === 0)) {
+          finalizeZoomTouchGesture(true);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchcancel', () => {
+        if (state.isDraggingZoom || state.isPinchingZoom) {
+          finalizeZoomTouchGesture(false);
+        }
+      }, { passive: true });
+
+      window.addEventListener('blur', () => {
+        if (state.isDraggingZoom || state.isPinchingZoom) {
+          finalizeZoomTouchGesture(false);
         }
       });
 
@@ -29947,7 +30289,8 @@ ${info.url}`;
         const anchorT = state.currentTime + (ratio - 0.5) * state.zoomWindowSeconds;
         const factor = e.deltaY > 0 ? 1.18 : 1 / 1.18;
         const newWin = Math.max(0.03, Math.min(60.0, state.zoomWindowSeconds * factor));
-        setZoomSpan(newWin);
+        setZoomSpan(newWin, { persist: false });
+        scheduleZoomSpanPersist();
         seekTo(anchorT - (ratio - 0.5) * newWin, { keepInertia: true, setGreenPin: false });
       }, { passive: false });
 
@@ -29960,6 +30303,9 @@ ${info.url}`;
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
           const animPath = getActivePlaybackPath();
           if (animPath === 'vocoderDsp') {
+            if (audioCtx && !document.hidden && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+              audioCtx.resume().catch(() => {});
+            }
             const rawVocT = getVocoderCurrentTime();
             state.currentTime = stepSmoothClockFromMedia(rawVocT, true);
           } else if (animPath === 'bufferDirect' && tapeSourceNode) {
@@ -30049,6 +30395,9 @@ ${info.url}`;
             }
           } else if (isUsingAudioEl()) {
             const mel = getActiveMediaEl();
+            if (mel && state.isPlaying && mel.paused && !mel.seeking && !mel.ended && mel.readyState >= 2) {
+              mel.play().catch(() => {});
+            }
             const seekPending = isMediaElSeekPending(mel);
             const audibleRawT = seekPending ? smoothClock.time : getMediaAudibleTime(mel);
             if (!seekPending && Math.abs(audibleRawT - state.lastSyncTime) > 0.002) {
@@ -39954,11 +40303,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v125';
+      const APP_VERSION = 'v126';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v126',
+          verNum: 126,
+          date: '2026/12/06',
+          title: '「区間削除」の全形式対応＆下部拡大波形の連続スクロール・ピンチ拡大の安定性を強化',
+          items: [
+            'MP3・M4Aなどの圧縮音源や長尺ファイルでも「区間削除」ボタンがグレーアウトせず常に使えるようになり、必要に応じて省メモリストリーミング展開で安全に区間カットできるよう改善しました',
+            '下部拡大波形のドラッグ移動や2本指ピンチ拡大を連続して行った際に、タッチ終了の取りこぼしや高頻度な設定保存処理で再生位置がずれたり再生が止まる不具合を修正し、60/120fpsの滑らかなスクロールと生音WSOLA音質をそのまま維持しました'
+          ]
+        },
         {
           version: 'v125',
           verNum: 125,
