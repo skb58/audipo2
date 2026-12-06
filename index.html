@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v127">
+  <meta name="app-version" content="v128">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11217,7 +11217,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v127</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v128</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11431,7 +11431,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v127 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v128 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15676,8 +15676,15 @@
               const maxT = (isFinite(targetEl.duration) && targetEl.duration > 0) ? targetEl.duration : (state.duration || clamped);
               const desired = Math.max(0, Math.min(maxT, clamped));
               const curElT = isFinite(targetEl.currentTime) ? targetEl.currentTime : -999;
-              // Sync exact stopped position on Resume whenever media clock drifted by >15ms
-              if (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.015) {
+              const alreadySeekingSameTarget = Boolean(
+                !forceSeek &&
+                !switchingEl &&
+                mediaElSeekGuard.active &&
+                (performance.now() - mediaElSeekGuard.issuedPerf) < 600 &&
+                Math.abs(mediaElSeekGuard.target - desired) <= 0.015
+              );
+              // Avoid re-issuing targetEl.currentTime if an identical seek from zoom drag release is already in flight
+              if (!alreadySeekingSameTarget && (forceSeek || switchingEl || Math.abs(curElT - desired) > 0.015)) {
                 markMediaElSeek(desired);
                 targetEl.currentTime = desired;
               }
@@ -15755,6 +15762,7 @@
       let vocoderConnected = false;
       let playSessionToken = 0;
       let playbackStallTracker = { ctxTime: -1, perf: 0, recoveryCount: 0 };
+      let activeAudioStarted = false;
       let bgKeepAliveBlobUrl = '';
       let screenWakeLockSentinel = null;
       let mediaSessionHandlersBound = false;
@@ -16393,13 +16401,13 @@
         }
         const now = performance.now();
         const hwLatency = getAudioOutputLatencySec();
-        // Smoothly ramp latency offset over 180ms after a seek so the waveform never freezes at the release spot
-        const sinceSeek = pv.seekAnchorPerf ? Math.max(0, (now - pv.seekAnchorPerf) / 1000) : 1.0;
-        const latRamp = Math.min(1.0, sinceSeek / 0.18);
         const ctxElapsed = Math.max(0, audioCtx.currentTime - pv.chunkAnchorCtxTime);
         const perfElapsed = Math.max(0, (now - pv.chunkAnchorPerf) / 1000);
         const elapsed = Math.abs(perfElapsed - ctxElapsed) < 0.08 ? perfElapsed : ctxElapsed;
-        const audibleElapsed = Math.max(0, elapsed - hwLatency * latRamp);
+        // Monotonic latency absorption: never stalls at 0 or snaps backward when hwLatency > 0.15s
+        const sinceSeek = pv.seekAnchorPerf ? Math.max(0, (now - pv.seekAnchorPerf) / 1000) : 10.0;
+        const effectiveLat = Math.min(hwLatency, sinceSeek * 0.35);
+        const audibleElapsed = Math.max(0, elapsed - effectiveLat);
         return Math.min(state.duration, Math.max(0, pv.chunkStartAudioSec + audibleElapsed * state.playbackRate));
       }
 
@@ -17231,9 +17239,9 @@
         if (!audioCtx || !tapeSourceNode) return state.currentTime;
         const hwLatency = getAudioOutputLatencySec();
         const rawElapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
-        // Smoothly ramp latency offset over 150ms after start/seek so scrolling begins immediately upon finger release
-        const latRamp = Math.min(1.0, rawElapsed / 0.15);
-        const audibleElapsed = Math.max(0, rawElapsed - hwLatency * latRamp);
+        // Monotonic latency absorption: starts moving immediately from exact target spot with zero backward snap
+        const effectiveLat = Math.min(hwLatency, rawElapsed * 0.35);
+        const audibleElapsed = Math.max(0, rawElapsed - effectiveLat);
         return Math.min(state.duration, tapeAnchorOffset + audibleElapsed * state.playbackRate);
       }
 
@@ -28504,12 +28512,11 @@ ${info.url}`;
         const raw = mel.currentTime;
         if (!state.isPlaying || mel.paused || raw <= 0.02) return raw;
         if (state.duration > 0 && raw >= state.duration - 0.06) return Math.min(state.duration, raw);
-        // Never pull backward right after a user seek so scrolling starts from the exact release point
-        const sinceSeekSec = (performance.now() - mediaElSeekGuard.issuedPerf) / 1000;
-        const seekRamp = Math.min(1.0, Math.max(0, sinceSeekSec / 0.25));
+        // Monotonically absorb output lag after seek so playhead never pulls backward
+        const sinceSeekSec = Math.max(0, (performance.now() - mediaElSeekGuard.issuedPerf) / 1000);
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
         const baseMediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : Math.max(0, 0.045 + userAdjSec);
-        const mediaLag = baseMediaLag * seekRamp;
+        const mediaLag = Math.min(baseMediaLag, sinceSeekSec * 0.35);
         return Math.max(0, raw - mediaLag * state.playbackRate);
       }
 
@@ -28733,7 +28740,15 @@ ${info.url}`;
 
       function startPlayback() {
         if (!state.hasAudio) return;
-        stopInertia();
+        // Commit exact zoom-waveform position if user tapped Play while dragging or during inertial glide
+        const hadPendingScrub = Boolean(state.isDraggingZoom || state.isInertiaActive);
+        state.isDraggingZoom = false;
+        state.isPinchingZoom = false;
+        state.zoomWasInertiaOnDown = false;
+        stopInertia(false);
+        if (hadPendingScrub) {
+          seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+        }
 
         const initPath = getActivePlaybackPath();
         const pureNativeAudioEl = (initPath === 'audioEl' && !needsWebAudioForMediaEl());
@@ -28757,6 +28772,7 @@ ${info.url}`;
         }
 
         const myPlayTok = ++playSessionToken;
+        activeAudioStarted = false;
         state.isPlaying = true;
         state.lastSyncTime = state.currentTime;
         state.lastSyncPerf = performance.now();
@@ -28773,6 +28789,7 @@ ${info.url}`;
 
         const path = getActivePlaybackPath();
         if (path === 'youtube') {
+          activeAudioStarted = true;
           stopBgKeepAlive();
           syncVocoderConnection();
           playYouTubePlayer();
@@ -28790,19 +28807,22 @@ ${info.url}`;
 
         const beginActiveAudio = () => {
           if (myPlayTok !== playSessionToken || !state.isPlaying || !state.hasAudio) return;
+          const startSpot = state.currentTime;
           const livePath = getActivePlaybackPath();
           if (livePath === 'vocoderDsp') {
             syncReverbAudioState({ immediate: true });
-            resetVocoderAtSample(Math.floor(state.currentTime * state.audioBuffer.sampleRate));
+            resetVocoderAtSample(Math.floor(startSpot * state.audioBuffer.sampleRate));
             syncVocoderConnection();
           } else if (livePath === 'bufferDirect') {
             syncReverbAudioState({ immediate: true });
             syncVocoderConnection();
-            startTapeSourceAt(state.currentTime);
+            startTapeSourceAt(startSpot);
           } else if (livePath === 'audioEl') {
             syncVocoderConnection();
-            playActiveMediaElAt(state.currentTime);
+            playActiveMediaElAt(startSpot);
           }
+          resetSmoothClock(startSpot);
+          activeAudioStarted = true;
           syncMediaSessionState();
         };
 
@@ -28824,6 +28844,7 @@ ${info.url}`;
       function pausePlayback() {
         playSessionToken++;
         mediaRouteSwitchToken++;
+        activeAudioStarted = false;
         const wasPlaying = state.isPlaying;
         const prevPath = getActivePlaybackPath();
 
@@ -30232,10 +30253,17 @@ ${info.url}`;
         } else if (state.isDraggingZoom && !zoomPinchReleaseGuard && e.touches.length === 1) {
           const t = e.touches[0];
           const now = performance.now();
-          if (Math.hypot(t.clientX - state.zoomDragStartX, t.clientY - state.zoomDragStartY) > 7) {
+          if (!state.zoomMoved) {
+            if (Math.hypot(t.clientX - state.zoomDragStartX, t.clientY - state.zoomDragStartY) <= 7) {
+              return;
+            }
+            // Re-anchor drag origin at the exact threshold crossing so there is zero 7px jump on first move
             state.zoomMoved = true;
+            state.zoomDragStartX = t.clientX;
+            state.zoomDragStartY = t.clientY;
+            state.zoomDragStartTime = state.currentTime;
+            zoomTrackSamples = [{ x: t.clientX, t: now }];
           }
-          if (!state.zoomMoved) return;
           recordZoomSample(t.clientX, now);
           state.zoomLastX = t.clientX;
           state.zoomLastPerf = now;
@@ -30383,6 +30411,12 @@ ${info.url}`;
           }
           renderAllCanvases();
         } else if (state.hasAudio && state.isPlaying && !state.isDraggingOverview && !isWaveScrubbing()) {
+          if (!activeAudioStarted) {
+            resetSmoothClock(state.currentTime);
+            renderAllCanvases();
+            requestAnimationFrame(animationLoop);
+            return;
+          }
           const animPath = getActivePlaybackPath();
           if (animPath === 'vocoderDsp') {
             if (audioCtx && !document.hidden && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
@@ -30486,7 +30520,8 @@ ${info.url}`;
               state.lastSyncTime = audibleRawT;
               state.lastSyncPerf = performance.now();
             }
-            const isAdv = !mel.paused && (mel.readyState >= 2 || seekPending);
+            // Do not march smoothClock ahead before Android finishes seeking to mediaElSeekGuard.target
+            const isAdv = !mel.paused && !seekPending && mel.readyState >= 2;
             const smoothT = stepSmoothClockFromMedia(audibleRawT, isAdv, seekPending);
             state.currentTime = smoothT;
             const skipDest = resolveSkipTarget(state.currentTime);
@@ -40385,11 +40420,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v127';
+      const APP_VERSION = 'v128';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v128',
+          verNum: 128,
+          date: '2026/12/06',
+          title: '下部波形を移動して再生した瞬間の「ガタッ」という飛び・ズレを解消',
+          items: [
+            '再生開始・移動直後の出力遅延補正カーブを単調増加式に改め、開始直後に再生位置が一瞬止まって後ろへ引き戻される（ガタッとなる）現象を完全に解消しました',
+            '下部波形のドラッグや慣性スクロール中に再生ボタンを押した際も、移動先の位置を確実に確定してから音声エンジンを起動するよう改善しました',
+            '圧縮音源（MP3/M4A）のシーク完了前に時計が先行して後から引き戻される二重ジャンプと、ドラッグ開始時の7px飛びも解消しました'
+          ]
+        },
         {
           version: 'v127',
           verNum: 127,
