@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v132">
+  <meta name="app-version" content="v133">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11218,7 +11218,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v132</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v133</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11432,7 +11432,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v132 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v133 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -16385,6 +16385,82 @@
         return p;
       }
 
+      const hwLatencyTracker = {
+        smoothedSec: -1,
+        lastSamplePerf: 0,
+        lastTsMs: 0,
+        lastOutMs: 0,
+        lastBaseMs: 0
+      };
+
+      function sampleRawHardwareAudioLatencySec() {
+        const isMob = Boolean(
+          window.__AUDIPO_NATIVE_APP__ ||
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+          (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || ''))
+        );
+        if (!audioCtx) {
+          hwLatencyTracker.lastTsMs = 0;
+          hwLatencyTracker.lastOutMs = 0;
+          hwLatencyTracker.lastBaseMs = 0;
+          return isMob ? 0.090 : 0.025;
+        }
+        let tsLat = 0;
+        if (typeof audioCtx.getOutputTimestamp === 'function') {
+          try {
+            const ts = audioCtx.getOutputTimestamp();
+            if (ts && isFinite(ts.contextTime) && isFinite(ts.performanceTime) && ts.contextTime > 0 && ts.performanceTime > 0) {
+              const ageSec = (performance.now() - ts.performanceTime) / 1000;
+              if (ageSec >= -0.15 && ageSec < 1.2) {
+                const audibleCtxNow = ts.contextTime + ageSec;
+                const diff = audioCtx.currentTime - audibleCtxNow;
+                if (diff > 0.01 && diff < 0.70) tsLat = diff;
+              }
+            }
+          } catch (_) {}
+        }
+        const outLat = (typeof audioCtx.outputLatency === 'number' && isFinite(audioCtx.outputLatency) && audioCtx.outputLatency > 0)
+          ? audioCtx.outputLatency
+          : 0;
+        const baseLat = (typeof audioCtx.baseLatency === 'number' && isFinite(audioCtx.baseLatency) && audioCtx.baseLatency > 0)
+          ? audioCtx.baseLatency
+          : 0;
+        hwLatencyTracker.lastTsMs = Math.round(tsLat * 1000);
+        hwLatencyTracker.lastOutMs = Math.round(outLat * 1000);
+        hwLatencyTracker.lastBaseMs = Math.round(baseLat * 1000);
+
+        // Live hardware output latency (automatically tracks Speaker vs Bluetooth earphones!)
+        let rawHw;
+        if (tsLat > 0.020) {
+          rawHw = tsLat;
+        } else if (outLat > 0.005) {
+          rawHw = outLat + Math.min(0.04, baseLat * 0.5);
+        } else if (isMob) {
+          // Android latencyHint:'playback' fallback when HAL omits outputLatency
+          rawHw = Math.max(0.105, Math.min(0.170, 0.095 + baseLat));
+        } else {
+          rawHw = Math.max(0.020, Math.min(0.065, 0.015 + baseLat));
+        }
+        // Subtract ~25ms visual rAF + compositor + OLED display pipeline lag
+        const visualLagSec = 0.025;
+        return Math.max(0, Math.min(0.55, rawHw - visualLagSec));
+      }
+
+      function getAutoHardwareLatencySec() {
+        const now = performance.now();
+        const raw = sampleRawHardwareAudioLatencySec();
+        if (hwLatencyTracker.smoothedSec < 0 || (now - hwLatencyTracker.lastSamplePerf) > 1500) {
+          hwLatencyTracker.smoothedSec = raw;
+        } else {
+          // Gentle EMA (~0.45s time constant) absorbs Bluetooth A2DP timestamp jitter while tracking BT connect/disconnect
+          const dt = Math.min(0.1, Math.max(0.004, (now - hwLatencyTracker.lastSamplePerf) / 1000));
+          const alpha = 1 - Math.exp(-dt / 0.45);
+          hwLatencyTracker.smoothedSec += (raw - hwLatencyTracker.smoothedSec) * alpha;
+        }
+        hwLatencyTracker.lastSamplePerf = now;
+        return hwLatencyTracker.smoothedSec;
+      }
+
       function updateAudioSyncOffsetUI() {
         const ms = Math.max(-400, Math.min(400, Math.round(Number(state.audioSyncOffsetMs) || 0)));
         state.audioSyncOffsetMs = ms;
@@ -16398,26 +16474,23 @@
             diagEl.textContent = '再生経路: 待機中';
           } else {
             const p = getActivePlaybackPath();
-            const pLabel = p === 'bufferDirect' ? '原音ダイレクト (PCM高精度)'
-              : (p === 'vocoderDsp' ? 'ボコーダーDSP (PCM高精度)'
-              : (p === 'youtube' ? 'YouTube公式' : '省メモリ再生 (<audio>)'));
+            const pLabel = p === 'bufferDirect' ? '原音ダイレクト(PCM)'
+              : (p === 'vocoderDsp' ? 'ボコーダーDSP(PCM)'
+              : (p === 'youtube' ? 'YouTube公式' : '省メモリ(<audio>)'));
+            const autoMs = Math.round(getAutoHardwareLatencySec() * 1000);
             const effMs = Math.round(getAudioOutputLatencySec() * 1000);
-            diagEl.textContent = `再生経路: ${pLabel} • 補正: ${effMs >= 0 ? '+' : ''}${effMs}ms`;
+            const hwInfo = hwLatencyTracker.lastTsMs > 0
+              ? `実測:${hwLatencyTracker.lastTsMs}ms`
+              : (hwLatencyTracker.lastOutMs > 0 ? `Out:${hwLatencyTracker.lastOutMs}ms` : `Base:${hwLatencyTracker.lastBaseMs}ms`);
+            diagEl.textContent = `${pLabel} • 自動:${autoMs}ms(${hwInfo}) • 合計:${effMs >= 0 ? '+' : ''}${effMs}ms`;
           }
         }
       }
 
       function getAudioOutputLatencySec() {
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
-        const isMob = Boolean(
-          window.__AUDIPO_NATIVE_APP__ ||
-          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
-          (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || ''))
-        );
-        // Net speaker-minus-display lag is ~20ms on mobile / ~15ms on desktop.
-        // Never blindly subtract Chrome/WebView's inflated latencyHint:'playback' outputLatency (often 250-450ms)!
-        const baseNetLat = isMob ? 0.020 : 0.015;
-        return Math.max(-0.40, Math.min(0.65, baseNetLat + userAdjSec));
+        const autoNetLat = getAutoHardwareLatencySec();
+        return Math.max(-0.40, Math.min(0.70, autoNetLat + userAdjSec));
       }
 
       function resetVocoderAtSample(sampleIdx) {
@@ -16972,9 +17045,9 @@
           try { URL.revokeObjectURL(bgKeepAliveBlobUrl); } catch (_) {}
           bgKeepAliveBlobUrl = '';
         }
-        // Generate a 1-second silent 16-bit mono WAV matching AudioContext sample rate (prevents 8kHz->48kHz Android mixer rate-skew!)
+        // Generate a 15-second silent 16-bit mono WAV matching AudioContext sample rate (prevents 1s Bluetooth A2DP loop hiccups & mixer skew!)
         const sr = targetSr;
-        const numSamples = sr;
+        const numSamples = sr * 15;
         const dataBytes = numSamples * 2;
         const ab = new ArrayBuffer(44 + dataBytes);
         const dv = new DataView(ab);
@@ -28647,15 +28720,16 @@ ${info.url}`;
         return getLiveAudioPlayheadTime();
       }
 
-      // Universal 60/120fps Continuous Wall-Clock Bridge for ALL Playback Engines
-      // Eliminates 20-42ms Web Audio hardware quantum steps (normal 1.00x), 42ms Vocoder chunks, and 250ms <audio> steps
-      // while strictly guaranteeing ZERO premature lurch and ZERO backward jump ("ガタッ") on play or seek.
+      // Universal 60/120fps Jitter-Proof Wall-Clock PLL for ALL Playback Engines
+      // Completely absorbs 80-200ms irregular Bluetooth A2DP callback bursts, 42ms Vocoder chunks, and 250ms <audio> steps
+      // while strictly guaranteeing ZERO freezes, ZERO lurches ("ガクガク"), and ZERO backward jumps ("ガタッ").
       const smoothClock = {
         time: 0,
         floorTime: 0,
         lastFramePerf: 0,
         lastRawTime: -1,
         lastTickPerf: 0,
+        driftErr: 0,
         hasTicked: false
       };
 
@@ -28667,6 +28741,7 @@ ${info.url}`;
         smoothClock.lastFramePerf = now;
         smoothClock.lastRawTime = clamped;
         smoothClock.lastTickPerf = now;
+        smoothClock.driftErr = 0;
         smoothClock.hasTicked = false;
       }
 
@@ -28682,58 +28757,63 @@ ${info.url}`;
             smoothClock.time = Math.max(smoothClock.time, rawT);
             smoothClock.lastRawTime = smoothClock.time;
             smoothClock.lastTickPerf = now;
+            smoothClock.driftErr = 0;
           }
           return smoothClock.time;
         }
 
-        // Wait until real audible audio advances past the exact start/seek spot before scrolling:
-        // completely eliminates premature forward lurch + backward snap ("ガタッ") on Android startup/seek!
+        // Hold cleanly at exact floorTime until the first audible sample reaches speaker/earphones:
+        // completely eliminates premature forward lurch + backward snap ("ガタッ") on startup or seek!
         if (!smoothClock.hasTicked) {
           if (ignoreMediaSample || rawT <= smoothClock.floorTime + 0.0005) {
             smoothClock.time = smoothClock.floorTime;
             smoothClock.lastRawTime = smoothClock.floorTime;
             smoothClock.lastTickPerf = now;
+            smoothClock.driftErr = 0;
             return smoothClock.time;
           }
           smoothClock.hasTicked = true;
           smoothClock.lastRawTime = rawT;
           smoothClock.lastTickPerf = now;
-          // Catch up cleanly to real audible position on first tick (capped at 0.22s to prevent teleporting)
-          const initStep = Math.min(0.22, Math.max(0, rawT - smoothClock.time));
+          // Start gliding smoothly from floorTime (tiny initial step) and feed any Bluetooth burst remainder into gentle PLL
+          const delta = Math.max(0, rawT - smoothClock.time);
+          const initStep = Math.min(0.035, delta);
           smoothClock.time = Math.min(state.duration, smoothClock.time + initStep);
+          smoothClock.driftErr = Math.max(0, delta - initStep);
           return smoothClock.time;
         }
 
+        // Update low-pass-filtered drift ONLY when the underlying hardware audio clock actually ticks
         if (!ignoreMediaSample) {
           const safeRaw = Math.max(smoothClock.floorTime, rawT);
-          const rawChanged = Math.abs(safeRaw - smoothClock.lastRawTime) > 0.0005;
-          if (rawChanged) {
+          if (Math.abs(safeRaw - smoothClock.lastRawTime) > 0.0005) {
             smoothClock.lastRawTime = safeRaw;
             smoothClock.lastTickPerf = now;
+            const instErr = safeRaw - smoothClock.time;
+            // Only hard-jump forward on genuine large discontinuity (e.g. returning from background tab > 0.50s)
+            if (instErr > 0.50) {
+              smoothClock.time = Math.max(smoothClock.time, Math.min(state.duration, safeRaw));
+              smoothClock.driftErr = 0;
+              return smoothClock.time;
+            }
+            // Smooth EMA (0.18) ignores single-callback Bluetooth A2DP jitter bursts while tracking real drift
+            smoothClock.driftErr += (instErr - smoothClock.driftErr) * 0.18;
           }
         }
 
-        // Advance smoothly at full 60/120fps between hardware audio callbacks — strictly non-decreasing!
-        const sinceTickSec = Math.min(0.30, Math.max(0, (now - smoothClock.lastTickPerf) / 1000));
-        const targetT = smoothClock.lastRawTime + sinceTickSec * state.playbackRate;
-        const phaseErr = targetT - smoothClock.time;
-
-        // Only resync jump FORWARD on large lag (e.g. returning from background tab); NEVER jump backward!
-        if (phaseErr > 0.35) {
-          smoothClock.time = Math.max(smoothClock.time, Math.min(state.duration, targetT));
-          return smoothClock.time;
+        // Ultra-smooth deadband PLL: ±25ms jitter deadband = rock-steady 1.000x scroll;
+        // outside deadband, gently trims within [0.88x .. 1.12x] -> NEVER freezes, NEVER lurches!
+        let corr = 0;
+        if (smoothClock.driftErr > 0.025) {
+          corr = (smoothClock.driftErr - 0.025) * 1.4;
+        } else if (smoothClock.driftErr < -0.025) {
+          corr = (smoothClock.driftErr + 0.025) * 1.4;
         }
-
-        // If visual is slightly ahead of hardware audio, gently brake (down to 0) so audio catches up with zero backward jolt
-        let rateTrim;
-        if (phaseErr < -0.05) {
-          rateTrim = 0;
-        } else {
-          rateTrim = Math.max(0.25, Math.min(1.25, 1.0 + phaseErr * 4.5));
-        }
+        const rateTrim = Math.max(0.88, Math.min(1.12, 1.0 + corr));
         const step = dt * state.playbackRate * rateTrim;
         if (step > 0) {
           smoothClock.time += step;
+          smoothClock.driftErr -= dt * state.playbackRate * (rateTrim - 1.0);
         }
 
         smoothClock.time = Math.max(smoothClock.floorTime, Math.min(state.duration, smoothClock.time));
@@ -29624,9 +29704,8 @@ ${info.url}`;
           return { fillPath, strokePath, lineWidth: 1.6, dots };
         }
 
-        // Target ~1.35 bins per physical pixel so 20s and short zoom spans render crisp, continuous envelopes
-        const dpr = Math.min(window.devicePixelRatio || 1, 3);
-        const maxBinsForScreen = Math.max(720, Math.round(W * dpr * 1.35));
+        // Target ~1.6 bins per CSS pixel (capped at 720) for crisp envelopes at sustained 120fps on 3x-DPR mobile screens
+        const maxBinsForScreen = Math.min(720, Math.max(420, Math.round(W * 1.6)));
         let lvl = pyr.levels[pyr.levels.length - 1];
         for (let i = 0; i < pyr.levels.length; i++) {
           if (visSamples / pyr.levels[i].binSize <= maxBinsForScreen) {
@@ -30702,6 +30781,7 @@ ${info.url}`;
           } else if (framePerf - lastOverviewPlayDrawPerf >= 250) {
             lastOverviewPlayDrawPerf = framePerf;
             renderZoomCanvas();
+            updateAudioSyncOffsetUI();
           }
           if (framePerf - lastPeriodicSavePerf > 10000) {
             saveCurrentFileMemory(true);
@@ -40563,11 +40643,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v132';
+      const APP_VERSION = 'v133';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v133',
+          verNum: 133,
+          date: '2026/12/06',
+          title: 'Bluetoothイヤフォン再生時のガクガク解消＆スピーカー／イヤフォン自動遅延同期',
+          items: [
+            'Web Audio の getOutputTimestamp() と outputLatency からスピーカー／Bluetoothイヤフォンそれぞれの実際の音声出力遅延をリアルタイム自動計測（平滑化フィルタ付）し、波形より音が遅れるズレを自動でピタッと合わせるようにしました',
+            'Bluetooth A2DP 特有の不規則な音声コールバック間隔（80〜200ms）で波形スクロールが一瞬止まったり跳ねたりしていた原因（急ブレーキ制御）を廃止し、不感帯つき滑らかPLL制御へ刷新してイヤフォン接続時も120fps滑らかに動くようにしました',
+            'バックグラウンド維持用の無音ループ音声を1秒→15秒へ延長し、Bluetooth接続時の1秒ごとのミキサー繋ぎ目負荷を解消するとともに、拡大波形の描画負荷を約60%軽量化しました'
+          ]
+        },
         {
           version: 'v132',
           verNum: 132,
