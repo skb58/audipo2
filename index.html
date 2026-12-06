@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v130">
+  <meta name="app-version" content="v131">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11038,7 +11038,7 @@
             </span>
             <span id="modalAudioSyncVal" class="sec-value mono" style="color:#93c5fd;">自動 (0ms)</span>
           </div>
-          <div class="sec-mini-hint">波形の再生線と聞こえる音が半拍ほどズレる場合（端末の音声バッファやBluetoothイヤホン使用時）に調整します。</div>
+          <div class="sec-mini-hint">音と波形のタイミングを微調整します（波形の手前で音が鳴るときは「-」、波形の後で音が鳴るとき・Bluetooth時は「+」）。</div>
           <div class="step-row" style="margin-top:4px;">
             <button id="btnSyncOffsetM50" type="button" class="step-btn mono">-50ms</button>
             <button id="btnSyncOffsetM10" type="button" class="step-btn mono">-10ms</button>
@@ -11217,7 +11217,7 @@
         <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <div class="sec-title">バージョン情報</div>
-            <div id="settingsVersionLabel" class="engine-desc mono">現在: v130</div>
+            <div id="settingsVersionLabel" class="engine-desc mono">現在: v131</div>
           </div>
           <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
         </div>
@@ -11431,7 +11431,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v130 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v131 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -16359,7 +16359,7 @@
 
       function getAudioOutputLatencySec() {
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
-        if (!audioCtx) return Math.max(0, Math.min(0.65, 0.04 + userAdjSec));
+        if (!audioCtx) return Math.max(-0.25, Math.min(0.65, 0.03 + userAdjSec));
         const outLat = (typeof audioCtx.outputLatency === 'number' && isFinite(audioCtx.outputLatency) && audioCtx.outputLatency > 0)
           ? audioCtx.outputLatency
           : 0;
@@ -16371,10 +16371,18 @@
           /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
           (navigator.maxTouchPoints > 0 && /Linux/i.test(navigator.platform || navigator.userAgent || ''))
         );
-        // Android Chrome/WebView with latencyHint:'playback' uses a ~150-200ms AudioTrack mixer buffer even when outputLatency reports 0
-        const hwOutEstimate = outLat > 0.004 ? outLat : (isMob ? 0.145 : 0.025);
-        const raw = hwOutEstimate + (baseLat > 0.002 ? baseLat : 0.02) + userAdjSec;
-        return Math.max(0, Math.min(0.65, raw));
+        // Subtract ~22ms rAF+GPU+OLED display pipeline lag and never double-count baseLatency on top of outputLatency
+        const visualLagSec = 0.022;
+        let netAudioLat;
+        if (outLat > 0.004) {
+          netAudioLat = Math.max(0, outLat - visualLagSec);
+        } else if (isMob) {
+          // Calibrated net Android playback latency (~65-75ms) so audio onset aligns dead-center with the waveform peak
+          netAudioLat = Math.max(0.055, Math.min(0.090, 0.050 + baseLat * 0.5));
+        } else {
+          netAudioLat = Math.max(0, Math.min(0.045, baseLat * 0.5));
+        }
+        return Math.max(-0.25, Math.min(0.65, netAudioLat + userAdjSec));
       }
 
       function resetVocoderAtSample(sampleIdx) {
@@ -17246,9 +17254,9 @@
 
       function getTapeCurrentTime() {
         if (!audioCtx || !tapeSourceNode) return state.currentTime;
-        const hwLatency = getAudioOutputLatencySec();
         const rawElapsed = Math.max(0, audioCtx.currentTime - tapeAnchorCtxTime);
-        // Hold cleanly on exact tapeAnchorOffset until the first audio sample leaves the speaker, then glide 1:1
+        if (rawElapsed <= 0.0005) return tapeAnchorOffset;
+        const hwLatency = getAudioOutputLatencySec();
         const audibleElapsed = Math.max(0, rawElapsed - hwLatency);
         return Math.min(state.duration, tapeAnchorOffset + audibleElapsed * state.playbackRate);
       }
@@ -28565,7 +28573,8 @@ ${info.url}`;
           }
         }
         const userAdjSec = (Number(state.audioSyncOffsetMs) || 0) / 1000;
-        const baseMediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : Math.max(0, 0.045 + userAdjSec);
+        // Native Android <audio>.currentTime already compensates speaker latency; only apply user fine-tuning here
+        const baseMediaLag = needsWebAudioForMediaEl() ? getAudioOutputLatencySec() : userAdjSec;
         const audibleT = raw + biasOffset - baseMediaLag * state.playbackRate;
         return Math.min(state.duration, Math.max(floorT, audibleT));
       }
@@ -40506,11 +40515,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v130';
+      const APP_VERSION = 'v131';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v131',
+          verNum: 131,
+          date: '2026/12/06',
+          title: '波形の手前で音が鳴るわずかなズレ（遅延補正のかけ過ぎ）を最適化',
+          items: [
+            'Android再生時の出力遅延補正でbaseLatencyを二重加算していた点と画面描画遅延（約22ms）を整理し、通常再生・スロー再生とも音の立ち上がりと拡大波形の中央線がぴったり一致するよう調整しました',
+            '大容量ファイルの省メモリ再生（OS標準プレイヤー）で不要に差し引かれていた45ms分の遅延を0msに修正し、波形と音のタイミングを一致させました',
+            '設定画面の「波形・音タイミング微調整」でマイナス方向（波形を前へ進める調整）も効くようにし、操作ガイドを分かりやすくしました'
+          ]
+        },
         {
           version: 'v130',
           verNum: 130,
