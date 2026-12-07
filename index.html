@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v137">
+  <meta name="app-version" content="v138">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11400,7 +11400,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v137</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v138</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11629,7 +11629,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v137 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v138 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -29303,7 +29303,7 @@ ${info.url}`;
         state.zoomWasInertiaOnDown = false;
         stopInertia(false);
         if (hadPendingScrub) {
-          seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+          seekTo(state.currentTime, { setGreenPin: true, deferAudioSeek: false });
         }
 
         const initPath = getActivePlaybackPath();
@@ -29417,6 +29417,7 @@ ${info.url}`;
         if (state.isYouTubeMode) pauseYouTubePlayer();
 
         // 3. Freeze waveform & state at that exact stopped timestamp (zero jump on pause or resume)
+        const wasZoomScrubbing = Boolean(state.isDraggingZoom || state.isInertiaActive);
         stopInertia(false);
         state.isDraggingZoom = false;
         state.isPinchingZoom = false;
@@ -29426,6 +29427,10 @@ ${info.url}`;
         state.lastSyncTime = frozenT;
         state.lastSyncPerf = performance.now();
         resetSmoothClock(frozenT);
+        if (wasZoomScrubbing) {
+          state.tempMarker = frozenT;
+          updatePinButtonsUI();
+        }
 
         // Align underlying <audio> element clock while paused so Resume starts at the exact frozen spot
         if (prevPath === 'audioEl') {
@@ -30615,7 +30620,7 @@ ${info.url}`;
           state.inertiaRafId = null;
         }
         if (commitAudio && wasActive && state.hasAudio) {
-          seekTo(state.currentTime, { keepInertia: true, setGreenPin: false, deferAudioSeek: false });
+          seekTo(state.currentTime, { keepInertia: true, setGreenPin: true, deferAudioSeek: false });
         }
       }
 
@@ -30645,7 +30650,7 @@ ${info.url}`;
             state.isInertiaActive = false;
             state.zoomVelSecPerMs = 0;
             state.inertiaRafId = null;
-            seekTo(Math.max(0, Math.min(state.duration, nextT)), { keepInertia: true, setGreenPin: false, deferAudioSeek: false });
+            seekTo(Math.max(0, Math.min(state.duration, nextT)), { keepInertia: true, setGreenPin: true, deferAudioSeek: false });
             return;
           }
 
@@ -30698,7 +30703,8 @@ ${info.url}`;
         const wasDrag = state.isDraggingZoom;
         const wasPinch = state.isPinchingZoom || zoomPinchReleaseGuard;
         const wasCoastingOnDown = state.zoomWasInertiaOnDown;
-        const wasTap = wasDrag && !wasPinch && !state.zoomMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
+        const wasMoved = Boolean(state.zoomMoved);
+        const wasTap = wasDrag && !wasPinch && !wasMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
 
         state.isDraggingZoom = false;
         state.isPinchingZoom = false;
@@ -30722,11 +30728,11 @@ ${info.url}`;
           renderZoomCanvas();
         } else if (wasTap) {
           const offsetFrac = ((state.zoomDragStartX - rect.left) - W * 0.5) / W;
-          seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: false, deferAudioSeek: false });
+          seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: true, deferAudioSeek: false });
         } else if (wasDrag) {
           const releaseVel = allowInertia ? computeZoomReleaseVelocitySecPerMs(W) : 0;
           if (!allowInertia || !startInertia(releaseVel)) {
-            seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+            seekTo(state.currentTime, { setGreenPin: Boolean(wasMoved || wasCoastingOnDown), deferAudioSeek: false });
           }
         }
         zoomTrackSamples = [];
@@ -30923,7 +30929,8 @@ ${info.url}`;
       window.addEventListener('mouseup', () => {
         if (!state.isDraggingZoom) return;
         const wasCoastingOnDown = state.zoomWasInertiaOnDown;
-        const wasClick = !state.zoomMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
+        const wasMoved = Boolean(state.zoomMoved);
+        const wasClick = !wasMoved && !wasCoastingOnDown && (performance.now() - state.zoomTapStartPerf) < 280;
         state.isDraggingZoom = false;
         state.zoomWasInertiaOnDown = false;
 
@@ -30932,11 +30939,11 @@ ${info.url}`;
 
         if (wasClick) {
           const offsetFrac = ((state.zoomDragStartX - rect.left) - W * 0.5) / W;
-          seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: false, deferAudioSeek: false });
+          seekTo(state.zoomDragStartTime + offsetFrac * state.zoomWindowSeconds, { setGreenPin: true, deferAudioSeek: false });
         } else {
           const releaseVel = computeZoomReleaseVelocitySecPerMs(W);
           if (!startInertia(releaseVel)) {
-            seekTo(state.currentTime, { setGreenPin: false, deferAudioSeek: false });
+            seekTo(state.currentTime, { setGreenPin: Boolean(wasMoved || wasCoastingOnDown), deferAudioSeek: false });
           }
         }
         zoomTrackSamples = [];
@@ -41243,11 +41250,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v137';
+      const APP_VERSION = 'v138';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v138',
+          verNum: 138,
+          date: '2026/12/07',
+          title: '下の拡大波形を移動した位置に緑の一時ピンが自動で立つよう修正',
+          items: [
+            '下の拡大波形をドラッグ・タップ・慣性スクロール（停止位置）で移動した際、移動後の位置に緑の一時ピンが自動で立つようにしました',
+            '2本指のピンチ操作（拡大・縮小のみ）では既存の緑ピンを動かさないように維持しています'
+          ]
+        },
         {
           version: 'v137',
           verNum: 137,
