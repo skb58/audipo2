@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v139">
+  <meta name="app-version" content="v140">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11418,7 +11418,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v139</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v140</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11651,7 +11651,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v139 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v140 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13061,6 +13061,16 @@
             return { ok: true, cancelled: false };
           }
         };
+
+        window.AudipoNativeBgAudio = {
+          sync(isPlaying, title = '', subtitle = '') {
+            try {
+              if (typeof rawBridge.setBackgroundPlaybackState === 'function') {
+                rawBridge.setBackgroundPlaybackState(Boolean(isPlaying), String(title || ''), String(subtitle || ''));
+              }
+            } catch (_) {}
+          }
+        };
       })();
 
 
@@ -13688,6 +13698,9 @@
       //  - 'audioEl':      Temporary low-memory OS playback (only while a huge file is open or PCM is still decoding)
       //  - 'bufferDirect': Native AudioBufferSourceNode (1.00x / ±0 lossless direct passthrough, zero DSP)
       //  - 'vocoderDsp':   Phase-locked Phase Vocoder (automatically used whenever speed != 1.00x or pitch != 0)
+      let bgNativeMediaActive = false;
+      let bgHandoverToken = 0;
+
       function getActivePlaybackPath() {
         if (state.isYouTubeMode) {
           return 'youtube';
@@ -13696,8 +13709,8 @@
           return 'audioEl';
         }
         if (isDirectPassthrough()) {
-          // In 'native' wireless mode, route 1.00x/±0 dry playback directly through Android hardware A2DP <audio> while keeping exact PCM waveform!
-          if (state.audioOutputMode === 'native' && !needsWebAudioForMediaEl() && audioEl && audioEl.dataset && audioEl.dataset.url) {
+          // Route 1.00x/±0 dry playback directly through OS hardware <audio> in 'native' wireless mode OR while backgrounded (prevents Android LMK/suspension!)
+          if ((state.audioOutputMode === 'native' || bgNativeMediaActive) && !needsWebAudioForMediaEl() && audioEl && audioEl.dataset && audioEl.dataset.url) {
             return 'audioEl';
           }
           return 'bufferDirect';
@@ -14973,7 +14986,7 @@
       }
 
       const wavePyramidMemCache = new Map();
-      const MAX_WAVE_PYRAMID_MEM_CACHE = 8;
+      const MAX_WAVE_PYRAMID_MEM_CACHE = 4;
 
       function makeWavePyramidCacheKey(size, duration = 0) {
         const sz = Math.max(0, Number(size) || 0);
@@ -16271,6 +16284,9 @@
         '        this.bufL = d.bufL; this.bufR = d.bufR || d.bufL; this.bufSr = d.sampleRate || 48000;',
         '        if (typeof d.seekGen === "number") this.seekGen = d.seekGen;',
         '        this.seekToSample(d.seekSample || 0);',
+        '      } else if (d.type === "clearBuffer") {',
+        '        this.active = false; this.bufL = null; this.bufR = null;',
+        '        this.olaL.fill(0); this.olaR.fill(0);',
         '      } else if (d.type === "seek") {',
         '        if (typeof d.seekGen === "number") this.seekGen = d.seekGen;',
         '        this.seekToSample(d.sampleIdx || 0);',
@@ -16573,6 +16589,14 @@
           }
         }
         return ranges;
+      }
+
+      function releaseVocoderWorkletBuffer() {
+        vocoderWorkletBufferRef = null;
+        if (!vocoderWorkletNode) return;
+        try {
+          vocoderWorkletNode.port.postMessage({ type: 'clearBuffer' });
+        } catch (_) {}
       }
 
       function syncVocoderWorkletBuffer(seekSampleOverride = null) {
@@ -17483,7 +17507,24 @@
         } catch (_) {}
       }
 
-      function syncMediaSessionState() {
+      let lastMediaSessionMetaKey = '';
+      let lastNativeBgSyncKey = '';
+      function syncMediaSessionState(opts = {}) {
+        const title = state.hasAudio
+          ? (trackTitleEl.textContent.trim() || state.currentFileOrigName || 'Audipo2')
+          : '';
+        const artist = state.isYouTubeMode ? 'YouTube公式モード' : 'Audipo2 練習プレイヤー';
+
+        // Notify optional Android APK foreground-service bridge only when play state or title changes
+        if (window.AudipoNativeBgAudio && typeof window.AudipoNativeBgAudio.sync === 'function') {
+          const playingLocal = Boolean(state.hasAudio && state.isPlaying && !state.isYouTubeMode);
+          const nativeKey = `${playingLocal ? 1 : 0}|${title}`;
+          if (nativeKey !== lastNativeBgSyncKey || opts.forceMeta) {
+            lastNativeBgSyncKey = nativeKey;
+            window.AudipoNativeBgAudio.sync(playingLocal, title, artist);
+          }
+        }
+
         if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
         try {
           if (!mediaSessionHandlersBound) {
@@ -17493,23 +17534,25 @@
             };
             bind('play', () => { if (state.hasAudio && !state.isPlaying) startPlayback(); });
             bind('pause', () => { if (state.isPlaying) pausePlayback(); });
-            bind('seekbackward', (d) => { if (state.hasAudio) seekTo(state.currentTime - (d?.seekOffset || 3), { setGreenPin: false }); });
-            bind('seekforward', (d) => { if (state.hasAudio) seekTo(state.currentTime + (d?.seekOffset || 3), { setGreenPin: false }); });
+            bind('seekbackward', (d) => { if (state.hasAudio) seekTo(getLivePlayheadTime() - (d?.seekOffset || 3), { setGreenPin: false }); });
+            bind('seekforward', (d) => { if (state.hasAudio) seekTo(getLivePlayheadTime() + (d?.seekOffset || 3), { setGreenPin: false }); });
             bind('previoustrack', () => { if (state.hasAudio && state.playlist.length > 1) switchTrack(state.currentTrackIndex - 1, state.isPlaying); });
             bind('nexttrack', () => { if (state.hasAudio && state.playlist.length > 1) switchTrack(state.currentTrackIndex + 1, state.isPlaying); });
             bind('seekto', (d) => { if (state.hasAudio && d && typeof d.seekTime === 'number') seekTo(d.seekTime, { setGreenPin: false }); });
           }
 
           if (!state.hasAudio) {
+            lastMediaSessionMetaKey = '';
             navigator.mediaSession.playbackState = 'none';
             return;
           }
 
-          if (typeof MediaMetadata === 'function') {
-            const title = trackTitleEl.textContent.trim() || state.currentFileOrigName || 'Audipo2';
+          const metaKey = `${title}|${artist}`;
+          if (!opts.positionOnly && typeof MediaMetadata === 'function' && (opts.forceMeta || metaKey !== lastMediaSessionMetaKey)) {
+            lastMediaSessionMetaKey = metaKey;
             navigator.mediaSession.metadata = new MediaMetadata({
               title,
-              artist: state.isYouTubeMode ? 'YouTube公式モード' : 'Audipo2 練習プレイヤー',
+              artist,
               artwork: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png' }]
             });
           }
@@ -21126,9 +21169,12 @@
 
         try {
           if (state.isYouTubeMode) exitYouTubeMode({ showStartup: false });
+          bgNativeMediaActive = false;
+          bgHandoverToken++;
           pausePlayback();
           stopInertia();
           hideWaveProgress(0);
+          releaseVocoderWorkletBuffer();
 
           const url = (blob && blob._nativeStreamUrl) ? blob._nativeStreamUrl : URL.createObjectURL(blob);
           state.rawBlob = blob;
@@ -21472,8 +21518,8 @@
             renderAllCanvases();
           }
 
-          // Large WAV (> 90MB): Use Zero-OOM Streaming WAV Waveform Builder! Works for 400MB ~ 2GB+ WAV files!
-          if (wavMeta && blob.size > 90 * 1024 * 1024) {
+          // Large WAV (> 75MB): Use Zero-OOM Streaming WAV Waveform Builder! Prevents mobile RAM spikes (~150MB+ float32) when switching apps!
+          if (wavMeta && blob.size > 75 * 1024 * 1024) {
             if (cachedPyr && Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0) {
               enterLargeFileLowMemoryMode();
               finalizeStreamedWavPyramid(cachedPyr, myToken);
@@ -21517,9 +21563,9 @@
             return { restoredFromMem };
           }
 
-          // Long or large compressed audio (MP3 / M4A / OGG / FLAC / AAC > 28 min or > 60MB):
-          // Proactively use Zero-OOM Streaming Waveform Analysis so 1h+ recordings never hit browser RAM limits!
-          if (!wavMeta && (resolvedDuration > 28 * 60 || blob.size > 60 * 1024 * 1024)) {
+          // Long or large compressed audio (MP3 / M4A / OGG / FLAC / AAC > 20 min or > 48MB):
+          // Proactively use Zero-OOM Streaming Waveform Analysis so long tracks never hit Android LMK RAM limits!
+          if (!wavMeta && (resolvedDuration > 20 * 60 || blob.size > 48 * 1024 * 1024)) {
             if (cachedPyr && Array.isArray(cachedPyr.levels) && cachedPyr.levels.length > 0) {
               enterLargeFileLowMemoryMode();
               finalizeStreamedWavPyramid(cachedPyr, myToken);
@@ -21617,7 +21663,9 @@
             try {
               initAudioGraph();
               decoded = await audioCtx.decodeAudioData(ab);
+              ab = null;
             } catch (decErr) {
+              ab = null;
               clearInterval(decodeTimer);
               if (isCancelled()) return;
               console.warn('decodeAudioData fallback:', decErr);
@@ -29110,9 +29158,33 @@ ${info.url}`;
         return Math.min(state.duration, Math.max(floorT, audibleT));
       }
 
+      function getTrueEnginePlayheadTime() {
+        if (!state.hasAudio) return 0;
+        const path = getActivePlaybackPath();
+        if (path === 'youtube') {
+          return Math.max(0, Math.min(state.duration || 0, getYouTubeCurrentTime()));
+        }
+        if (path === 'vocoderDsp') {
+          return Math.max(0, Math.min(state.duration || 0, getVocoderCurrentTime()));
+        }
+        if (path === 'bufferDirect' && tapeSourceNode) {
+          return Math.max(0, Math.min(state.duration || 0, getTapeCurrentTime()));
+        }
+        if (path === 'audioEl') {
+          const mel = getActiveMediaEl();
+          if (mel && isFinite(mel.currentTime)) {
+            return Math.max(0, Math.min(state.duration || mel.currentTime, mel.currentTime));
+          }
+        }
+        return Math.max(0, Math.min(state.duration || state.currentTime, state.currentTime));
+      }
+
       function getLiveAudioPlayheadTime() {
         if (!state.hasAudio) return 0;
         if (state.isPlaying) {
+          if (document.hidden) {
+            return getTrueEnginePlayheadTime();
+          }
           return smoothClock.time;
         }
         const path = getActivePlaybackPath();
@@ -29235,7 +29307,7 @@ ${info.url}`;
         if (!state.isPlaying || state.isDraggingOverview || isWaveScrubbing()) {
           return state.currentTime;
         }
-        let t = smoothClock.time;
+        let t = document.hidden ? getTrueEnginePlayheadTime() : smoothClock.time;
         if (state.sectionRepeat) {
           const sec = getActiveLoopSection();
           if (sec.end - sec.start > 0.15 && t >= sec.end) {
@@ -29246,6 +29318,10 @@ ${info.url}`;
       }
 
       function syncPlaybackPathTransition(prevPath, curTimeSec) {
+        if (!document.hidden && bgNativeMediaActive) {
+          bgNativeMediaActive = false;
+          bgHandoverToken++;
+        }
         const nextPath = getActivePlaybackPath();
         if (prevPath === nextPath) {
           if (state.isPlaying && nextPath === 'bufferDirect' && tapeSourceNode && audioCtx) {
@@ -29470,9 +29546,11 @@ ${info.url}`;
       function pausePlayback() {
         playSessionToken++;
         mediaRouteSwitchToken++;
+        bgHandoverToken++;
         activeAudioStarted = false;
         const wasPlaying = state.isPlaying;
         const prevPath = getActivePlaybackPath();
+        bgNativeMediaActive = false;
 
         // 1. Capture the EXACT displayed/audible playhead position BEFORE halting any audio clock!
         const exactStopTime = wasPlaying ? getSmoothPlayheadTime() : state.currentTime;
@@ -29709,6 +29787,21 @@ ${info.url}`;
         pyrRef: null,
         builtPerf: 0
       };
+
+      function releaseOverviewWaveCaches() {
+        try {
+          if (overviewCache.unplayed) {
+            overviewCache.unplayed.width = 1;
+            overviewCache.unplayed.height = 1;
+          }
+          if (overviewCache.played) {
+            overviewCache.played.width = 1;
+            overviewCache.played.height = 1;
+          }
+        } catch (_) {}
+        overviewCache.key = '';
+        overviewCache.pyrRef = null;
+      }
 
       function ensureOverviewWaveCaches(pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs) {
         const isMin = pal.isLight;
@@ -31035,7 +31128,20 @@ ${info.url}`;
 
       // ==================== 60/120FPS ANIMATION & PLAYBACK SYNC LOOP ====================
       let lastOverviewPlayDrawPerf = 0;
+      let animLoopRafId = null;
+      function ensureAnimationLoopRunning() {
+        if (document.hidden || animLoopRafId !== null) return;
+        animLoopRafId = requestAnimationFrame(animationLoop);
+      }
+      function stopAnimationLoop() {
+        if (animLoopRafId !== null) {
+          cancelAnimationFrame(animLoopRafId);
+          animLoopRafId = null;
+        }
+      }
       function animationLoop() {
+        animLoopRafId = null;
+        if (document.hidden) return;
         if (state.hasAudio && state.isPlaying && isWaveScrubbing()) {
           // Keep live audio clock advancing in background while user drags/glides waveform so dashed live-audio line stays exact!
           const scrubPath = getActivePlaybackPath();
@@ -31057,7 +31163,7 @@ ${info.url}`;
           if (!activeAudioStarted) {
             resetSmoothClock(state.currentTime);
             renderAllCanvases();
-            requestAnimationFrame(animationLoop);
+            if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
             return;
           }
           const animPath = getActivePlaybackPath();
@@ -31101,7 +31207,7 @@ ${info.url}`;
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
                 handleTrackEnded();
-                requestAnimationFrame(animationLoop);
+                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               startTapeSourceAt(skipDest);
@@ -31133,7 +31239,7 @@ ${info.url}`;
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.1) {
                 handleTrackEnded();
-                requestAnimationFrame(animationLoop);
+                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               seekYouTubePlayer(skipDest);
@@ -31171,7 +31277,7 @@ ${info.url}`;
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
                 handleTrackEnded();
-                requestAnimationFrame(animationLoop);
+                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               markMediaElSeek(skipDest);
@@ -31215,7 +31321,9 @@ ${info.url}`;
             saveCurrentFileMemory(true);
           }
         }
-        requestAnimationFrame(animationLoop);
+        if (!document.hidden) {
+          animLoopRafId = requestAnimationFrame(animationLoop);
+        }
       }
 
       audioEl.addEventListener('seeked', () => {
@@ -31760,6 +31868,9 @@ ${info.url}`;
         destroyYouTubePlayerInstance();
 
         // Reset local PCM audio state so no stale waveform/buffer leaks into YouTube mode
+        bgNativeMediaActive = false;
+        bgHandoverToken++;
+        releaseVocoderWorkletBuffer();
         state.rawBlob = null;
         state.audioBuffer = null;
         state.wavMeta = null;
@@ -41321,11 +41432,23 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v139';
+      const APP_VERSION = 'v140';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v140',
+          verNum: 140,
+          date: '2026/12/07',
+          title: 'バックグラウンド再生中に他アプリを開いた際の強制終了（落ち）対策を強化',
+          items: [
+            '通常再生（1.00x／ピッチ±0／エフェクトなし）のまま他アプリへ切り替えた際、OS標準のネイティブ<audio>再生へ自動で引き継ぎ、AudioContextを休止させることでAndroid OSに再生中アプリとして保護されやすくしました',
+            'バックグラウンド移行時に画面描画ループ（rAF）を完全停止し、オフスクリーン波形キャッシュや未使用のAudioWorklet複製バッファを自動解放してメモリ消費（RAM）を大幅に削減しました',
+            'バックグラウンド中のMediaSession更新から毎秒のメタデータ／アイコン再生成を撤廃し、通知バー・ロック画面からの一時停止／シーク位置も実オーディオ時刻へ正確に同期するよう改善しました',
+            '大容量ファイルの省メモリ波形解析への自動切替基準を最適化（WAV 75MB超／圧縮音源 20分または48MB超）し、バックグラウンド中の再生位置も15秒ごとに自動保存するようにしました'
+          ]
+        },
         {
           version: 'v139',
           verNum: 139,
@@ -46138,10 +46261,125 @@ ${info.url}`;
         }
       });
 
-      // Background playback maintenance timer (runs every 1s only while hidden & playing so OS keeps audio running smoothly)
+      // Background Native <audio> Auto-Handover:
+      // On Android Chrome/WebView, dry 1.00x playback running on Web Audio (bufferDirect) is easily killed or suspended when opening other apps.
+      // Seamlessly handing over to native <audio> lets the OS recognize genuine media playback, suspends the Web Audio thread, and frees unused RAM.
+      function enterBackgroundNativeAudioHandover() {
+        if (!document.hidden || !state.isPlaying || !state.hasAudio || state.isYouTubeMode || state.isRecording) return false;
+        if (!isDirectPassthrough() || needsWebAudioForMediaEl()) return false;
+        if (!audioEl || !audioEl.dataset || !audioEl.dataset.url) return false;
+        if (getActivePlaybackPath() !== 'bufferDirect') return false;
+
+        const tok = ++bgHandoverToken;
+        const liveT = getTrueEnginePlayheadTime();
+        state.currentTime = liveT;
+        const attemptPlay = () => {
+          if (tok !== bgHandoverToken || !document.hidden || !state.isPlaying || !state.hasAudio) return;
+          try {
+            const maxT = (isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : (state.duration || liveT);
+            audioEl.currentTime = Math.max(0, Math.min(maxT, getTrueEnginePlayheadTime()));
+            audioEl.playbackRate = 1.0;
+            audioEl.volume = 1.0;
+            audioEl.muted = false;
+            const p = audioEl.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                if (tok !== bgHandoverToken || !document.hidden || !state.isPlaying || !state.hasAudio) {
+                  try { audioEl.pause(); audioEl.muted = true; } catch (_) {}
+                  return;
+                }
+                bgNativeMediaActive = true;
+                activeMediaEl = audioEl;
+                stopTapeSource();
+                stopBgKeepAlive();
+                syncVocoderConnection();
+                releaseVocoderWorkletBuffer();
+                // Suspend idle Web Audio thread so Android sees a pure native <audio> session with minimal CPU/RAM
+                if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning && !state.isRecording) {
+                  audioCtx.suspend().catch(() => {});
+                }
+                syncMediaSessionState({ positionOnly: true });
+              }).catch(() => {
+                // Fallback safely: keep bufferDirect running + keep-alive if browser refused background play()
+                if (tok === bgHandoverToken && document.hidden && state.isPlaying) {
+                  bgNativeMediaActive = false;
+                  startBgKeepAlive(true);
+                }
+              });
+            }
+          } catch (_) {
+            bgNativeMediaActive = false;
+            startBgKeepAlive(true);
+          }
+        };
+
+        if (audioEl.readyState >= 1) {
+          attemptPlay();
+        } else {
+          audioEl.addEventListener('loadedmetadata', attemptPlay, { once: true });
+          try { audioEl.load(); } catch (_) {}
+        }
+        return true;
+      }
+
+      function exitBackgroundNativeAudioHandover() {
+        bgHandoverToken++;
+        if (!bgNativeMediaActive) return;
+        const liveT = (audioEl && isFinite(audioEl.currentTime)) ? audioEl.currentTime : state.currentTime;
+        bgNativeMediaActive = false;
+        state.currentTime = Math.max(0, Math.min(state.duration || liveT, liveT));
+        state.lastSyncTime = state.currentTime;
+        state.lastSyncPerf = performance.now();
+        resetSmoothClock(state.currentTime);
+
+        if (!state.isPlaying || !state.hasAudio) {
+          pauseAllMediaEls();
+          return;
+        }
+        // If user already chose OS-native output mode, keep playing smoothly on audioEl without touching it
+        if (getActivePlaybackPath() === 'audioEl') {
+          return;
+        }
+        // Hand back seamlessly from native <audio> to Web Audio bufferDirect ONLY after AudioContext resumes
+        const tok = bgHandoverToken;
+        ensureAudioCtxRunning(700).then((ok) => {
+          if (tok !== bgHandoverToken || document.hidden || !state.isPlaying || !state.hasAudio) return;
+          if (!ok || getActivePlaybackPath() !== 'bufferDirect') return;
+          const handoffT = (audioEl && isFinite(audioEl.currentTime)) ? audioEl.currentTime : state.currentTime;
+          const clamped = Math.max(0, Math.min(state.duration || handoffT, handoffT));
+          syncReverbAudioState({ immediate: true });
+          startTapeSourceAt(clamped);
+          pauseAllMediaEls();
+          state.currentTime = clamped;
+          state.lastSyncTime = clamped;
+          state.lastSyncPerf = performance.now();
+          resetSmoothClock(clamped);
+          playStartPerf = performance.now();
+        }).catch(() => {});
+      }
+
+      // Lightweight background playback maintenance timer (low wakeup rate to stay friendly to Android battery/LMK)
       let bgPlaybackHeartbeatId = null;
+      let bgLastPosSyncPerf = 0;
+      let bgLastPosSavePerf = 0;
+
+      function hasActiveBackgroundSkipOrRepeat() {
+        if (state.sectionRepeat) return true;
+        if (state.skipLeadingSilence && state.leadingSilenceEnd >= 0.25) return true;
+        if (state.startSectionEnabled === false) return true;
+        if (Array.isArray(state.markers)) {
+          for (let i = 0; i < state.markers.length; i++) {
+            if (state.markers[i] && state.markers[i].sectionEnabled === false) return true;
+          }
+        }
+        return false;
+      }
+
       function startBgPlaybackHeartbeat() {
         if (bgPlaybackHeartbeatId !== null) return;
+        bgLastPosSyncPerf = performance.now();
+        bgLastPosSavePerf = performance.now();
+        const intervalMs = hasActiveBackgroundSkipOrRepeat() ? 1000 : 2500;
         bgPlaybackHeartbeatId = setInterval(() => {
           if (!document.hidden || !state.isPlaying || !state.hasAudio) {
             stopBgPlaybackHeartbeat();
@@ -46149,12 +46387,16 @@ ${info.url}`;
           }
           const path = getActivePlaybackPath();
           if (path === 'youtube') return;
-          if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
-            audioCtx.resume().catch(() => {});
+
+          const needsWebAudio = (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl()));
+          if (needsWebAudio) {
+            if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+              audioCtx.resume().catch(() => {});
+            }
+            startBgKeepAlive(true);
           }
-          if (path === 'bufferDirect' || path === 'vocoderDsp' || (path === 'audioEl' && needsWebAudioForMediaEl())) {
-            startBgKeepAlive();
-          }
+
+          let didJump = false;
           // Keep Section Skip / Section Repeat working even when screen is off and rAF is paused
           if (path === 'bufferDirect' && tapeSourceNode) {
             const curT = getTapeCurrentTime();
@@ -46167,11 +46409,13 @@ ${info.url}`;
               }
               startTapeSourceAt(skipDest);
               state.currentTime = skipDest;
+              didJump = true;
             } else if (state.sectionRepeat) {
               const sec = getActiveLoopSection();
               if (sec.end - sec.start > 0.15 && curT >= sec.end - 0.03) {
                 startTapeSourceAt(sec.start);
                 state.currentTime = sec.start;
+                didJump = true;
               }
             }
           } else if (path === 'audioEl') {
@@ -46187,17 +46431,30 @@ ${info.url}`;
                 }
                 try { mel.currentTime = skipDest; } catch (_) {}
                 state.currentTime = skipDest;
+                didJump = true;
               } else if (state.sectionRepeat) {
                 const sec = getActiveLoopSection();
                 if (sec.end - sec.start > 0.15 && rawT >= sec.end - 0.04) {
                   try { mel.currentTime = sec.start; } catch (_) {}
                   state.currentTime = sec.start;
+                  didJump = true;
                 }
               }
             }
+          } else if (path === 'vocoderDsp') {
+            state.currentTime = getVocoderCurrentTime();
           }
-          syncMediaSessionState();
-        }, 1000);
+
+          const nowPerf = performance.now();
+          if (didJump || (nowPerf - bgLastPosSyncPerf) >= 3000) {
+            bgLastPosSyncPerf = nowPerf;
+            syncMediaSessionState({ positionOnly: true });
+          }
+          if ((nowPerf - bgLastPosSavePerf) >= 15000) {
+            bgLastPosSavePerf = nowPerf;
+            saveCurrentFileMemory(false);
+          }
+        }, intervalMs);
       }
 
       function stopBgPlaybackHeartbeat() {
@@ -46207,19 +46464,35 @@ ${info.url}`;
         }
       }
 
-      // Lifecycle persistence: save immediately when switching apps or closing browser, and redraw canvas on return
+      // Lifecycle persistence & background low-memory protection:
+      // Saves immediately, halts rAF drawing, sheds unused RAM (offscreen canvases + idle Worklet duplicate buffer),
+      // and hands dry 1.00x playback over to OS-native <audio> so opening other apps won't kill Audipo2.
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+          stopAnimationLoop();
           stopAllKeyboardNotes();
+          releaseOverviewWaveCaches();
+          const curPath = getActivePlaybackPath();
+          if (!state.isPlaying || curPath !== 'vocoderDsp') {
+            releaseVocoderWorkletBuffer();
+          }
           if (state.isPlaying && state.hasAudio) {
-            startBgKeepAlive(true);
+            state.currentTime = getTrueEnginePlayheadTime();
+            const handedOver = enterBackgroundNativeAudioHandover();
+            if (!handedOver) {
+              startBgKeepAlive(true);
+            }
             startBgPlaybackHeartbeat();
+          } else if (!state.isRecording && !state.metroRunning && !state.tunerRunning && audioCtx && audioCtx.state === 'running') {
+            // Suspend idle AudioContext in background so Android doesn't penalize background CPU/battery
+            audioCtx.suspend().catch(() => {});
           }
           saveCurrentFileMemory(true);
           saveAppPrefs();
         } else {
           stopBgPlaybackHeartbeat();
           stopBgKeepAlive();
+          exitBackgroundNativeAudioHandover();
           playbackStallTracker.ctxTime = audioCtx ? audioCtx.currentTime : -1;
           playbackStallTracker.perf = performance.now();
           playbackStallTracker.recoveryCount = 0;
@@ -46227,17 +46500,32 @@ ${info.url}`;
           if (state.isRecording) {
             acquireScreenWakeLock();
           }
-          if (((state.isPlaying && !state.isYouTubeMode) || state.isRecording) && audioCtx && audioCtx.state !== 'running') {
+          if (state.isPlaying && state.hasAudio) {
+            const liveT = getTrueEnginePlayheadTime();
+            state.currentTime = liveT;
+            state.lastSyncTime = liveT;
+            state.lastSyncPerf = performance.now();
+            resetSmoothClock(liveT);
+          }
+          const activePath = getActivePlaybackPath();
+          const needsCtx = Boolean(
+            state.isRecording ||
+            state.metroRunning ||
+            state.tunerRunning ||
+            (state.isPlaying && !state.isYouTubeMode && (activePath !== 'audioEl' || needsWebAudioForMediaEl()))
+          );
+          if (needsCtx && audioCtx && audioCtx.state !== 'running') {
             audioCtx.resume().then(() => {
               if (audioGraphReady) syncReverbAudioState({ immediate: true });
             }).catch(() => {});
-          } else if (audioGraphReady) {
+          } else if (audioGraphReady && needsCtx) {
             syncReverbAudioState({ immediate: true });
           }
           renderAllCanvases();
           updateTimeUI();
           updatePinButtonsUI();
           updateSectionBarUI();
+          ensureAnimationLoopRunning();
           if (typeof ensureWaveformReadyIfMissing === 'function') {
             ensureWaveformReadyIfMissing();
           }
@@ -46584,7 +46872,7 @@ ${info.url}`;
         renderTranscriptList();
         renderAllCanvases();
         initBackButtonGuard();
-        requestAnimationFrame(animationLoop);
+        ensureAnimationLoopRunning();
         setTimeout(() => checkForAppUpdate({ silent: true }), 1800);
 
         // Hydrate unlimited pin memory from IndexedDB (auto-migrating legacy localStorage records)
