@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v141">
+  <meta name="app-version" content="v142">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11418,7 +11418,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v141</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v142</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11651,7 +11651,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v141 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v142 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13612,6 +13612,7 @@
 
         // Live PCM Recording state
         isRecording: false,
+        recAudioCtx: null,
         recStream: null,
         recSourceNode: null,
         recGainNode: null,
@@ -13628,6 +13629,10 @@
         recStartPerf: 0,
         recPendingMarkers: [],
         recAnimId: null,
+        recWaveCachedW: 0,
+        recWaveCachedH: 0,
+        recLastUiDrawPerf: 0,
+        recLastTimerStr: '',
         recLastDecentLevelPerf: 0,
         recLowLevelAlertActive: false,
         recHasTrueStereoDiff: false
@@ -18028,8 +18033,9 @@
           ? '1.0x (0dB・原音)'
           : `${clamped.toFixed(1)}x (+${db}dB)`;
         recLiveGainLabel.textContent = `${clamped.toFixed(1)}x`;
-        if (audioCtx && state.recGainNode) {
-          state.recGainNode.gain.setTargetAtTime(clamped, audioCtx.currentTime, 0.02);
+        const recCtxForGain = state.recAudioCtx || audioCtx;
+        if (recCtxForGain && state.recGainNode) {
+          state.recGainNode.gain.setTargetAtTime(clamped, recCtxForGain.currentTime, 0.02);
         }
         if (state.isRecording && state.recWorkletNode) {
           try {
@@ -26079,32 +26085,48 @@ ${info.url}`;
         await runPinImportFlow(parsed.entries, parsed.scope === 'current' && parsed.entries.length === 1);
       });
 
-      // ==================== HIGH-FIDELITY RAW PCM RECORDING (AUDIOWORKLET + DIRECT PATH) ====================
+      // ==================== HIGH-FIDELITY RAW PCM RECORDING (ZERO-GC AUDIOWORKLET + DEDICATED CONTEXT) ====================
       const REC_WORKLET_CODE = `
         class RawPcmRecorderProcessor extends AudioWorkletProcessor {
           constructor() {
             super();
-            this._bufSize = 4096;
+            this._bufSize = 16384; // ~341ms @ 48kHz -> 4x fewer port messages & zero audio-thread GC pauses
+            this._poolMax = 8;
+            this._freeL = [];
+            this._freeR = [];
+            for (let i = 0; i < 6; i++) {
+              this._freeL.push(new Float32Array(this._bufSize));
+              this._freeR.push(new Float32Array(this._bufSize));
+            }
             this._pos = 0;
-            this._bufL = new Float32Array(this._bufSize);
-            this._bufR = new Float32Array(this._bufSize);
+            this._bufL = this._freeL.pop();
+            this._bufR = null;
             this._hasStereo = false;
             this._reportedCh = 0;
             this._reportedStereoDiff = false;
             this._softLimit = false;
             this._stopped = false;
             this.port.onmessage = (e) => {
-              if (e.data === 'flush') {
+              const d = e.data;
+              if (d === 'flush') {
                 this._stopped = true;
-                if (this._pos > 0) {
+                if (this._pos > 0 && this._bufL) {
                   const outL = this._bufL.slice(0, this._pos);
-                  const outR = this._hasStereo ? this._bufR.slice(0, this._pos) : null;
-                  this.port.postMessage({ l: outL, r: outR, stereo: this._hasStereo }, outR ? [outL.buffer, outR.buffer] : [outL.buffer]);
+                  const outR = (this._hasStereo && this._bufR) ? this._bufR.slice(0, this._pos) : null;
+                  this.port.postMessage({ l: outL, r: outR, stereo: this._hasStereo, final: true }, outR ? [outL.buffer, outR.buffer] : [outL.buffer]);
                   this._pos = 0;
                 }
                 this.port.postMessage({ done: true });
-              } else if (e.data && typeof e.data === 'object' && typeof e.data.softLimit === 'boolean') {
-                this._softLimit = e.data.softLimit;
+              } else if (d && typeof d === 'object') {
+                if (typeof d.softLimit === 'boolean') {
+                  this._softLimit = d.softLimit;
+                }
+                if (d.recycleL && d.recycleL.length === this._bufSize && this._freeL.length < this._poolMax) {
+                  this._freeL.push(d.recycleL);
+                }
+                if (d.recycleR && d.recycleR.length === this._bufSize && this._freeR.length < this._poolMax) {
+                  this._freeR.push(d.recycleR);
+                }
               }
             };
           }
@@ -26122,9 +26144,13 @@ ${info.url}`;
             const input = inputs[0];
             if (!input || input.length === 0) return true;
             const inL = input[0];
+            if (!inL || inL.length === 0) return true;
             const inR = input.length > 1 ? input[1] : null;
             if (inR && !this._hasStereo) {
               this._hasStereo = true;
+              if (!this._bufR) {
+                this._bufR = this._freeR.length > 0 ? this._freeR.pop() : new Float32Array(this._bufSize);
+              }
               if (this._pos > 0) {
                 this._bufR.set(this._bufL.subarray(0, this._pos), 0);
               }
@@ -26172,9 +26198,11 @@ ${info.url}`;
               if (this._pos >= this._bufSize) {
                 const outL = this._bufL;
                 const outR = this._hasStereo ? this._bufR : null;
-                this.port.postMessage({ l: outL, r: outR, stereo: this._hasStereo }, outR ? [outL.buffer, outR.buffer] : [outL.buffer]);
-                this._bufL = new Float32Array(this._bufSize);
-                this._bufR = new Float32Array(this._bufSize);
+                this.port.postMessage({ l: outL, r: outR, stereo: this._hasStereo, final: false }, outR ? [outL.buffer, outR.buffer] : [outL.buffer]);
+                this._bufL = this._freeL.length > 0 ? this._freeL.pop() : new Float32Array(this._bufSize);
+                this._bufR = this._hasStereo
+                  ? (this._freeR.length > 0 ? this._freeR.pop() : new Float32Array(this._bufSize))
+                  : null;
                 this._pos = 0;
               }
             }
@@ -26184,15 +26212,17 @@ ${info.url}`;
         registerProcessor('raw-pcm-recorder-processor', RawPcmRecorderProcessor);
       `;
 
-      async function ensureRecWorkletLoaded() {
-        if (!audioCtx || !audioCtx.audioWorklet) return false;
-        if (state.recWorkletLoaded) return true;
+      const recWorkletLoadedCtxs = new WeakSet();
+      async function ensureRecWorkletLoaded(targetCtx = audioCtx) {
+        if (!targetCtx || !targetCtx.audioWorklet) return false;
+        if (recWorkletLoadedCtxs.has(targetCtx)) return true;
         try {
           const blob = new Blob([REC_WORKLET_CODE], { type: 'application/javascript' });
           const url = URL.createObjectURL(blob);
-          await audioCtx.audioWorklet.addModule(url);
+          await targetCtx.audioWorklet.addModule(url);
           URL.revokeObjectURL(url);
-          state.recWorkletLoaded = true;
+          recWorkletLoadedCtxs.add(targetCtx);
+          if (targetCtx === audioCtx) state.recWorkletLoaded = true;
           return true;
         } catch (err) {
           console.warn('AudioWorklet load fallback to ScriptProcessor:', err);
@@ -26236,14 +26266,18 @@ ${info.url}`;
           if (state.isYouTubeMode) exitYouTubeMode({ showStartup: false });
           if (state.isPlaying) pausePlayback();
           stopBgKeepAlive();
-          await ensureAudioCtxRunning(600);
           syncVocoderConnection();
+          // Suspend idle playback AudioContext while recording so playback DSP never competes with mic capture
+          if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning) {
+            try { await audioCtx.suspend(); } catch (_) {}
+          }
 
           const supported = (navigator.mediaDevices && navigator.mediaDevices.getSupportedConstraints)
             ? navigator.mediaDevices.getSupportedConstraints()
             : {};
 
-          // Build strict stereo-first raw unprocessed constraints (only include browser-supported keys so Chrome never rejects!)
+          // Build strict stereo-first raw unprocessed constraints.
+          // NOTE: Intentionally omit ultra-low latency (0.01s) so Android uses a generous, glitch-free capture buffer!
           const makeRawAudioConstraints = (channelConstraint, deviceIdOpt = state.micDeviceId, includeOptional = true) => {
             const c = {
               echoCancellation: false,
@@ -26258,7 +26292,6 @@ ${info.url}`;
             if (includeOptional) {
               if (supported.voiceIsolation) c.voiceIsolation = false;
               if (supported.sampleRate) c.sampleRate = { ideal: 48000 };
-              if (supported.latency) c.latency = { ideal: 0.01 };
             }
             if (deviceIdOpt) {
               c.deviceId = { ideal: deviceIdOpt };
@@ -26350,7 +26383,32 @@ ${info.url}`;
             } catch (_) {}
           }
 
-          const src = audioCtx.createMediaStreamSource(stream);
+          // Create a clean, dedicated AudioContext exclusively for recording:
+          // - Uses 'playback' buffer hint (largest/most glitch-resistant hardware audio buffer when live monitoring is muted)
+          // - Matches the mic track's native sampleRate to avoid resampler drift/clicks
+          const RecCtxCtor = window.AudioContext || window.webkitAudioContext;
+          let recCtx = null;
+          const nativeMicSr = Number(trackSettings.sampleRate) || 0;
+          try {
+            const opts = { latencyHint: 'playback' };
+            if (nativeMicSr >= 16000 && nativeMicSr <= 192000) opts.sampleRate = nativeMicSr;
+            recCtx = new RecCtxCtor(opts);
+          } catch (_) {
+            try { recCtx = new RecCtxCtor({ latencyHint: 'playback' }); }
+            catch (__) { recCtx = new RecCtxCtor(); }
+          }
+          recCtx.onstatechange = () => {
+            if (state.isRecording && state.recAudioCtx === recCtx && (recCtx.state === 'suspended' || recCtx.state === 'interrupted')) {
+              recCtx.resume().catch(() => {});
+            }
+          };
+          if (recCtx.state !== 'running') {
+            try {
+              await Promise.race([recCtx.resume(), new Promise((r) => setTimeout(r, 600))]);
+            } catch (_) {}
+          }
+
+          const src = recCtx.createMediaStreamSource(stream);
           src.channelCountMode = 'max';
           src.channelInterpretation = 'discrete';
 
@@ -26358,21 +26416,27 @@ ${info.url}`;
           const actualCh = Math.min(2, Math.max(1, reportedCh));
           const stereoDeniedByOs = actualCh < 2 && !stereoExplicitSucceeded;
 
+          stopAnimationLoop();
           state.isRecording = true;
+          state.recAudioCtx = recCtx;
           state.recStream = stream;
           state.recBuffersL = [];
           state.recBuffersR = [];
           state.recChannelCount = actualCh;
           state.recHasTrueStereoDiff = false;
           state.recPendingMarkers = [];
-          state.recSampleRate = audioCtx.sampleRate;
+          state.recSampleRate = recCtx.sampleRate;
           state.recStartPerf = performance.now();
+          state.recWaveCachedW = 0;
+          state.recWaveCachedH = 0;
+          state.recLastUiDrawPerf = 0;
+          state.recLastTimerStr = '';
           state.recLastDecentLevelPerf = state.recStartPerf;
           state.recLowLevelAlertActive = false;
 
           const useDirectUncompressed = state.micGain <= 1.01;
 
-          const gainNode = audioCtx.createGain();
+          const gainNode = recCtx.createGain();
           gainNode.gain.value = state.micGain;
           gainNode.channelCount = 2;
           gainNode.channelCountMode = 'max';
@@ -26383,7 +26447,7 @@ ${info.url}`;
           let captureSource = src;
 
           if (!useDirectUncompressed) {
-            limiter = audioCtx.createDynamicsCompressor();
+            limiter = recCtx.createDynamicsCompressor();
             limiter.channelCount = 2;
             limiter.channelCountMode = 'clamped-max';
             limiter.threshold.value = -1.0;
@@ -26399,20 +26463,20 @@ ${info.url}`;
             captureSource = gainNode;
           }
 
-          const analyser = audioCtx.createAnalyser();
+          const analyser = recCtx.createAnalyser();
           analyser.fftSize = 512;
           captureSource.connect(analyser);
 
-          const silentGain = audioCtx.createGain();
+          const silentGain = recCtx.createGain();
           silentGain.gain.value = 0;
 
           // Prefer dedicated real-time thread AudioWorkletNode with channelCountMode:'max' so 2ch stereo is NEVER downmixed!
-          const workletOk = await ensureRecWorkletLoaded();
+          const workletOk = await ensureRecWorkletLoaded(recCtx);
           let workletNode = null;
           let processor = null;
 
           if (workletOk) {
-            workletNode = new AudioWorkletNode(audioCtx, 'raw-pcm-recorder-processor', {
+            workletNode = new AudioWorkletNode(recCtx, 'raw-pcm-recorder-processor', {
               numberOfInputs: 1,
               numberOfOutputs: 1,
               channelCount: 2,
@@ -26429,19 +26493,35 @@ ${info.url}`;
                 updateRecLiveSpecBadge(liveCh, liveCh < 2);
                 return;
               }
-              if (d.l) state.recBuffersL.push(d.l);
+              // Copy on the main thread and immediately transfer the pre-allocated ArrayBuffer(s) back to the Worklet (zero audio-thread GC!)
+              const recycleMsg = {};
+              const transferBack = [];
+              if (d.l) {
+                state.recBuffersL.push(d.final ? d.l : new Float32Array(d.l));
+                if (!d.final && d.l.buffer) {
+                  recycleMsg.recycleL = d.l;
+                  transferBack.push(d.l.buffer);
+                }
+              }
               if (d.stereo && d.r) {
                 state.recChannelCount = 2;
-                state.recBuffersR.push(d.r);
+                state.recBuffersR.push(d.final ? d.r : new Float32Array(d.r));
+                if (!d.final && d.r.buffer) {
+                  recycleMsg.recycleR = d.r;
+                  transferBack.push(d.r.buffer);
+                }
+              }
+              if (transferBack.length > 0 && state.isRecording && workletNode) {
+                try { workletNode.port.postMessage(recycleMsg, transferBack); } catch (_) {}
               }
             };
             captureSource.connect(workletNode);
             workletNode.connect(silentGain);
-            silentGain.connect(audioCtx.destination);
+            silentGain.connect(recCtx.destination);
           } else {
-            // ScriptProcessorNode fallback: request 2ch when stream reports >=2ch, otherwise actualCh
+            // ScriptProcessorNode fallback: largest 16384-sample buffer for glitch resistance
             const spCh = actualCh >= 2 ? 2 : 1;
-            processor = audioCtx.createScriptProcessor(8192, spCh, 1);
+            processor = recCtx.createScriptProcessor(16384, spCh, 1);
             processor.onaudioprocess = (ev) => {
               if (!state.isRecording) return;
               const inL = ev.inputBuffer.getChannelData(0);
@@ -26453,7 +26533,7 @@ ${info.url}`;
             };
             captureSource.connect(processor);
             processor.connect(silentGain);
-            silentGain.connect(audioCtx.destination);
+            silentGain.connect(recCtx.destination);
           }
 
           state.recSourceNode = src;
@@ -26486,83 +26566,109 @@ ${info.url}`;
           showToast(`PCM録音開始（${khz}kHz ${bitLabel} ${chLabel}・${modeNote}）`);
         } catch (err) {
           console.error('Recording start failed:', err);
+          state.isRecording = false;
+          if (state.recAudioCtx) {
+            try { state.recAudioCtx.close().catch(() => {}); } catch (_) {}
+            state.recAudioCtx = null;
+          }
+          ensureAnimationLoopRunning();
           showToast('マイクの使用が許可されていません');
         }
       }
 
       function renderLiveRecordingLoop() {
-        if (!state.isRecording) return;
-        const elapsed = (performance.now() - state.recStartPerf) / 1000;
-        recTimerText.textContent = formatTime(elapsed, true);
+        state.recAnimId = null;
+        if (!state.isRecording || document.hidden) return;
+        const nowPerf = performance.now();
 
-        if (state.recAnalyser) {
-          const bufLen = state.recAnalyser.fftSize;
-          if (!recTimeDomainBuf || recTimeDomainBuf.length !== bufLen) {
-            recTimeDomainBuf = new Uint8Array(bufLen);
-          }
-          const timeData = recTimeDomainBuf;
-          state.recAnalyser.getByteTimeDomainData(timeData);
-
-          let frameMean = 0;
-          for (let i = 0; i < bufLen; i++) frameMean += (timeData[i] - 128) / 128;
-          frameMean /= Math.max(1, bufLen);
-
-          let sumSq = 0;
-          for (let i = 0; i < bufLen; i++) {
-            const v = (timeData[i] - 128) / 128 - frameMean;
-            sumSq += v * v;
-          }
-          const rms = Math.sqrt(sumSq / bufLen);
-          const meterPct = Math.min(100, Math.round(rms * 320));
-          recMeterBar.style.width = `${meterPct}%`;
-
-          const nowPerf = performance.now();
-          if (rms >= 0.032) {
-            state.recLastDecentLevelPerf = nowPerf;
-            if (state.recLowLevelAlertActive) {
-              updateRecGainHintUI(false);
-            }
-          } else if (
-            state.micGain < 5.9 &&
-            (nowPerf - state.recStartPerf) >= 2600 &&
-            (nowPerf - state.recLastDecentLevelPerf) >= 2600
-          ) {
-            if (!state.recLowLevelAlertActive) {
-              updateRecGainHintUI(true);
-            }
+        // Throttle live UI/meter/waveform repaint to ~20fps (50ms) and avoid forced layout reflow on every frame
+        if (nowPerf - state.recLastUiDrawPerf >= 48) {
+          state.recLastUiDrawPerf = nowPerf;
+          const elapsed = (nowPerf - state.recStartPerf) / 1000;
+          const timerStr = formatTime(elapsed, true);
+          if (timerStr !== state.recLastTimerStr) {
+            state.recLastTimerStr = timerStr;
+            recTimerText.textContent = timerStr;
           }
 
-          const dpr = window.devicePixelRatio || 1;
-          const rect = recLiveWaveCanvas.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) {
-            if (recLiveWaveCanvas.width !== Math.round(rect.width * dpr) || recLiveWaveCanvas.height !== Math.round(rect.height * dpr)) {
-              recLiveWaveCanvas.width = Math.round(rect.width * dpr);
-              recLiveWaveCanvas.height = Math.round(rect.height * dpr);
+          if (state.recAnalyser) {
+            const bufLen = state.recAnalyser.fftSize;
+            if (!recTimeDomainBuf || recTimeDomainBuf.length !== bufLen) {
+              recTimeDomainBuf = new Uint8Array(bufLen);
             }
-            const ctx = recLiveWaveCtx;
-            ctx.save();
-            ctx.scale(dpr, dpr);
-            const palRec = getThemePalette();
-            ctx.fillStyle = palRec.recBg;
-            ctx.fillRect(0, 0, rect.width, rect.height);
-            ctx.strokeStyle = palRec.recGrid;
-            ctx.beginPath();
-            ctx.moveTo(0, rect.height / 2);
-            ctx.lineTo(rect.width, rect.height / 2);
-            ctx.stroke();
+            const timeData = recTimeDomainBuf;
+            state.recAnalyser.getByteTimeDomainData(timeData);
 
-            ctx.strokeStyle = palRec.recStroke;
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
+            let frameMean = 0;
+            for (let i = 0; i < bufLen; i++) frameMean += (timeData[i] - 128) / 128;
+            frameMean /= Math.max(1, bufLen);
+
+            let sumSq = 0;
             for (let i = 0; i < bufLen; i++) {
-              const x = (i / (bufLen - 1)) * rect.width;
-              const v = Math.max(-1, Math.min(1, (timeData[i] - 128) / 128 - frameMean));
-              const y = v * (rect.height * 0.44) + rect.height / 2;
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+              const v = (timeData[i] - 128) / 128 - frameMean;
+              sumSq += v * v;
             }
-            ctx.stroke();
-            ctx.restore();
+            const rms = Math.sqrt(sumSq / bufLen);
+            const meterPct = Math.min(100, Math.round(rms * 320));
+            recMeterBar.style.width = `${meterPct}%`;
+
+            if (rms >= 0.032) {
+              state.recLastDecentLevelPerf = nowPerf;
+              if (state.recLowLevelAlertActive) {
+                updateRecGainHintUI(false);
+              }
+            } else if (
+              state.micGain < 5.9 &&
+              (nowPerf - state.recStartPerf) >= 2600 &&
+              (nowPerf - state.recLastDecentLevelPerf) >= 2600
+            ) {
+              if (!state.recLowLevelAlertActive) {
+                updateRecGainHintUI(true);
+              }
+            }
+
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            if (state.recWaveCachedW <= 0 || state.recWaveCachedH <= 0) {
+              const rect = recLiveWaveCanvas.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                state.recWaveCachedW = rect.width;
+                state.recWaveCachedH = rect.height;
+              }
+            }
+            const w = state.recWaveCachedW;
+            const h = state.recWaveCachedH;
+            if (w > 0 && h > 0) {
+              const pw = Math.round(w * dpr);
+              const ph = Math.round(h * dpr);
+              if (recLiveWaveCanvas.width !== pw || recLiveWaveCanvas.height !== ph) {
+                recLiveWaveCanvas.width = pw;
+                recLiveWaveCanvas.height = ph;
+              }
+              const ctx = recLiveWaveCtx;
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              const palRec = getThemePalette();
+              ctx.fillStyle = palRec.recBg;
+              ctx.fillRect(0, 0, w, h);
+              ctx.strokeStyle = palRec.recGrid;
+              ctx.beginPath();
+              ctx.moveTo(0, h / 2);
+              ctx.lineTo(w, h / 2);
+              ctx.stroke();
+
+              ctx.strokeStyle = palRec.recStroke;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              for (let i = 0; i < bufLen; i += 2) {
+                const x = (i / (bufLen - 1)) * w;
+                const v = Math.max(-1, Math.min(1, (timeData[i] - 128) / 128 - frameMean));
+                const y = v * (h * 0.44) + h / 2;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
           }
         }
         state.recAnimId = requestAnimationFrame(renderLiveRecordingLoop);
@@ -26582,7 +26688,10 @@ ${info.url}`;
       async function stopRecording() {
         if (!state.isRecording) return;
         state.isRecording = false;
-        if (state.recAnimId) cancelAnimationFrame(state.recAnimId);
+        if (state.recAnimId) {
+          cancelAnimationFrame(state.recAnimId);
+          state.recAnimId = null;
+        }
         releaseScreenWakeLock();
 
         // Flush remaining samples from AudioWorklet before disconnecting
@@ -26617,6 +26726,8 @@ ${info.url}`;
         const sr = state.recSampleRate;
         const capturedMarkers = cloneMarkerList(state.recPendingMarkers);
 
+        const closingRecCtx = state.recAudioCtx;
+        state.recAudioCtx = null;
         try {
           if (state.recWorkletNode) { state.recWorkletNode.port.onmessage = null; state.recWorkletNode.disconnect(); }
           if (state.recProcessor) { state.recProcessor.onaudioprocess = null; state.recProcessor.disconnect(); }
@@ -26625,9 +26736,12 @@ ${info.url}`;
           if (state.recLimiterNode) state.recLimiterNode.disconnect();
           if (state.recSilentGain) state.recSilentGain.disconnect();
           if (state.recStream) state.recStream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+          if (closingRecCtx && closingRecCtx !== audioCtx && closingRecCtx.state !== 'closed') {
+            closingRecCtx.close().catch(() => {});
+          }
         } catch (_) {}
 
-        // After stopping mic tracks, iOS/Android may briefly suspend/interrupt the shared AudioContext during PlayAndRecord->Playback switch
+        // After stopping mic tracks, resume playback AudioContext cleanly if needed
         setTimeout(() => {
           if (audioCtx && !state.isRecording && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
             audioCtx.resume().catch(() => {});
@@ -26651,6 +26765,7 @@ ${info.url}`;
         btnRecordHeader.classList.remove('recording');
         recHeaderLabel.textContent = '録音';
         recMeterBar.style.width = '0%';
+        ensureAnimationLoopRunning();
 
         let totalSamples = 0;
         for (const c of chunksL) totalSamples += c.length;
@@ -26661,6 +26776,7 @@ ${info.url}`;
           return;
         }
 
+        initAudioGraph();
         const outChCount = isStereo ? 2 : 1;
         const recBuffer = audioCtx.createBuffer(outChCount, totalSamples, sr);
         const dstL = recBuffer.getChannelData(0);
@@ -31148,7 +31264,7 @@ ${info.url}`;
       let lastOverviewPlayDrawPerf = 0;
       let animLoopRafId = null;
       function ensureAnimationLoopRunning() {
-        if (document.hidden || animLoopRafId !== null) return;
+        if (document.hidden || state.isRecording || animLoopRafId !== null) return;
         animLoopRafId = requestAnimationFrame(animationLoop);
       }
       function stopAnimationLoop() {
@@ -41450,11 +41566,23 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v141';
+      const APP_VERSION = 'v142';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v142',
+          verNum: 142,
+          date: '2026/12/10',
+          title: '録音時のブツブツ音（微小ノイズ・音欠け）対策を大幅強化',
+          items: [
+            'マイク入力の超低遅延指定（10ms極小バッファ要求）を撤廃し、Android端末でも余裕のある安定した録音バッファで取り込めるように修正しました',
+            '録音用AudioWorkletを16384サンプル単位のバッファ使い回し（ゼロGCプール）方式へ刷新し、音声スレッド内での毎秒十数回のメモリ確保とGC停止によるブツ音発生を解消しました',
+            '録音を再生用のAudioContextから完全分離し、マイク本来のサンプルレートと大容量バッファ設定に一致させた専用AudioContextで録音するようにしました',
+            '録音中のライブ波形・レベルメーター描画を20fpsへ間引き、毎フレームのレイアウト再計算と裏で回っていた再生用描画ループを停止して録音中のCPU負荷を抑えました'
+          ]
+        },
         {
           version: 'v141',
           verNum: 141,
@@ -46511,7 +46639,15 @@ ${info.url}`;
               startBgKeepAlive(true);
             }
             startBgPlaybackHeartbeat();
-          } else if (!state.isRecording && !state.metroRunning && !state.tunerRunning && audioCtx && audioCtx.state === 'running') {
+          } else if (state.isRecording) {
+            if (state.recAnimId) {
+              cancelAnimationFrame(state.recAnimId);
+              state.recAnimId = null;
+            }
+            if (state.recAudioCtx && state.recAudioCtx.state !== 'running') {
+              state.recAudioCtx.resume().catch(() => {});
+            }
+          } else if (!state.metroRunning && !state.tunerRunning && audioCtx && audioCtx.state === 'running') {
             // Suspend idle AudioContext in background so Android doesn't penalize background CPU/battery
             audioCtx.suspend().catch(() => {});
           }
@@ -46527,6 +46663,14 @@ ${info.url}`;
           syncAppViewportHeight(true);
           if (state.isRecording) {
             acquireScreenWakeLock();
+            if (state.recAudioCtx && state.recAudioCtx.state !== 'running') {
+              state.recAudioCtx.resume().catch(() => {});
+            }
+            if (!state.recAnimId) {
+              state.recWaveCachedW = 0;
+              state.recWaveCachedH = 0;
+              renderLiveRecordingLoop();
+            }
           }
           if (state.isPlaying && state.hasAudio) {
             const liveT = getTrueEnginePlayheadTime();
@@ -46576,6 +46720,8 @@ ${info.url}`;
       function refreshViewportAndLayout() {
         syncAppViewportHeight(false);
         upperPagerViewport.scrollLeft = 0;
+        state.recWaveCachedW = 0;
+        state.recWaveCachedH = 0;
         syncKbdImmersiveLayout();
         renderAllCanvases();
       }
