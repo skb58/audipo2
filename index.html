@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v143">
+  <meta name="app-version" content="v144">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11418,7 +11418,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v143</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v144</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11651,7 +11651,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v143 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v144 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -29664,9 +29664,11 @@ ${info.url}`;
           updateAudioRouting();
         }
 
+        ensureAnimationLoopRunning();
         const path = getActivePlaybackPath();
         if (path === 'youtube') {
           activeAudioStarted = true;
+          ytLastObservedRawT = state.currentTime;
           stopBgKeepAlive();
           syncVocoderConnection();
           playYouTubePlayer();
@@ -31228,6 +31230,15 @@ ${info.url}`;
         }
       });
 
+      window.addEventListener('focus', () => {
+        if (!document.hidden && !state.isRecording) {
+          ensureAnimationLoopRunning();
+          if (state.isPlaying && !state.isYouTubeMode && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+      });
+
       zoomCanvas.addEventListener('mousedown', (e) => {
         if (!state.hasAudio || e.button !== 0) return;
         const wasCoasting = state.isInertiaActive;
@@ -31318,8 +31329,31 @@ ${info.url}`;
       }
       function animationLoop() {
         animLoopRafId = null;
-        if (document.hidden) return;
-        if (state.hasAudio && state.isPlaying && isWaveScrubbing()) {
+        if (document.hidden || state.isRecording) return;
+        try {
+          // Self-heal YouTube playback state if user started/resumed playback directly inside the YouTube iframe
+          if (state.hasAudio && state.isYouTubeMode && ytPlayer && ytPlayerReady && !state.isPlaying && !isWaveScrubbing()) {
+            const nowPoll = performance.now();
+            if (nowPoll >= ytPauseGuardUntil && (nowPoll - ytLastStatePollPerf) >= 240) {
+              ytLastStatePollPerf = nowPoll;
+              try {
+                if (typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1) {
+                  const t = getYouTubeCurrentTime();
+                  state.isPlaying = true;
+                  activeAudioStarted = true;
+                  state.currentTime = t;
+                  state.lastSyncTime = t;
+                  state.lastSyncPerf = nowPoll;
+                  ytLastObservedRawT = t;
+                  resetSmoothClock(t);
+                  if (ytLoadingMsg) ytLoadingMsg.classList.add('hidden');
+                  updatePlayUI();
+                  syncMediaSessionState();
+                }
+              } catch (_) {}
+            }
+          }
+          if (state.hasAudio && state.isPlaying && isWaveScrubbing()) {
           // Keep live audio clock advancing in background while user drags/glides waveform so dashed live-audio line stays exact!
           const scrubPath = getActivePlaybackPath();
           if (scrubPath === 'vocoderDsp') {
@@ -31340,7 +31374,6 @@ ${info.url}`;
           if (!activeAudioStarted) {
             resetSmoothClock(state.currentTime);
             renderAllCanvases();
-            if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
             return;
           }
           const animPath = getActivePlaybackPath();
@@ -31384,7 +31417,6 @@ ${info.url}`;
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
                 handleTrackEnded();
-                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               startTapeSourceAt(skipDest);
@@ -31406,23 +31438,46 @@ ${info.url}`;
               state.duration = ytD;
               state.durationProbed = true;
             }
+            const ytSeekGuardActive = (performance.now() - ytLastSeekIssuedAt) < 260;
+            let ytPlayerSt = -99;
+            if (ytPlayer && ytPlayerReady && typeof ytPlayer.getPlayerState === 'function') {
+              try { ytPlayerSt = ytPlayer.getPlayerState(); } catch (_) { ytPlayerSt = -99; }
+            }
+            // If YouTube jumped backward (e.g. keyframe snap, ad end, or user scrubbing inside iframe), release floorTime immediately!
+            if (!ytSeekGuardActive && ytT < smoothClock.time - 0.55) {
+              resetSmoothClock(ytT);
+              ytLastObservedRawT = ytT;
+            } else if (
+              !ytSeekGuardActive &&
+              !smoothClock.hasTicked &&
+              ytLastObservedRawT >= 0 &&
+              ytT > ytLastObservedRawT + 0.005 &&
+              ytT <= smoothClock.floorTime + 0.0005
+            ) {
+              // Video is genuinely advancing from an earlier keyframe (e.g. playerVars.start integer floor) -> unlock clock immediately
+              smoothClock.floorTime = ytT;
+              smoothClock.time = ytT;
+              smoothClock.lastRawTime = ytT;
+            }
             if (Math.abs(ytT - state.lastSyncTime) > 0.015) {
               state.lastSyncTime = ytT;
               state.lastSyncPerf = performance.now();
             }
-            stepSmoothClockFromMedia(ytT, state.isPlaying);
-            state.currentTime = ytT;
+            const isYtAdvancing = state.isPlaying && (ytPlayerSt === 1 || ytPlayerSt === -99);
+            const smoothYtT = stepSmoothClockFromMedia(ytT, isYtAdvancing, ytSeekGuardActive);
+            ytLastObservedRawT = ytT;
+            state.currentTime = smoothYtT;
             const skipDest = resolveSkipTarget(state.currentTime);
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.1) {
                 handleTrackEnded();
-                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               seekYouTubePlayer(skipDest);
               state.currentTime = skipDest;
               state.lastSyncTime = skipDest;
               state.lastSyncPerf = performance.now();
+              ytLastObservedRawT = skipDest;
               resetSmoothClock(skipDest);
             }
             if (state.sectionRepeat) {
@@ -31432,6 +31487,7 @@ ${info.url}`;
                 state.currentTime = sec.start;
                 state.lastSyncTime = sec.start;
                 state.lastSyncPerf = performance.now();
+                ytLastObservedRawT = sec.start;
                 resetSmoothClock(sec.start);
               }
             }
@@ -31454,7 +31510,6 @@ ${info.url}`;
             if (skipDest !== null) {
               if (skipDest >= state.duration - 0.05) {
                 handleTrackEnded();
-                if (!document.hidden) animLoopRafId = requestAnimationFrame(animationLoop);
                 return;
               }
               markMediaElSeek(skipDest);
@@ -31498,8 +31553,10 @@ ${info.url}`;
             saveCurrentFileMemory(true);
           }
         }
-        if (!document.hidden) {
-          animLoopRafId = requestAnimationFrame(animationLoop);
+        } finally {
+          if (!document.hidden && !state.isRecording && animLoopRafId === null) {
+            animLoopRafId = requestAnimationFrame(animationLoop);
+          }
         }
       }
 
@@ -31530,6 +31587,8 @@ ${info.url}`;
       let ytPauseGuardUntil = 0;
       let ytDirectTouchEnabled = false;
       let ytMetaFetchToken = 0;
+      let ytLastObservedRawT = -1;
+      let ytLastStatePollPerf = 0;
 
       function setYouTubeDirectTouch(enabled, announce = false) {
         ytDirectTouchEnabled = Boolean(enabled);
@@ -31738,6 +31797,7 @@ ${info.url}`;
         ytPendingSeekAfterReady = null;
         ytPendingPlayAfterReady = false;
         ytPauseGuardUntil = 0;
+        ytLastObservedRawT = -1;
         setYouTubeDirectTouch(false, false);
         if (ytPlayer) {
           try { ytPlayer.stopVideo(); } catch (_) {}
@@ -32101,6 +32161,8 @@ ${info.url}`;
         state.currentTime = initStart;
         state.lastSyncTime = initStart;
         state.lastSyncPerf = performance.now();
+        ytLastObservedRawT = initStart;
+        resetSmoothClock(initStart);
 
         state.sectionRepeat = Boolean(mem && mem.sectionRepeat);
         btnSectionRepeat.classList.toggle('active-green', state.sectionRepeat);
@@ -32279,22 +32341,31 @@ ${info.url}`;
                   if (ytLoadingMsg) ytLoadingMsg.classList.add('hidden');
                   const t = getYouTubeCurrentTime();
                   state.isPlaying = true;
+                  activeAudioStarted = true;
                   state.currentTime = t;
                   state.lastSyncTime = t;
                   state.lastSyncPerf = performance.now();
+                  ytLastObservedRawT = t;
+                  resetSmoothClock(t);
+                  ensureAnimationLoopRunning();
                   applyYouTubePlaybackRate(snapYouTubePlaybackRate(state.playbackRate));
                   updatePlayUI();
                   updateTimeUI();
                   renderAllCanvases();
+                  syncMediaSessionState();
                 } else if (st === YTState.PAUSED) {
                   const t = getYouTubeCurrentTime();
                   state.isPlaying = false;
+                  activeAudioStarted = false;
                   state.currentTime = t;
                   state.lastSyncTime = t;
                   state.lastSyncPerf = performance.now();
+                  ytLastObservedRawT = t;
+                  resetSmoothClock(t);
                   updatePlayUI();
                   updateTimeUI();
                   renderAllCanvases();
+                  syncMediaSessionState();
                   saveCurrentFileMemory(true);
                 } else if (st === YTState.ENDED) {
                   state.isPlaying = false;
@@ -41609,11 +41680,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v143';
+      const APP_VERSION = 'v144';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v144',
+          verNum: 144,
+          date: '2026/12/11',
+          title: 'YouTube表示中に下部の拡大タイムライン（波形エリア）が動かない不具合を修正',
+          items: [
+            'YouTube公式モードで動画内タップや自動再生から再生を始めた際、内部の再生開始フラグ（activeAudioStarted）がOFFのままになって描画ループが止まっていた不具合を修正しました',
+            'YouTube再生開始位置のキーフレームずれや動画内の巻き戻し操作時に、滑らか時計の下限ロック（floorTime）に引っかかってタイムラインが固まる問題を解消しました',
+            'YouTubeプレイヤー側の再生状態とアプリの同期ズレを自動検知して復帰するガードと、別アプリ／PiP等からのフォーカス復帰時に描画ループとAudioContextを確実に再開する処理を追加しました'
+          ]
+        },
         {
           version: 'v143',
           verNum: 143,
