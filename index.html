@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v144">
+  <meta name="app-version" content="v145">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1304,6 +1304,217 @@
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    .tuner-src-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .tuner-src-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 8px;
+      background: #101413;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tuner-src-btn {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #a1a1aa;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .tuner-src-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tuner-src-btn.active-mic {
+      background: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.58);
+    }
+
+    .tuner-src-btn.active-play {
+      background: rgba(56, 189, 248, 0.24);
+      color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.62);
+    }
+
+    .tuner-src-hint {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #9ca3af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tuner-graph-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tuner-graph-btn.active-spec {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #bae6fd;
+    }
+
+    .tuner-spec-wrap {
+      margin-top: 5px;
+      border-radius: 9px;
+      background: #0d1216;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      overflow: hidden;
+    }
+
+    .tuner-spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 3px 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .tuner-spec-metrics {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tuner-tone-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(161, 161, 170, 0.16);
+      color: #d4d4d8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tuner-tone-badge.tone-rich {
+      background: rgba(56, 189, 248, 0.24);
+      color: #7dd3fc;
+    }
+
+    .tuner-tone-badge.tone-clear {
+      background: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+    }
+
+    .tuner-tone-badge.tone-airy {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fcd34d;
+    }
+
+    .tuner-spec-canvas-box {
+      height: 68px;
+      width: 100%;
+    }
+
+    #tunerSpecCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Metronome Subdivision & Silent-Bar Training Card */
+    .metro-train-card {
+      background: #16161b;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 12px;
+      padding: 6px 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metro-train-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metro-subdiv-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .metro-mute-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .metro-chip.active-purple {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: rgba(192, 132, 252, 0.78);
+      color: #e9d5ff;
+    }
+
+    .metro-bar-status {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(161, 161, 170, 0.14);
+      color: #a1a1aa;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .metro-bar-status.is-play-bar {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .metro-bar-status.is-mute-bar {
+      background: rgba(168, 85, 247, 0.28);
+      color: #f3e8ff;
+      border: 1px solid rgba(192, 132, 252, 0.78);
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.35);
+    }
+
+    .metro-pendulum-arm.muted-bar {
+      background: linear-gradient(180deg, #a855f7 0%, #c084fc 55%, #7e22ce 100%);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
+      opacity: 0.78;
+    }
+
+    .metro-led.lit-muted {
+      background: rgba(168, 85, 247, 0.72);
+      border-color: #e9d5ff;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.75);
+      transform: scale(1.16);
     }
 
     /* ===== METRONOME HERO CARD (2-COLUMN: LEFT PENDULUM / RIGHT BPM & STEP CONTROLS) ===== */
@@ -9649,9 +9860,94 @@
       color: var(--lt-ink-sub);
     }
 
-    body.theme-light .tuner-graph-wrap {
+    body.theme-light .tuner-graph-wrap,
+    body.theme-light .tuner-spec-wrap {
       background: var(--lt-bg);
+      border-color: rgba(17, 17, 17, 0.09);
+    }
+
+    body.theme-light .tuner-src-seg {
+      background: var(--lt-subtle-bg);
       border-color: rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .tuner-src-btn {
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .tuner-src-btn.active-mic,
+    body.theme-light .tuner-src-btn.active-play,
+    body.theme-light .tuner-graph-btn.active-spec,
+    body.theme-light .metro-chip.active-purple {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+      box-shadow: none;
+    }
+
+    body.theme-light .tuner-src-hint,
+    body.theme-light .tuner-spec-head {
+      color: var(--lt-ink-sub);
+      border-bottom-color: rgba(17, 17, 17, 0.07);
+    }
+
+    body.theme-light .tuner-tone-badge {
+      background: var(--lt-subtle-bg);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .tuner-tone-badge.tone-rich {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    body.theme-light .tuner-tone-badge.tone-clear {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    body.theme-light .tuner-tone-badge.tone-airy {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    body.theme-light .metro-train-card {
+      background: var(--lt-card);
+      border: 1px solid rgba(17, 17, 17, 0.09);
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(17, 17, 17, 0.045);
+    }
+
+    body.theme-light .metro-bar-status {
+      background: var(--lt-subtle-bg);
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .metro-bar-status.is-play-bar {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.35);
+    }
+
+    body.theme-light .metro-bar-status.is-mute-bar {
+      background: #f3e8ff;
+      color: #7e22ce;
+      border-color: rgba(147, 51, 234, 0.45);
+      box-shadow: none;
+    }
+
+    body.theme-clean .tuner-spec-wrap {
+      background: #fff9fc;
+      border-color: #f6d1e2;
+    }
+
+    body.theme-clean .tuner-src-btn.active-mic,
+    body.theme-clean .tuner-src-btn.active-play,
+    body.theme-clean .tuner-graph-btn.active-spec,
+    body.theme-clean .metro-chip.active-purple {
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+      border-color: transparent;
+      color: #ffffff;
     }
 
     body.theme-light .mark-color-btn,
@@ -10194,10 +10490,18 @@
           <!-- Page 1 (Left): Chromatic Tuner + Pendulum Metronome -->
           <div id="upperPageMetro" class="upper-page upper-page-metro">
             <div class="metro-panel">
-              <!-- Top: Chromatic Tuner Bar (with 25-bar cent meter & A=440Hz calibration) -->
+              <!-- Top: Chromatic Tuner Bar (Mic + Recorded Playback Analysis, Pitch Graph, Harmonics Spectrum) -->
               <div id="tunerCard" class="tuner-card">
+                <div class="tuner-src-row">
+                  <div class="tuner-src-seg" role="group" aria-label="チューナー解析対象">
+                    <button id="btnTunerSrcMic" type="button" data-tuner-src="mic" class="tuner-src-btn active-mic" title="マイク入力をリアルタイム解析">マイク</button>
+                    <button id="btnTunerSrcPlay" type="button" data-tuner-src="playback" class="tuner-src-btn" title="録音・読込した音源の再生音をリアルタイム解析">再生音</button>
+                  </div>
+                  <span id="tunerSrcHint" class="tuner-src-hint">マイク入力を解析</span>
+                </div>
+
                 <div class="tuner-top-row">
-                  <button id="btnTunerToggle" type="button" class="tuner-power-btn" title="チューナーのマイク検知をON/OFF">
+                  <button id="btnTunerToggle" type="button" class="tuner-power-btn" title="チューナーの解析をON/OFF">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="9" y="2" width="6" height="12" rx="3"/>
                       <path d="M5 10a7 7 0 0 0 14 0"/>
@@ -10224,12 +10528,24 @@
 
                 <div id="tunerMeterBars" class="tuner-meter-bars" aria-label="チューナーセントメーター"></div>
                 <div class="tuner-graph-bar">
-                  <button id="btnTunerGraphToggle" type="button" class="tuner-graph-btn active" title="時系列の音程グラフを表示/非表示">音程グラフ ON</button>
+                  <div class="tuner-graph-btn-group">
+                    <button id="btnTunerGraphToggle" type="button" class="tuner-graph-btn active" title="時系列の音程グラフを表示/非表示">音程グラフ</button>
+                    <button id="btnTunerSpecToggle" type="button" class="tuner-graph-btn active-spec" title="倍音・音色スペクトルモニターを表示/非表示">倍音モニター</button>
+                  </div>
                   <span id="tunerGraphStat" class="tuner-graph-stat mono">直近8秒</span>
                   <button id="btnTunerGraphClear" type="button" class="tuner-graph-btn" title="音程グラフの履歴を消去">消去</button>
                 </div>
                 <div id="tunerGraphWrap" class="tuner-graph-wrap">
                   <canvas id="tunerGraphCanvas" aria-label="音程推移グラフ"></canvas>
+                </div>
+                <div id="tunerSpecWrap" class="tuner-spec-wrap">
+                  <div class="tuner-spec-head">
+                    <span id="tunerSpecMetrics" class="tuner-spec-metrics mono">倍音スペクトル (200Hz–10kHz)</span>
+                    <span id="tunerToneBadge" class="tuner-tone-badge">待機中</span>
+                  </div>
+                  <div class="tuner-spec-canvas-box">
+                    <canvas id="tunerSpecCanvas" aria-label="倍音・音色リアルタイムスペクトル"></canvas>
+                  </div>
                 </div>
               </div>
 
@@ -10332,6 +10648,38 @@
                     <button id="btnMetroBeatsDec" type="button" class="metro-custom-beats-btn" aria-label="拍数を1減らす">−</button>
                     <span id="metroCustomBeatsVal" class="metro-custom-beats-val mono">4拍</span>
                     <button id="btnMetroBeatsInc" type="button" class="metro-custom-beats-btn" aria-label="拍数を1増やす">＋</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rhythm Training: Note Subdivision & Silent-Bar (Gap Click) -->
+              <div class="metro-train-card">
+                <div class="metro-train-section">
+                  <div class="metro-sub-label">
+                    <span>音符分割（サブディビジョン）</span>
+                    <span id="metroSubdivLabel" class="mono" style="color:#93c5fd;">4分（分割なし）</span>
+                  </div>
+                  <div class="metro-subdiv-grid" role="group" aria-label="音符分割">
+                    <button type="button" data-metro-subdiv="1" class="metro-chip metro-subdiv-btn active-blue">4分</button>
+                    <button type="button" data-metro-subdiv="2" class="metro-chip metro-subdiv-btn">8分</button>
+                    <button type="button" data-metro-subdiv="3" class="metro-chip metro-subdiv-btn">3連符</button>
+                    <button type="button" data-metro-subdiv="4" class="metro-chip metro-subdiv-btn">16分</button>
+                    <button type="button" data-metro-subdiv="off8" class="metro-chip metro-subdiv-btn">裏拍</button>
+                  </div>
+                </div>
+
+                <div class="metro-train-section">
+                  <div class="metro-sub-label">
+                    <span>無音小節トレーニング</span>
+                    <span id="metroBarStatusBadge" class="metro-bar-status mono">OFF</span>
+                  </div>
+                  <div class="metro-mute-grid" role="group" aria-label="無音小節パターン">
+                    <button type="button" data-metro-mute="off" class="metro-chip metro-mute-btn active-purple">OFF</button>
+                    <button type="button" data-metro-mute="1_1" class="metro-chip metro-mute-btn mono">1+1</button>
+                    <button type="button" data-metro-mute="2_1" class="metro-chip metro-mute-btn mono">2+1</button>
+                    <button type="button" data-metro-mute="3_1" class="metro-chip metro-mute-btn mono">3+1</button>
+                    <button type="button" data-metro-mute="2_2" class="metro-chip metro-mute-btn mono">2+2</button>
+                    <button type="button" data-metro-mute="4_2" class="metro-chip metro-mute-btn mono">4+2</button>
                   </div>
                 </div>
               </div>
@@ -11418,7 +11766,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v144</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v145</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11651,7 +11999,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v144 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v145 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13285,6 +13633,17 @@
       const tunerGraphWrap = document.getElementById('tunerGraphWrap');
       const tunerGraphCanvas = document.getElementById('tunerGraphCanvas');
       const tunerGraphCtx = tunerGraphCanvas ? tunerGraphCanvas.getContext('2d') : null;
+      const btnTunerSrcMic = document.getElementById('btnTunerSrcMic');
+      const btnTunerSrcPlay = document.getElementById('btnTunerSrcPlay');
+      const tunerSrcHint = document.getElementById('tunerSrcHint');
+      const btnTunerSpecToggle = document.getElementById('btnTunerSpecToggle');
+      const tunerSpecWrap = document.getElementById('tunerSpecWrap');
+      const tunerSpecMetrics = document.getElementById('tunerSpecMetrics');
+      const tunerToneBadge = document.getElementById('tunerToneBadge');
+      const tunerSpecCanvas = document.getElementById('tunerSpecCanvas');
+      const tunerSpecCtx = tunerSpecCanvas ? tunerSpecCanvas.getContext('2d') : null;
+      const metroSubdivLabel = document.getElementById('metroSubdivLabel');
+      const metroBarStatusBadge = document.getElementById('metroBarStatusBadge');
       const upperPagePins = document.getElementById('upperPagePins');
       const upperPinFilterBar = document.getElementById('upperPinFilterBar');
       const upperMarkerListWrap = document.getElementById('upperMarkerListWrap');
@@ -13540,11 +13899,15 @@
         metroBpm: 120,
         metroSound: 'mechanical', // 'mechanical' | 'woodblock' | 'digital' | 'rim' | 'hihat'
         metroBeats: 4, // 1..12
+        metroSubdiv: '1', // '1' | '2' | '3' | '4' | 'off8'
+        metroMutePattern: 'off', // 'off' | '1_1' | '2_1' | '3_1' | '2_2' | '4_2'
         metroVolume: 0.90, // 0..1 (paired with +11dB punchy limiter bus)
         metroRunning: false,
         tunerA4: 440,
         tunerRunning: false,
+        tunerSource: 'mic', // 'mic' | 'playback'
         tunerGraphVisible: true,
+        tunerSpecVisible: true,
         pinColorFilter: 'all',
         pinAutoNumber: true,
         confirmPinDelete: true,
@@ -14364,10 +14727,14 @@
             metroBpm: state.metroBpm,
             metroSound: state.metroSound,
             metroBeats: state.metroBeats,
+            metroSubdiv: state.metroSubdiv,
+            metroMutePattern: state.metroMutePattern,
             metroVolume: state.metroVolume,
             metroVolDefaultV2: true,
             tunerA4: state.tunerA4,
+            tunerSource: state.tunerSource,
             tunerGraphVisible: Boolean(state.tunerGraphVisible),
+            tunerSpecVisible: Boolean(state.tunerSpecVisible),
             pinAutoNumber: Boolean(state.pinAutoNumber),
             confirmPinDelete: state.confirmPinDelete !== false,
             kbdInst: state.kbdInst,
@@ -14477,6 +14844,12 @@
           if (typeof p.metroBeats === 'number' && p.metroBeats >= 1 && p.metroBeats <= 12) {
             state.metroBeats = Math.round(p.metroBeats);
           }
+          if (['1', '2', '3', '4', 'off8'].includes(p.metroSubdiv)) {
+            state.metroSubdiv = p.metroSubdiv;
+          }
+          if (['off', '1_1', '2_1', '3_1', '2_2', '4_2'].includes(p.metroMutePattern)) {
+            state.metroMutePattern = p.metroMutePattern;
+          }
           if (p.metroVolDefaultV2 && typeof p.metroVolume === 'number' && isFinite(p.metroVolume)) {
             state.metroVolume = Math.max(0, Math.min(1, p.metroVolume));
           } else {
@@ -14485,8 +14858,14 @@
           if (typeof p.tunerA4 === 'number' && p.tunerA4 >= 430 && p.tunerA4 <= 450) {
             state.tunerA4 = Math.round(p.tunerA4);
           }
+          if (['mic', 'playback'].includes(p.tunerSource)) {
+            state.tunerSource = p.tunerSource;
+          }
           if (typeof p.tunerGraphVisible === 'boolean') {
             state.tunerGraphVisible = p.tunerGraphVisible;
+          }
+          if (typeof p.tunerSpecVisible === 'boolean') {
+            state.tunerSpecVisible = p.tunerSpecVisible;
           }
           if (typeof p.pinAutoNumber === 'boolean') {
             state.pinAutoNumber = p.pinAutoNumber;
@@ -15896,6 +16275,7 @@
       // ==================== WEB AUDIO GRAPH & 3 PLAYBACK ENGINES ====================
       let audioCtx = null;
       let inputBusNode = null;
+      let playbackTunerAnalyser = null;
       let postFilterNode = null;
       let vocoderNode = null;
       let mediaElSource = null;
@@ -15911,6 +16291,7 @@
 
       function needsWebAudioForMediaEl() {
         if (state.reverbIndex > 0) return true;
+        if (state.tunerRunning && state.tunerSource === 'playback' && !state.isYouTubeMode) return true;
         if (state.lpfLevel !== 'off' && state.playbackRate < 0.98 && !isDirectPassthrough()) return true;
         if (getEffectiveBoost() > 1.02 && canMediaElBenefitFromWebAudioBoost()) return true;
         return false;
@@ -17713,6 +18094,12 @@
         try {
           inputBusNode = audioCtx.createGain();
           inputBusNode.gain.value = 1.0;
+
+          // Read-only pre-reverb playback analyser tap for Playback-Linked Tuner & Harmonics Monitor
+          playbackTunerAnalyser = audioCtx.createAnalyser();
+          playbackTunerAnalyser.fftSize = 4096;
+          playbackTunerAnalyser.smoothingTimeConstant = 0;
+          inputBusNode.connect(playbackTunerAnalyser);
 
           postFilterNode = audioCtx.createGain();
           postFilterNode.gain.value = 1.0;
@@ -29799,6 +30186,9 @@ ${info.url}`;
         iconPause.classList.toggle('hidden', !state.isPlaying);
         btnPlayPause.classList.toggle('playing', state.isPlaying);
         updatePinButtonsUI();
+        if (typeof updateTunerSourceUI === 'function') {
+          updateTunerSourceUI();
+        }
         if (typeof updateEditMarkPreviewUI === 'function') {
           updateEditMarkPreviewUI();
         }
@@ -32815,7 +33205,11 @@ ${info.url}`;
         if (nextPage === 'kbd') {
           updateKeyboardUI();
         } else if (nextPage === 'metro') {
-          requestAnimationFrame(() => renderTunerPitchGraph());
+          updateTunerSourceUI();
+          requestAnimationFrame(() => {
+            renderTunerPitchGraph();
+            renderTunerHarmonicsSpectrum(state.tunerRunning ? tuner.lastDetectedFreq : 0);
+          });
         } else if (nextPage === 'pins') {
           renderMarkerList();
           if (opts.scrollActive !== false) {
@@ -35944,8 +36338,78 @@ ${info.url}`;
         clockAnchorAudio: 0,
         clockAnchorPerf: 0,
         lastRawAudioTime: -1,
-        lastSmoothTime: 0
+        lastSmoothTime: 0,
+        barIndex: 0,
+        beatInBar: 0,
+        subTimers: []
       };
+
+      const METRO_SUBDIV_LABELS = {
+        '1': '4分（分割なし）',
+        '2': '8分（2分割）',
+        '3': '3連符（3分割）',
+        '4': '16分（4分割）',
+        'off8': '裏拍（8分の裏）'
+      };
+
+      const METRO_MUTE_LABELS = {
+        'off': 'OFF',
+        '1_1': '1小節音＋1小節無音',
+        '2_1': '2小節音＋1小節無音',
+        '3_1': '3小節音＋1小節無音',
+        '2_2': '2小節音＋2小節無音',
+        '4_2': '4小節音＋2小節無音'
+      };
+
+      function getMetroMuteSpec(pattern = state.metroMutePattern) {
+        if (!pattern || pattern === 'off' || !pattern.includes('_')) {
+          return { enabled: false, playBars: 1, muteBars: 0 };
+        }
+        const parts = pattern.split('_');
+        const playBars = Math.max(1, parseInt(parts[0], 10) || 1);
+        const muteBars = Math.max(0, parseInt(parts[1], 10) || 0);
+        return { enabled: muteBars > 0, playBars, muteBars };
+      }
+
+      function getMetroBarMuteInfo(barIdx) {
+        const spec = getMetroMuteSpec(state.metroMutePattern);
+        if (!spec.enabled) {
+          return { enabled: false, isMuted: false, label: 'OFF' };
+        }
+        const cycle = spec.playBars + spec.muteBars;
+        const pos = ((barIdx % cycle) + cycle) % cycle;
+        if (pos >= spec.playBars) {
+          return {
+            enabled: true,
+            isMuted: true,
+            label: `無音 ${pos - spec.playBars + 1}/${spec.muteBars}小節`
+          };
+        }
+        return {
+          enabled: true,
+          isMuted: false,
+          label: `音あり ${pos + 1}/${spec.playBars}小節`
+        };
+      }
+
+      function updateMetroBarStatusBadge(barInfo = null) {
+        if (!metroBarStatusBadge) return;
+        const spec = getMetroMuteSpec(state.metroMutePattern);
+        metroBarStatusBadge.classList.remove('is-play-bar', 'is-mute-bar');
+        if (!spec.enabled) {
+          metroBarStatusBadge.textContent = 'OFF';
+          if (metroPendulumArm) metroPendulumArm.classList.remove('muted-bar');
+          return;
+        }
+        if (state.metroRunning && barInfo) {
+          metroBarStatusBadge.textContent = barInfo.label;
+          metroBarStatusBadge.classList.add(barInfo.isMuted ? 'is-mute-bar' : 'is-play-bar');
+          if (metroPendulumArm) metroPendulumArm.classList.toggle('muted-bar', barInfo.isMuted);
+        } else {
+          metroBarStatusBadge.textContent = METRO_MUTE_LABELS[state.metroMutePattern] || `${spec.playBars}+${spec.muteBars}`;
+          if (metroPendulumArm) metroPendulumArm.classList.remove('muted-bar');
+        }
+      }
 
       function ensureMetroAudioBus() {
         if (!audioCtx) return null;
@@ -36077,7 +36541,7 @@ ${info.url}`;
         metro.pendulumRafId = requestAnimationFrame(renderPendulumLoop);
       }
 
-      function renderMetroLeds(activeBeatIdx = -1) {
+      function renderMetroLeds(activeBeatIdx = -1, isMutedBar = false) {
         const count = Math.max(1, state.metroBeats);
         metroLedStrip.classList.toggle('compact-leds', count > 6);
         if (metroLedStrip.children.length !== count) {
@@ -36090,17 +36554,21 @@ ${info.url}`;
         }
         for (let i = 0; i < count; i++) {
           const el = metroLedStrip.children[i];
-          el.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat');
+          el.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat', 'lit-muted');
           if (i === activeBeatIdx) {
-            const lvl = getMetroBeatAccentLevel(i, count);
-            if (lvl === 2) el.classList.add('lit-accent');
-            else if (lvl === 1) el.classList.add('lit-subaccent');
-            else el.classList.add('lit-beat');
+            if (isMutedBar) {
+              el.classList.add('lit-muted');
+            } else {
+              const lvl = getMetroBeatAccentLevel(i, count);
+              if (lvl === 2) el.classList.add('lit-accent');
+              else if (lvl === 1) el.classList.add('lit-subaccent');
+              else el.classList.add('lit-beat');
+            }
           }
         }
         if (metroBeatCounter) {
           if (state.metroRunning && activeBeatIdx >= 0 && count > 1) {
-            metroBeatCounter.textContent = `${activeBeatIdx + 1}/${count}`;
+            metroBeatCounter.textContent = isMutedBar ? `無音 ${activeBeatIdx + 1}/${count}` : `${activeBeatIdx + 1}/${count}`;
           } else {
             metroBeatCounter.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
           }
@@ -36249,6 +36717,83 @@ ${info.url}`;
         }
       }
 
+      function scheduleMetroSubClick(time, strength = 0) {
+        // strength: 0 = soft subdivision (16th/triplet), 1 = medium (8th offbeat), 2 = clear off-beat-only mode
+        if (!audioCtx || state.metroVolume <= 0.001) return;
+        const bus = ensureMetroAudioBus();
+        if (!bus) return;
+        bus.gain.setTargetAtTime(state.metroVolume * 3.6, audioCtx.currentTime, 0.01);
+
+        const relVol = strength === 2 ? 0.78 : (strength === 1 ? 0.46 : 0.34);
+        const sound = state.metroSound;
+        const out = audioCtx.createGain();
+        out.gain.value = relVol;
+        out.connect(bus);
+
+        if (sound === 'mechanical') {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(strength === 2 ? 2150 : 2850, time);
+          osc.frequency.exponentialRampToValueAtTime(1100, time + 0.015);
+          g.gain.setValueAtTime(0.001, time);
+          g.gain.linearRampToValueAtTime(0.9, time + 0.001);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.026);
+          osc.connect(g); g.connect(out);
+          osc.start(time); osc.stop(time + 0.03);
+        } else if (sound === 'woodblock') {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(strength === 2 ? 1520 : 1760, time);
+          osc.frequency.exponentialRampToValueAtTime(1420, time + 0.032);
+          g.gain.setValueAtTime(0.001, time);
+          g.gain.linearRampToValueAtTime(0.95, time + 0.0012);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
+          osc.connect(g); g.connect(out);
+          osc.start(time); osc.stop(time + 0.042);
+        } else if (sound === 'digital') {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(strength === 2 ? 1568 : 2217.5, time);
+          g.gain.setValueAtTime(0.001, time);
+          g.gain.linearRampToValueAtTime(0.85, time + 0.0012);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.034);
+          osc.connect(g); g.connect(out);
+          osc.start(time); osc.stop(time + 0.038);
+        } else if (sound === 'rim') {
+          const nb = ensureMetroNoiseBuffer();
+          if (nb) {
+            const nSrc = audioCtx.createBufferSource();
+            nSrc.buffer = nb;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(3600, time);
+            bp.Q.value = 2.6;
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.95, time);
+            ng.gain.exponentialRampToValueAtTime(0.001, time + 0.02);
+            nSrc.connect(bp); bp.connect(ng); ng.connect(out);
+            nSrc.start(time); nSrc.stop(time + 0.025);
+          }
+        } else {
+          const nb = ensureMetroNoiseBuffer();
+          if (nb) {
+            const nSrc = audioCtx.createBufferSource();
+            nSrc.buffer = nb;
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(8600, time);
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.9, time);
+            ng.gain.exponentialRampToValueAtTime(0.001, time + 0.024);
+            nSrc.connect(hp); hp.connect(ng); ng.connect(out);
+            nSrc.start(time); nSrc.stop(time + 0.028);
+          }
+        }
+      }
+
       function runMetroScheduler() {
         if (!state.metroRunning || !audioCtx) return;
         const scheduleAheadSec = 0.16;
@@ -36256,7 +36801,27 @@ ${info.url}`;
           const beatToPlay = metro.currentBeat;
           const playAt = metro.nextNoteTime;
           const beatDur = 60.0 / state.metroBpm;
-          scheduleMetroClick(playAt, beatToPlay);
+          const barInfo = getMetroBarMuteInfo(metro.barIndex);
+          const isMutedBar = barInfo.isMuted;
+
+          if (!isMutedBar) {
+            const sub = state.metroSubdiv || '1';
+            if (sub === 'off8') {
+              scheduleMetroSubClick(playAt + beatDur * 0.5, 2);
+            } else {
+              scheduleMetroClick(playAt, beatToPlay);
+              if (sub === '2') {
+                scheduleMetroSubClick(playAt + beatDur * 0.5, 1);
+              } else if (sub === '3') {
+                scheduleMetroSubClick(playAt + beatDur / 3, 0);
+                scheduleMetroSubClick(playAt + (beatDur * 2) / 3, 0);
+              } else if (sub === '4') {
+                scheduleMetroSubClick(playAt + beatDur * 0.25, 0);
+                scheduleMetroSubClick(playAt + beatDur * 0.5, 1);
+                scheduleMetroSubClick(playAt + beatDur * 0.75, 0);
+              }
+            }
+          }
 
           metro.scheduledBeats.push({
             time: playAt,
@@ -36264,21 +36829,29 @@ ${info.url}`;
             seqIdx: metro.seqCounter++
           });
 
-          // Schedule visual LED pulse accurately matched to audioCtx time
+          // Schedule visual LED pulse & bar status accurately matched to audioCtx time
           const delayMs = Math.max(0, (playAt - audioCtx.currentTime) * 1000);
           const beatDurMs = beatDur * 1000;
+          const capturedBarInfo = barInfo;
           const tOn = setTimeout(() => {
             if (!state.metroRunning) return;
-            renderMetroLeds(beatToPlay);
+            renderMetroLeds(beatToPlay, capturedBarInfo.isMuted);
+            updateMetroBarStatusBadge(capturedBarInfo);
             const tOff = setTimeout(() => {
-              if (state.metroRunning) renderMetroLeds(-1);
+              if (state.metroRunning) renderMetroLeds(-1, capturedBarInfo.isMuted);
             }, Math.min(130, beatDurMs * 0.45));
             metro.ledTimers.push(tOff);
           }, delayMs);
           metro.ledTimers.push(tOn);
 
           metro.nextNoteTime += beatDur;
-          metro.currentBeat = (metro.currentBeat + 1) % Math.max(1, state.metroBeats);
+          const beatCount = Math.max(1, state.metroBeats);
+          const beatsPerBar = beatCount === 1 ? 4 : beatCount;
+          metro.currentBeat = (metro.currentBeat + 1) % beatCount;
+          metro.beatInBar = (metro.beatInBar + 1) % beatsPerBar;
+          if (metro.beatInBar === 0) {
+            metro.barIndex++;
+          }
         }
       }
 
@@ -36287,13 +36860,15 @@ ${info.url}`;
         if (state.metroRunning) return;
         state.metroRunning = true;
         metro.currentBeat = 0;
+        metro.beatInBar = 0;
+        metro.barIndex = 0;
         metro.seqCounter = 0;
         metro.scheduledBeats = [];
         metro.clockAnchorAudio = 0;
         metro.clockAnchorPerf = 0;
         metro.lastRawAudioTime = -1;
         metro.lastSmoothTime = 0;
-        if (metroPendulumArm) metroPendulumArm.classList.remove('resting');
+        if (metroPendulumArm) metroPendulumArm.classList.remove('resting', 'muted-bar');
         metro.nextNoteTime = audioCtx.currentTime + 0.03;
         runMetroScheduler();
         metro.timerId = setInterval(runMetroScheduler, 25);
@@ -36316,13 +36891,42 @@ ${info.url}`;
         }
         metro.scheduledBeats = [];
         metro.clockAnchorPerf = 0;
+        metro.barIndex = 0;
+        metro.beatInBar = 0;
         metro.ledTimers.forEach(id => clearTimeout(id));
         metro.ledTimers = [];
-        if (metroPendulumArm) metroPendulumArm.classList.add('resting');
+        metro.subTimers.forEach(id => clearTimeout(id));
+        metro.subTimers = [];
+        if (metroPendulumArm) {
+          metroPendulumArm.classList.remove('muted-bar');
+          metroPendulumArm.classList.add('resting');
+        }
         setPendulumAngle(0);
-        renderMetroLeds(-1);
+        renderMetroLeds(-1, false);
         updateMetroUI();
         updateUpperDotsUI();
+      }
+
+      function setMetroSubdiv(subKey) {
+        if (!METRO_SUBDIV_LABELS[subKey]) return;
+        state.metroSubdiv = subKey;
+        if (metroSubdivLabel) metroSubdivLabel.textContent = METRO_SUBDIV_LABELS[subKey];
+        document.querySelectorAll('.metro-subdiv-btn').forEach(btn => {
+          btn.classList.toggle('active-blue', btn.dataset.metroSubdiv === subKey);
+        });
+        saveAppPrefs();
+      }
+
+      function setMetroMutePattern(patternKey) {
+        if (!METRO_MUTE_LABELS[patternKey]) return;
+        state.metroMutePattern = patternKey;
+        metro.barIndex = 0;
+        metro.beatInBar = 0;
+        document.querySelectorAll('.metro-mute-btn').forEach(btn => {
+          btn.classList.toggle('active-purple', btn.dataset.metroMute === patternKey);
+        });
+        updateMetroBarStatusBadge(state.metroRunning ? getMetroBarMuteInfo(0) : null);
+        saveAppPrefs();
       }
 
       function toggleMetronome() {
@@ -36369,6 +36973,7 @@ ${info.url}`;
         const clamped = Math.max(1, Math.min(12, parseInt(beats, 10) || 4));
         state.metroBeats = clamped;
         if (metro.currentBeat >= clamped) metro.currentBeat = 0;
+        metro.beatInBar = metro.currentBeat;
         metroBeatLabel.textContent = METRO_BEAT_LABELS[clamped] || `${clamped}拍子`;
         if (metroCustomBeatsVal) metroCustomBeatsVal.textContent = clamped === 1 ? '等拍' : `${clamped}拍`;
         document.querySelectorAll('.metro-beat-btn').forEach(btn => {
@@ -36458,6 +37063,16 @@ ${info.url}`;
         document.querySelectorAll('.metro-beat-btn').forEach(btn => {
           btn.classList.toggle('active-yellow', parseInt(btn.dataset.metroBeats, 10) === state.metroBeats);
         });
+        if (metroSubdivLabel) {
+          metroSubdivLabel.textContent = METRO_SUBDIV_LABELS[state.metroSubdiv] || METRO_SUBDIV_LABELS['1'];
+        }
+        document.querySelectorAll('.metro-subdiv-btn').forEach(btn => {
+          btn.classList.toggle('active-blue', btn.dataset.metroSubdiv === state.metroSubdiv);
+        });
+        document.querySelectorAll('.metro-mute-btn').forEach(btn => {
+          btn.classList.toggle('active-purple', btn.dataset.metroMute === state.metroMutePattern);
+        });
+        updateMetroBarStatusBadge(state.metroRunning ? getMetroBarMuteInfo(metro.barIndex) : null);
 
         btnMetroToggle.classList.toggle('running', state.metroRunning);
         metroIconPlay.classList.toggle('hidden', state.metroRunning);
@@ -36474,24 +37089,311 @@ ${info.url}`;
         sourceNode: null,
         analyser: null,
         timeBuf: null,
+        freqBuf: null,
+        specSmooth: null,
         yinBuf: null,
         rafId: null,
         smoothMidi: null,
+        lastDetectedFreq: 0,
         lastDetectPerf: 0,
+        lastPlaybackTime: -1,
         history: [], // { t: ms, cents: -50..50, midi: int, noteStr: string }
         lastGraphSamplePerf: 0
       };
       const TUNER_GRAPH_WINDOW_MS = 8000;
+
+      function updateTunerSourceUI() {
+        const isPlay = state.tunerSource === 'playback';
+        if (btnTunerSrcMic) btnTunerSrcMic.classList.toggle('active-mic', !isPlay);
+        if (btnTunerSrcPlay) btnTunerSrcPlay.classList.toggle('active-play', isPlay);
+        if (tunerSrcHint) {
+          if (isPlay) {
+            tunerSrcHint.textContent = state.isYouTubeMode
+              ? 'YouTubeは解析不可（ローカル音源対応）'
+              : (state.hasAudio
+                ? (state.isPlaying ? '再生中の演奏を解析中' : '再生ボタンを押すと連動解析')
+                : '音源を開くか録音すると再生音を解析');
+          } else {
+            tunerSrcHint.textContent = state.tunerRunning ? 'マイク入力を解析中' : 'マイク入力を解析';
+          }
+        }
+      }
 
       function updateTunerGraphUI() {
         const vis = state.tunerGraphVisible !== false;
         if (tunerGraphWrap) tunerGraphWrap.classList.toggle('hidden', !vis);
         if (btnTunerGraphToggle) {
           btnTunerGraphToggle.classList.toggle('active', vis);
-          btnTunerGraphToggle.textContent = vis ? '音程グラフ ON' : '音程グラフ OFF';
+          btnTunerGraphToggle.textContent = vis ? '音程グラフ ON' : '音程グラフ';
         }
-        if (vis) {
-          requestAnimationFrame(() => renderTunerPitchGraph());
+        const specVis = state.tunerSpecVisible !== false;
+        if (tunerSpecWrap) tunerSpecWrap.classList.toggle('hidden', !specVis);
+        if (btnTunerSpecToggle) {
+          btnTunerSpecToggle.classList.toggle('active-spec', specVis);
+          btnTunerSpecToggle.textContent = specVis ? '倍音モニター ON' : '倍音モニター';
+        }
+        updateTunerSourceUI();
+        if (vis || specVis) {
+          requestAnimationFrame(() => {
+            if (vis) renderTunerPitchGraph();
+            if (specVis) renderTunerHarmonicsSpectrum();
+          });
+        }
+      }
+
+      function renderTunerHarmonicsSpectrum(detectedFreq = 0) {
+        if (!tunerSpecCanvas || !tunerSpecCtx || state.tunerSpecVisible === false) return;
+        const rect = tunerSpecCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const pw = Math.round(rect.width * dpr);
+        const ph = Math.round(rect.height * dpr);
+        if (tunerSpecCanvas.width !== pw || tunerSpecCanvas.height !== ph) {
+          tunerSpecCanvas.width = pw;
+          tunerSpecCanvas.height = ph;
+        }
+        const ctx = tunerSpecCtx;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = rect.width;
+        const H = rect.height;
+        const isLight = isMinimalTheme();
+        const isClean = state.uiTheme === 'clean';
+
+        // Background
+        ctx.fillStyle = isClean ? '#fff9fc' : (isLight ? '#f8f9fa' : '#0d1216');
+        ctx.fillRect(0, 0, W, H);
+
+        const padL = 6;
+        const padR = 6;
+        const padT = 13;
+        const padB = 14;
+        const plotW = Math.max(10, W - padL - padR);
+        const plotH = Math.max(10, H - padT - padB);
+
+        const fMin = 200;
+        const fMax = 10000;
+        const logMin = Math.log(fMin);
+        const logSpan = Math.log(fMax / fMin);
+        const xOfFreq = (f) => padL + (Math.log(Math.max(fMin, Math.min(fMax, f)) / fMin) / logSpan) * plotW;
+
+        const dbMin = -92;
+        const dbMax = -12;
+        const yOfDb = (db) => {
+          const norm = Math.max(0, Math.min(1, (db - dbMin) / (dbMax - dbMin)));
+          return padT + (1 - norm) * plotH;
+        };
+
+        // Vertical log-frequency grid
+        const gridFreqs = [
+          { f: 250, l: '250' },
+          { f: 500, l: '500' },
+          { f: 1000, l: '1k' },
+          { f: 2000, l: '2k' },
+          { f: 4000, l: '4k' },
+          { f: 8000, l: '8k' }
+        ];
+        ctx.lineWidth = 1;
+        ctx.font = '700 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        for (let i = 0; i < gridFreqs.length; i++) {
+          const gx = Math.round(xOfFreq(gridFreqs[i].f)) + 0.5;
+          ctx.strokeStyle = isLight ? 'rgba(17, 17, 17, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(gx, padT);
+          ctx.lineTo(gx, H - padB);
+          ctx.stroke();
+          ctx.fillStyle = isLight ? '#6b7280' : '#71717a';
+          ctx.fillText(gridFreqs[i].l, gx, H - 1);
+        }
+
+        // Subtle breath/air noise band shading (4.5kHz - 10kHz)
+        const airX0 = xOfFreq(4500);
+        const airX1 = xOfFreq(10000);
+        ctx.fillStyle = isLight ? 'rgba(245, 158, 11, 0.06)' : 'rgba(245, 158, 11, 0.07)';
+        ctx.fillRect(airX0, padT, Math.max(0, airX1 - airX0), plotH);
+
+        const hasLiveData = Boolean(
+          state.tunerRunning &&
+          tuner.analyser &&
+          tuner.freqBuf &&
+          tuner.specSmooth &&
+          audioCtx &&
+          (state.tunerSource !== 'playback' || (state.isPlaying && !state.isYouTubeMode))
+        );
+
+        if (!hasLiveData) {
+          ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = isLight ? '#9ca3af' : '#52525b';
+          const idleMsg = state.tunerRunning && state.tunerSource === 'playback'
+            ? (state.isYouTubeMode ? 'ローカル音源・録音ファイルで解析できます' : '再生すると倍音・音色スペクトルを表示します')
+            : 'チューナーONで倍音・息のバランスをリアルタイム表示';
+          ctx.fillText(idleMsg, W * 0.5, padT + plotH * 0.5);
+          if (tunerSpecMetrics) tunerSpecMetrics.textContent = '倍音スペクトル (200Hz–10kHz)';
+          if (tunerToneBadge) {
+            tunerToneBadge.className = 'tuner-tone-badge';
+            tunerToneBadge.textContent = state.tunerRunning ? '待機中' : 'OFF';
+          }
+          return;
+        }
+
+        tuner.analyser.getFloatFrequencyData(tuner.freqBuf);
+        const binCount = tuner.freqBuf.length;
+        const sr = audioCtx.sampleRate;
+        const binHz = sr / (binCount * 2);
+
+        // Smooth FFT bins visually (zero effect on YIN time-domain buffer)
+        const sm = tuner.specSmooth;
+        for (let i = 0; i < binCount; i++) {
+          const raw = isFinite(tuner.freqBuf[i]) ? tuner.freqBuf[i] : -110;
+          sm[i] = sm[i] === 0 ? raw : (sm[i] * 0.62 + raw * 0.38);
+        }
+
+        // Draw smooth filled spectrum curve across pixel columns
+        const cols = Math.min(180, Math.max(60, Math.floor(plotW)));
+        ctx.beginPath();
+        const baseY = padT + plotH;
+        ctx.moveTo(padL, baseY);
+        for (let c = 0; c <= cols; c++) {
+          const frac = c / cols;
+          const fCenter = fMin * Math.exp(frac * logSpan);
+          const fLo = fMin * Math.exp(Math.max(0, frac - 0.5 / cols) * logSpan);
+          const fHi = fMin * Math.exp(Math.min(1, frac + 0.5 / cols) * logSpan);
+          const b0 = Math.max(1, Math.min(binCount - 1, Math.floor(fLo / binHz)));
+          const b1 = Math.max(b0, Math.min(binCount - 1, Math.ceil(fHi / binHz)));
+          let maxDb = -110;
+          for (let b = b0; b <= b1; b++) {
+            if (sm[b] > maxDb) maxDb = sm[b];
+          }
+          const px = padL + frac * plotW;
+          const py = yOfDb(maxDb);
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(padL + plotW, baseY);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, padT, 0, baseY);
+        if (isClean) {
+          grad.addColorStop(0, 'rgba(236, 72, 153, 0.42)');
+          grad.addColorStop(1, 'rgba(236, 72, 153, 0.04)');
+        } else if (isLight) {
+          grad.addColorStop(0, 'rgba(17, 17, 17, 0.28)');
+          grad.addColorStop(1, 'rgba(17, 17, 17, 0.03)');
+        } else {
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.04)');
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Stroke top contour
+        ctx.beginPath();
+        for (let c = 0; c <= cols; c++) {
+          const frac = c / cols;
+          const fLo = fMin * Math.exp(Math.max(0, frac - 0.5 / cols) * logSpan);
+          const fHi = fMin * Math.exp(Math.min(1, frac + 0.5 / cols) * logSpan);
+          const b0 = Math.max(1, Math.min(binCount - 1, Math.floor(fLo / binHz)));
+          const b1 = Math.max(b0, Math.min(binCount - 1, Math.ceil(fHi / binHz)));
+          let maxDb = -110;
+          for (let b = b0; b <= b1; b++) {
+            if (sm[b] > maxDb) maxDb = sm[b];
+          }
+          const px = padL + frac * plotW;
+          const py = yOfDb(maxDb);
+          if (c === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = isClean ? '#ec4899' : (isLight ? '#111111' : '#38bdf8');
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Highlight harmonic peaks (f1, 2f, 3f, 4f) & compute flute timbre metrics
+        const f0 = detectedFreq > 60 ? detectedFreq : 0;
+        if (f0 >= 120 && f0 <= 2650) {
+          const peakNear = (freq) => {
+            const centerBin = Math.round(freq / binHz);
+            const spanBins = Math.max(2, Math.round(freq * 0.025 / binHz));
+            const lo = Math.max(1, centerBin - spanBins);
+            const hi = Math.min(binCount - 1, centerBin + spanBins);
+            let bestDb = -110;
+            for (let b = lo; b <= hi; b++) {
+              if (sm[b] > bestDb) bestDb = sm[b];
+            }
+            return bestDb;
+          };
+
+          const hDbs = [0];
+          const hColors = ['', '#22c55e', '#38bdf8', '#facc15', '#c084fc'];
+          const hTags = ['', 'f1', '2倍', '3倍', '4倍'];
+          for (let h = 1; h <= 4; h++) {
+            const hf = f0 * h;
+            if (hf > fMax) break;
+            const db = peakNear(hf);
+            hDbs[h] = db;
+            if (hf >= fMin) {
+              const hx = xOfFreq(hf);
+              const hy = yOfDb(db);
+              ctx.strokeStyle = hColors[h];
+              ctx.lineWidth = h === 1 ? 1.5 : 1.1;
+              ctx.setLineDash(h === 1 ? [] : [2, 2]);
+              ctx.beginPath();
+              ctx.moveTo(hx, hy);
+              ctx.lineTo(hx, baseY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = hColors[h];
+              ctx.beginPath();
+              ctx.arc(hx, hy, h === 1 ? 3.2 : 2.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.font = '800 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(hTags[h], hx, Math.max(10, hy - 3));
+            }
+          }
+
+          // Compute breath/airiness floor in 4.5kHz–9.5kHz (median-like trimmed mean excluding strong harmonic bins)
+          const bAir0 = Math.max(1, Math.floor(4500 / binHz));
+          const bAir1 = Math.min(binCount - 1, Math.ceil(9500 / binHz));
+          let airSum = 0;
+          let airCnt = 0;
+          for (let b = bAir0; b <= bAir1; b += 2) {
+            airSum += sm[b];
+            airCnt++;
+          }
+          const airAvgDb = airCnt > 0 ? (airSum / airCnt) : -95;
+          const db1 = hDbs[1] || -90;
+          const rel2 = hDbs[2] !== undefined ? Math.round(hDbs[2] - db1) : null;
+          const rel3 = hDbs[3] !== undefined ? Math.round(hDbs[3] - db1) : null;
+          const airMargin = db1 - airAvgDb;
+
+          const fmtRel = (v) => v === null ? '--' : (v > 0 ? `+${v}dB` : `${v}dB`);
+          if (tunerSpecMetrics) {
+            tunerSpecMetrics.textContent = `f1 ${Math.round(f0)}Hz • 2倍 ${fmtRel(rel2)} • 3倍 ${fmtRel(rel3)}`;
+          }
+          if (tunerToneBadge) {
+            tunerToneBadge.className = 'tuner-tone-badge';
+            if (airMargin < 24) {
+              tunerToneBadge.classList.add('tone-airy');
+              tunerToneBadge.textContent = '息多め';
+            } else if ((rel2 !== null && rel2 >= -11) || (rel3 !== null && rel3 >= -19)) {
+              tunerToneBadge.classList.add('tone-rich');
+              tunerToneBadge.textContent = '倍音豊か';
+            } else {
+              tunerToneBadge.classList.add('tone-clear');
+              tunerToneBadge.textContent = '芯クリア';
+            }
+          }
+        } else {
+          if (tunerSpecMetrics) tunerSpecMetrics.textContent = '倍音スペクトル (200Hz–10kHz)';
+          if (tunerToneBadge) {
+            tunerToneBadge.className = 'tuner-tone-badge';
+            tunerToneBadge.textContent = '解析中';
+          }
         }
       }
 
@@ -36766,9 +37668,9 @@ ${info.url}`;
           rms += buf[i] * buf[i];
         }
         rms = Math.sqrt(rms / len);
-        if (rms < 0.008) return -1;
+        if (rms < 0.005) return -1;
 
-        const minTau = Math.max(8, Math.floor(sampleRate / 2400));
+        const minTau = Math.max(8, Math.floor(sampleRate / 2650));
         const maxTau = Math.min(half - 2, Math.floor(sampleRate / 65));
         if (maxTau <= minTau) return -1;
 
@@ -36827,30 +37729,85 @@ ${info.url}`;
         return sampleRate / betterTau;
       }
 
+      function syncPlaybackRouteForTuner() {
+        if (!state.hasAudio || state.isYouTubeMode) return;
+        const desiredPath = getActivePlaybackPath();
+        if (desiredPath === 'audioEl') {
+          if (state.isPlaying && tapeSourceNode) {
+            const curT = getLivePlayheadTime();
+            stopTapeSource();
+            stopBgKeepAlive();
+            playActiveMediaElAt(curT);
+          } else {
+            syncActiveMediaElRoute();
+          }
+        } else if (desiredPath === 'bufferDirect') {
+          if (state.isPlaying && !tapeSourceNode && activeMediaEl && !activeMediaEl.paused) {
+            const curT = getLivePlayheadTime();
+            pauseAllMediaEls();
+            initAudioGraph();
+            startTapeSourceAt(curT);
+            startBgKeepAlive();
+          }
+        }
+      }
+
       function tunerLoop() {
         if (!state.tunerRunning || !tuner.analyser || !audioCtx) {
           tuner.rafId = null;
           return;
         }
-        tuner.analyser.getFloatTimeDomainData(tuner.timeBuf);
-        const freq = detectPitchYin(tuner.timeBuf, audioCtx.sampleRate);
         const now = performance.now();
 
-        if (freq > 60 && freq < 2500) {
+        if (state.tunerSource === 'playback') {
+          if (!state.hasAudio || state.isYouTubeMode) {
+            tuner.smoothMidi = null;
+            tuner.lastDetectedFreq = 0;
+            clearTunerVisuals(state.isYouTubeMode ? 'YT不可' : '音源なし');
+            renderTunerPitchGraph(tuner.history.length ? tuner.history[tuner.history.length - 1].t : now);
+            renderTunerHarmonicsSpectrum(0);
+            tuner.rafId = requestAnimationFrame(tunerLoop);
+            return;
+          }
+          if (!state.isPlaying) {
+            // Freeze pitch graph cleanly while paused so flutist can inspect intonation & vibrato span!
+            tuner.smoothMidi = null;
+            tuner.lastDetectedFreq = 0;
+            clearTunerVisuals('再生待機');
+            renderTunerPitchGraph(tuner.history.length ? tuner.history[tuner.history.length - 1].t : now);
+            renderTunerHarmonicsSpectrum(0);
+            tuner.rafId = requestAnimationFrame(tunerLoop);
+            return;
+          }
+          // Detect seek jump while playing so pitch trace starts cleanly after seek
+          const curPlayT = getLivePlayheadTime();
+          if (tuner.lastPlaybackTime >= 0 && Math.abs(curPlayT - tuner.lastPlaybackTime) > 0.85) {
+            tuner.smoothMidi = null;
+          }
+          tuner.lastPlaybackTime = curPlayT;
+        }
+
+        tuner.analyser.getFloatTimeDomainData(tuner.timeBuf);
+        const freq = detectPitchYin(tuner.timeBuf, audioCtx.sampleRate);
+
+        if (freq > 60 && freq < 2680) {
           const rawMidi = 69 + 12 * Math.log2(freq / state.tunerA4);
           if (tuner.smoothMidi === null || Math.abs(rawMidi - tuner.smoothMidi) > 0.65) {
             tuner.smoothMidi = rawMidi;
           } else {
             tuner.smoothMidi = tuner.smoothMidi * 0.68 + rawMidi * 0.32;
           }
+          tuner.lastDetectedFreq = freq;
           tuner.lastDetectPerf = now;
           renderTunerReading(tuner.smoothMidi);
           pushTunerPitchPoint(now, tuner.smoothMidi);
         } else if (now - tuner.lastDetectPerf > 420) {
           tuner.smoothMidi = null;
+          tuner.lastDetectedFreq = 0;
           clearTunerVisuals('待機');
         }
         renderTunerPitchGraph(now);
+        renderTunerHarmonicsSpectrum(now - tuner.lastDetectPerf <= 360 ? tuner.lastDetectedFreq : 0);
 
         tuner.rafId = requestAnimationFrame(tunerLoop);
       }
@@ -36863,6 +37820,47 @@ ${info.url}`;
         }
         try {
           initAudioGraph();
+          if (state.tunerSource === 'playback') {
+            if (state.isYouTubeMode) {
+              showToast('YouTube再生音はブラウザ仕様により解析できません（ローカル音源・録音ファイルでご利用ください）');
+              return;
+            }
+            if (!playbackTunerAnalyser) {
+              showToast('音声エンジンの初期化に失敗しました');
+              return;
+            }
+            tuner.stream = null;
+            tuner.sourceNode = null;
+            tuner.analyser = playbackTunerAnalyser;
+            tuner.timeBuf = new Float32Array(tuner.analyser.fftSize);
+            tuner.freqBuf = new Float32Array(tuner.analyser.frequencyBinCount);
+            tuner.specSmooth = new Float32Array(tuner.analyser.frequencyBinCount);
+            tuner.smoothMidi = null;
+            tuner.lastDetectedFreq = 0;
+            tuner.lastDetectPerf = 0;
+            tuner.lastPlaybackTime = -1;
+            state.tunerRunning = true;
+
+            syncPlaybackRouteForTuner();
+
+            btnTunerToggle.classList.add('on');
+            tunerCard.classList.add('tuner-active');
+            tunerToggleLabel.textContent = '解析中';
+            tuner.history = [];
+            tuner.lastGraphSamplePerf = 0;
+            clearTunerVisuals(state.isPlaying ? '待機' : '再生待機');
+            updateTunerSourceUI();
+            renderTunerPitchGraph();
+            renderTunerHarmonicsSpectrum(0);
+            tuner.rafId = requestAnimationFrame(tunerLoop);
+            if (!state.hasAudio) {
+              showToast('再生音解析ON（音源を開くか録音して再生すると連動します）');
+            } else if (!state.isPlaying) {
+              showToast('再生音解析ON（再生ボタンを押すと音程＆倍音を解析します）');
+            }
+            return;
+          }
+
           const constraints = {
             echoCancellation: false,
             noiseSuppression: false,
@@ -36887,8 +37885,12 @@ ${info.url}`;
           tuner.sourceNode = src;
           tuner.analyser = analyser;
           tuner.timeBuf = new Float32Array(analyser.fftSize);
+          tuner.freqBuf = new Float32Array(analyser.frequencyBinCount);
+          tuner.specSmooth = new Float32Array(analyser.frequencyBinCount);
           tuner.smoothMidi = null;
+          tuner.lastDetectedFreq = 0;
           tuner.lastDetectPerf = 0;
+          tuner.lastPlaybackTime = -1;
           state.tunerRunning = true;
 
           btnTunerToggle.classList.add('on');
@@ -36897,7 +37899,9 @@ ${info.url}`;
           tuner.history = [];
           tuner.lastGraphSamplePerf = 0;
           clearTunerVisuals('待機');
+          updateTunerSourceUI();
           renderTunerPitchGraph();
+          renderTunerHarmonicsSpectrum(0);
           tuner.rafId = requestAnimationFrame(tunerLoop);
         } catch (err) {
           console.error('Tuner start failed:', err);
@@ -36906,6 +37910,7 @@ ${info.url}`;
       }
 
       function stopTuner() {
+        const wasPlayback = state.tunerRunning && state.tunerSource === 'playback';
         state.tunerRunning = false;
         if (tuner.rafId) {
           cancelAnimationFrame(tuner.rafId);
@@ -36919,12 +37924,43 @@ ${info.url}`;
         tuner.analyser = null;
         tuner.stream = null;
         tuner.smoothMidi = null;
+        tuner.lastDetectedFreq = 0;
+        tuner.lastPlaybackTime = -1;
+
+        if (wasPlayback) {
+          syncPlaybackRouteForTuner();
+        }
 
         btnTunerToggle.classList.remove('on');
         tunerCard.classList.remove('tuner-active', 'tuner-in-tune');
         tunerToggleLabel.textContent = 'チューナー';
         clearTunerVisuals('OFF');
+        updateTunerSourceUI();
         renderTunerPitchGraph();
+        renderTunerHarmonicsSpectrum(0);
+      }
+
+      async function setTunerSource(srcMode, autoStart = false) {
+        if (srcMode !== 'mic' && srcMode !== 'playback') return;
+        if (srcMode === 'playback' && state.isYouTubeMode) {
+          showToast('YouTube再生音はブラウザ仕様により解析できません（ローカル音源・録音ファイル対応）');
+          return;
+        }
+        const wasRunning = state.tunerRunning;
+        if (state.tunerSource === srcMode) {
+          if (autoStart && !wasRunning) {
+            await startTuner();
+          }
+          updateTunerSourceUI();
+          return;
+        }
+        if (wasRunning) stopTuner();
+        state.tunerSource = srcMode;
+        updateTunerSourceUI();
+        saveAppPrefs();
+        if (wasRunning || autoStart) {
+          await startTuner();
+        }
       }
 
       function toggleTuner() {
@@ -41440,11 +42476,31 @@ ${info.url}`;
       }
       metroVolSlider.addEventListener('input', (e) => setMetroVolume(e.target.value));
 
+      document.querySelectorAll('.metro-subdiv-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMetroSubdiv(btn.dataset.metroSubdiv));
+      });
+      document.querySelectorAll('.metro-mute-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMetroMutePattern(btn.dataset.metroMute));
+      });
+
       // Chromatic Tuner Listeners
       btnTunerToggle.addEventListener('click', toggleTuner);
+      if (btnTunerSrcMic) {
+        btnTunerSrcMic.addEventListener('click', () => setTunerSource('mic', false));
+      }
+      if (btnTunerSrcPlay) {
+        btnTunerSrcPlay.addEventListener('click', () => setTunerSource('playback', true));
+      }
       if (btnTunerGraphToggle) {
         btnTunerGraphToggle.addEventListener('click', () => {
           state.tunerGraphVisible = !state.tunerGraphVisible;
+          updateTunerGraphUI();
+          saveAppPrefs();
+        });
+      }
+      if (btnTunerSpecToggle) {
+        btnTunerSpecToggle.addEventListener('click', () => {
+          state.tunerSpecVisible = !state.tunerSpecVisible;
           updateTunerGraphUI();
           saveAppPrefs();
         });
@@ -41680,11 +42736,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v144';
+      const APP_VERSION = 'v145';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v145',
+          verNum: 145,
+          date: '2026/12/11',
+          title: '録音演奏のピッチ連動解析・倍音音色モニター・メトロノーム分割＆無音小節トレーニングを追加',
+          items: [
+            'チューナーに「マイク / 再生音」切替を追加し、録音した自分の演奏やローカル音源を再生しながら25バーメーターと音程推移グラフをリアルタイム連動解析できるようにしました（一時停止中はグラフを保持してビブラート幅や音程のクセを確認できます）',
+            'チューナー内に「倍音・音色モニター（リアルタイム・スペクトル表示 200Hz〜10kHz）」を追加し、基音（f1）・2倍音・3倍音・4倍音のバランスと「芯クリア / 倍音豊か / 息多め」の傾向をリアルタイム可視化しました（マイク・再生音の両方に対応）',
+            'メトロノームに音符分割（4分・8分・3連符・16分・裏拍）と無音小節トレーニング（1+1・2+1・3+1・2+2・4+2小節）を追加し、無音小節中はクリック音だけを消して振り子とLEDでテンポのズレを確認できるようにしました'
+          ]
+        },
         {
           version: 'v144',
           verNum: 144,
@@ -47172,6 +48239,7 @@ ${info.url}`;
         updateConfirmPinDeleteUI();
         clearTunerVisuals('OFF');
         renderTunerPitchGraph();
+        renderTunerHarmonicsSpectrum(0);
         updateMetroUI();
         updateKeyboardUI();
         setUpperPage('wave', { scrollActive: false });
