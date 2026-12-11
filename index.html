@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v145">
+  <meta name="app-version" content="v146">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11766,7 +11766,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v145</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v146</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -11999,7 +11999,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v145 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v146 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -36341,6 +36341,10 @@ ${info.url}`;
         lastSmoothTime: 0,
         barIndex: 0,
         beatInBar: 0,
+        lastVisualSeqIdx: -1,
+        lastVisualLedOn: false,
+        activeDisplayBeat: -1,
+        activeDisplayMuted: false,
         subTimers: []
       };
 
@@ -36532,16 +36536,35 @@ ${info.url}`;
           const beatDur = (q.length > 1)
             ? Math.max(0.05, q[1].time - cur.time)
             : Math.max(0.05, cur.dur);
-          const phase = Math.max(0, Math.min(1, (now - cur.time) / beatDur));
+          const elapsed = now - cur.time;
+          const phase = Math.max(0, Math.min(1, elapsed / beatDur));
           // Exact simple harmonic motion between -32deg and +32deg synced to every beat click
           const dir = (cur.seqIdx % 2 === 0) ? 1 : -1;
           const angle = dir * (-Math.cos(Math.PI * phase)) * 32;
           setPendulumAngle(angle);
+
+          // Drive beat counter (1/4 -> 2/4 -> 3/4 -> 4/4) & LEDs directly from exact audioCtx beat clock
+          if (elapsed >= -0.015) {
+            const flashDur = Math.min(0.18, beatDur * 0.55);
+            const ledOn = elapsed <= flashDur;
+            const beatChanged = (cur.seqIdx !== metro.lastVisualSeqIdx);
+            if (beatChanged || ledOn !== metro.lastVisualLedOn) {
+              metro.lastVisualSeqIdx = cur.seqIdx;
+              metro.lastVisualLedOn = ledOn;
+              const isMutedBar = Boolean(cur.barInfo && cur.barInfo.isMuted);
+              metro.activeDisplayBeat = cur.beatIdx;
+              metro.activeDisplayMuted = isMutedBar;
+              renderMetroLeds(ledOn ? cur.beatIdx : -1, isMutedBar, cur.beatIdx);
+              if (beatChanged && cur.barInfo) {
+                updateMetroBarStatusBadge(cur.barInfo);
+              }
+            }
+          }
         }
         metro.pendulumRafId = requestAnimationFrame(renderPendulumLoop);
       }
 
-      function renderMetroLeds(activeBeatIdx = -1, isMutedBar = false) {
+      function renderMetroLeds(activeLedIdx = -1, isMutedBar = false, counterBeatIdx = null) {
         const count = Math.max(1, state.metroBeats);
         metroLedStrip.classList.toggle('compact-leds', count > 6);
         if (metroLedStrip.children.length !== count) {
@@ -36555,7 +36578,7 @@ ${info.url}`;
         for (let i = 0; i < count; i++) {
           const el = metroLedStrip.children[i];
           el.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat', 'lit-muted');
-          if (i === activeBeatIdx) {
+          if (i === activeLedIdx) {
             if (isMutedBar) {
               el.classList.add('lit-muted');
             } else {
@@ -36567,8 +36590,18 @@ ${info.url}`;
           }
         }
         if (metroBeatCounter) {
-          if (state.metroRunning && activeBeatIdx >= 0 && count > 1) {
-            metroBeatCounter.textContent = isMutedBar ? `無音 ${activeBeatIdx + 1}/${count}` : `${activeBeatIdx + 1}/${count}`;
+          if (state.metroRunning) {
+            const dispBeat = (counterBeatIdx !== null && counterBeatIdx >= 0)
+              ? counterBeatIdx
+              : (activeLedIdx >= 0 ? activeLedIdx : metro.activeDisplayBeat);
+            if (dispBeat >= 0 && count > 1) {
+              const clampedBeat = dispBeat % count;
+              metroBeatCounter.textContent = isMutedBar ? `無音 ${clampedBeat + 1}/${count}` : `${clampedBeat + 1}/${count}`;
+            } else if (count === 1) {
+              metroBeatCounter.textContent = isMutedBar ? '無音' : (METRO_BEAT_SHORT[1] || '等拍');
+            } else {
+              metroBeatCounter.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
+            }
           } else {
             metroBeatCounter.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
           }
@@ -36826,23 +36859,10 @@ ${info.url}`;
           metro.scheduledBeats.push({
             time: playAt,
             dur: beatDur,
-            seqIdx: metro.seqCounter++
+            seqIdx: metro.seqCounter++,
+            beatIdx: beatToPlay,
+            barInfo
           });
-
-          // Schedule visual LED pulse & bar status accurately matched to audioCtx time
-          const delayMs = Math.max(0, (playAt - audioCtx.currentTime) * 1000);
-          const beatDurMs = beatDur * 1000;
-          const capturedBarInfo = barInfo;
-          const tOn = setTimeout(() => {
-            if (!state.metroRunning) return;
-            renderMetroLeds(beatToPlay, capturedBarInfo.isMuted);
-            updateMetroBarStatusBadge(capturedBarInfo);
-            const tOff = setTimeout(() => {
-              if (state.metroRunning) renderMetroLeds(-1, capturedBarInfo.isMuted);
-            }, Math.min(130, beatDurMs * 0.45));
-            metro.ledTimers.push(tOff);
-          }, delayMs);
-          metro.ledTimers.push(tOn);
 
           metro.nextNoteTime += beatDur;
           const beatCount = Math.max(1, state.metroBeats);
@@ -36868,6 +36888,10 @@ ${info.url}`;
         metro.clockAnchorPerf = 0;
         metro.lastRawAudioTime = -1;
         metro.lastSmoothTime = 0;
+        metro.lastVisualSeqIdx = -1;
+        metro.lastVisualLedOn = false;
+        metro.activeDisplayBeat = 0;
+        metro.activeDisplayMuted = false;
         if (metroPendulumArm) metroPendulumArm.classList.remove('resting', 'muted-bar');
         metro.nextNoteTime = audioCtx.currentTime + 0.03;
         runMetroScheduler();
@@ -36875,6 +36899,7 @@ ${info.url}`;
         if (!metro.pendulumRafId) {
           metro.pendulumRafId = requestAnimationFrame(renderPendulumLoop);
         }
+        renderMetroLeds(0, false, 0);
         updateMetroUI();
         updateUpperDotsUI();
       }
@@ -36893,6 +36918,10 @@ ${info.url}`;
         metro.clockAnchorPerf = 0;
         metro.barIndex = 0;
         metro.beatInBar = 0;
+        metro.lastVisualSeqIdx = -1;
+        metro.lastVisualLedOn = false;
+        metro.activeDisplayBeat = -1;
+        metro.activeDisplayMuted = false;
         metro.ledTimers.forEach(id => clearTimeout(id));
         metro.ledTimers = [];
         metro.subTimers.forEach(id => clearTimeout(id));
@@ -36902,7 +36931,7 @@ ${info.url}`;
           metroPendulumArm.classList.add('resting');
         }
         setPendulumAngle(0);
-        renderMetroLeds(-1, false);
+        renderMetroLeds(-1, false, -1);
         updateMetroUI();
         updateUpperDotsUI();
       }
@@ -42736,11 +42765,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v145';
+      const APP_VERSION = 'v146';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v146',
+          verNum: 146,
+          date: '2026/12/11',
+          title: 'メトロノームの拍カウント表示（1/4→2/4→3/4→4/4）が進まない不具合を修正',
+          items: [
+            'メトロノーム再生中、LED消灯タイミングで拍カウンターが毎回「4/4」へ戻ってしまっていた不具合を修正し、1/4 → 2/4 → 3/4 → 4/4 と各拍のあいだ途切れず表示が進むようにしました',
+            '拍カウンターとLEDの点灯制御を振り子と同じ Web Audio 高精度クロック（renderPendulumLoop）へ統合し、スマホのタイマー遅延やズレが起きない同期表示に改善しました'
+          ]
+        },
         {
           version: 'v145',
           verNum: 145,
