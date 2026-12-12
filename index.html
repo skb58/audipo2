@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v148">
+  <meta name="app-version" content="v149">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -3186,9 +3186,12 @@
 
     .rec-meter-bar {
       height: 100%;
-      width: 0%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
       background: linear-gradient(90deg, #22c55e 0%, #facc15 70%, #ef4444 100%);
-      transition: width 0.05s linear;
+      transition: transform 0.05s linear;
     }
 
     #recLiveWaveCanvas {
@@ -11780,7 +11783,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v148</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v149</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12013,7 +12016,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v148 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v149 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14001,6 +14004,16 @@
         recWorkletLoaded: false,
         recProcessor: null,
         recSilentGain: null,
+        recCaptureMode: 'none',
+        recStreamWorker: null,
+        recDirectReader: null,
+        recDirectAbort: false,
+        recDirectGainCur: 1.0,
+        recDirectGainTarget: 1.0,
+        recMeterRms: 0,
+        recMeterWave: null,
+        recMeterSeq: 0,
+        recLastRenderedMeterSeq: -1,
         recBuffersL: [],
         recBuffersR: [],
         recChannelCount: 2,
@@ -18455,9 +18468,15 @@
           ? '1.0x (0dB・原音)'
           : `${clamped.toFixed(1)}x (+${db}dB)`;
         recLiveGainLabel.textContent = `${clamped.toFixed(1)}x`;
+        state.recDirectGainTarget = clamped;
         const recCtxForGain = state.recAudioCtx || audioCtx;
         if (recCtxForGain && state.recGainNode) {
           state.recGainNode.gain.setTargetAtTime(clamped, recCtxForGain.currentTime, 0.02);
+        }
+        if (state.isRecording && state.recStreamWorker) {
+          try {
+            state.recStreamWorker.postMessage({ cmd: 'setGain', gain: clamped });
+          } catch (_) {}
         }
         if (state.isRecording && state.recWorkletNode) {
           try {
@@ -26507,16 +26526,270 @@ ${info.url}`;
         await runPinImportFlow(parsed.entries, parsed.scope === 'current' && parsed.entries.length === 1);
       });
 
-      // ==================== HIGH-FIDELITY RAW PCM RECORDING (ZERO-GC AUDIOWORKLET + DEDICATED CONTEXT) ====================
+      // ==================== HIGH-FIDELITY RAW PCM RECORDING (DIRECT TRACK-PROCESSOR WORKER + ENHANCED WORKLET + SURGICAL DE-CLICK) ====================
+      // Tier-1 Worker: Reads raw uncompressed AudioData directly from MediaStreamTrackProcessor (NO AudioContext, NO output-clock FIFO drift!)
+      const REC_DIRECT_WORKER_CODE = `
+        let bufSize = 65536; // ~1.36s @ 48kHz -> ultra-low IPC rate & zero main-thread stutter
+        let bufL = new Float32Array(bufSize);
+        let bufR = null;
+        let pos = 0;
+        let hasStereo = false;
+        let reportedCh = 0;
+        let reportedSr = 0;
+        let reportedStereoDiff = false;
+        let gainCur = 1.0;
+        let gainTarget = 1.0;
+        let running = false;
+        let stopping = false;
+        let reader = null;
+        let tmpL = null;
+        let tmpR = null;
+        let tmpRaw = null;
+        let lastMeterPerf = 0;
+        const meterWave = new Int8Array(128);
+
+        function limitSample(x) {
+          const ax = x < 0 ? -x : x;
+          if (ax <= 0.88) return x;
+          const s = x < 0 ? -1 : 1;
+          const excess = (ax - 0.88) / 0.115;
+          return s * (0.88 + 0.115 * (excess / (1 + excess)));
+        }
+
+        function flushChunk(isFinal) {
+          if (pos <= 0) return;
+          const outL = isFinal ? bufL.slice(0, pos) : bufL;
+          const outR = hasStereo && bufR ? (isFinal ? bufR.slice(0, pos) : bufR) : null;
+          self.postMessage(
+            { type: 'chunk', l: outL, r: outR, stereo: hasStereo, final: Boolean(isFinal) },
+            outR ? [outL.buffer, outR.buffer] : [outL.buffer]
+          );
+          if (!isFinal) {
+            bufL = new Float32Array(bufSize);
+            bufR = hasStereo ? new Float32Array(bufSize) : null;
+          }
+          pos = 0;
+        }
+
+        function extractAudioDataToFloat(ad) {
+          const n = ad.numberOfFrames || 0;
+          const ch = Math.min(2, Math.max(1, ad.numberOfChannels || 1));
+          if (n <= 0) return { n: 0, ch, l: null, r: null };
+          if (!tmpL || tmpL.length < n) tmpL = new Float32Array(n);
+          if (ch > 1 && (!tmpR || tmpR.length < n)) tmpR = new Float32Array(n);
+          const lView = tmpL.subarray(0, n);
+          const rView = ch > 1 ? tmpR.subarray(0, n) : null;
+
+          // Fast path: ask WebCodecs to copy directly as f32-planar
+          try {
+            ad.copyTo(lView, { planeIndex: 0, format: 'f32-planar' });
+            if (ch > 1) ad.copyTo(rView, { planeIndex: 1, format: 'f32-planar' });
+            return { n, ch, l: lView, r: rView };
+          } catch (_) {}
+
+          // Native format fallback (f32 / s16 / s32 / u8, planar or interleaved)
+          const fmt = String(ad.format || 'f32-planar');
+          const totalCh = Math.max(1, ad.numberOfChannels || 1);
+          const isPlanar = fmt.endsWith('-planar');
+          const baseFmt = isPlanar ? fmt.slice(0, -7) : fmt;
+          const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
+
+          if (isPlanar) {
+            const bytes = n * bpe;
+            if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
+            const decodePlane = (planeIdx, dst) => {
+              const slice = new Uint8Array(tmpRaw, 0, bytes);
+              ad.copyTo(slice, { planeIndex: planeIdx });
+              if (baseFmt === 'f32') {
+                dst.set(new Float32Array(tmpRaw, 0, n));
+              } else if (baseFmt === 's16') {
+                const a = new Int16Array(tmpRaw, 0, n);
+                for (let i = 0; i < n; i++) dst[i] = a[i] / 32768;
+              } else if (baseFmt === 's32') {
+                const a = new Int32Array(tmpRaw, 0, n);
+                for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648;
+              } else {
+                for (let i = 0; i < n; i++) dst[i] = (slice[i] - 128) / 128;
+              }
+            };
+            decodePlane(0, lView);
+            if (ch > 1) decodePlane(1, rView);
+          } else {
+            const totalSamples = n * totalCh;
+            const bytes = totalSamples * bpe;
+            if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
+            const slice = new Uint8Array(tmpRaw, 0, bytes);
+            ad.copyTo(slice, { planeIndex: 0 });
+            if (baseFmt === 'f32') {
+              const a = new Float32Array(tmpRaw, 0, totalSamples);
+              for (let i = 0; i < n; i++) {
+                const base = i * totalCh;
+                lView[i] = a[base];
+                if (ch > 1) rView[i] = a[base + 1];
+              }
+            } else if (baseFmt === 's16') {
+              const a = new Int16Array(tmpRaw, 0, totalSamples);
+              for (let i = 0; i < n; i++) {
+                const base = i * totalCh;
+                lView[i] = a[base] / 32768;
+                if (ch > 1) rView[i] = a[base + 1] / 32768;
+              }
+            } else if (baseFmt === 's32') {
+              const a = new Int32Array(tmpRaw, 0, totalSamples);
+              for (let i = 0; i < n; i++) {
+                const base = i * totalCh;
+                lView[i] = a[base] / 2147483648;
+                if (ch > 1) rView[i] = a[base + 1] / 2147483648;
+              }
+            } else {
+              for (let i = 0; i < n; i++) {
+                const base = i * totalCh;
+                lView[i] = (slice[base] - 128) / 128;
+                if (ch > 1) rView[i] = (slice[base + 1] - 128) / 128;
+              }
+            }
+          }
+          return { n, ch, l: lView, r: rView };
+        }
+
+        function ingestSamples(inL, inR, n, sr) {
+          const curCh = inR ? 2 : 1;
+          if (inR && !hasStereo) {
+            hasStereo = true;
+            if (!bufR) bufR = new Float32Array(bufSize);
+            if (pos > 0) bufR.set(bufL.subarray(0, pos), 0);
+          }
+          if (curCh !== reportedCh || (sr > 0 && sr !== reportedSr)) {
+            reportedCh = curCh;
+            if (sr > 0) reportedSr = sr;
+            self.postMessage({ type: 'meta', channels: curCh, sampleRate: reportedSr, stereoDiff: reportedStereoDiff });
+          }
+          if (inR && !reportedStereoDiff) {
+            for (let i = 0; i < n; i += 4) {
+              const d = inL[i] - inR[i];
+              if (d > 1e-5 || d < -1e-5) {
+                reportedStereoDiff = true;
+                self.postMessage({ type: 'meta', channels: 2, sampleRate: reportedSr, stereoDiff: true });
+                break;
+              }
+            }
+          }
+
+          const gStep = 1 - Math.exp(-1 / Math.max(1, (reportedSr || 48000) * 0.015));
+          const needGainProc = (gainCur > 1.001 || gainTarget > 1.001 || Math.abs(gainTarget - gainCur) > 1e-4);
+
+          let offset = 0;
+          while (offset < n) {
+            const space = bufSize - pos;
+            const take = Math.min(space, n - offset);
+            if (needGainProc) {
+              for (let i = 0; i < take; i++) {
+                gainCur += (gainTarget - gainCur) * gStep;
+                const vL = limitSample(inL[offset + i] * gainCur);
+                bufL[pos + i] = vL;
+                if (hasStereo) {
+                  bufR[pos + i] = inR ? limitSample(inR[offset + i] * gainCur) : vL;
+                }
+              }
+            } else {
+              bufL.set(inL.subarray(offset, offset + take), pos);
+              if (hasStereo) {
+                bufR.set((inR || inL).subarray(offset, offset + take), pos);
+              }
+            }
+            pos += take;
+            offset += take;
+            if (pos >= bufSize) {
+              flushChunk(false);
+            }
+          }
+
+          const nowPerf = performance.now();
+          if (nowPerf - lastMeterPerf >= 48) {
+            lastMeterPerf = nowPerf;
+            let mean = 0;
+            for (let i = 0; i < n; i++) mean += inL[i];
+            mean /= Math.max(1, n);
+            let sumSq = 0;
+            for (let i = 0; i < n; i++) {
+              const v = (inL[i] - mean) * gainCur;
+              sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / Math.max(1, n));
+            const step = n / 128;
+            for (let k = 0; k < 128; k++) {
+              const idx = Math.min(n - 1, Math.floor(k * step));
+              const v = Math.max(-1, Math.min(1, (inL[idx] - mean) * gainCur));
+              meterWave[k] = Math.round(v * 127);
+            }
+            const waveCopy = new Int8Array(meterWave);
+            self.postMessage({ type: 'meter', rms, wave: waveCopy }, [waveCopy.buffer]);
+          }
+        }
+
+        async function pump(readable) {
+          running = true;
+          try {
+            reader = readable.getReader();
+            while (running && !stopping) {
+              const res = await reader.read();
+              if (res.done) break;
+              const ad = res.value;
+              if (!ad) continue;
+              try {
+                const ex = extractAudioDataToFloat(ad);
+                if (ex.n > 0 && ex.l) {
+                  ingestSamples(ex.l, ex.r, ex.n, ad.sampleRate || 0);
+                }
+              } finally {
+                try { ad.close(); } catch (_) {}
+              }
+            }
+          } catch (err) {
+            if (!stopping) {
+              self.postMessage({ type: 'error', message: String(err && err.message ? err.message : err) });
+            }
+          } finally {
+            running = false;
+            try { if (reader) await reader.cancel(); } catch (_) {}
+            reader = null;
+            flushChunk(true);
+            self.postMessage({ type: 'done' });
+          }
+        }
+
+        self.onmessage = (e) => {
+          const d = e.data;
+          if (!d) return;
+          if (d.cmd === 'start' && d.readable) {
+            gainCur = Number(d.gain) || 1.0;
+            gainTarget = gainCur;
+            stopping = false;
+            pump(d.readable);
+          } else if (d.cmd === 'setGain') {
+            gainTarget = Math.max(1, Math.min(6, Number(d.gain) || 1));
+          } else if (d.cmd === 'flush') {
+            stopping = true;
+            if (reader) {
+              try { reader.cancel().catch(() => {}); } catch (_) {}
+            } else {
+              flushChunk(true);
+              self.postMessage({ type: 'done' });
+            }
+          }
+        };
+      `;
+
+      // Tier-3 Fallback AudioWorklet (16-slot zero-GC pool + built-in meter -> ZERO AnalyserNode graph locks!)
       const REC_WORKLET_CODE = `
         class RawPcmRecorderProcessor extends AudioWorkletProcessor {
           constructor() {
             super();
-            this._bufSize = 16384; // ~341ms @ 48kHz -> 4x fewer port messages & zero audio-thread GC pauses
-            this._poolMax = 8;
+            this._bufSize = 32768; // ~682ms @ 48kHz -> minimal IPC overhead & zero audio-thread GC pauses
+            this._poolMax = 16;
             this._freeL = [];
             this._freeR = [];
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 12; i++) {
               this._freeL.push(new Float32Array(this._bufSize));
               this._freeR.push(new Float32Array(this._bufSize));
             }
@@ -26528,6 +26801,10 @@ ${info.url}`;
             this._reportedStereoDiff = false;
             this._softLimit = false;
             this._stopped = false;
+            this._meterCounter = 0;
+            this._meterWave = new Int8Array(128);
+            this._meterSumSq = 0;
+            this._meterSamples = 0;
             this.port.onmessage = (e) => {
               const d = e.data;
               if (d === 'flush') {
@@ -26557,7 +26834,6 @@ ${info.url}`;
             if (ax <= 0.88) return x;
             const s = x < 0 ? -1 : 1;
             const excess = (ax - 0.88) / 0.115;
-            // Smooth tanh-like soft saturation above 0.88 so mid-recording gain bumps never hard-clip
             const k = excess / (1 + excess);
             return s * (0.88 + 0.115 * k);
           }
@@ -26628,6 +26904,25 @@ ${info.url}`;
                 this._pos = 0;
               }
             }
+            for (let i = 0; i < n; i++) {
+              const v = inL[i];
+              this._meterSumSq += v * v;
+            }
+            this._meterSamples += n;
+            this._meterCounter++;
+            if (this._meterCounter >= 18) { // ~48ms @ 48kHz
+              const rms = Math.sqrt(this._meterSumSq / Math.max(1, this._meterSamples));
+              const wCopy = new Int8Array(128);
+              const step = n / 128;
+              for (let k = 0; k < 128; k++) {
+                const idx = Math.min(n - 1, Math.floor(k * step));
+                wCopy[k] = Math.round(Math.max(-1, Math.min(1, inL[idx])) * 127);
+              }
+              this.port.postMessage({ meter: true, rms, wave: wCopy }, [wCopy.buffer]);
+              this._meterCounter = 0;
+              this._meterSumSq = 0;
+              this._meterSamples = 0;
+            }
             return true;
           }
         }
@@ -26650,6 +26945,188 @@ ${info.url}`;
           console.warn('AudioWorklet load fallback to ScriptProcessor:', err);
           return false;
         }
+      }
+
+      // Main-thread fallback helper to decode an AudioData frame if Transferable Stream is unavailable
+      function extractAudioDataMainFallback(ad) {
+        const n = ad.numberOfFrames || 0;
+        const ch = Math.min(2, Math.max(1, ad.numberOfChannels || 1));
+        if (n <= 0) return { n: 0, ch, l: null, r: null };
+        const l = new Float32Array(n);
+        const r = ch > 1 ? new Float32Array(n) : null;
+        try {
+          ad.copyTo(l, { planeIndex: 0, format: 'f32-planar' });
+          if (r) ad.copyTo(r, { planeIndex: 1, format: 'f32-planar' });
+          return { n, ch, l, r };
+        } catch (_) {}
+        const fmt = String(ad.format || 'f32-planar');
+        const totalCh = Math.max(1, ad.numberOfChannels || 1);
+        const isPlanar = fmt.endsWith('-planar');
+        const baseFmt = isPlanar ? fmt.slice(0, -7) : fmt;
+        const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
+        if (isPlanar) {
+          const decodeP = (pIdx, dst) => {
+            const ab = new ArrayBuffer(n * bpe);
+            const u8 = new Uint8Array(ab);
+            ad.copyTo(u8, { planeIndex: pIdx });
+            if (baseFmt === 'f32') dst.set(new Float32Array(ab));
+            else if (baseFmt === 's16') { const a = new Int16Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 32768; }
+            else if (baseFmt === 's32') { const a = new Int32Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648; }
+            else { for (let i = 0; i < n; i++) dst[i] = (u8[i] - 128) / 128; }
+          };
+          decodeP(0, l);
+          if (r) decodeP(1, r);
+        } else {
+          const totalSamples = n * totalCh;
+          const ab = new ArrayBuffer(totalSamples * bpe);
+          const u8 = new Uint8Array(ab);
+          ad.copyTo(u8, { planeIndex: 0 });
+          if (baseFmt === 'f32') {
+            const a = new Float32Array(ab);
+            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh]; if (r) r[i] = a[i * totalCh + 1]; }
+          } else if (baseFmt === 's16') {
+            const a = new Int16Array(ab);
+            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 32768; if (r) r[i] = a[i * totalCh + 1] / 32768; }
+          } else if (baseFmt === 's32') {
+            const a = new Int32Array(ab);
+            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 2147483648; if (r) r[i] = a[i * totalCh + 1] / 2147483648; }
+          } else {
+            for (let i = 0; i < n; i++) { l[i] = (u8[i * totalCh] - 128) / 128; if (r) r[i] = (u8[i * totalCh + 1] - 128) / 128; }
+          }
+        }
+        return { n, ch, l, r };
+      }
+
+      // Surgical Digital Dropout & Click Auto-Repair (ONLY fixes clear OS-driver zero-holes & isolated digital clicks; preserves 100% of musical attacks!)
+      function repairDigitalRecordingGlitches(arr, sampleRate) {
+        const n = arr.length;
+        if (n < 512) return 0;
+        let repaired = 0;
+
+        // Pass 1: Detect unnatural exact-zero dropout holes (16..2048 samples of |x| < 1e-6 surrounded by live audio)
+        const minHole = 16;
+        const maxHole = Math.min(2048, Math.round(sampleRate * 0.045));
+        let i = 64;
+        while (i < n - 64) {
+          const ax = arr[i] < 0 ? -arr[i] : arr[i];
+          if (ax < 1e-6) {
+            let j = i + 1;
+            while (j < n - 32 && (arr[j] < 0 ? -arr[j] : arr[j]) < 1e-6 && (j - i) <= maxHole + 1) {
+              j++;
+            }
+            const holeLen = j - i;
+            if (holeLen >= minHole && holeLen <= maxHole) {
+              // Verify surrounding audio is active (never touch true digital silence at pauses)
+              let preSq = 0, postSq = 0;
+              const checkLen = 64;
+              for (let k = 1; k <= checkLen; k++) {
+                const v1 = arr[i - k];
+                const v2 = arr[j + k - 1];
+                preSq += v1 * v1;
+                postSq += v2 * v2;
+              }
+              const preRms = Math.sqrt(preSq / checkLen);
+              const postRms = Math.sqrt(postSq / checkLen);
+              if (preRms > 0.0025 || postRms > 0.0025) {
+                // Smoothly bridge the dropout hole by crossfading reversed/extended pre & post tails
+                const span = Math.min(holeLen, Math.min(i - 2, n - j - 2));
+                if (span >= minHole) {
+                  for (let k = 0; k < holeLen; k++) {
+                    const t = (k + 0.5) / holeLen;
+                    const wPost = 0.5 - 0.5 * Math.cos(Math.PI * t);
+                    const wPre = 1.0 - wPost;
+                    const preSrcIdx = Math.max(0, i - 1 - (k % span));
+                    const postSrcIdx = Math.min(n - 1, j + ((holeLen - 1 - k) % span));
+                    arr[i + k] = arr[preSrcIdx] * wPre + arr[postSrcIdx] * wPost;
+                  }
+                  repaired++;
+                }
+              }
+            }
+            i = j;
+          } else {
+            i++;
+          }
+        }
+
+        // Pass 2: Detect isolated digital step jumps / 1-4 sample impulse spikes (e.g., OS audio frame drop discontinuity)
+        const win = 32;
+        let idx = win + 4;
+        while (idx < n - win - 8) {
+          const d0 = Math.abs(arr[idx] - arr[idx - 1]);
+          if (d0 > 0.065) {
+            // Measure local baseline 1st-difference strictly excluding a +-6 sample guard zone around idx
+            let sumD = 0;
+            let cntD = 0;
+            for (let k = idx - win; k < idx - 6; k++) {
+              sumD += Math.abs(arr[k] - arr[k - 1]);
+              cntD++;
+            }
+            for (let k = idx + 7; k <= idx + win; k++) {
+              sumD += Math.abs(arr[k] - arr[k - 1]);
+              cntD++;
+            }
+            const baseDiff = cntD > 0 ? (sumD / cntD) : 0;
+            if (d0 > Math.max(0.065, baseDiff * 14.0)) {
+              // Case 2A: Isolated 1..4 sample spike (jumps away and jumps back within 4 samples)
+              let spikeEnd = -1;
+              for (let sLen = 1; sLen <= 4; sLen++) {
+                const bridgeDiff = Math.abs(arr[idx + sLen] - arr[idx - 1]);
+                if (bridgeDiff <= Math.max(0.025, baseDiff * 4.0)) {
+                  spikeEnd = idx + sLen;
+                  break;
+                }
+              }
+              if (spikeEnd > idx) {
+                const a = arr[idx - 1];
+                const b = arr[spikeEnd];
+                const m0 = (idx >= 2) ? (arr[idx - 1] - arr[idx - 2]) : 0;
+                const m1 = (spikeEnd + 1 < n) ? (arr[spikeEnd + 1] - arr[spikeEnd]) : 0;
+                const steps = spikeEnd - (idx - 1);
+                for (let s = 1; s < steps; s++) {
+                  const t = s / steps;
+                  const t2 = t * t;
+                  const t3 = t2 * t;
+                  const h00 = 2 * t3 - 3 * t2 + 1;
+                  const h10 = t3 - 2 * t2 + t;
+                  const h01 = -2 * t3 + 3 * t2;
+                  const h11 = t3 - t2;
+                  arr[idx - 1 + s] = h00 * a + h10 * (m0 * steps) + h01 * b + h11 * (m1 * steps);
+                }
+                repaired++;
+                idx = spikeEnd + 12;
+                continue;
+              }
+
+              // Case 2B: Clean frame-drop step discontinuity (one sharp jump with smooth waveform on both sides)
+              const dPrev = Math.abs(arr[idx - 1] - arr[idx - 2]);
+              const dNext = Math.abs(arr[idx + 1] - arr[idx]);
+              if (dPrev <= Math.max(0.03, baseDiff * 5.0) && dNext <= Math.max(0.03, baseDiff * 5.0)) {
+                // Smoothly remove the step jump over a tiny +-20 sample (~0.4ms) raised-cosine window
+                const jump = arr[idx] - arr[idx - 1];
+                const halfW = 20;
+                for (let k = -halfW; k < halfW; k++) {
+                  const p = idx + k;
+                  if (p < 0 || p >= n) continue;
+                  if (k < 0) {
+                    const u = (k + halfW) / halfW; // 0 -> 1
+                    const w = 0.5 * (1 - Math.cos(Math.PI * u));
+                    arr[p] += jump * 0.5 * w;
+                  } else {
+                    const u = k / halfW; // 0 -> 1
+                    const w = 0.5 * (1 + Math.cos(Math.PI * u));
+                    arr[p] -= jump * 0.5 * w;
+                  }
+                }
+                repaired++;
+                idx += halfW + 12;
+                continue;
+              }
+            }
+          }
+          idx++;
+        }
+        return repaired;
       }
 
       function updateRecLiveSpecBadge(chCount, stereoDeniedByOs = false) {
@@ -26679,6 +27156,149 @@ ${info.url}`;
         } else {
           recGainHintText.textContent = '音量が小さい場合は設定で「入力ゲイン」を上げてください。録音途中も変更できますが、音量変化や操作音が入るためおすすめしません。';
         }
+      }
+
+      async function attachAudioWorkletRecFallback(stream, trackSettings, actualCh) {
+        const RecCtxCtor = window.AudioContext || window.webkitAudioContext;
+        let recCtx = null;
+        const nativeMicSr = Number(trackSettings.sampleRate) || 0;
+        try {
+          const opts = { latencyHint: 'playback' };
+          if (nativeMicSr >= 16000 && nativeMicSr <= 192000) opts.sampleRate = nativeMicSr;
+          recCtx = new RecCtxCtor(opts);
+        } catch (_) {
+          try { recCtx = new RecCtxCtor({ latencyHint: 'playback' }); }
+          catch (__) { recCtx = new RecCtxCtor(); }
+        }
+        recCtx.onstatechange = () => {
+          if (state.isRecording && state.recAudioCtx === recCtx && (recCtx.state === 'suspended' || recCtx.state === 'interrupted')) {
+            recCtx.resume().catch(() => {});
+          }
+        };
+        if (recCtx.state !== 'running') {
+          try {
+            await Promise.race([recCtx.resume(), new Promise((r) => setTimeout(r, 600))]);
+          } catch (_) {}
+        }
+
+        const src = recCtx.createMediaStreamSource(stream);
+        src.channelCountMode = 'max';
+        src.channelInterpretation = 'discrete';
+
+        state.recAudioCtx = recCtx;
+        state.recSampleRate = recCtx.sampleRate;
+
+        const useDirectUncompressed = state.micGain <= 1.01;
+        const gainNode = recCtx.createGain();
+        gainNode.gain.value = state.micGain;
+        gainNode.channelCount = 2;
+        gainNode.channelCountMode = 'max';
+        gainNode.channelInterpretation = 'discrete';
+
+        let limiter = null;
+        let captureSource = src;
+        if (!useDirectUncompressed) {
+          limiter = recCtx.createDynamicsCompressor();
+          limiter.channelCount = 2;
+          limiter.channelCountMode = 'clamped-max';
+          limiter.threshold.value = -1.0;
+          limiter.knee.value = 3.0;
+          limiter.ratio.value = 16.0;
+          limiter.attack.value = 0.002;
+          limiter.release.value = 0.08;
+          src.connect(gainNode);
+          gainNode.connect(limiter);
+          captureSource = limiter;
+        } else {
+          src.connect(gainNode);
+          captureSource = gainNode;
+        }
+
+        const silentGain = recCtx.createGain();
+        silentGain.gain.value = 0;
+
+        const workletOk = await ensureRecWorkletLoaded(recCtx);
+        let workletNode = null;
+        let processor = null;
+        let analyser = null;
+
+        if (workletOk) {
+          state.recCaptureMode = 'worklet';
+          workletNode = new AudioWorkletNode(recCtx, 'raw-pcm-recorder-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            channelCount: 2,
+            channelCountMode: 'max',
+            channelInterpretation: 'discrete'
+          });
+          workletNode.port.onmessage = (ev) => {
+            const d = ev.data;
+            if (!d || d.done) return;
+            if (d.meter) {
+              state.recMeterRms = d.rms || 0;
+              state.recMeterWave = d.wave || null;
+              state.recMeterSeq++;
+              return;
+            }
+            if (d.meta) {
+              const liveCh = d.channels >= 2 ? 2 : 1;
+              state.recChannelCount = liveCh;
+              if (d.stereoDiff) state.recHasTrueStereoDiff = true;
+              updateRecLiveSpecBadge(liveCh, liveCh < 2);
+              return;
+            }
+            const recycleMsg = {};
+            const transferBack = [];
+            if (d.l) {
+              state.recBuffersL.push(d.final ? d.l : new Float32Array(d.l));
+              if (!d.final && d.l.buffer) {
+                recycleMsg.recycleL = d.l;
+                transferBack.push(d.l.buffer);
+              }
+            }
+            if (d.stereo && d.r) {
+              state.recChannelCount = 2;
+              state.recBuffersR.push(d.final ? d.r : new Float32Array(d.r));
+              if (!d.final && d.r.buffer) {
+                recycleMsg.recycleR = d.r;
+                transferBack.push(d.r.buffer);
+              }
+            }
+            if (transferBack.length > 0 && state.isRecording && workletNode) {
+              try { workletNode.port.postMessage(recycleMsg, transferBack); } catch (_) {}
+            }
+          };
+          captureSource.connect(workletNode);
+          workletNode.connect(silentGain);
+          silentGain.connect(recCtx.destination);
+        } else {
+          state.recCaptureMode = 'script';
+          analyser = recCtx.createAnalyser();
+          analyser.fftSize = 512;
+          captureSource.connect(analyser);
+          const spCh = actualCh >= 2 ? 2 : 1;
+          processor = recCtx.createScriptProcessor(16384, spCh, 1);
+          processor.onaudioprocess = (ev) => {
+            if (!state.isRecording) return;
+            const inL = ev.inputBuffer.getChannelData(0);
+            state.recBuffersL.push(new Float32Array(inL));
+            if (ev.inputBuffer.numberOfChannels > 1) {
+              state.recChannelCount = 2;
+              state.recBuffersR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));
+            }
+          };
+          captureSource.connect(processor);
+          processor.connect(silentGain);
+          silentGain.connect(recCtx.destination);
+        }
+
+        state.recSourceNode = src;
+        state.recGainNode = gainNode;
+        state.recLimiterNode = limiter;
+        state.recAnalyser = analyser;
+        state.recWorkletNode = workletNode;
+        state.recProcessor = processor;
+        state.recSilentGain = silentGain;
       }
 
       async function startRecording() {
@@ -26810,49 +27430,33 @@ ${info.url}`;
             } catch (_) {}
           }
 
-          // Create a clean, dedicated AudioContext exclusively for recording:
-          // - Uses 'playback' buffer hint (largest/most glitch-resistant hardware audio buffer when live monitoring is muted)
-          // - Matches the mic track's native sampleRate to avoid resampler drift/clicks
-          const RecCtxCtor = window.AudioContext || window.webkitAudioContext;
-          let recCtx = null;
-          const nativeMicSr = Number(trackSettings.sampleRate) || 0;
-          try {
-            const opts = { latencyHint: 'playback' };
-            if (nativeMicSr >= 16000 && nativeMicSr <= 192000) opts.sampleRate = nativeMicSr;
-            recCtx = new RecCtxCtor(opts);
-          } catch (_) {
-            try { recCtx = new RecCtxCtor({ latencyHint: 'playback' }); }
-            catch (__) { recCtx = new RecCtxCtor(); }
-          }
-          recCtx.onstatechange = () => {
-            if (state.isRecording && state.recAudioCtx === recCtx && (recCtx.state === 'suspended' || recCtx.state === 'interrupted')) {
-              recCtx.resume().catch(() => {});
-            }
-          };
-          if (recCtx.state !== 'running') {
-            try {
-              await Promise.race([recCtx.resume(), new Promise((r) => setTimeout(r, 600))]);
-            } catch (_) {}
-          }
-
-          const src = recCtx.createMediaStreamSource(stream);
-          src.channelCountMode = 'max';
-          src.channelInterpretation = 'discrete';
-
-          const reportedCh = Number(trackSettings.channelCount) || Number(src.channelCount) || 1;
+          const reportedCh = Number(trackSettings.channelCount) || 1;
           const actualCh = Math.min(2, Math.max(1, reportedCh));
           const stereoDeniedByOs = actualCh < 2 && !stereoExplicitSucceeded;
+          const initialSr = (Number(trackSettings.sampleRate) >= 16000 && Number(trackSettings.sampleRate) <= 192000)
+            ? Number(trackSettings.sampleRate)
+            : 48000;
 
           stopAnimationLoop();
           state.isRecording = true;
-          state.recAudioCtx = recCtx;
+          state.recAudioCtx = null;
           state.recStream = stream;
+          state.recCaptureMode = 'none';
+          state.recStreamWorker = null;
+          state.recDirectReader = null;
+          state.recDirectAbort = false;
+          state.recDirectGainCur = state.micGain;
+          state.recDirectGainTarget = state.micGain;
+          state.recMeterRms = 0;
+          state.recMeterWave = null;
+          state.recMeterSeq = 0;
+          state.recLastRenderedMeterSeq = -1;
           state.recBuffersL = [];
           state.recBuffersR = [];
           state.recChannelCount = actualCh;
           state.recHasTrueStereoDiff = false;
           state.recPendingMarkers = [];
-          state.recSampleRate = recCtx.sampleRate;
+          state.recSampleRate = initialSr;
           state.recStartPerf = performance.now();
           state.recWaveCachedW = 0;
           state.recWaveCachedH = 0;
@@ -26861,119 +27465,144 @@ ${info.url}`;
           state.recLastDecentLevelPerf = state.recStartPerf;
           state.recLowLevelAlertActive = false;
 
-          const useDirectUncompressed = state.micGain <= 1.01;
+          // TIER 1: Direct MediaStreamTrackProcessor -> Dedicated Web Worker
+          // Bypasses AudioContext & speaker output clock completely -> eliminates Android input/output FIFO dropout clicks!
+          let directCaptureStarted = false;
+          if (track && typeof window.MediaStreamTrackProcessor === 'function') {
+            try {
+              const processor = new window.MediaStreamTrackProcessor({ track });
+              const readable = processor.readable;
+              if (readable) {
+                let workerStarted = false;
+                if (typeof Worker === 'function') {
+                  try {
+                    const wBlob = new Blob([REC_DIRECT_WORKER_CODE], { type: 'application/javascript' });
+                    const wUrl = URL.createObjectURL(wBlob);
+                    const recWorker = new Worker(wUrl);
+                    URL.revokeObjectURL(wUrl);
+                    recWorker.onmessage = (ev) => {
+                      const d = ev.data;
+                      if (!d) return;
+                      if (d.type === 'meter') {
+                        state.recMeterRms = d.rms || 0;
+                        state.recMeterWave = d.wave || null;
+                        state.recMeterSeq++;
+                        return;
+                      }
+                      if (d.type === 'meta') {
+                        const liveCh = d.channels >= 2 ? 2 : 1;
+                        state.recChannelCount = liveCh;
+                        if (d.sampleRate >= 16000 && d.sampleRate <= 192000) state.recSampleRate = d.sampleRate;
+                        if (d.stereoDiff) state.recHasTrueStereoDiff = true;
+                        updateRecLiveSpecBadge(liveCh, liveCh < 2);
+                        return;
+                      }
+                      if (d.type === 'chunk') {
+                        if (d.l) state.recBuffersL.push(d.l);
+                        if (d.stereo && d.r) {
+                          state.recChannelCount = 2;
+                          state.recBuffersR.push(d.r);
+                        }
+                        return;
+                      }
+                      if (d.type === 'error') {
+                        console.warn('Direct rec worker stream error:', d.message);
+                      }
+                    };
+                    recWorker.postMessage({ cmd: 'start', readable, gain: state.micGain }, [readable]);
+                    state.recStreamWorker = recWorker;
+                    state.recCaptureMode = 'direct-worker';
+                    workerStarted = true;
+                    directCaptureStarted = true;
+                  } catch (transferErr) {
+                    console.warn('Transferable ReadableStream unavailable, falling back to async direct reader:', transferErr);
+                  }
+                }
 
-          const gainNode = recCtx.createGain();
-          gainNode.gain.value = state.micGain;
-          gainNode.channelCount = 2;
-          gainNode.channelCountMode = 'max';
-          gainNode.channelInterpretation = 'discrete';
+                // TIER 2: Direct MediaStreamTrackProcessor async reader (still bypasses AudioContext completely!)
+                if (!workerStarted) {
+                  const proc2 = new window.MediaStreamTrackProcessor({ track });
+                  const reader = proc2.readable.getReader();
+                  state.recDirectReader = reader;
+                  state.recCaptureMode = 'direct-main';
+                  directCaptureStarted = true;
+                  const limitS = (x) => {
+                    const ax = x < 0 ? -x : x;
+                    if (ax <= 0.88) return x;
+                    const s = x < 0 ? -1 : 1;
+                    const ex = (ax - 0.88) / 0.115;
+                    return s * (0.88 + 0.115 * (ex / (1 + ex)));
+                  };
+                  (async () => {
+                    let reportedChMain = 0;
+                    let lastMeterP = 0;
+                    const tmpWave = new Int8Array(128);
+                    try {
+                      while (state.isRecording && !state.recDirectAbort) {
+                        const res = await reader.read();
+                        if (res.done) break;
+                        const ad = res.value;
+                        if (!ad) continue;
+                        try {
+                          const ex = extractAudioDataMainFallback(ad);
+                          if (ex.n > 0 && ex.l) {
+                            if (ad.sampleRate >= 16000 && ad.sampleRate <= 192000 && ad.sampleRate !== state.recSampleRate) {
+                              state.recSampleRate = ad.sampleRate;
+                              updateRecLiveSpecBadge(ex.ch, ex.ch < 2);
+                            }
+                            if (ex.ch !== reportedChMain) {
+                              reportedChMain = ex.ch;
+                              state.recChannelCount = ex.ch;
+                              updateRecLiveSpecBadge(ex.ch, ex.ch < 2);
+                            }
+                            const gStep = 1 - Math.exp(-1 / Math.max(1, state.recSampleRate * 0.015));
+                            const needG = state.recDirectGainCur > 1.001 || state.recDirectGainTarget > 1.001 || Math.abs(state.recDirectGainTarget - state.recDirectGainCur) > 1e-4;
+                            if (needG) {
+                              for (let i = 0; i < ex.n; i++) {
+                                state.recDirectGainCur += (state.recDirectGainTarget - state.recDirectGainCur) * gStep;
+                                ex.l[i] = limitS(ex.l[i] * state.recDirectGainCur);
+                                if (ex.r) ex.r[i] = limitS(ex.r[i] * state.recDirectGainCur);
+                              }
+                            }
+                            state.recBuffersL.push(ex.l);
+                            if (ex.r) state.recBuffersR.push(ex.r);
 
-          // Only engage soft clip-guard limiter if gain boost > 1.0x (1.0x = 100% pure untouched signal!)
-          let limiter = null;
-          let captureSource = src;
-
-          if (!useDirectUncompressed) {
-            limiter = recCtx.createDynamicsCompressor();
-            limiter.channelCount = 2;
-            limiter.channelCountMode = 'clamped-max';
-            limiter.threshold.value = -1.0;
-            limiter.knee.value = 3.0;
-            limiter.ratio.value = 16.0;
-            limiter.attack.value = 0.002;
-            limiter.release.value = 0.08;
-            src.connect(gainNode);
-            gainNode.connect(limiter);
-            captureSource = limiter;
-          } else {
-            src.connect(gainNode);
-            captureSource = gainNode;
-          }
-
-          const analyser = recCtx.createAnalyser();
-          analyser.fftSize = 512;
-          captureSource.connect(analyser);
-
-          const silentGain = recCtx.createGain();
-          silentGain.gain.value = 0;
-
-          // Prefer dedicated real-time thread AudioWorkletNode with channelCountMode:'max' so 2ch stereo is NEVER downmixed!
-          const workletOk = await ensureRecWorkletLoaded(recCtx);
-          let workletNode = null;
-          let processor = null;
-
-          if (workletOk) {
-            workletNode = new AudioWorkletNode(recCtx, 'raw-pcm-recorder-processor', {
-              numberOfInputs: 1,
-              numberOfOutputs: 1,
-              channelCount: 2,
-              channelCountMode: 'max',
-              channelInterpretation: 'discrete'
-            });
-            workletNode.port.onmessage = (ev) => {
-              const d = ev.data;
-              if (!d || d.done) return;
-              if (d.meta) {
-                const liveCh = d.channels >= 2 ? 2 : 1;
-                state.recChannelCount = liveCh;
-                if (d.stereoDiff) state.recHasTrueStereoDiff = true;
-                updateRecLiveSpecBadge(liveCh, liveCh < 2);
-                return;
-              }
-              // Copy on the main thread and immediately transfer the pre-allocated ArrayBuffer(s) back to the Worklet (zero audio-thread GC!)
-              const recycleMsg = {};
-              const transferBack = [];
-              if (d.l) {
-                state.recBuffersL.push(d.final ? d.l : new Float32Array(d.l));
-                if (!d.final && d.l.buffer) {
-                  recycleMsg.recycleL = d.l;
-                  transferBack.push(d.l.buffer);
+                            const nowP = performance.now();
+                            if (nowP - lastMeterP >= 48) {
+                              lastMeterP = nowP;
+                              let sq = 0;
+                              for (let i = 0; i < ex.n; i++) sq += ex.l[i] * ex.l[i];
+                              state.recMeterRms = Math.sqrt(sq / ex.n);
+                              const st = ex.n / 128;
+                              for (let k = 0; k < 128; k++) {
+                                tmpWave[k] = Math.round(Math.max(-1, Math.min(1, ex.l[Math.min(ex.n - 1, Math.floor(k * st))])) * 127);
+                              }
+                              state.recMeterWave = new Int8Array(tmpWave);
+                              state.recMeterSeq++;
+                            }
+                          }
+                        } finally {
+                          try { ad.close(); } catch (_) {}
+                        }
+                      }
+                    } catch (_) {}
+                  })();
                 }
               }
-              if (d.stereo && d.r) {
-                state.recChannelCount = 2;
-                state.recBuffersR.push(d.final ? d.r : new Float32Array(d.r));
-                if (!d.final && d.r.buffer) {
-                  recycleMsg.recycleR = d.r;
-                  transferBack.push(d.r.buffer);
-                }
-              }
-              if (transferBack.length > 0 && state.isRecording && workletNode) {
-                try { workletNode.port.postMessage(recycleMsg, transferBack); } catch (_) {}
-              }
-            };
-            captureSource.connect(workletNode);
-            workletNode.connect(silentGain);
-            silentGain.connect(recCtx.destination);
-          } else {
-            // ScriptProcessorNode fallback: largest 16384-sample buffer for glitch resistance
-            const spCh = actualCh >= 2 ? 2 : 1;
-            processor = recCtx.createScriptProcessor(16384, spCh, 1);
-            processor.onaudioprocess = (ev) => {
-              if (!state.isRecording) return;
-              const inL = ev.inputBuffer.getChannelData(0);
-              state.recBuffersL.push(new Float32Array(inL));
-              if (ev.inputBuffer.numberOfChannels > 1) {
-                state.recChannelCount = 2;
-                state.recBuffersR.push(new Float32Array(ev.inputBuffer.getChannelData(1)));
-              }
-            };
-            captureSource.connect(processor);
-            processor.connect(silentGain);
-            silentGain.connect(recCtx.destination);
+            } catch (procErr) {
+              console.warn('MediaStreamTrackProcessor init failed, using AudioWorklet fallback:', procErr);
+              directCaptureStarted = false;
+            }
           }
 
-          state.recSourceNode = src;
-          state.recGainNode = gainNode;
-          state.recLimiterNode = limiter;
-          state.recAnalyser = analyser;
-          state.recWorkletNode = workletNode;
-          state.recProcessor = processor;
-          state.recSilentGain = silentGain;
+          // TIER 3: Enhanced AudioWorklet / ScriptProcessor fallback (Safari / Firefox / older WebViews)
+          if (!directCaptureStarted) {
+            await attachAudioWorkletRecFallback(stream, trackSettings, actualCh);
+          }
 
           if (recModeTitle) recModeTitle.textContent = '録音中';
           if (btnRecOpenMicGain) btnRecOpenMicGain.classList.remove('hidden');
-          updateRecLiveSpecBadge(actualCh, stereoDeniedByOs);
+          updateRecLiveSpecBadge(state.recChannelCount, stereoDeniedByOs);
           updateRecGainHintUI(false);
           if (recMidGainWarn) recMidGainWarn.classList.remove('hidden');
 
@@ -26986,14 +27615,20 @@ ${info.url}`;
 
           acquireScreenWakeLock();
           renderLiveRecordingLoop();
+          const useDirectUncompressed = state.micGain <= 1.01;
           const khz = (state.recSampleRate / 1000).toFixed(1).replace(/\.0$/, '');
-          const chLabel = actualCh >= 2 ? 'ステレオ' : 'モノラル';
+          const chLabel = state.recChannelCount >= 2 ? 'ステレオ' : 'モノラル';
           const bitLabel = `${state.recBitDepth}bit`;
           const modeNote = useDirectUncompressed ? '原音ダイレクト' : `ゲイン ${state.micGain.toFixed(1)}x`;
-          showToast(`PCM録音開始（${khz}kHz ${bitLabel} ${chLabel}・${modeNote}）`);
+          const engineTag = (state.recCaptureMode === 'direct-worker' || state.recCaptureMode === 'direct-main') ? '直結PCM' : 'PCM';
+          showToast(`${engineTag}録音開始（${khz}kHz ${bitLabel} ${chLabel}・${modeNote}）`);
         } catch (err) {
           console.error('Recording start failed:', err);
           state.isRecording = false;
+          if (state.recStreamWorker) {
+            try { state.recStreamWorker.terminate(); } catch (_) {}
+            state.recStreamWorker = null;
+          }
           if (state.recAudioCtx) {
             try { state.recAudioCtx.close().catch(() => {}); } catch (_) {}
             state.recAudioCtx = null;
@@ -27008,7 +27643,7 @@ ${info.url}`;
         if (!state.isRecording || document.hidden) return;
         const nowPerf = performance.now();
 
-        // Throttle live UI/meter/waveform repaint to ~20fps (50ms) and avoid forced layout reflow on every frame
+        // Throttle live UI/meter/waveform repaint to ~20fps (50ms) using GPU-only transform (ZERO layout reflow!)
         if (nowPerf - state.recLastUiDrawPerf >= 48) {
           state.recLastUiDrawPerf = nowPerf;
           const elapsed = (nowPerf - state.recStartPerf) / 1000;
@@ -27018,26 +27653,38 @@ ${info.url}`;
             recTimerText.textContent = timerStr;
           }
 
-          if (state.recAnalyser) {
+          let rms = 0;
+          let waveInt8 = null;
+          let byteWave = null;
+          let byteMean = 0;
+          let hasVisualSample = false;
+
+          if (state.recMeterSeq !== state.recLastRenderedMeterSeq && state.recMeterWave) {
+            state.recLastRenderedMeterSeq = state.recMeterSeq;
+            rms = state.recMeterRms || 0;
+            waveInt8 = state.recMeterWave;
+            hasVisualSample = true;
+          } else if (state.recAnalyser) {
             const bufLen = state.recAnalyser.fftSize;
             if (!recTimeDomainBuf || recTimeDomainBuf.length !== bufLen) {
               recTimeDomainBuf = new Uint8Array(bufLen);
             }
-            const timeData = recTimeDomainBuf;
-            state.recAnalyser.getByteTimeDomainData(timeData);
-
-            let frameMean = 0;
-            for (let i = 0; i < bufLen; i++) frameMean += (timeData[i] - 128) / 128;
-            frameMean /= Math.max(1, bufLen);
-
+            byteWave = recTimeDomainBuf;
+            state.recAnalyser.getByteTimeDomainData(byteWave);
+            for (let i = 0; i < bufLen; i++) byteMean += (byteWave[i] - 128) / 128;
+            byteMean /= Math.max(1, bufLen);
             let sumSq = 0;
             for (let i = 0; i < bufLen; i++) {
-              const v = (timeData[i] - 128) / 128 - frameMean;
+              const v = (byteWave[i] - 128) / 128 - byteMean;
               sumSq += v * v;
             }
-            const rms = Math.sqrt(sumSq / bufLen);
-            const meterPct = Math.min(100, Math.round(rms * 320));
-            recMeterBar.style.width = `${meterPct}%`;
+            rms = Math.sqrt(sumSq / bufLen);
+            hasVisualSample = true;
+          }
+
+          if (hasVisualSample) {
+            const meterFrac = Math.max(0, Math.min(1, rms * 3.2));
+            recMeterBar.style.transform = `scaleX(${meterFrac.toFixed(3)})`;
 
             if (rms >= 0.032) {
               state.recLastDecentLevelPerf = nowPerf;
@@ -27086,12 +27733,24 @@ ${info.url}`;
               ctx.strokeStyle = palRec.recStroke;
               ctx.lineWidth = 1.6;
               ctx.beginPath();
-              for (let i = 0; i < bufLen; i += 2) {
-                const x = (i / (bufLen - 1)) * w;
-                const v = Math.max(-1, Math.min(1, (timeData[i] - 128) / 128 - frameMean));
-                const y = v * (h * 0.44) + h / 2;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
+              if (waveInt8) {
+                const len = waveInt8.length;
+                for (let i = 0; i < len; i++) {
+                  const x = (i / (len - 1)) * w;
+                  const v = waveInt8[i] / 127;
+                  const y = v * (h * 0.44) + h / 2;
+                  if (i === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
+              } else if (byteWave) {
+                const len = byteWave.length;
+                for (let i = 0; i < len; i += 2) {
+                  const x = (i / (len - 1)) * w;
+                  const v = Math.max(-1, Math.min(1, (byteWave[i] - 128) / 128 - byteMean));
+                  const y = v * (h * 0.44) + h / 2;
+                  if (i === 0) ctx.moveTo(x, y);
+                  else ctx.lineTo(x, y);
+                }
               }
               ctx.stroke();
               ctx.restore();
@@ -27115,6 +27774,7 @@ ${info.url}`;
       async function stopRecording() {
         if (!state.isRecording) return;
         state.isRecording = false;
+        state.recDirectAbort = true;
         state.isFinalizingRecording = true;
         state.pendingRestartRecording = false;
         if (state.recAnimId) {
@@ -27123,10 +27783,29 @@ ${info.url}`;
         }
         releaseScreenWakeLock();
 
-        // Flush remaining samples from AudioWorklet before disconnecting
-        if (state.recWorkletNode) {
+        // Flush remaining samples from Direct Worker / Direct Reader / AudioWorklet cleanly
+        if (state.recStreamWorker) {
+          const w = state.recStreamWorker;
           await new Promise((resolve) => {
-            const timeout = setTimeout(resolve, 180);
+            const timeout = setTimeout(resolve, 350);
+            const prevHandler = w.onmessage;
+            w.onmessage = (ev) => {
+              if (prevHandler) prevHandler(ev);
+              if (ev.data && ev.data.type === 'done') {
+                clearTimeout(timeout);
+                resolve();
+              }
+            };
+            try { w.postMessage({ cmd: 'flush' }); } catch (_) { clearTimeout(timeout); resolve(); }
+          });
+          try { w.terminate(); } catch (_) {}
+          state.recStreamWorker = null;
+        } else if (state.recDirectReader) {
+          try { await state.recDirectReader.cancel(); } catch (_) {}
+          state.recDirectReader = null;
+        } else if (state.recWorkletNode) {
+          await new Promise((resolve) => {
+            const timeout = setTimeout(resolve, 220);
             const prevHandler = state.recWorkletNode.port.onmessage;
             state.recWorkletNode.port.onmessage = (ev) => {
               if (prevHandler) prevHandler(ev);
@@ -27185,6 +27864,8 @@ ${info.url}`;
         state.recProcessor = null;
         state.recSilentGain = null;
         state.recStream = null;
+        state.recCaptureMode = 'none';
+        state.recMeterWave = null;
         if (recModeTitle) recModeTitle.textContent = '録音中';
         if (btnRecOpenMicGain) btnRecOpenMicGain.classList.remove('hidden');
         state.recBuffersL = [];
@@ -27193,7 +27874,7 @@ ${info.url}`;
         recOverlay.classList.add('hidden');
         btnRecordHeader.classList.remove('recording');
         recHeaderLabel.textContent = '録音';
-        recMeterBar.style.width = '0%';
+        recMeterBar.style.transform = 'scaleX(0)';
         ensureAnimationLoopRunning();
 
         let totalSamples = 0;
@@ -27218,27 +27899,28 @@ ${info.url}`;
         const dstR = isStereo ? recBuffer.getChannelData(1) : null;
 
         let offset = 0;
-        let sumL = 0, sumR = 0;
         for (let i = 0; i < chunksL.length; i++) {
           const cL = chunksL[i];
           dstL.set(cL, offset);
-          for (let j = 0; j < cL.length; j++) sumL += cL[j];
           if (dstR) {
             const cR = chunksR[i];
             if (cR && cR.length === cL.length) {
               dstR.set(cR, offset);
-              for (let j = 0; j < cR.length; j++) sumR += cR[j];
             } else if (cR && cR.length > 0) {
               const copyLen = Math.min(cL.length, cR.length);
               dstR.set(cR.subarray(0, copyLen), offset);
               if (copyLen < cL.length) dstR.set(cL.subarray(copyLen), offset + copyLen);
-              for (let j = 0; j < copyLen; j++) sumR += cR[j];
             } else {
               dstR.set(cL, offset);
-              for (let j = 0; j < cL.length; j++) sumR += cL[j];
             }
           }
           offset += cL.length;
+        }
+
+        // Surgical auto-repair for any OS/hardware driver dropout holes or isolated digital click discontinuities
+        let repairedClicks = repairDigitalRecordingGlitches(dstL, sr);
+        if (dstR) {
+          repairedClicks = Math.max(repairedClicks, repairDigitalRecordingGlitches(dstR, sr));
         }
 
         // Zero-phase 20Hz subsonic DC blocker (removes inaudible mic startup jumps, wind/AC rumble & DC drift
@@ -27330,7 +28012,8 @@ ${info.url}`;
           return;
         }
         const normNote = normGain > 1.04 ? `・ノーマライズ(${normGain.toFixed(1)}x)` : '';
-        showToast(`録音完了（${state.recBitDepth}bit・黄色ピン ${capturedMarkers.length}個${normNote} • 未保存）`);
+        const fixNote = repairedClicks > 0 ? `・プツ音${repairedClicks}箇所自動補修` : '';
+        showToast(`録音完了（${state.recBitDepth}bit・黄色ピン ${capturedMarkers.length}個${normNote}${fixNote} • 未保存）`);
       }
 
       // ==================== PIN (MARKER) & BIDIRECTIONAL GREEN <-> YELLOW LOGIC ====================
@@ -42841,11 +43524,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v148';
+      const APP_VERSION = 'v149';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v149',
+          verNum: 149,
+          date: '2026/12/13',
+          title: '録音時のプツプツ音（音欠け・クリックノイズ）を構造レベルから解消',
+          items: [
+            '従来の Web Audio（AudioContext経由）録音で発生していた「マイク入力とスピーカー出力クロックのズレによるバッファ欠落」を根本解消するため、AudioContextを一切経由せずマイクから生PCMを専用Web Workerで直接取り込む「直結PCM録音エンジン（MediaStreamTrackProcessor）」を新搭載しました',
+            '録音中のAnalyserNodeロックを撤去し、レベルメーター描画もGPU合成（transform）へ移行して録音中のメインスレッド負荷・GCスパイクを極小化しました',
+            '万が一Android端末のOSドライバ側で瞬間的な0落ちやフレーム飛び（プツ音）が発生した場合でも、楽器の自然なアタックを傷めずにデジタル欠落・単発スパイクだけを停止時に自動補修するDe-click処理を追加しました'
+          ]
+        },
         {
           version: 'v148',
           verNum: 148,
@@ -48018,10 +48712,11 @@ ${info.url}`;
           }
           const activePath = getActivePlaybackPath();
           const needsCtx = Boolean(
-            state.isRecording ||
-            state.metroRunning ||
-            state.tunerRunning ||
-            (state.isPlaying && !state.isYouTubeMode && (activePath !== 'audioEl' || needsWebAudioForMediaEl()))
+            !state.isRecording && (
+              state.metroRunning ||
+              state.tunerRunning ||
+              (state.isPlaying && !state.isYouTubeMode && (activePath !== 'audioEl' || needsWebAudioForMediaEl()))
+            )
           );
           if (needsCtx && audioCtx && audioCtx.state !== 'running') {
             audioCtx.resume().then(() => {
