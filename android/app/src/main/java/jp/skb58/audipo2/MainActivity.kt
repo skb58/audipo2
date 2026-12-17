@@ -3,15 +3,18 @@ package jp.skb58.audipo2
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
@@ -31,6 +34,21 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
+class BackgroundAudioWebView(context: Context) : WebView(context) {
+    @Volatile
+    var keepVisibleInBackground: Boolean = false
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        if (visibility != View.GONE && visibility != View.INVISIBLE) {
+            super.onWindowVisibilityChanged(visibility)
+        } else if (keepVisibleInBackground) {
+            super.onWindowVisibilityChanged(View.VISIBLE)
+        } else {
+            super.onWindowVisibilityChanged(visibility)
+        }
+    }
+}
+
 class MainActivity : AppCompatActivity() {
 
     companion object {
@@ -38,7 +56,7 @@ class MainActivity : AppCompatActivity() {
         private const val PREF_URIS = "audipo2_uri_map"
     }
 
-    private lateinit var webView: WebView
+    private lateinit var webView: BackgroundAudioWebView
     private lateinit var bridgeServer: LocalBridgeServer
     private val ioExecutor = Executors.newCachedThreadPool()
 
@@ -48,6 +66,59 @@ class MainActivity : AppCompatActivity() {
     private var pendingWebPermReq: PermissionRequest? = null
     private var pendingExternalIntentJson: String? = null
     private var pageLoadedOnce = false
+    private var notifPermRequestedOnce = false
+
+    private var hasActiveBgNotification = false
+    private var lastBgTitle: String = "Audipo2"
+    private var lastBgSubtitle: String = "バックグラウンド再生中"
+
+    private val notifActionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            if (!::webView.isInitialized) return
+            when (action) {
+                BgAudioService.ACTION_NOTIF_PAUSE -> {
+                    webView.evaluateJavascript(
+                        "(function(){var b=document.getElementById('btnPlayPause');if(b&&b.classList.contains('playing'))b.click();})();",
+                        null
+                    )
+                }
+                BgAudioService.ACTION_NOTIF_RESUME -> {
+                    // 通知タップの特権タイミングで即座に Foreground Service へ復帰してから再生開始
+                    updateBgAudioService(true, lastBgTitle, lastBgSubtitle)
+                    webView.evaluateJavascript(
+                        "(function(){var b=document.getElementById('btnPlayPause');if(b&&!b.classList.contains('playing'))b.click();})();",
+                        null
+                    )
+                }
+                BgAudioService.ACTION_NOTIF_REWIND -> {
+                    webView.evaluateJavascript(
+                        "(function(){var b=document.getElementById('btnRewind3');if(b)b.click();})();",
+                        null
+                    )
+                }
+                BgAudioService.ACTION_NOTIF_FORWARD -> {
+                    webView.evaluateJavascript(
+                        "(function(){var b=document.getElementById('btnForward3');if(b)b.click();})();",
+                        null
+                    )
+                }
+                BgAudioService.ACTION_NOTIF_DISMISS -> {
+                    hasActiveBgNotification = false
+                    webView.keepVisibleInBackground = false
+                    BgAudioService.dismiss(this@MainActivity)
+                    webView.evaluateJavascript(
+                        "(function(){var b=document.getElementById('btnPlayPause');if(b&&b.classList.contains('playing'))b.click();})();",
+                        null
+                    )
+                }
+            }
+        }
+    }
+
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* 拒否されてもForeground Service自体は継続動作する */ }
 
     private val micPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -124,16 +195,29 @@ class MainActivity : AppCompatActivity() {
         resolveBridge(reqId, obj.toString())
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "UnspecifiedRegisterReceiverFlag")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val filter = IntentFilter().apply {
+            addAction(BgAudioService.ACTION_NOTIF_PAUSE)
+            addAction(BgAudioService.ACTION_NOTIF_RESUME)
+            addAction(BgAudioService.ACTION_NOTIF_REWIND)
+            addAction(BgAudioService.ACTION_NOTIF_FORWARD)
+            addAction(BgAudioService.ACTION_NOTIF_DISMISS)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(notifActionReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(notifActionReceiver, filter)
+        }
 
         bridgeServer = LocalBridgeServer(applicationContext) { file, fileName, mimeType ->
             runOnUiThread { shareLocalFileViaFileProvider(file, fileName, mimeType) }
         }
         bridgeServer.start()
 
-        webView = WebView(this)
+        webView = BackgroundAudioWebView(this)
         setContentView(webView)
 
         webView.settings.apply {
@@ -232,8 +316,47 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        try { unregisterReceiver(notifActionReceiver) } catch (_: Exception) {}
+        hasActiveBgNotification = false
+        if (::webView.isInitialized) webView.keepVisibleInBackground = false
+        BgAudioService.dismiss(this)
         bridgeServer.stop()
         super.onDestroy()
+    }
+
+    private fun updateBgAudioService(isPlaying: Boolean, title: String, subtitle: String) {
+        if (title.isNotBlank()) lastBgTitle = title
+        if (subtitle.isNotBlank()) lastBgSubtitle = subtitle
+
+        if (isPlaying) {
+            hasActiveBgNotification = true
+            webView.keepVisibleInBackground = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !notifPermRequestedOnce &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notifPermRequestedOnce = true
+                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (BgAudioService.isForeground) {
+                BgAudioService.updatePlayingNotification(this, lastBgTitle, lastBgSubtitle)
+            } else {
+                val svcIntent = Intent(this, BgAudioService::class.java).apply {
+                    action = BgAudioService.ACTION_START
+                    putExtra(BgAudioService.EXTRA_TITLE, lastBgTitle)
+                    putExtra(BgAudioService.EXTRA_SUBTITLE, lastBgSubtitle)
+                }
+                try {
+                    ContextCompat.startForegroundService(this, svcIntent)
+                } catch (_: Exception) {}
+            }
+        } else {
+            webView.keepVisibleInBackground = false
+            if (hasActiveBgNotification) {
+                // 通知は消さず「一時停止中（再開・閉じるボタン付き）」に切替＆WakeLock解放
+                BgAudioService.enterPausedState(this, lastBgTitle, lastBgSubtitle)
+            }
+        }
     }
 
     private fun handleIncomingIntent(intent: Intent?, deliverLive: Boolean) {
@@ -384,8 +507,15 @@ class MainActivity : AppCompatActivity() {
         fun getServerConfigJson(): String = JSONObject()
             .put("port", bridgeServer.port)
             .put("token", bridgeServer.authToken)
-            .put("appVersion", "1.0.0")
+            .put("appVersion", "1.0.1")
             .toString()
+
+        @JavascriptInterface
+        fun setBackgroundPlaybackState(isPlaying: Boolean, title: String, subtitle: String) {
+            runOnUiThread {
+                updateBgAudioService(isPlaying, title, subtitle)
+            }
+        }
 
         @JavascriptInterface
         fun shareContentUri(uriStr: String, fileName: String, mimeType: String): Boolean {
