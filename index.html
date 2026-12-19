@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v153">
+  <meta name="app-version" content="v154">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1544,14 +1544,141 @@
     }
 
     .metro-pendulum-col {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       background: #111115;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(250, 204, 21, 0.16);
       border-radius: 10px;
       padding: 3px 4px 4px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .metro-pendulum-col:active {
+      transform: scale(0.96);
+      background: #1a1a22;
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+
+    .metro-tempo-marking-wrap {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      max-width: 100%;
+    }
+
+    .metro-tempo-caret {
+      font-size: 9px;
+      color: #f59e0b;
+      opacity: 0.85;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Tempo Marking Picker Modal */
+    .metro-tempo-modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 82dvh;
+      background: #1c1c22;
+      border: 1px solid rgba(250, 204, 21, 0.48);
+      border-radius: 18px;
+      padding: 15px 15px 13px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.86), 0 0 24px rgba(245, 158, 11, 0.14);
+    }
+
+    .metro-tempo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metro-tempo-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #141419;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .metro-tempo-row:active {
+      transform: scale(0.985);
+      background: #20202b;
+    }
+
+    .metro-tempo-row.active {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.82);
+      box-shadow: inset 3px 0 0 #facc15;
+    }
+
+    .metro-tempo-row-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metro-tempo-row-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .metro-tempo-row-name {
+      font-size: 14px;
+      font-weight: 800;
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    .metro-tempo-row.active .metro-tempo-row-name {
+      color: #fef08a;
+    }
+
+    .metro-tempo-row-range {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .metro-tempo-row-desc {
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
+    .metro-tempo-row-bpm {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #23232d;
+      border: 1px solid var(--border-strong);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .metro-tempo-row.active .metro-tempo-row-bpm {
+      background: #facc15;
+      border-color: #fef08a;
+      color: #111113;
     }
 
     .metro-pendulum-stage {
@@ -8521,8 +8648,68 @@
 
     body.theme-light .metro-pendulum-col {
       background: var(--lt-subtle-bg);
-      border-color: rgba(17, 17, 17, 0.06);
+      border-color: rgba(17, 17, 17, 0.11);
       border-radius: 13px;
+    }
+
+    body.theme-light .metro-pendulum-col:active {
+      background: var(--lt-btn-active);
+      border-color: var(--lt-accent);
+    }
+
+    body.theme-light .metro-tempo-caret {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .metro-tempo-modal-card {
+      background: var(--lt-modal-bg);
+      border: 1px solid var(--lt-border);
+      border-radius: 20px;
+      color: var(--lt-ink);
+      box-shadow: 0 20px 56px rgba(15, 15, 20, 0.16);
+    }
+
+    body.theme-clean .metro-tempo-modal-card {
+      border-radius: 24px;
+      border-color: #f6d1e2;
+      box-shadow: 0 20px 56px rgba(157, 23, 77, 0.14);
+    }
+
+    body.theme-light .metro-tempo-row {
+      background: var(--lt-card);
+      border: 1px solid var(--lt-border);
+      box-shadow: var(--lt-card-shadow);
+    }
+
+    body.theme-light .metro-tempo-row:active {
+      background: var(--lt-subtle-bg);
+    }
+
+    body.theme-light .metro-tempo-row.active {
+      background: var(--lt-accent-soft);
+      border-color: var(--lt-accent);
+      box-shadow: inset 3.5px 0 0 var(--lt-accent);
+    }
+
+    body.theme-light .metro-tempo-row-name,
+    body.theme-light .metro-tempo-row.active .metro-tempo-row-name {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .metro-tempo-row-range {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .metro-tempo-row-bpm {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .metro-tempo-row.active .metro-tempo-row-bpm {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
     }
 
     body.theme-light .metro-pendulum-arc path {
@@ -10757,16 +10944,8 @@
           <!-- Page 1 (Left): Chromatic Tuner + Pendulum Metronome -->
           <div id="upperPageMetro" class="upper-page upper-page-metro">
             <div class="metro-panel">
-              <!-- Top: Chromatic Tuner Bar (Mic + Recorded Playback Analysis, Pitch Graph, Harmonics Spectrum) -->
+              <!-- Top: Chromatic Tuner Bar (Microphone Only — Pitch Graph & Harmonics Spectrum) -->
               <div id="tunerCard" class="tuner-card">
-                <div class="tuner-src-row">
-                  <div class="tuner-src-seg" role="group" aria-label="チューナー解析対象">
-                    <button id="btnTunerSrcMic" type="button" data-tuner-src="mic" class="tuner-src-btn active-mic" title="マイク入力をリアルタイム解析">マイク</button>
-                    <button id="btnTunerSrcPlay" type="button" data-tuner-src="playback" class="tuner-src-btn" title="録音・読込した音源の再生音をリアルタイム解析">再生音</button>
-                  </div>
-                  <span id="tunerSrcHint" class="tuner-src-hint">マイク入力を解析</span>
-                </div>
-
                 <div class="tuner-top-row">
                   <div class="tuner-note-center">
                     <span id="tunerArrowLeft" class="tuner-arrow tuner-arrow-left" aria-hidden="true"></span>
@@ -10819,8 +10998,8 @@
               <!-- Middle: 2-Column Hero Card (Left: Pendulum Needle / Right: BPM & -5 -1 +1 +5 Controls) -->
               <div class="metro-hero-card">
                 <div class="metro-hero-grid">
-                  <!-- Left: Swinging Pendulum Needle + Tempo Marking -->
-                  <div class="metro-pendulum-col">
+                  <!-- Left: Swinging Pendulum Needle + Tempo Marking (Tap to choose from Tempo Markings list) -->
+                  <button id="btnMetroTempoList" type="button" class="metro-pendulum-col" title="タップして速度記号一覧（Andanteなど）からテンポを選択">
                     <div class="metro-pendulum-stage">
                       <svg class="metro-pendulum-arc" viewBox="0 0 140 88" fill="none">
                         <path d="M22 30 A 74 74 0 0 1 118 30" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="3 4"/>
@@ -10833,8 +11012,11 @@
                       </div>
                       <div class="metro-pendulum-pivot"></div>
                     </div>
-                    <span id="metroTempoMarking" class="metro-tempo-marking">Allegretto</span>
-                  </div>
+                    <span class="metro-tempo-marking-wrap">
+                      <span id="metroTempoMarking" class="metro-tempo-marking">Allegretto</span>
+                      <span class="metro-tempo-caret" aria-hidden="true">▾</span>
+                    </span>
+                  </button>
 
                   <!-- Right: Beat Counter + Beat LEDs + BPM Numeric Input + Step Buttons (-5, -1, +1, +5) -->
                   <div class="metro-bpm-col">
@@ -12048,7 +12230,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v153</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v154</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12281,7 +12463,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v153 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v154 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13331,6 +13513,33 @@
     </div>
   </div>
 
+  <!-- ==================== 24. METRONOME TEMPO MARKINGS MODAL ==================== -->
+  <div id="metroTempoModal" class="modal-backdrop hidden" style="z-index:81;">
+    <div class="metro-tempo-modal-card" role="dialog" aria-modal="true" aria-labelledby="metroTempoModalTitle">
+      <div class="whats-new-head" style="margin-bottom:10px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true" style="background:linear-gradient(135deg,rgba(250,204,21,0.24) 0%,rgba(245,158,11,0.32) 100%);border-color:rgba(250,204,21,0.58);color:#fde047;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.5 20h13L14.8 4.5a2.88 2.88 0 0 0-5.6 0L5.5 20Z"/>
+              <path d="M12 16 17.5 7.5"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="metroTempoModalTitle" class="whats-new-title">速度記号からテンポを選ぶ</h3>
+            <p id="metroTempoModalSub" class="whats-new-sub mono">現在: 120 BPM • タップで設定</p>
+          </div>
+        </div>
+        <button id="btnCloseMetroTempoX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div id="metroTempoListWrap" class="modal-body metro-tempo-list"></div>
+
+      <div class="whats-new-footer" style="margin-top:11px;">
+        <button id="btnCloseMetroTempoOk" type="button" class="whats-new-ok-btn" style="height:40px;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="toast-banner"></div>
 
@@ -13909,9 +14118,15 @@
       const metroCustomBeatsVal = document.getElementById('metroCustomBeatsVal');
       const metroVolSlider = document.getElementById('metroVolSlider');
       const metroVolVal = document.getElementById('metroVolVal');
+      const btnMetroTempoList = document.getElementById('btnMetroTempoList');
       const metroPendulumArm = document.getElementById('metroPendulumArm');
       const metroPendulumWeight = document.getElementById('metroPendulumWeight');
       const metroTempoMarking = document.getElementById('metroTempoMarking');
+      const metroTempoModal = document.getElementById('metroTempoModal');
+      const metroTempoModalSub = document.getElementById('metroTempoModalSub');
+      const metroTempoListWrap = document.getElementById('metroTempoListWrap');
+      const btnCloseMetroTempoX = document.getElementById('btnCloseMetroTempoX');
+      const btnCloseMetroTempoOk = document.getElementById('btnCloseMetroTempoOk');
       const tunerCard = document.getElementById('tunerCard');
       const btnTunerToggle = document.getElementById('btnTunerToggle');
       const tunerToggleLabel = document.getElementById('tunerToggleLabel');
@@ -13932,9 +14147,7 @@
       const tunerGraphWrap = document.getElementById('tunerGraphWrap');
       const tunerGraphCanvas = document.getElementById('tunerGraphCanvas');
       const tunerGraphCtx = tunerGraphCanvas ? tunerGraphCanvas.getContext('2d') : null;
-      const btnTunerSrcMic = document.getElementById('btnTunerSrcMic');
-      const btnTunerSrcPlay = document.getElementById('btnTunerSrcPlay');
-      const tunerSrcHint = document.getElementById('tunerSrcHint');
+
       const btnTunerSpecToggle = document.getElementById('btnTunerSpecToggle');
       const tunerSpecWrap = document.getElementById('tunerSpecWrap');
       const tunerSpecMetrics = document.getElementById('tunerSpecMetrics');
@@ -34238,7 +34451,7 @@ ${info.url}`;
           updateTunerSourceUI();
           requestAnimationFrame(() => {
             renderTunerPitchGraph();
-            renderTunerHarmonicsSpectrum(state.tunerRunning ? tuner.lastDetectedFreq : 0);
+            renderTunerHarmonicsSpectrum((state.tunerRunning && state.tunerSource === 'mic') ? tuner.lastDetectedFreq : 0);
           });
         } else if (nextPage === 'pins') {
           renderMarkerList();
@@ -37333,18 +37546,70 @@ ${info.url}`;
         return 0;
       }
 
+      const METRO_TEMPO_MARKINGS = [
+        { name: 'Grave',       min: 20,  max: 39,  defaultBpm: 36,  desc: 'きわめて遅く・重々しく' },
+        { name: 'Largo',       min: 40,  max: 59,  defaultBpm: 50,  desc: 'ゆるやかに・幅広く' },
+        { name: 'Larghetto',   min: 60,  max: 65,  defaultBpm: 63,  desc: 'ややゆるやかに' },
+        { name: 'Adagio',      min: 66,  max: 75,  defaultBpm: 72,  desc: 'ゆるやかに・落ち着いて' },
+        { name: 'Andante',     min: 76,  max: 107, defaultBpm: 92,  desc: '歩くような速さで' },
+        { name: 'Moderato',    min: 108, max: 119, defaultBpm: 112, desc: '中くらいの速さで' },
+        { name: 'Allegretto',  min: 120, max: 131, defaultBpm: 124, desc: 'やや速く・軽やかに' },
+        { name: 'Allegro',     min: 132, max: 155, defaultBpm: 144, desc: '速く・快活に' },
+        { name: 'Vivace',      min: 156, max: 175, defaultBpm: 164, desc: '活発に・生き生きと' },
+        { name: 'Presto',      min: 176, max: 199, defaultBpm: 184, desc: 'きわめて速く' },
+        { name: 'Prestissimo', min: 200, max: 300, defaultBpm: 208, desc: 'できる限り速く' }
+      ];
+
       function getItalianTempoMarking(bpm) {
-        if (bpm < 40) return 'Grave';
-        if (bpm < 60) return 'Largo';
-        if (bpm < 66) return 'Larghetto';
-        if (bpm < 76) return 'Adagio';
-        if (bpm < 96) return 'Andante';
-        if (bpm < 112) return 'Moderato';
-        if (bpm < 124) return 'Allegretto';
-        if (bpm < 156) return 'Allegro';
-        if (bpm < 176) return 'Vivace';
-        if (bpm < 200) return 'Presto';
-        return 'Prestissimo';
+        for (let i = 0; i < METRO_TEMPO_MARKINGS.length; i++) {
+          const item = METRO_TEMPO_MARKINGS[i];
+          if (bpm >= item.min && bpm <= item.max) return item.name;
+        }
+        return bpm < 40 ? 'Grave' : 'Prestissimo';
+      }
+
+      function closeMetroTempoModal() {
+        if (metroTempoModal) metroTempoModal.classList.add('hidden');
+      }
+
+      function openMetroTempoModal() {
+        if (!metroTempoModal || !metroTempoListWrap) return;
+        const curBpm = state.metroBpm;
+        if (metroTempoModalSub) {
+          metroTempoModalSub.textContent = `現在: ${curBpm} BPM (${getItalianTempoMarking(curBpm)}) • タップで設定`;
+        }
+        metroTempoListWrap.innerHTML = '';
+        let activeRowEl = null;
+        METRO_TEMPO_MARKINGS.forEach((item) => {
+          const isCur = curBpm >= item.min && curBpm <= item.max;
+          const rangeText = item.max >= 300 ? `${item.min}〜` : `${item.min}〜${item.max}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'metro-tempo-row' + (isCur ? ' active' : '');
+          btn.innerHTML =
+            `<span class="metro-tempo-row-main">` +
+              `<span class="metro-tempo-row-head">` +
+                `<span class="metro-tempo-row-name">${item.name}</span>` +
+                `<span class="metro-tempo-row-range mono">(${rangeText})</span>` +
+              `</span>` +
+              `<span class="metro-tempo-row-desc">${item.desc}</span>` +
+            `</span>` +
+            `<span class="metro-tempo-row-bpm mono">${item.defaultBpm} BPM</span>`;
+          btn.addEventListener('click', () => {
+            setMetroBpm(item.defaultBpm, true);
+            metroBpmInput.value = String(state.metroBpm);
+            closeMetroTempoModal();
+            showToast(`テンポ: ${item.name} (${item.defaultBpm} BPM)`);
+          });
+          metroTempoListWrap.appendChild(btn);
+          if (isCur) activeRowEl = btn;
+        });
+        metroTempoModal.classList.remove('hidden');
+        if (activeRowEl) {
+          requestAnimationFrame(() => {
+            try { activeRowEl.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (_) {}
+          });
+        }
       }
 
       const metro = {
@@ -38223,26 +38488,16 @@ ${info.url}`;
       const TUNER_GRAPH_WINDOW_MS = 8000;
 
       function updateTunerSourceUI() {
-        const isPlay = state.tunerSource === 'playback';
-        if (btnTunerSrcMic) btnTunerSrcMic.classList.toggle('active-mic', !isPlay);
-        if (btnTunerSrcPlay) btnTunerSrcPlay.classList.toggle('active-play', isPlay);
-        if (tunerSrcHint) {
-          if (isPlay) {
-            tunerSrcHint.textContent = state.isYouTubeMode
-              ? 'YouTubeは解析不可（ローカル音源対応）'
-              : (state.hasAudio
-                ? (state.isPlaying ? '再生中の演奏を解析中' : '再生ボタンを押すと連動解析')
-                : '音源を開くか録音すると再生音を解析');
-          } else {
-            tunerSrcHint.textContent = state.tunerRunning ? 'マイク入力を解析中' : 'マイク入力を解析';
-          }
+        const isMicRunning = Boolean(state.tunerRunning && state.tunerSource === 'mic');
+        if (btnTunerToggle) {
+          btnTunerToggle.classList.toggle('on', isMicRunning);
+        }
+        if (tunerCard) {
+          tunerCard.classList.toggle('tuner-active', isMicRunning);
+          if (!isMicRunning) tunerCard.classList.remove('tuner-in-tune');
         }
         if (tunerToggleLabel) {
-          if (state.tunerRunning) {
-            tunerToggleLabel.textContent = isPlay ? '再生音チューナー停止' : 'チューナー停止';
-          } else {
-            tunerToggleLabel.textContent = isPlay ? '再生音チューナー開始' : 'チューナー開始';
-          }
+          tunerToggleLabel.textContent = isMicRunning ? 'チューナー停止' : 'チューナー開始';
         }
         syncWaveMiniTunerUI();
       }
@@ -38763,32 +39018,39 @@ ${info.url}`;
         tuner.lastNoteStr = '';
       }
 
-      function clearTunerVisuals(statusLabel) {
+      function clearTunerVisuals(statusLabel, target = 'current') {
         tuner.inTuneLocked = false;
         tuner.lastNoteStr = '';
-        tunerCard.classList.remove('tuner-in-tune');
-        tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
-        tunerArrowRight.className = 'tuner-arrow tuner-arrow-right';
-        tunerNoteText.classList.remove('in-tune');
-        tunerNoteText.textContent = '--';
-        tunerCentsText.textContent = statusLabel;
-        const bars = tunerMeterBars.children;
-        for (let i = 0; i < bars.length; i++) {
-          bars[i].classList.remove('lit-green', 'lit-yellow', 'lit-red');
+        const clearMicCard = (target === 'all' || target === 'mic' || (target === 'current' && state.tunerSource !== 'playback'));
+        const clearMiniBar = (target === 'all' || target === 'playback' || (target === 'current' && state.tunerSource === 'playback'));
+
+        if (clearMicCard) {
+          tunerCard.classList.remove('tuner-in-tune');
+          tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
+          tunerArrowRight.className = 'tuner-arrow tuner-arrow-right';
+          tunerNoteText.classList.remove('in-tune');
+          tunerNoteText.textContent = '--';
+          tunerCentsText.textContent = statusLabel;
+          const bars = tunerMeterBars.children;
+          for (let i = 0; i < bars.length; i++) {
+            bars[i].classList.remove('lit-green', 'lit-yellow', 'lit-red');
+          }
         }
-        if (waveMiniTunerBar) {
-          waveMiniTunerBar.classList.remove('in-tune');
-        }
-        if (miniTunerNote) {
-          miniTunerNote.classList.remove('in-tune');
-          miniTunerNote.textContent = '--';
-        }
-        if (miniTunerCents) {
-          miniTunerCents.textContent = statusLabel;
-        }
-        if (miniTunerDot) {
-          miniTunerDot.className = 'wave-mini-tuner-dot';
-          miniTunerDot.style.left = '50%';
+        if (clearMiniBar) {
+          if (waveMiniTunerBar) {
+            waveMiniTunerBar.classList.remove('in-tune');
+          }
+          if (miniTunerNote) {
+            miniTunerNote.classList.remove('in-tune');
+            miniTunerNote.textContent = '--';
+          }
+          if (miniTunerCents) {
+            miniTunerCents.textContent = statusLabel;
+          }
+          if (miniTunerDot) {
+            miniTunerDot.className = 'wave-mini-tuner-dot';
+            miniTunerDot.style.left = '50%';
+          }
         }
       }
 
@@ -38812,43 +39074,45 @@ ${info.url}`;
           tuner.lastNoteStr = noteStr;
         }
 
-        if (noteChanged || tunerNoteText.textContent !== noteStr) {
-          tunerNoteText.textContent = noteStr;
-        }
-        tunerNoteText.classList.toggle('in-tune', inTune);
-        if (shouldRefreshText) {
-          tunerCentsText.textContent = centsLabel;
-        }
-        tunerCard.classList.toggle('tuner-in-tune', inTune);
+        if (state.tunerSource !== 'playback') {
+          if (noteChanged || tunerNoteText.textContent !== noteStr) {
+            tunerNoteText.textContent = noteStr;
+          }
+          tunerNoteText.classList.toggle('in-tune', inTune);
+          if (shouldRefreshText) {
+            tunerCentsText.textContent = centsLabel;
+          }
+          tunerCard.classList.toggle('tuner-in-tune', inTune);
 
-        tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
-        tunerArrowRight.className = 'tuner-arrow tuner-arrow-right';
-        if (inTune) {
-          tunerArrowLeft.classList.add('lit-ok');
-          tunerArrowRight.classList.add('lit-ok');
-        } else if (cents < 0) {
-          tunerArrowLeft.classList.add('lit-warn');
-        } else {
-          tunerArrowRight.classList.add('lit-warn');
-        }
+          tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
+          tunerArrowRight.className = 'tuner-arrow tuner-arrow-right';
+          if (inTune) {
+            tunerArrowLeft.classList.add('lit-ok');
+            tunerArrowRight.classList.add('lit-ok');
+          } else if (cents < 0) {
+            tunerArrowLeft.classList.add('lit-warn');
+          } else {
+            tunerArrowRight.classList.add('lit-warn');
+          }
 
-        // Map -50..+50 cents onto bars 0..24 (center = 12)
-        const targetIdx = Math.max(0, Math.min(TUNER_BAR_COUNT - 1, Math.round(12 + (centsFloat / 50) * 12)));
-        const bars = tunerMeterBars.children;
-        for (let i = 0; i < bars.length; i++) {
-          bars[i].classList.remove('lit-green', 'lit-yellow', 'lit-red');
-          if (inTune && i === 12) {
-            bars[i].classList.add('lit-green');
-          } else if (!inTune && i === targetIdx) {
-            bars[i].classList.add(absCents <= 18 ? 'lit-yellow' : 'lit-red');
-          } else if (!inTune && ((centsFloat < 0 && i > targetIdx && i < 12) || (centsFloat > 0 && i < targetIdx && i > 12))) {
-            // Subtle fill trail from center toward current pitch deviation
-            bars[i].classList.add(Math.abs(i - 12) <= 4 ? 'lit-yellow' : 'lit-red');
+          // Map -50..+50 cents onto bars 0..24 (center = 12)
+          const targetIdx = Math.max(0, Math.min(TUNER_BAR_COUNT - 1, Math.round(12 + (centsFloat / 50) * 12)));
+          const bars = tunerMeterBars.children;
+          for (let i = 0; i < bars.length; i++) {
+            bars[i].classList.remove('lit-green', 'lit-yellow', 'lit-red');
+            if (inTune && i === 12) {
+              bars[i].classList.add('lit-green');
+            } else if (!inTune && i === targetIdx) {
+              bars[i].classList.add(absCents <= 18 ? 'lit-yellow' : 'lit-red');
+            } else if (!inTune && ((centsFloat < 0 && i > targetIdx && i < 12) || (centsFloat > 0 && i < targetIdx && i > 12))) {
+              // Subtle fill trail from center toward current pitch deviation
+              bars[i].classList.add(Math.abs(i - 12) <= 4 ? 'lit-yellow' : 'lit-red');
+            }
           }
         }
 
-        // Sync slim horizontal mini tuner bar on waveform screen
-        if (waveMiniTunerBar && !waveMiniTunerBar.classList.contains('hidden')) {
+        // Sync slim horizontal mini tuner bar on waveform screen (playback mode only)
+        if (state.tunerSource === 'playback' && waveMiniTunerBar && !waveMiniTunerBar.classList.contains('hidden')) {
           waveMiniTunerBar.classList.toggle('in-tune', inTune);
           if (miniTunerNote) {
             if (noteChanged || miniTunerNote.textContent !== noteStr) {
@@ -38975,22 +39239,13 @@ ${info.url}`;
             resetTunerFilterState();
             tuner.lastDetectedFreq = 0;
             clearTunerVisuals(state.isYouTubeMode ? 'YT不可' : '音源なし');
-            if (state.upperPage === 'metro') {
-              renderTunerPitchGraph(tuner.history.length ? tuner.history[tuner.history.length - 1].t : now);
-              renderTunerHarmonicsSpectrum(0);
-            }
             tuner.rafId = requestAnimationFrame(tunerLoop);
             return;
           }
           if (!state.isPlaying) {
-            // Freeze pitch graph cleanly while paused so flutist can inspect intonation & vibrato span!
             resetTunerFilterState();
             tuner.lastDetectedFreq = 0;
             clearTunerVisuals('再生待機');
-            if (state.upperPage === 'metro') {
-              renderTunerPitchGraph(tuner.history.length ? tuner.history[tuner.history.length - 1].t : now);
-              renderTunerHarmonicsSpectrum(0);
-            }
             tuner.rafId = requestAnimationFrame(tunerLoop);
             return;
           }
@@ -39073,7 +39328,9 @@ ${info.url}`;
             tuner.lastDetectedFreq = freq;
             tuner.lastDetectPerf = now;
             renderTunerReading(tuner.smoothMidi, now);
-            pushTunerPitchPoint(now, tuner.smoothMidi);
+            if (!isPlaySrc) {
+              pushTunerPitchPoint(now, tuner.smoothMidi);
+            }
           }
         } else {
           tuner.pendingMidi = null;
@@ -39084,7 +39341,7 @@ ${info.url}`;
             clearTunerVisuals('待機');
           }
         }
-        if (state.upperPage === 'metro') {
+        if (state.upperPage === 'metro' && !isPlaySrc) {
           renderTunerPitchGraph(now);
           renderTunerHarmonicsSpectrum(now - tuner.lastDetectPerf <= 360 ? tuner.lastDetectedFreq : 0);
         }
@@ -39124,20 +39381,13 @@ ${info.url}`;
 
             syncPlaybackRouteForTuner();
 
-            btnTunerToggle.classList.add('on');
-            tunerCard.classList.add('tuner-active');
-            tunerToggleLabel.textContent = '再生音チューナー停止';
-            tuner.history = [];
-            tuner.lastGraphSamplePerf = 0;
-            clearTunerVisuals(state.isPlaying ? '待機' : '再生待機');
+            clearTunerVisuals(state.isPlaying ? '待機' : '再生待機', 'playback');
             updateTunerSourceUI();
-            renderTunerPitchGraph();
-            renderTunerHarmonicsSpectrum(0);
             tuner.rafId = requestAnimationFrame(tunerLoop);
             if (!state.hasAudio) {
-              showToast('再生音解析ON（音源を開くか録音して再生すると連動します）');
+              showToast('チューナーON（音源を開くか録音して再生すると連動します）');
             } else if (!state.isPlaying) {
-              showToast('再生音解析ON（再生ボタンを押すと音程＆倍音を解析します）');
+              showToast('チューナーON（再生ボタンを押すと再生音の音程を計測します）');
             }
             return;
           }
@@ -39174,12 +39424,9 @@ ${info.url}`;
           tuner.lastPlaybackTime = -1;
           state.tunerRunning = true;
 
-          btnTunerToggle.classList.add('on');
-          tunerCard.classList.add('tuner-active');
-          tunerToggleLabel.textContent = 'チューナー停止';
           tuner.history = [];
           tuner.lastGraphSamplePerf = 0;
-          clearTunerVisuals('待機');
+          clearTunerVisuals('待機', 'mic');
           updateTunerSourceUI();
           renderTunerPitchGraph();
           renderTunerHarmonicsSpectrum(0);
@@ -39212,13 +39459,12 @@ ${info.url}`;
           syncPlaybackRouteForTuner();
         }
 
-        btnTunerToggle.classList.remove('on');
-        tunerCard.classList.remove('tuner-active', 'tuner-in-tune');
-        tunerToggleLabel.textContent = state.tunerSource === 'playback' ? '再生音チューナー開始' : 'チューナー開始';
-        clearTunerVisuals('OFF');
+        clearTunerVisuals('OFF', 'all');
         updateTunerSourceUI();
-        renderTunerPitchGraph();
-        renderTunerHarmonicsSpectrum(0);
+        if (!wasPlayback) {
+          renderTunerPitchGraph();
+          renderTunerHarmonicsSpectrum(0);
+        }
       }
 
       async function setTunerSource(srcMode, autoStart = false) {
@@ -39244,9 +39490,17 @@ ${info.url}`;
         }
       }
 
-      function toggleTuner() {
-        if (state.tunerRunning) stopTuner();
-        else startTuner();
+      async function toggleTuner() {
+        if (state.tunerRunning && state.tunerSource === 'mic') {
+          stopTuner();
+          return;
+        }
+        if (state.tunerRunning) {
+          stopTuner();
+        }
+        state.tunerSource = 'mic';
+        updateTunerSourceUI();
+        await startTuner();
       }
 
       async function toggleWaveMiniTuner() {
@@ -43786,14 +44040,20 @@ ${info.url}`;
         btn.addEventListener('click', () => setMetroMutePattern(btn.dataset.metroMute));
       });
 
-      // Chromatic Tuner Listeners
+      // Metronome Pendulum -> Tempo Markings Picker Listeners
+      if (btnMetroTempoList) {
+        btnMetroTempoList.addEventListener('click', openMetroTempoModal);
+      }
+      if (btnCloseMetroTempoX) btnCloseMetroTempoX.addEventListener('click', closeMetroTempoModal);
+      if (btnCloseMetroTempoOk) btnCloseMetroTempoOk.addEventListener('click', closeMetroTempoModal);
+      if (metroTempoModal) {
+        metroTempoModal.addEventListener('click', (e) => {
+          if (e.target === metroTempoModal) closeMetroTempoModal();
+        });
+      }
+
+      // Chromatic Tuner Listeners (Mic-only on Tuner screen)
       btnTunerToggle.addEventListener('click', toggleTuner);
-      if (btnTunerSrcMic) {
-        btnTunerSrcMic.addEventListener('click', () => setTunerSource('mic', false));
-      }
-      if (btnTunerSrcPlay) {
-        btnTunerSrcPlay.addEventListener('click', () => setTunerSource('playback', true));
-      }
       if (btnTunerGraphToggle) {
         btnTunerGraphToggle.addEventListener('click', () => {
           state.tunerGraphVisible = !state.tunerGraphVisible;
@@ -44039,11 +44299,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v153';
+      const APP_VERSION = 'v154';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v154',
+          verNum: 154,
+          date: '2026/12/19',
+          title: 'チューナー画面をマイク専用にシンプル化＆メトロノーム針タップで速度記号一覧から選択可能に',
+          items: [
+            '左ページのチューナー画面から「マイク / 再生音」切替を撤去してマイク専用にすっきり整理しました（波形画面の右下「チューナー」ボタンは引き続き再生音の直接計測専用として使えます）',
+            'メトロノームの振り子（針）部分をタップすると、Grave〜Prestissimo までの速度記号一覧（例: Andante (76〜107)）が開き、タップひとつでテンポを設定できるようにしました'
+          ]
+        },
         {
           version: 'v153',
           verNum: 153,
@@ -48836,6 +49106,7 @@ ${info.url}`;
           pinTextImportModal,
           joinAudioModal,
           whatsNewModal,
+          metroTempoModal,
           favFoldersModal,
           saveExportModal,
           deletePinConfirmModal,
@@ -48934,6 +49205,9 @@ ${info.url}`;
           return true;
         } else if (whatsNewModal && !whatsNewModal.classList.contains('hidden')) {
           closeWhatsNewModal();
+          return true;
+        } else if (metroTempoModal && !metroTempoModal.classList.contains('hidden')) {
+          closeMetroTempoModal();
           return true;
         } else if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
           if (activeOpenHubTab === 'files' && favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden')) {
