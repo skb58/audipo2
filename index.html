@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v152">
+  <meta name="app-version" content="v153">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -3514,7 +3514,7 @@
       opacity: 0.22;
       pointer-events: none;
       will-change: left, transform, opacity;
-      transition: opacity 0.12s ease, background-color 0.08s ease, box-shadow 0.08s ease, width 0.08s ease, height 0.08s ease;
+      transition: left 0.09s ease-out, opacity 0.16s ease, background-color 0.12s ease, box-shadow 0.12s ease, width 0.12s ease, height 0.12s ease;
     }
 
     .wave-mini-tuner-dot.lit-ok {
@@ -12048,7 +12048,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v152</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v153</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12281,7 +12281,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v152 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v153 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -38206,6 +38206,14 @@ ${info.url}`;
         yinBuf: null,
         rafId: null,
         smoothMidi: null,
+        recentMidis: [],
+        pendingMidi: null,
+        pendingCount: 0,
+        pendingSincePerf: 0,
+        inTuneLocked: false,
+        lastSamplePerf: 0,
+        lastCentsTextPerf: 0,
+        lastNoteStr: '',
         lastDetectedFreq: 0,
         lastDetectPerf: 0,
         lastPlaybackTime: -1,
@@ -38743,7 +38751,21 @@ ${info.url}`;
         }
       }
 
+      function resetTunerFilterState() {
+        tuner.smoothMidi = null;
+        tuner.recentMidis = [];
+        tuner.pendingMidi = null;
+        tuner.pendingCount = 0;
+        tuner.pendingSincePerf = 0;
+        tuner.inTuneLocked = false;
+        tuner.lastSamplePerf = 0;
+        tuner.lastCentsTextPerf = 0;
+        tuner.lastNoteStr = '';
+      }
+
       function clearTunerVisuals(statusLabel) {
+        tuner.inTuneLocked = false;
+        tuner.lastNoteStr = '';
         tunerCard.classList.remove('tuner-in-tune');
         tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
         tunerArrowRight.className = 'tuner-arrow tuner-arrow-right';
@@ -38770,19 +38792,33 @@ ${info.url}`;
         }
       }
 
-      function renderTunerReading(midiFloat) {
+      function renderTunerReading(midiFloat, nowPerf = performance.now()) {
         const nearestMidi = Math.round(midiFloat);
         const centsFloat = Math.max(-50, Math.min(50, (midiFloat - nearestMidi) * 100));
+        const absCents = Math.abs(centsFloat);
         const cents = Math.round(centsFloat);
         const noteIdx = ((nearestMidi % 12) + 12) % 12;
         const octave = Math.floor(nearestMidi / 12) - 1;
         const noteStr = `${TUNER_NOTE_NAMES[noteIdx]}${octave}`;
-        const inTune = Math.abs(cents) <= 5;
-        const centsLabel = cents > 0 ? `+${cents}¢` : `${cents}¢`;
 
-        tunerNoteText.textContent = noteStr;
+        // Hysteresis around ±5¢ prevents green/yellow strobing right at the boundary
+        const inTune = tuner.inTuneLocked ? (absCents <= 6.8) : (absCents <= 5.0);
+        tuner.inTuneLocked = inTune;
+        const centsLabel = cents > 0 ? `+${cents}¢` : `${cents}¢`;
+        const noteChanged = (noteStr !== tuner.lastNoteStr);
+        const shouldRefreshText = noteChanged || (nowPerf - tuner.lastCentsTextPerf >= 90);
+        if (shouldRefreshText) {
+          tuner.lastCentsTextPerf = nowPerf;
+          tuner.lastNoteStr = noteStr;
+        }
+
+        if (noteChanged || tunerNoteText.textContent !== noteStr) {
+          tunerNoteText.textContent = noteStr;
+        }
         tunerNoteText.classList.toggle('in-tune', inTune);
-        tunerCentsText.textContent = centsLabel;
+        if (shouldRefreshText) {
+          tunerCentsText.textContent = centsLabel;
+        }
         tunerCard.classList.toggle('tuner-in-tune', inTune);
 
         tunerArrowLeft.className = 'tuner-arrow tuner-arrow-left';
@@ -38797,15 +38833,15 @@ ${info.url}`;
         }
 
         // Map -50..+50 cents onto bars 0..24 (center = 12)
-        const targetIdx = Math.max(0, Math.min(TUNER_BAR_COUNT - 1, Math.round(12 + (cents / 50) * 12)));
+        const targetIdx = Math.max(0, Math.min(TUNER_BAR_COUNT - 1, Math.round(12 + (centsFloat / 50) * 12)));
         const bars = tunerMeterBars.children;
         for (let i = 0; i < bars.length; i++) {
           bars[i].classList.remove('lit-green', 'lit-yellow', 'lit-red');
           if (inTune && i === 12) {
             bars[i].classList.add('lit-green');
           } else if (!inTune && i === targetIdx) {
-            bars[i].classList.add(Math.abs(cents) <= 18 ? 'lit-yellow' : 'lit-red');
-          } else if (!inTune && ((cents < 0 && i > targetIdx && i < 12) || (cents > 0 && i < targetIdx && i > 12))) {
+            bars[i].classList.add(absCents <= 18 ? 'lit-yellow' : 'lit-red');
+          } else if (!inTune && ((centsFloat < 0 && i > targetIdx && i < 12) || (centsFloat > 0 && i < targetIdx && i > 12))) {
             // Subtle fill trail from center toward current pitch deviation
             bars[i].classList.add(Math.abs(i - 12) <= 4 ? 'lit-yellow' : 'lit-red');
           }
@@ -38815,17 +38851,20 @@ ${info.url}`;
         if (waveMiniTunerBar && !waveMiniTunerBar.classList.contains('hidden')) {
           waveMiniTunerBar.classList.toggle('in-tune', inTune);
           if (miniTunerNote) {
-            miniTunerNote.textContent = noteStr;
+            if (noteChanged || miniTunerNote.textContent !== noteStr) {
+              miniTunerNote.textContent = noteStr;
+            }
             miniTunerNote.classList.toggle('in-tune', inTune);
           }
-          if (miniTunerCents) {
+          if (miniTunerCents && shouldRefreshText) {
             miniTunerCents.textContent = centsLabel;
           }
           if (miniTunerDot) {
-            // Smooth continuous position along thin rail; gently centers when in-tune (|cents| <= 5)
-            const pct = inTune ? 50 : Math.max(4, Math.min(96, 50 + (centsFloat / 50) * 46));
+            // Gentle continuous position along thin rail (softly magnetizes inside ±3¢ without jerky snapping)
+            const visualCents = absCents <= 3.0 ? 0 : (centsFloat - Math.sign(centsFloat) * 1.5);
+            const pct = Math.max(4, Math.min(96, 50 + (visualCents / 50) * 46));
             miniTunerDot.style.left = `${pct.toFixed(2)}%`;
-            miniTunerDot.className = 'wave-mini-tuner-dot ' + (inTune ? 'lit-ok' : (Math.abs(cents) <= 18 ? 'lit-warn' : 'lit-far'));
+            miniTunerDot.className = 'wave-mini-tuner-dot ' + (inTune ? 'lit-ok' : (absCents <= 18 ? 'lit-warn' : 'lit-far'));
           }
         }
       }
@@ -38863,7 +38902,7 @@ ${info.url}`;
           yin[tau] = runningSum > 0 ? (diffSum * tau) / runningSum : 1.0;
         }
 
-        const threshold = 0.14;
+        const threshold = 0.12;
         let tauFound = -1;
         for (let tau = minTau; tau < maxTau; tau++) {
           if (yin[tau] < threshold) {
@@ -38875,9 +38914,9 @@ ${info.url}`;
           }
         }
 
-        // Secondary fallback if signal is slightly noisy
+        // Strict secondary fallback (rejects breath/percussive/inharmonic transients that cause jumpy readings)
         if (tauFound === -1) {
-          let bestVal = 0.24;
+          let bestVal = 0.17;
           for (let tau = minTau; tau < maxTau; tau++) {
             if (yin[tau] < bestVal) {
               bestVal = yin[tau];
@@ -38933,7 +38972,7 @@ ${info.url}`;
 
         if (state.tunerSource === 'playback') {
           if (!state.hasAudio || state.isYouTubeMode) {
-            tuner.smoothMidi = null;
+            resetTunerFilterState();
             tuner.lastDetectedFreq = 0;
             clearTunerVisuals(state.isYouTubeMode ? 'YT不可' : '音源なし');
             if (state.upperPage === 'metro') {
@@ -38945,7 +38984,7 @@ ${info.url}`;
           }
           if (!state.isPlaying) {
             // Freeze pitch graph cleanly while paused so flutist can inspect intonation & vibrato span!
-            tuner.smoothMidi = null;
+            resetTunerFilterState();
             tuner.lastDetectedFreq = 0;
             clearTunerVisuals('再生待機');
             if (state.upperPage === 'metro') {
@@ -38958,30 +38997,92 @@ ${info.url}`;
           // Detect seek jump while playing so pitch trace starts cleanly after seek
           const curPlayT = getLivePlayheadTime();
           if (tuner.lastPlaybackTime >= 0 && Math.abs(curPlayT - tuner.lastPlaybackTime) > 0.85) {
-            tuner.smoothMidi = null;
+            resetTunerFilterState();
           }
           tuner.lastPlaybackTime = curPlayT;
         }
 
+        // Fixed ~33Hz (30ms) pitch analysis cadence: consistent calm feel on 60Hz/120Hz phones & lower CPU load
+        const dtMs = tuner.lastSamplePerf > 0 ? (now - tuner.lastSamplePerf) : 32;
+        if (tuner.lastSamplePerf > 0 && dtMs < 28) {
+          tuner.rafId = requestAnimationFrame(tunerLoop);
+          return;
+        }
+        tuner.lastSamplePerf = now;
+        const clampedDt = Math.max(16, Math.min(120, dtMs));
+
         tuner.analyser.getFloatTimeDomainData(tuner.timeBuf);
-        const minRms = state.tunerSource === 'playback' ? 0.0018 : 0.005;
+        const isPlaySrc = state.tunerSource === 'playback';
+        const minRms = isPlaySrc ? 0.0038 : 0.006;
         const freq = detectPitchYin(tuner.timeBuf, audioCtx.sampleRate, minRms);
 
         if (freq > 60 && freq < 2680) {
           const rawMidi = 69 + 12 * Math.log2(freq / state.tunerA4);
-          if (tuner.smoothMidi === null || Math.abs(rawMidi - tuner.smoothMidi) > 0.65) {
-            tuner.smoothMidi = rawMidi;
+          let accepted = false;
+
+          if (tuner.smoothMidi === null) {
+            // Require 2 consecutive close frames (~60ms) before initial lock so stray attack clicks don't flash
+            if (tuner.pendingMidi !== null && Math.abs(rawMidi - tuner.pendingMidi) <= 0.40) {
+              tuner.pendingCount++;
+              tuner.pendingMidi = tuner.pendingMidi * 0.5 + rawMidi * 0.5;
+            } else {
+              tuner.pendingMidi = rawMidi;
+              tuner.pendingCount = 1;
+              tuner.pendingSincePerf = now;
+            }
+            if (tuner.pendingCount >= 2) {
+              tuner.smoothMidi = tuner.pendingMidi;
+              tuner.recentMidis = [tuner.smoothMidi];
+              tuner.pendingMidi = null;
+              tuner.pendingCount = 0;
+              accepted = true;
+            }
+          } else if (Math.abs(rawMidi - tuner.smoothMidi) > 0.55) {
+            // Potential note jump (or harmonic/attack glitch): require 3 consistent samples (~90ms) to confirm
+            if (tuner.pendingMidi !== null && Math.abs(rawMidi - tuner.pendingMidi) <= 0.42) {
+              tuner.pendingCount++;
+              tuner.pendingMidi = tuner.pendingMidi * 0.5 + rawMidi * 0.5;
+            } else {
+              tuner.pendingMidi = rawMidi;
+              tuner.pendingCount = 1;
+              tuner.pendingSincePerf = now;
+            }
+            const neededFrames = isPlaySrc ? 3 : 2;
+            if (tuner.pendingCount >= neededFrames) {
+              tuner.smoothMidi = tuner.pendingMidi;
+              tuner.recentMidis = [tuner.smoothMidi];
+              tuner.pendingMidi = null;
+              tuner.pendingCount = 0;
+              accepted = true;
+            }
           } else {
-            tuner.smoothMidi = tuner.smoothMidi * 0.68 + rawMidi * 0.32;
+            // Same note: clear jump candidate, median-filter out micro-spikes, then apply calm time-based EMA
+            tuner.pendingMidi = null;
+            tuner.pendingCount = 0;
+            tuner.recentMidis.push(rawMidi);
+            if (tuner.recentMidis.length > 5) tuner.recentMidis.shift();
+            const sorted = tuner.recentMidis.slice().sort((a, b) => a - b);
+            const medMidi = sorted[sorted.length >> 1];
+            const tauMs = isPlaySrc ? 155 : 120;
+            const alpha = 1 - Math.exp(-clampedDt / tauMs);
+            tuner.smoothMidi = tuner.smoothMidi + (medMidi - tuner.smoothMidi) * alpha;
+            accepted = true;
           }
-          tuner.lastDetectedFreq = freq;
-          tuner.lastDetectPerf = now;
-          renderTunerReading(tuner.smoothMidi);
-          pushTunerPitchPoint(now, tuner.smoothMidi);
-        } else if (now - tuner.lastDetectPerf > 420) {
-          tuner.smoothMidi = null;
-          tuner.lastDetectedFreq = 0;
-          clearTunerVisuals('待機');
+
+          if (accepted && tuner.smoothMidi !== null) {
+            tuner.lastDetectedFreq = freq;
+            tuner.lastDetectPerf = now;
+            renderTunerReading(tuner.smoothMidi, now);
+            pushTunerPitchPoint(now, tuner.smoothMidi);
+          }
+        } else {
+          tuner.pendingMidi = null;
+          tuner.pendingCount = 0;
+          if (now - tuner.lastDetectPerf > 520) {
+            resetTunerFilterState();
+            tuner.lastDetectedFreq = 0;
+            clearTunerVisuals('待機');
+          }
         }
         if (state.upperPage === 'metro') {
           renderTunerPitchGraph(now);
@@ -39015,7 +39116,7 @@ ${info.url}`;
             tuner.timeBuf = new Float32Array(tuner.analyser.fftSize);
             tuner.freqBuf = new Float32Array(tuner.analyser.frequencyBinCount);
             tuner.specSmooth = new Float32Array(tuner.analyser.frequencyBinCount);
-            tuner.smoothMidi = null;
+            resetTunerFilterState();
             tuner.lastDetectedFreq = 0;
             tuner.lastDetectPerf = 0;
             tuner.lastPlaybackTime = -1;
@@ -39067,7 +39168,7 @@ ${info.url}`;
           tuner.timeBuf = new Float32Array(analyser.fftSize);
           tuner.freqBuf = new Float32Array(analyser.frequencyBinCount);
           tuner.specSmooth = new Float32Array(analyser.frequencyBinCount);
-          tuner.smoothMidi = null;
+          resetTunerFilterState();
           tuner.lastDetectedFreq = 0;
           tuner.lastDetectPerf = 0;
           tuner.lastPlaybackTime = -1;
@@ -39103,7 +39204,7 @@ ${info.url}`;
         tuner.sourceNode = null;
         tuner.analyser = null;
         tuner.stream = null;
-        tuner.smoothMidi = null;
+        resetTunerFilterState();
         tuner.lastDetectedFreq = 0;
         tuner.lastPlaybackTime = -1;
 
@@ -43938,11 +44039,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v152';
+      const APP_VERSION = 'v153';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v153',
+          verNum: 153,
+          date: '2026/12/19',
+          title: 'チューナーの反応を落ち着いた滑らかな動きへ調整（誤反応・チラつき低減）',
+          items: [
+            '120Hz等の高リフレッシュ画面でチューナーの光や音名が細かく暴れすぎていた原因を解消するため、計測をフレームレート非依存の落ち着いた平滑化（時定数155ms）＋5点メジアンフィルタへ刷新しました',
+            '息継ぎやアタック瞬間・倍音ノイズによる1フレームだけの音名飛びを防ぐため、新しい音名へ移る前に3回連続の一致確認（約90ms）と厳しめの信頼度判定を導入しました',
+            'ピッタリ判定（±5¢）にヒステリシス（解除±6.8¢）を追加し、光の動きに滑らかな追従アニメーションとセント数値の間引き表示を入れて見やすくしました'
+          ]
+        },
         {
           version: 'v152',
           verNum: 152,
