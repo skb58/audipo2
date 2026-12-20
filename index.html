@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v154">
+  <meta name="app-version" content="v155">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -236,7 +236,7 @@
     .bm-modal-card {
       width: 100%;
       max-width: 430px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(250, 204, 21, 0.52);
       border-radius: 18px;
@@ -1584,7 +1584,7 @@
     .metro-tempo-modal-card {
       width: 100%;
       max-width: 400px;
-      max-height: 82dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(250, 204, 21, 0.48);
       border-radius: 18px;
@@ -3167,7 +3167,7 @@
     .yt-modal-card {
       width: 100%;
       max-width: 420px;
-      max-height: 86dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(248, 113, 113, 0.52);
       border-radius: 18px;
@@ -4078,7 +4078,7 @@
     .mark-edit-card {
       width: 100%;
       max-width: 380px;
-      max-height: 88dvh;
+      max-height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: #232328;
@@ -4483,26 +4483,29 @@
     /* ==================== 6. MODALS & TOAST ==================== */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--app-height, 100%);
       z-index: 60;
       background: rgba(0, 0, 0, 0.76);
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: calc(12px + env(safe-area-inset-top)) 10px 10px;
+      padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
     @media (min-width: 560px) {
       .modal-backdrop {
         align-items: flex-start;
-        padding-top: 28px;
+        padding: 18px 14px;
       }
     }
 
     .modal-card {
       width: 100%;
       max-width: 440px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1c1c21;
       border: 1px solid var(--border-strong);
       border-radius: 18px;
@@ -4967,8 +4970,15 @@
     }
 
     .settings-modal-card {
-      height: min(670px, 88dvh);
+      height: 100%;
+      max-height: 100%;
       padding: 14px 14px 13px;
+    }
+
+    @media (min-width: 560px) {
+      .settings-modal-card {
+        height: min(860px, 100%);
+      }
     }
 
     .settings-hub-tabs {
@@ -5082,14 +5092,14 @@
     .playlist-modal-card {
       width: 100%;
       max-width: 430px;
-      max-height: 84dvh;
+      max-height: 100%;
     }
 
     /* ==================== WHAT'S NEW / UPDATE NOTICE MODAL ==================== */
     .whats-new-card {
       width: 100%;
       max-width: 420px;
-      max-height: 86dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.48);
       border-radius: 18px;
@@ -5257,7 +5267,7 @@
     .help-modal-card {
       width: 100%;
       max-width: 420px;
-      max-height: 85dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.52);
       border-radius: 18px;
@@ -5460,7 +5470,7 @@
     .save-modal-card {
       width: 100%;
       max-width: 420px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.48);
       border-radius: 18px;
@@ -6063,7 +6073,7 @@
     .pin-conflict-card {
       width: 100%;
       max-width: 410px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1e1e24;
       border: 1.5px solid rgba(250, 204, 21, 0.62);
       border-radius: 17px;
@@ -6324,8 +6334,8 @@
     .fav-modal-card {
       width: 100%;
       max-width: 430px;
-      height: min(650px, 86dvh);
-      max-height: 86dvh;
+      height: 100%;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.48);
       border-radius: 18px;
@@ -6335,6 +6345,12 @@
       overflow: hidden;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(66, 165, 245, 0.14);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (min-width: 560px) {
+      .fav-modal-card {
+        height: min(860px, 100%);
+      }
     }
 
     .fav-modal-card.tab-youtube {
@@ -7128,7 +7144,7 @@
     .fav-act-card {
       width: 100%;
       max-width: 420px;
-      max-height: 86dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.52);
       border-radius: 18px;
@@ -7585,7 +7601,7 @@
     .join-modal-card {
       width: 100%;
       max-width: 430px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.48);
       border-radius: 18px;
@@ -10467,7 +10483,7 @@
     .props-modal-card {
       width: 100%;
       max-width: 430px;
-      max-height: 88dvh;
+      max-height: 100%;
       background: #1c1c22;
       border: 1px solid rgba(96, 165, 250, 0.52);
       border-radius: 18px;
@@ -12230,7 +12246,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v154</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v155</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12463,7 +12479,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v154 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v155 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -44299,11 +44315,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v154';
+      const APP_VERSION = 'v155';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v155',
+          verNum: 155,
+          date: '2026/12/20',
+          title: '設定・開くメニューなど各種モーダル画面の縦幅を画面いっぱいに拡大',
+          items: [
+            '設定メニュー（上限670px）やファイルを開く／ブックマーク画面（上限650px）に掛かっていた固定の高さ制限を撤廃し、縦長スマートフォンでも画面下部の余白を残さず一覧を広く表示できるようにしました',
+            '速度記号一覧・保存設定・曲一覧・更新履歴・プロパティなどのモーダル画面もすべて画面の有効高さ（100%）まで使えるよう統一し、スクロール回数を減らしました'
+          ]
+        },
         {
           version: 'v154',
           verNum: 154,
