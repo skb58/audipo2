@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v156">
+  <meta name="app-version" content="v157">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -12489,6 +12489,21 @@
               </div>
             </div>
 
+            <!-- Compare B Auto-Record Toggle -->
+            <div class="modal-section">
+              <div class="sec-head" style="margin-bottom:4px;">
+                <span class="sec-title">録音時の比較B自動切替</span>
+                <span id="modalAutoRecCompareBVal" class="sec-value mono" style="color:#86efac;">ON</span>
+              </div>
+              <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
+                <div>
+                  <div class="sec-title" style="font-size:11.5px;">曲を開いたまま録音すると比較Bへ録音</div>
+                  <div id="autoRecCompareBStatusText" class="engine-desc">ON（お手本Aを保ったまま比較Bに録音・標準）</div>
+                </div>
+                <button id="btnToggleAutoRecCompareB" type="button" class="toggle-pill on">ON</button>
+              </div>
+            </div>
+
             <!-- External Mic Device Selector -->
             <div class="modal-section">
               <div class="sec-head">
@@ -12684,7 +12699,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v156</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v157</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12917,7 +12932,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v156 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v157 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15343,6 +15358,7 @@
         micGain: 1.0, // Default 0dB pure uncompressed capture
         recBitDepth: 24, // 24 (high-res PCM default) | 16 (TPDF dithered)
         recAutoNormalize: false, // Default OFF for raw untouched PCM
+        autoRecToCompareB: true, // When true & Deck A has audio, pressing Record routes to Compare B
         exportFormat: 'wav', // 'wav' | 'm4a' | 'ogg' | 'orig'
         exportQualityByFormat: { wav: '24bit', m4a: '192', ogg: '128', orig: 'copy' },
         saveDestMode: 'download', // 'download' | 'fav' | 'custom'
@@ -16147,6 +16163,7 @@
             recBitDepth: state.recBitDepth,
             recBitDepthDefaultV2: true,
             recAutoNormalize: state.recAutoNormalize,
+            autoRecToCompareB: state.autoRecToCompareB !== false,
             micDeviceId: state.micDeviceId,
             reverbIndex: state.reverbIndex,
             zoomVisible: state.zoomVisible,
@@ -16244,6 +16261,8 @@
             state.recBitDepth = 24;
           }
           if (typeof p.recAutoNormalize === 'boolean') state.recAutoNormalize = p.recAutoNormalize;
+          if (typeof p.autoRecToCompareB === 'boolean') state.autoRecToCompareB = p.autoRecToCompareB;
+          updateAutoRecCompareBUI();
           if (typeof p.micDeviceId === 'string') state.micDeviceId = p.micDeviceId;
           if (typeof p.reverbIndex === 'number' && p.reverbIndex >= 0 && p.reverbIndex < state.reverbPresets.length) {
             state.reverbIndex = p.reverbIndex;
@@ -19950,6 +19969,26 @@
           normTxt.textContent = state.recAutoNormalize
             ? 'ON（停止後に音量を-1dBFSへ自動最適化）'
             : 'OFF（無加工の原音PCMそのまま保存）';
+        }
+      }
+
+      function updateAutoRecCompareBUI() {
+        const on = state.autoRecToCompareB !== false;
+        const valEl = document.getElementById('modalAutoRecCompareBVal');
+        const txtEl = document.getElementById('autoRecCompareBStatusText');
+        const btnEl = document.getElementById('btnToggleAutoRecCompareB');
+        if (valEl) {
+          valEl.textContent = on ? 'ON' : 'OFF';
+          valEl.style.color = on ? '#86efac' : '#a1a1aa';
+        }
+        if (txtEl) {
+          txtEl.textContent = on
+            ? 'ON（お手本Aを保ったまま比較Bに録音・標準）'
+            : 'OFF（通常の録音として新しい曲を追加して開く）';
+        }
+        if (btnEl) {
+          btnEl.textContent = on ? 'ON' : 'OFF';
+          btnEl.classList.toggle('on', on);
         }
       }
 
@@ -28759,8 +28798,8 @@ ${info.url}`;
         try {
           if (state.tunerRunning) stopTuner();
           if (state.isPlaying) pausePlayback();
-          // Preserve Teacher / Reference Deck A untouched and automatically record into Compare B!
-          if (activeDeck === 'A' && state.hasAudio) {
+          // Preserve Teacher / Reference Deck A untouched and automatically record into Compare B when enabled!
+          if (activeDeck === 'A' && state.hasAudio && state.autoRecToCompareB !== false) {
             compareEnabled = true;
             setUpperPage('compare', { scrollActive: false });
           } else if (state.isYouTubeMode) {
@@ -45441,11 +45480,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v156';
+      const APP_VERSION = 'v157';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v157',
+          verNum: 157,
+          date: '2026/12/21',
+          title: '「録音時に比較Bへ自動切替するか」のON/OFF設定を追加',
+          items: [
+            '設定 ＞ 録音タブに「録音時の比較B自動切替」スイッチ（初期値 ON）を追加しました',
+            'ON のときは曲を開いたまま録音するとお手本 A を保ったまま比較 B へ録音し、OFF のときは従来どおり通常の録音として新規トラックに追加して開きます'
+          ]
+        },
         {
           version: 'v156',
           verNum: 156,
@@ -49518,6 +49567,18 @@ ${info.url}`;
             pendingCloseCompareAfterSave = false;
             compareCloseConfirmModal.classList.add('hidden');
           }
+        });
+      }
+
+      const btnToggleAutoRecCompareB = document.getElementById('btnToggleAutoRecCompareB');
+      if (btnToggleAutoRecCompareB) {
+        btnToggleAutoRecCompareB.addEventListener('click', () => {
+          state.autoRecToCompareB = !(state.autoRecToCompareB !== false);
+          saveAppPrefs();
+          updateAutoRecCompareBUI();
+          showToast(state.autoRecToCompareB
+            ? '録音時の比較B自動切替: ON（お手本Aを保護）'
+            : '録音時の比較B自動切替: OFF（通常録音）');
         });
       }
 
