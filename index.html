@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v155">
+  <meta name="app-version" content="v156">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -562,12 +562,300 @@
       transform: translate3d(-80%, 0, 0);
     }
 
+    /* Dynamic 6-Page Mode (enabled ONLY while Compare Mode / 2nd Waveform B is active) */
+    .upper-pager-track.has-compare {
+      width: 600%;
+    }
+
+    .upper-pager-track.has-compare .upper-page {
+      width: calc(100% / 6);
+    }
+
+    .upper-pager-track.has-compare.page-kbd {
+      transform: translate3d(0%, 0, 0);
+    }
+
+    .upper-pager-track.has-compare.page-metro {
+      transform: translate3d(calc(-100% / 6), 0, 0);
+    }
+
+    .upper-pager-track.has-compare.page-wave {
+      transform: translate3d(calc(-200% / 6), 0, 0);
+    }
+
+    .upper-pager-track.has-compare.page-compare {
+      transform: translate3d(calc(-300% / 6), 0, 0);
+    }
+
+    .upper-pager-track.has-compare.page-pins {
+      transform: translate3d(calc(-400% / 6), 0, 0);
+    }
+
+    .upper-pager-track.has-compare.page-transcript {
+      transform: translate3d(calc(-500% / 6), 0, 0);
+    }
+
     .upper-page {
       width: 20%;
       height: 100%;
       flex-shrink: 0;
       position: relative;
       overflow: hidden;
+    }
+
+    /* ==================== DYNAMIC COMPARE PAGE (2ND WAVEFORM B: SELF-RECORDING / REFERENCE) ==================== */
+    .wave-deck-a-pill {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      z-index: 9;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.84);
+      border: 1px solid rgba(66, 165, 245, 0.65);
+      color: #93c5fd;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .wave-deck-a-pill:active {
+      transform: scale(0.95);
+    }
+
+    .upper-page-compare {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-base);
+      padding: 4px 6px 14px;
+      gap: 4px;
+    }
+
+    .compare-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .compare-badge-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .compare-pill-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #032117;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .compare-track-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #d1fae5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .compare-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      flex-shrink: 0;
+    }
+
+    .compare-mini-btn {
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: #1e2925;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #d1fae5;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .compare-mini-btn:active {
+      transform: scale(0.94);
+    }
+
+    .compare-mini-btn:disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .compare-mini-btn-rec {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+    }
+
+    .compare-mini-btn-close {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-strong);
+      color: #d4d4d8;
+    }
+
+    .compare-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #compareOverviewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .compare-empty-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(14, 18, 17, 0.90);
+    }
+
+    .compare-empty-card {
+      width: 100%;
+      max-width: 300px;
+      background: #141d1a;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 16px;
+      padding: 16px 15px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .compare-empty-title {
+      margin: 0 0 5px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+
+    .compare-empty-desc {
+      margin: 0 0 13px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .compare-empty-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-cta-rec {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .compare-cta-rec:active {
+      transform: scale(0.97);
+    }
+
+    .compare-cta-file {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.20);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .compare-cta-file:active {
+      transform: scale(0.97);
+    }
+
+    .zoom-pane.is-deck-b {
+      border-top: 2px solid #10b981;
+    }
+
+    .track-subtitle.is-deck-b {
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .sec-act-btn.compare-btn {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .sec-act-btn.compare-btn.compare-active {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #10b981;
+      color: #ecfdf5;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+    }
+
+    @media (max-width: 390px) {
+      .section-action-bar {
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .sec-act-group {
+        gap: 3.5px;
+      }
+      .sec-act-btn {
+        padding: 0 5.5px;
+        font-size: 10px;
+        gap: 2.5px;
+      }
     }
 
     /* ==================== PAGE 0 (FAR LEFT): 1-OCTAVE (PORTRAIT) / 2-OCTAVE (LANDSCAPE) KEYBOARD ==================== */
@@ -2269,6 +2557,12 @@
     .upper-dot.active {
       background: var(--accent-blue);
       transform: scale(1.28);
+    }
+
+    .upper-dot.active-compare {
+      background: #10b981;
+      transform: scale(1.3);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.85);
     }
 
     .upper-dot.active-pins {
@@ -8034,6 +8328,7 @@
     }
 
     body.theme-light .upper-dot.active,
+    body.theme-light .upper-dot.active-compare,
     body.theme-light .upper-dot.active-metro,
     body.theme-light .upper-dot.active-kbd,
     body.theme-light .upper-dot.active-pins,
@@ -8277,6 +8572,94 @@
       background: var(--lt-card);
       border-color: rgba(37, 99, 235, 0.34);
       color: var(--lt-accent);
+    }
+
+    body.theme-light .sec-act-btn.compare-btn {
+      background: var(--lt-card);
+      border-color: rgba(13, 148, 136, 0.42);
+      color: #0f766e;
+    }
+
+    body.theme-light .sec-act-btn.compare-btn.compare-active {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    body.theme-light .wave-deck-a-pill {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent);
+      box-shadow: 0 2px 8px rgba(17, 17, 17, 0.1);
+    }
+
+    body.theme-light .upper-page-compare {
+      background: var(--lt-bg);
+    }
+
+    body.theme-light .compare-top-bar {
+      background: #f0fdfa;
+      border-color: rgba(13, 148, 136, 0.35);
+    }
+
+    body.theme-light .compare-pill-badge {
+      background: #0d9488;
+      color: #ffffff;
+    }
+
+    body.theme-light .compare-track-name {
+      color: #115e59;
+    }
+
+    body.theme-light .compare-mini-btn {
+      background: #ffffff;
+      border-color: rgba(13, 148, 136, 0.35);
+      color: #0f766e;
+    }
+
+    body.theme-light .compare-mini-btn-rec {
+      background: #fef2f2;
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #dc2626;
+    }
+
+    body.theme-light .compare-mini-btn-close {
+      background: #f4f4f5;
+      border-color: rgba(17, 17, 17, 0.14);
+      color: #3f3f46;
+    }
+
+    body.theme-light .compare-empty-overlay {
+      background: rgba(248, 250, 252, 0.92);
+    }
+
+    body.theme-light .compare-empty-card {
+      background: #ffffff;
+      border-color: rgba(13, 148, 136, 0.42);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    body.theme-light .compare-empty-title {
+      color: #0f766e;
+    }
+
+    body.theme-light .compare-empty-desc {
+      color: #475569;
+    }
+
+    body.theme-light .compare-cta-file {
+      background: #f0fdfa;
+      border-color: rgba(13, 148, 136, 0.5);
+      color: #0f766e;
+    }
+
+    body.theme-light .zoom-pane.is-deck-b {
+      border-top-color: #0d9488;
+    }
+
+    body.theme-light .track-subtitle.is-deck-b {
+      color: #0f766e;
     }
 
     /* 5. Bottom 3x7 Control Grid (Warm Off-White Soft Cards + Matte Charcoal Primary) */
@@ -10218,6 +10601,7 @@
     }
 
     body.theme-clean .upper-dot.active,
+    body.theme-clean .upper-dot.active-compare,
     body.theme-clean .upper-dot.active-metro,
     body.theme-clean .upper-dot.active-kbd,
     body.theme-clean .upper-dot.active-pins,
@@ -11200,6 +11584,10 @@
 
           <!-- Page 1 (Center / Default): Full Multi-Row Overview Waveform + YouTube Official Player + Startup Overlay -->
           <div class="upper-page upper-page-wave">
+            <button id="btnWaveDeckABadge" type="button" class="wave-deck-a-pill hidden" title="比較 B の波形へ移動">
+              <span>A お手本</span>
+              <span>▸ Bへ</span>
+            </button>
             <canvas id="overviewCanvas"></canvas>
 
             <!-- YouTube Official Embedded Player Stage (shown only in YouTube Practice Mode) -->
@@ -11291,6 +11679,48 @@
                     </svg>
                     <span>チューナー＆メトロノームを開く（左ページ）</span>
                   </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Page 2.5 (Dynamic — Shown ONLY when Compare Mode is ON): 2nd Waveform Deck B -->
+          <div id="upperPageCompare" class="upper-page upper-page-compare hidden">
+            <div class="compare-top-bar">
+              <div class="compare-badge-info">
+                <span class="compare-pill-badge">比較 B</span>
+                <span id="compareTrackName" class="compare-track-name">待機中</span>
+              </div>
+              <div class="compare-bar-actions">
+                <button id="btnCompareGoA" type="button" class="compare-mini-btn" title="お手本（波形 A）へ戻る">◂ A</button>
+                <button id="btnCompareRec" type="button" class="compare-mini-btn compare-mini-btn-rec" title="比較 B に新しく録音（現在のBを上書き）">録り直し</button>
+                <button id="btnCompareOpenFile" type="button" class="compare-mini-btn" title="過去の録音や音声ファイルを比較 B で開く">ファイル</button>
+                <button id="btnCompareSyncPos" type="button" class="compare-mini-btn" title="比較 B の再生位置をお手本 A の位置に揃える">A位置</button>
+                <button id="btnCompareClose" type="button" class="compare-mini-btn compare-mini-btn-close" title="比較モードを終了して通常の5ページに戻す">終了</button>
+              </div>
+            </div>
+
+            <div class="compare-canvas-wrap">
+              <canvas id="compareOverviewCanvas"></canvas>
+              <div id="compareEmptyOverlay" class="compare-empty-overlay">
+                <div class="compare-empty-card">
+                  <h3 class="compare-empty-title">比較 B（自分の録音・聴き比べ用）</h3>
+                  <p class="compare-empty-desc">
+                    お手本（波形 A）の再生位置やピンはそのまま残ります。<br>
+                    この場で吹いて録音するか、音声ファイルを開いて聴き比べできます。
+                  </p>
+                  <div class="compare-empty-btns">
+                    <button id="btnCompareEmptyRec" type="button" class="compare-cta-rec">
+                      <span class="rec-dot" style="background:#fff;"></span>
+                      <span>この場で吹いて録音する</span>
+                    </button>
+                    <button id="btnCompareEmptyFile" type="button" class="compare-cta-file">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 20h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>
+                      </svg>
+                      <span>比較用のファイルを開く</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -11461,6 +11891,7 @@
           <span id="dotUpperKbd" class="upper-dot"></span>
           <span id="dotUpperMetro" class="upper-dot"></span>
           <span id="dotUpperWave" class="upper-dot active"></span>
+          <span id="dotUpperCompare" class="upper-dot hidden"></span>
           <span id="dotUpperPins" class="upper-dot"></span>
           <span id="dotUpperTranscript" class="upper-dot"></span>
         </div>
@@ -11622,6 +12053,13 @@
           <path d="M14 11a5 5 0 0 0-7.54-.54l-2 2a5 5 0 0 0 7.07 7.07l1.15-1.15"/>
         </svg>
         <span>結合</span>
+      </button>
+      <button id="btnCompareToggle" type="button" class="sec-act-btn compare-btn" title="2枚目の波形画面（比較B）を表示・A/B切替">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="7.5" height="16" rx="1.8"/>
+          <rect x="13.5" y="4" width="7.5" height="16" rx="1.8"/>
+        </svg>
+        <span id="compareToggleLabel">比較</span>
       </button>
     </div>
   </section>
@@ -12246,7 +12684,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v155</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v156</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12479,7 +12917,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v155 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v156 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -13556,6 +13994,30 @@
     </div>
   </div>
 
+  <!-- ==================== 25. COMPARE MODE CLOSE CONFIRM MODAL ==================== -->
+  <div id="compareCloseConfirmModal" class="modal-backdrop hidden" style="z-index:81;">
+    <div class="mark-edit-card" role="dialog" aria-modal="true" aria-labelledby="compareCloseConfirmTitle" style="max-width:390px;">
+      <h3 id="compareCloseConfirmTitle" class="mark-edit-title" style="color:#6ee7b7;margin-bottom:8px;">比較 B に未保存の録音があります</h3>
+      <p style="margin:0 0 14px;font-size:12.5px;line-height:1.58;color:#d4d4d8;">
+        このまま比較モードを終了すると、比較 B の未保存録音は破棄されます（お手本 A の音源とピンはそのまま残ります）。
+      </p>
+      <div class="pin-conflict-actions">
+        <button id="btnCompareCloseSave" type="button" class="pin-act-btn pin-act-merge">
+          <span>保存してから終了</span>
+          <small>録音ファイルを保存したあとに比較モードを閉じます</small>
+        </button>
+        <button id="btnCompareCloseDiscard" type="button" class="pin-act-btn pin-act-overwrite">
+          <span>破棄して終了</span>
+          <small>比較 B の未保存録音を消して通常の5ページに戻します</small>
+        </button>
+        <button id="btnCompareCloseCancel" type="button" class="pin-act-btn pin-act-skip">
+          <span>キャンセル</span>
+          <small>比較モードのまま続けます</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="toast-banner"></div>
 
@@ -13963,6 +14425,411 @@
         }
       } catch (_) {}
 
+
+      // ==================== DYNAMIC COMPARE MODE (DUAL WAVEFORM DECK A / B) ====================
+      let compareEnabled = false;
+      let activeDeck = 'A'; // 'A' (Teacher / Main) | 'B' (Compare / Self-recording)
+      let compareFilePickMode = false;
+      let pendingCloseCompareAfterSave = false;
+
+      const DECK_STATE_KEYS = [
+        'hasAudio', 'isYouTubeMode', 'ytVideoId', 'ytUrl', 'ytAvailableRates', 'ytAuthorName', 'ytAuthorUrl',
+        'duration', 'currentTime', 'playbackRate', 'pitchSemitones',
+        'sectionRepeat', 'skipLeadingSilence', 'leadingSilenceEnd', 'manualLeadingPlay',
+        'markers', 'startSectionEnabled', 'tempMarker',
+        'transcriptSegments', 'transcriptActiveIdx', 'transcriptPinnedIdx', 'transcriptPinnedTargetTime',
+        'transcriptPinnedUntilPerf', 'transcriptLastSkippedSec', 'transcriptLastNotice', 'transcriptLastError', 'transcriptLastModel',
+        'undoCutSnapshot',
+        'audioBuffer', 'wavMeta', 'waveformPyramid', 'rawBlob',
+        'currentFileHandle', 'currentFileFolderHint', 'currentFileOrigName', 'currentFileSize', 'currentAudioTags',
+        'currentMemoryKey', 'ephemeralCutMemoryKey', 'durationProbed', 'restoredFromMemory',
+        'isUnsavedRecording', 'isFallbackLargeFile', 'isAnalyzingWave',
+        'numRows', 'zoomWindowSeconds', 'autoWaveGain', 'autoBoostGain', 'reverbIndex'
+      ];
+
+      function createEmptyDeckSlot() {
+        return {
+          hasAudio: false,
+          isYouTubeMode: false,
+          ytVideoId: '',
+          ytUrl: '',
+          ytAvailableRates: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
+          ytAuthorName: '',
+          ytAuthorUrl: '',
+          duration: 0,
+          currentTime: 0,
+          playbackRate: 1.0,
+          pitchSemitones: 0,
+          sectionRepeat: false,
+          skipLeadingSilence: false,
+          leadingSilenceEnd: 0,
+          manualLeadingPlay: false,
+          markers: [],
+          startSectionEnabled: true,
+          tempMarker: null,
+          transcriptSegments: [],
+          transcriptActiveIdx: -1,
+          transcriptPinnedIdx: -1,
+          transcriptPinnedTargetTime: 0,
+          transcriptPinnedUntilPerf: 0,
+          transcriptLastSkippedSec: 0,
+          transcriptLastNotice: '',
+          transcriptLastError: '',
+          transcriptLastModel: '',
+          undoCutSnapshot: null,
+          audioBuffer: null,
+          wavMeta: null,
+          waveformPyramid: null,
+          rawBlob: null,
+          currentFileHandle: null,
+          currentFileFolderHint: '',
+          currentFileOrigName: '',
+          currentFileSize: 0,
+          currentAudioTags: null,
+          currentMemoryKey: null,
+          ephemeralCutMemoryKey: null,
+          durationProbed: false,
+          restoredFromMemory: false,
+          isUnsavedRecording: false,
+          isFallbackLargeFile: false,
+          isAnalyzingWave: false,
+          numRows: 12,
+          zoomWindowSeconds: 8.0,
+          autoWaveGain: 1.0,
+          autoBoostGain: 1.0,
+          reverbIndex: 0,
+          audioUrl: '',
+          displayTitle: ''
+        };
+      }
+
+      const deckSlots = {
+        A: createEmptyDeckSlot(),
+        B: createEmptyDeckSlot()
+      };
+
+      function getDeckSnapshotData(deckId) {
+        if (activeDeck === deckId) {
+          return {
+            hasAudio: state.hasAudio,
+            isYouTubeMode: state.isYouTubeMode,
+            duration: state.duration,
+            currentTime: getSmoothPlayheadTime(),
+            markers: state.markers,
+            startSectionEnabled: state.startSectionEnabled,
+            tempMarker: state.tempMarker,
+            waveformPyramid: state.waveformPyramid,
+            skipLeadingSilence: state.skipLeadingSilence,
+            leadingSilenceEnd: state.leadingSilenceEnd,
+            sectionRepeat: state.sectionRepeat,
+            numRows: state.numRows,
+            autoWaveGain: state.autoWaveGain,
+            isAnalyzingWave: state.isAnalyzingWave,
+            isUnsavedRecording: state.isUnsavedRecording,
+            displayTitle: trackTitleEl ? trackTitleEl.textContent.trim() : '',
+            currentFileOrigName: state.currentFileOrigName
+          };
+        }
+        const s = deckSlots[deckId];
+        return s ? s : createEmptyDeckSlot();
+      }
+
+      function isUrlOwnedByInactiveDeck(url) {
+        if (!url) return false;
+        const otherId = activeDeck === 'A' ? 'B' : 'A';
+        const other = deckSlots[otherId];
+        return Boolean(other && other.audioUrl && other.audioUrl === url);
+      }
+
+      function isUrlOwnedByPlaylist(url, blobRef) {
+        if (!url || !blobRef) return false;
+        return state.playlist.some(it => it && !it.isYouTube && it.blob === blobRef);
+      }
+
+      function captureActiveDeckSnapshot() {
+        const snap = createEmptyDeckSlot();
+        for (let i = 0; i < DECK_STATE_KEYS.length; i++) {
+          const k = DECK_STATE_KEYS[i];
+          snap[k] = state[k];
+        }
+        snap.currentTime = state.hasAudio ? getLivePlayheadTime() : 0;
+        snap.isAnalyzingWave = false;
+        snap.audioUrl = (audioEl && audioEl.dataset && audioEl.dataset.url) ? audioEl.dataset.url : '';
+        snap.displayTitle = trackTitleEl ? trackTitleEl.textContent : '';
+        deckSlots[activeDeck] = snap;
+        return snap;
+      }
+
+      function getDeckPalette(deckId) {
+        const base = getThemePalette();
+        if (deckId !== 'B') return base;
+        if (state.uiTheme === 'clean') {
+          return {
+            ...base,
+            wavePlayed: '#0d9488',
+            waveUnplayed: '#99f6e4',
+            zoomPlayedFill: 'rgba(20, 184, 166, 0.34)',
+            zoomPlayedStroke: '#0d9488',
+            zoomUnplayedFill: 'rgba(153, 246, 228, 0.38)',
+            zoomUnplayedStroke: '#5eead4',
+            playhead: '#0f766e',
+            scrubPlayhead: '#7c3aed',
+            liveDash: 'rgba(13, 148, 136, 0.56)',
+            reverbActive: '#0d9488'
+          };
+        }
+        if (state.uiTheme === 'monotone') {
+          return {
+            ...base,
+            wavePlayed: '#0f766e',
+            waveUnplayed: '#cbd5e1',
+            zoomPlayedFill: 'rgba(15, 118, 110, 0.25)',
+            zoomPlayedStroke: '#0f766e',
+            zoomUnplayedFill: 'rgba(203, 213, 225, 0.32)',
+            zoomUnplayedStroke: '#94a3b8',
+            playhead: '#115e59',
+            scrubPlayhead: '#d97706',
+            liveDash: 'rgba(15, 118, 110, 0.52)',
+            reverbActive: '#0f766e'
+          };
+        }
+        return {
+          ...base,
+          wavePlayed: '#10b981',
+          waveUnplayed: '#475569',
+          zoomPlayedFill: 'rgba(16, 185, 129, 0.85)',
+          zoomPlayedStroke: '#34d399',
+          zoomUnplayedFill: 'rgba(71, 85, 105, 0.72)',
+          zoomUnplayedStroke: '#94a3b8',
+          playhead: '#a7f3d0',
+          scrubPlayhead: '#fde047',
+          liveDash: 'rgba(52, 211, 153, 0.78)',
+          reverbActive: '#10b981'
+        };
+      }
+
+      function updateCompareUI() {
+        const isDeckB = activeDeck === 'B';
+        const deckASnap = getDeckSnapshotData('A');
+        const deckBSnap = getDeckSnapshotData('B');
+
+        if (upperPagerTrack) {
+          upperPagerTrack.classList.toggle('has-compare', compareEnabled);
+        }
+        if (upperPageCompare) {
+          upperPageCompare.classList.toggle('hidden', !compareEnabled);
+        }
+        if (dotUpperCompare) {
+          dotUpperCompare.classList.toggle('hidden', !compareEnabled);
+        }
+        if (btnWaveDeckABadge) {
+          const showABadge = compareEnabled && Boolean(deckASnap.hasAudio) && !Boolean(deckASnap.isYouTubeMode);
+          btnWaveDeckABadge.classList.toggle('hidden', !showABadge);
+        }
+        if (zoomPane) {
+          zoomPane.classList.toggle('is-deck-b', compareEnabled && isDeckB);
+        }
+        if (trackSubtitleEl) {
+          trackSubtitleEl.classList.toggle('is-deck-b', compareEnabled && isDeckB);
+        }
+        if (btnCompareToggle) {
+          btnCompareToggle.classList.toggle('compare-active', compareEnabled);
+          if (compareToggleLabel) {
+            compareToggleLabel.textContent = compareEnabled ? (isDeckB ? 'B→A' : 'A→B') : '比較';
+          }
+          btnCompareToggle.title = compareEnabled
+            ? (isDeckB ? 'お手本（波形 A）へ切り替える' : '比較 B（2枚目の波形）へ切り替える')
+            : '2枚目の波形画面（比較B）を表示して聴き比べる';
+        }
+        if (compareTrackNameEl) {
+          if (deckBSnap.hasAudio) {
+            const bTitle = deckBSnap.displayTitle || deckBSnap.currentFileOrigName || '比較B';
+            const unsavedTag = deckBSnap.isUnsavedRecording ? '（未保存）' : '';
+            compareTrackNameEl.textContent = `${bTitle}${unsavedTag}`;
+          } else {
+            compareTrackNameEl.textContent = '空（録音またはファイル読込）';
+          }
+        }
+        if (compareEmptyOverlay) {
+          compareEmptyOverlay.classList.toggle('hidden', Boolean(deckBSnap.hasAudio));
+        }
+        if (btnCompareRec) {
+          btnCompareRec.textContent = deckBSnap.hasAudio ? '録り直し' : '録音';
+        }
+        if (btnCompareSyncPos) {
+          btnCompareSyncPos.disabled = !(deckASnap.hasAudio && deckBSnap.hasAudio);
+        }
+        if (startupOverlay) {
+          startupOverlay.classList.toggle('hidden', Boolean(deckASnap.hasAudio));
+        }
+      }
+
+      function applyActiveDeckUiAfterSwap() {
+        const hasAud = Boolean(state.hasAudio);
+        if (btnSaveWav) btnSaveWav.disabled = !hasAud && Object.keys(readAllFileMemories()).length === 0;
+        if (btnShareAudio) btnShareAudio.disabled = !hasAud && Object.keys(readAllFileMemories()).length === 0;
+        if (btnToggleSectionSkip) btnToggleSectionSkip.disabled = !hasAud;
+        if (btnCutYellowSection) btnCutYellowSection.disabled = !hasAud || Boolean(state.isYouTubeMode);
+
+        if (typeof updateSpeedPresetsUI === 'function') updateSpeedPresetsUI(state.playbackRate);
+        const pTxt = state.pitchSemitones === 0 ? '#:±0' : (state.pitchSemitones > 0 ? `#:+${state.pitchSemitones}` : `#:${state.pitchSemitones}`);
+        if (pitchBadgeText) {
+          pitchBadgeText.textContent = pTxt;
+          pitchBadgeText.classList.toggle('shifted', state.pitchSemitones !== 0);
+        }
+        const mPitchEl = document.getElementById('modalPitchVal');
+        if (mPitchEl) mPitchEl.textContent = pTxt;
+        const pSlider = document.getElementById('pitchSlider');
+        if (pSlider) pSlider.value = state.pitchSemitones;
+        if (btnSectionRepeat) btnSectionRepeat.classList.toggle('active-green', Boolean(state.sectionRepeat));
+        if (sectionRepeatLabel) sectionRepeatLabel.textContent = state.sectionRepeat ? '区間ON' : '区間OFF';
+
+        if (typeof updateZoomSpanLabel === 'function') updateZoomSpanLabel();
+        if (typeof updateVocoderUI === 'function') updateVocoderUI();
+        if (typeof updateWaveGainUI === 'function') updateWaveGainUI();
+        if (typeof updateSkipLeadingSilenceUI === 'function') updateSkipLeadingSilenceUI();
+        if (typeof updateReverbButtonUI === 'function') updateReverbButtonUI();
+        if (typeof applyMasterBoost === 'function') applyMasterBoost();
+        if (typeof updateHeaderSubInfo === 'function') updateHeaderSubInfo();
+        if (typeof updateBookmarkHeaderUI === 'function') updateBookmarkHeaderUI();
+        if (typeof updateShareButtonState === 'function') updateShareButtonState();
+        if (typeof updatePlayUI === 'function') updatePlayUI();
+        if (typeof updateTimeUI === 'function') updateTimeUI();
+        if (typeof updatePinButtonsUI === 'function') updatePinButtonsUI();
+        if (typeof updateSectionBarUI === 'function') updateSectionBarUI();
+        if (typeof updateCompareUI === 'function') updateCompareUI();
+        if (typeof renderMarkerList === 'function') renderMarkerList();
+        if (typeof renderTranscriptList === 'function') renderTranscriptList();
+        if (typeof renderAllCanvases === 'function') renderAllCanvases();
+        if (typeof syncMediaSessionState === 'function') syncMediaSessionState({ forceMeta: true });
+      }
+
+      function activateDeck(targetDeck) {
+        if (targetDeck !== 'A' && targetDeck !== 'B') return;
+        if (activeDeck === targetDeck) {
+          updateCompareUI();
+          return;
+        }
+        if (state.transcriptRunning) {
+          state.transcriptCancelled = true;
+        }
+        if (state.isPlaying) pausePlayback();
+        stopInertia(false);
+        hideWaveProgress(0);
+
+        captureActiveDeckSnapshot();
+
+        state.loadToken++;
+        releaseVocoderWorkletBuffer();
+        resetFxAudioEl();
+
+        activeDeck = targetDeck;
+        const nextSlot = deckSlots[targetDeck] || createEmptyDeckSlot();
+        for (let i = 0; i < DECK_STATE_KEYS.length; i++) {
+          const k = DECK_STATE_KEYS[i];
+          state[k] = nextSlot[k];
+        }
+        state.isPlaying = false;
+        state.lastSyncTime = state.currentTime;
+        state.lastSyncPerf = performance.now();
+        resetSmoothClock(state.currentTime);
+
+        if (trackTitleEl) {
+          trackTitleEl.textContent = nextSlot.displayTitle || (targetDeck === 'B' ? '比較 B' : 'Audipo風 練習プレイヤー');
+        }
+
+        if (audioEl) {
+          try {
+            if (!audioEl.paused) audioEl.pause();
+            if (nextSlot.audioUrl) {
+              if (audioEl.dataset.url !== nextSlot.audioUrl) {
+                audioEl.dataset.url = nextSlot.audioUrl;
+                audioEl.src = nextSlot.audioUrl;
+              }
+              audioEl.muted = false;
+              syncMediaElPlaybackRate(state.playbackRate);
+              const restoreT = Math.max(0, Math.min(state.duration || nextSlot.currentTime || 0, nextSlot.currentTime || 0));
+              if (audioEl.readyState >= 1) {
+                try { audioEl.currentTime = restoreT; } catch (_) {}
+              } else {
+                const swapTok = state.loadToken;
+                audioEl.addEventListener('loadedmetadata', () => {
+                  if (swapTok === state.loadToken && audioEl.readyState >= 1) {
+                    try { audioEl.currentTime = Math.min(audioEl.duration || restoreT, restoreT); } catch (_) {}
+                  }
+                }, { once: true });
+              }
+            } else {
+              audioEl.removeAttribute('src');
+              audioEl.dataset.url = '';
+              audioEl.load();
+            }
+          } catch (_) {}
+        }
+
+        applyActiveDeckUiAfterSwap();
+        if (!state.isYouTubeMode && state.hasAudio && !state.waveformPyramid && state.rawBlob) {
+          ensureWaveformReadyIfMissing();
+        }
+      }
+
+      function enableAndOpenCompareMode(opts = {}) {
+        compareEnabled = true;
+        updateCompareUI();
+        if (opts.switchToB !== false) {
+          setUpperPage('compare', { scrollActive: false });
+        } else {
+          updateUpperDotsUI();
+          renderCompareOverviewCanvas();
+        }
+      }
+
+      function closeCompareMode(mode = 'discard') {
+        if (mode === 'confirm') {
+          const bSnap = getDeckSnapshotData('B');
+          if (bSnap.hasAudio && bSnap.isUnsavedRecording && compareCloseConfirmModal) {
+            compareCloseConfirmModal.classList.remove('hidden');
+            return;
+          }
+        }
+        if (compareCloseConfirmModal) compareCloseConfirmModal.classList.add('hidden');
+        pendingCloseCompareAfterSave = false;
+        compareFilePickMode = false;
+
+        if (activeDeck === 'B') {
+          activateDeck('A');
+        }
+        const bUrl = deckSlots.B && deckSlots.B.audioUrl ? deckSlots.B.audioUrl : '';
+        const bBlob = deckSlots.B ? deckSlots.B.rawBlob : null;
+        if (bUrl && bUrl.startsWith('blob:') && bUrl !== (deckSlots.A ? deckSlots.A.audioUrl : '') && bUrl !== (audioEl && audioEl.dataset ? audioEl.dataset.url : '') && !isUrlOwnedByPlaylist(bUrl, bBlob)) {
+          try { URL.revokeObjectURL(bUrl); } catch (_) {}
+        }
+        deckSlots.B = createEmptyDeckSlot();
+        releaseCompareOverviewWaveCaches();
+        compareEnabled = false;
+        setUpperPage('wave', { scrollActive: false });
+        updateCompareUI();
+        showToast('比較モードを終了しました（通常の5ページ）');
+      }
+
+      function syncCompareBToDeckAPos() {
+        const aSnap = getDeckSnapshotData('A');
+        if (!aSnap.hasAudio) {
+          showToast('お手本 A に音源がありません');
+          return;
+        }
+        if (activeDeck !== 'B') {
+          setUpperPage('compare', { scrollActive: false });
+        }
+        if (!state.hasAudio) {
+          showToast('比較 B に録音または音源がありません');
+          return;
+        }
+        const targetT = Math.max(0, Math.min(state.duration || 0, Number(aSnap.currentTime) || 0));
+        seekTo(targetT, { setGreenPin: false });
+        showToast(`比較 B を A の位置 (${formatTime(targetT)}) へ揃えました`);
+      }
+
       // Lock app height & width strictly to real visible viewport so reload in Android Chrome/PWA never hides the bottom buttons
       let lastAppliedViewportH = 0;
       let lastAppliedViewportW = 0;
@@ -14116,7 +14983,27 @@
       const btnKbdToLandscape = document.getElementById('btnKbdToLandscape');
       const btnKbdToPortrait = document.getElementById('btnKbdToPortrait');
       const dotUpperWave = document.getElementById('dotUpperWave');
+      const dotUpperCompare = document.getElementById('dotUpperCompare');
       const dotUpperPins = document.getElementById('dotUpperPins');
+      const btnWaveDeckABadge = document.getElementById('btnWaveDeckABadge');
+      const upperPageCompare = document.getElementById('upperPageCompare');
+      const compareTrackNameEl = document.getElementById('compareTrackName');
+      const compareOverviewCanvas = document.getElementById('compareOverviewCanvas');
+      const compareOverviewCtx = compareOverviewCanvas ? compareOverviewCanvas.getContext('2d') : null;
+      const compareEmptyOverlay = document.getElementById('compareEmptyOverlay');
+      const btnCompareGoA = document.getElementById('btnCompareGoA');
+      const btnCompareRec = document.getElementById('btnCompareRec');
+      const btnCompareOpenFile = document.getElementById('btnCompareOpenFile');
+      const btnCompareSyncPos = document.getElementById('btnCompareSyncPos');
+      const btnCompareClose = document.getElementById('btnCompareClose');
+      const btnCompareEmptyRec = document.getElementById('btnCompareEmptyRec');
+      const btnCompareEmptyFile = document.getElementById('btnCompareEmptyFile');
+      const btnCompareToggle = document.getElementById('btnCompareToggle');
+      const compareToggleLabel = document.getElementById('compareToggleLabel');
+      const compareCloseConfirmModal = document.getElementById('compareCloseConfirmModal');
+      const btnCompareCloseSave = document.getElementById('btnCompareCloseSave');
+      const btnCompareCloseDiscard = document.getElementById('btnCompareCloseDiscard');
+      const btnCompareCloseCancel = document.getElementById('btnCompareCloseCancel');
       const metroLedStrip = document.getElementById('metroLedStrip');
       const metroBpmInput = document.getElementById('metroBpmInput');
       const metroBpmSlider = document.getElementById('metroBpmSlider');
@@ -15176,10 +16063,12 @@
           };
 
           if (state.isUnsavedRecording) {
-            // Unsaved recording: NEVER use the 1000-file storage; only cache pins in the single temporary session slot
-            try {
-              localStorage.setItem(LS_TEMP_SESSION_STATE_KEY, JSON.stringify(snapshot));
-            } catch (_) {}
+            // Unsaved recording: NEVER use the 1000-file storage; only cache Deck A in the single temporary session slot
+            if (activeDeck === 'A') {
+              try {
+                localStorage.setItem(LS_TEMP_SESSION_STATE_KEY, JSON.stringify(snapshot));
+              } catch (_) {}
+            }
             return;
           }
 
@@ -22310,7 +23199,7 @@
           state.autoBoostGain = 1.0;
 
           resetFxAudioEl();
-          if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
+          if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:') && !isUrlOwnedByInactiveDeck(audioEl.dataset.url)) {
             URL.revokeObjectURL(audioEl.dataset.url);
           }
           audioEl.muted = false;
@@ -22366,7 +23255,7 @@
           }
 
           state.hasAudio = true;
-          startupOverlay.classList.add('hidden');
+          if (activeDeck === 'A') startupOverlay.classList.add('hidden');
           const _btnResH = document.getElementById('btnResumeLastHandle'); if (_btnResH) _btnResH.classList.add('hidden');
           btnSaveWav.disabled = false;
           btnShareAudio.disabled = false;
@@ -22374,7 +23263,7 @@
           btnCutYellowSection.disabled = false;
           trackTitleEl.textContent = finalDisplayName;
 
-          if (state.playlist[state.currentTrackIndex]) {
+          if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
             state.playlist[state.currentTrackIndex].name = finalDisplayName;
             state.playlist[state.currentTrackIndex].origName = origName;
             state.playlist[state.currentTrackIndex].markers = cloneMarkerList(state.markers);
@@ -22467,7 +23356,7 @@
               }
             }).catch(() => {});
           }
-          if (opts.persistSession !== false) {
+          if (opts.persistSession !== false && activeDeck !== 'B') {
             saveSessionAudioToIDB(blob, origName, finalDisplayName, isUnsavedRec, durationProbed ? resolvedDuration : state.duration, {
               fileHandle: state.currentFileHandle || null,
               folderHint: state.currentFileFolderHint || ''
@@ -26431,6 +27320,7 @@ ${info.url}`;
           saveExportState.cancelled = true;
           return;
         }
+        pendingCloseCompareAfterSave = false;
         clearPreparedShareFile();
         saveExportModal.classList.add('hidden');
       }
@@ -26819,14 +27709,20 @@ ${info.url}`;
           state.currentMemoryKey = nextKey;
           state.rawBlob = blob;
           trackTitleEl.textContent = finalName;
-          if (state.playlist[state.currentTrackIndex]) {
+          if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
             state.playlist[state.currentTrackIndex].name = finalName;
             state.playlist[state.currentTrackIndex].origName = finalName;
             state.playlist[state.currentTrackIndex].blob = blob;
             state.playlist[state.currentTrackIndex].isUnsavedRecording = false;
           }
           saveCurrentFileMemory(true);
-          saveSessionAudioToIDB(blob, finalName, finalName, false, state.duration);
+          if (activeDeck !== 'B') {
+            saveSessionAudioToIDB(blob, finalName, finalName, false, state.duration);
+          }
+          if (pendingCloseCompareAfterSave) {
+            pendingCloseCompareAfterSave = false;
+            setTimeout(() => closeCompareMode('discard'), 120);
+          }
           if (typeof recordOpenHistoryEntry === 'function') {
             recordOpenHistoryEntry({
               type: 'audio',
@@ -27862,8 +28758,14 @@ ${info.url}`;
         hideToast();
         try {
           if (state.tunerRunning) stopTuner();
-          if (state.isYouTubeMode) exitYouTubeMode({ showStartup: false });
           if (state.isPlaying) pausePlayback();
+          // Preserve Teacher / Reference Deck A untouched and automatically record into Compare B!
+          if (activeDeck === 'A' && state.hasAudio) {
+            compareEnabled = true;
+            setUpperPage('compare', { scrollActive: false });
+          } else if (state.isYouTubeMode) {
+            exitYouTubeMode({ showStartup: false });
+          }
           stopBgKeepAlive();
           syncVocoderConnection();
           // Suspend idle playback AudioContext while recording so playback DSP never competes with mic capture
@@ -28152,7 +29054,7 @@ ${info.url}`;
             await attachAudioWorkletRecFallback(stream, trackSettings, actualCh);
           }
 
-          if (recModeTitle) recModeTitle.textContent = '録音中';
+          if (recModeTitle) recModeTitle.textContent = activeDeck === 'B' ? '比較B 録音中' : '録音中';
           if (btnRecOpenMicGain) btnRecOpenMicGain.classList.remove('hidden');
           updateRecLiveSpecBadge(state.recChannelCount, stereoDeniedByOs);
           updateRecGainHintUI(false);
@@ -28434,7 +29336,8 @@ ${info.url}`;
 
         if (totalSamples < Math.floor(sr * 0.1)) {
           state.isFinalizingRecording = false;
-          if (!state.hasAudio) startupOverlay.classList.remove('hidden');
+          if (activeDeck === 'A' && !state.hasAudio) startupOverlay.classList.remove('hidden');
+          updateCompareUI();
           if (state.pendingRestartRecording) {
             state.pendingRestartRecording = false;
             startRecording();
@@ -28545,14 +29448,17 @@ ${info.url}`;
 
         const wavBlob = encodeWavFromAudioBuffer(recBuffer, state.recBitDepth);
         const title = makeRecordingFilename();
-        state.playlist.push({ name: title, origName: title, blob: wavBlob, markers: capturedMarkers, startSectionEnabled: true, isUnsavedRecording: true });
-        state.currentTrackIndex = state.playlist.length - 1;
+        const recIntoDeckB = (activeDeck === 'B');
+        if (!recIntoDeckB) {
+          state.playlist.push({ name: title, origName: title, blob: wavBlob, markers: capturedMarkers, startSectionEnabled: true, isUnsavedRecording: true });
+          state.currentTrackIndex = state.playlist.length - 1;
+        }
 
         try {
           await loadAudioBlob(wavBlob, title, capturedMarkers, false, recBuffer, true, {
             origName: title,
             restoreFromMemory: false,
-            persistSession: true,
+            persistSession: !recIntoDeckB,
             isUnsavedRecording: true
           });
         } finally {
@@ -28565,7 +29471,8 @@ ${info.url}`;
         }
         const normNote = normGain > 1.04 ? `・ノーマライズ(${normGain.toFixed(1)}x)` : '';
         const fixNote = repairedClicks > 0 ? `・プツ音${repairedClicks}箇所自動補修` : '';
-        showToast(`録音完了（${state.recBitDepth}bit・黄色ピン ${capturedMarkers.length}個${normNote}${fixNote} • 未保存）`);
+        const deckPrefix = recIntoDeckB ? '比較Bに' : '';
+        showToast(`${deckPrefix}録音完了（${state.recBitDepth}bit・黄色ピン ${capturedMarkers.length}個${normNote}${fixNote} • 未保存）`);
       }
 
       // ==================== PIN (MARKER) & BIDIRECTIONAL GREEN <-> YELLOW LOGIC ====================
@@ -29272,7 +30179,7 @@ ${info.url}`;
       }
 
       function syncCurrentPlaylistMarkers() {
-        if (state.playlist[state.currentTrackIndex]) {
+        if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
           state.playlist[state.currentTrackIndex].markers = cloneMarkerList(state.markers);
           state.playlist[state.currentTrackIndex].startSectionEnabled = state.startSectionEnabled;
         }
@@ -29283,18 +30190,27 @@ ${info.url}`;
       function updateHeaderSubInfo() {
         const totalTracks = Math.max(1, state.playlist.length);
         const curIdx = Math.min(totalTracks, state.currentTrackIndex + 1);
-        btnPlaylistIndex.textContent = `${curIdx}/${totalTracks}`;
+        btnPlaylistIndex.textContent = activeDeck === 'B' ? '比較B' : `${curIdx}/${totalTracks}`;
         if (!state.hasAudio) {
-          trackSubtitleEl.textContent = '待機中 • 0/0 • 黄色ピン 0個';
+          trackSubtitleEl.textContent = activeDeck === 'B'
+            ? '比較B • 空（録音またはファイル選択）'
+            : '待機中 • 0/0 • 黄色ピン 0個';
+          updateCompareUI();
           return;
         }
         if (state.isYouTubeMode) {
           trackSubtitleEl.textContent = `YouTube公式 • ${curIdx}/${totalTracks} • 黄色ピン ${state.markers.length}個`;
+          updateCompareUI();
           return;
         }
         const mb = state.rawBlob ? `${(state.rawBlob.size / (1024 * 1024)).toFixed(1)}MB` : '';
         const unsavedPrefix = state.isUnsavedRecording ? '未保存 • ' : '';
-        trackSubtitleEl.textContent = `${unsavedPrefix}${mb} • ${curIdx}/${totalTracks} • 黄色ピン ${state.markers.length}個`;
+        if (activeDeck === 'B') {
+          trackSubtitleEl.textContent = `比較B • ${unsavedPrefix}${mb} • 黄色ピン ${state.markers.length}個`;
+        } else {
+          trackSubtitleEl.textContent = `${unsavedPrefix}${mb} • ${curIdx}/${totalTracks} • 黄色ピン ${state.markers.length}個`;
+        }
+        updateCompareUI();
       }
 
       // ==================== SECTION SKIP & YELLOW-TO-YELLOW AUDIO CUT ====================
@@ -29901,16 +30817,18 @@ ${info.url}`;
         state.markers = updatedMarkers;
         state.tempMarker = null;
         state.numRows = computeRows(state.duration);
-        saveSessionAudioToIDB(newBlob, state.currentFileOrigName, trackTitleEl.textContent.trim(), state.isUnsavedRecording, newBuf.duration);
+        if (activeDeck !== 'B') {
+          saveSessionAudioToIDB(newBlob, state.currentFileOrigName, trackTitleEl.textContent.trim(), state.isUnsavedRecording, newBuf.duration);
+        }
 
         resetFxAudioEl();
-        if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:')) {
+        if (audioEl.dataset.url && audioEl.dataset.url.startsWith('blob:') && !isUrlOwnedByInactiveDeck(audioEl.dataset.url)) {
           URL.revokeObjectURL(audioEl.dataset.url);
         }
         audioEl.dataset.url = newUrl;
         audioEl.src = newUrl;
 
-        if (state.playlist[state.currentTrackIndex]) {
+        if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
           state.playlist[state.currentTrackIndex].blob = newBlob;
           state.playlist[state.currentTrackIndex].markers = cloneMarkerList(updatedMarkers);
           state.playlist[state.currentTrackIndex].startSectionEnabled = state.startSectionEnabled;
@@ -31551,6 +32469,9 @@ ${info.url}`;
 
       async function switchTrack(idx, autoPlay = true) {
         if (state.playlist.length === 0) return;
+        if (activeDeck === 'B') {
+          setUpperPage('wave', { scrollActive: false });
+        }
         syncCurrentPlaylistMarkers();
         const safeIdx = ((idx % state.playlist.length) + state.playlist.length) % state.playlist.length;
         state.currentTrackIndex = safeIdx;
@@ -31575,14 +32496,14 @@ ${info.url}`;
           state.manualLeadingPlay = false;
           seekTo(getEffectiveTrackStartTime(), { setGreenPin: false, isAutoSkip: true });
           startPlayback();
-        } else if (state.orderMode === 'shuffle' && state.playlist.length > 1) {
+        } else if (activeDeck === 'A' && state.orderMode === 'shuffle' && state.playlist.length > 1) {
           let next = state.currentTrackIndex;
           while (next === state.currentTrackIndex) {
             next = Math.floor(Math.random() * state.playlist.length);
           }
           switchTrack(next, true);
         } else if (state.orderMode === 'loopAll') {
-          if (state.playlist.length > 1) {
+          if (activeDeck === 'A' && state.playlist.length > 1) {
             switchTrack(state.currentTrackIndex + 1, true);
           } else {
             state.manualLeadingPlay = false;
@@ -31607,23 +32528,72 @@ ${info.url}`;
         pyrRef: null,
         builtPerf: 0
       };
+      const compareOverviewCache = {
+        unplayed: null,
+        played: null,
+        key: '',
+        pyrRef: null,
+        builtPerf: 0
+      };
 
-      function releaseOverviewWaveCaches() {
+      function releaseCachePair(cacheObj) {
         try {
-          if (overviewCache.unplayed) {
-            overviewCache.unplayed.width = 1;
-            overviewCache.unplayed.height = 1;
+          if (cacheObj.unplayed) {
+            cacheObj.unplayed.width = 1;
+            cacheObj.unplayed.height = 1;
           }
-          if (overviewCache.played) {
-            overviewCache.played.width = 1;
-            overviewCache.played.height = 1;
+          if (cacheObj.played) {
+            cacheObj.played.width = 1;
+            cacheObj.played.height = 1;
           }
         } catch (_) {}
-        overviewCache.key = '';
-        overviewCache.pyrRef = null;
+        cacheObj.key = '';
+        cacheObj.pyrRef = null;
       }
 
-      function ensureOverviewWaveCaches(pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs) {
+      function releaseOverviewWaveCaches() {
+        releaseCachePair(overviewCache);
+      }
+
+      function releaseCompareOverviewWaveCaches() {
+        releaseCachePair(compareOverviewCache);
+      }
+
+      function getDeckSectionsForRender(snap) {
+        if (!snap || !snap.hasAudio) return [];
+        const dur = Math.max(0.01, Number(snap.duration) || 0.01);
+        const enabled = (snap.markers || [])
+          .filter(m => m && m.enabled !== false && m.time > 0.05 && m.time < dur - 0.05)
+          .sort((a, b) => a.time - b.time);
+        const secs = [];
+        let prevT = 0;
+        let prevEnabled = snap.startSectionEnabled !== false;
+        for (let i = 0; i < enabled.length; i++) {
+          const m = enabled[i];
+          if (m.time > prevT + 0.02) {
+            secs.push({ start: prevT, end: m.time, sectionEnabled: prevEnabled });
+          }
+          prevT = m.time;
+          prevEnabled = m.sectionEnabled !== false;
+        }
+        if (dur > prevT + 0.02) {
+          secs.push({ start: prevT, end: dur, sectionEnabled: prevEnabled });
+        }
+        return secs;
+      }
+
+      function getDeckLoopSectionForRender(snap, allSecs) {
+        if (!snap || !snap.hasAudio || !snap.sectionRepeat) return null;
+        const curT = Number(snap.currentTime) || 0;
+        for (let i = 0; i < allSecs.length; i++) {
+          if (curT >= allSecs[i].start - 0.001 && curT < allSecs[i].end) {
+            return allSecs[i];
+          }
+        }
+        return allSecs.length > 0 ? allSecs[allSecs.length - 1] : null;
+      }
+
+      function ensureOverviewWaveCaches(cacheObj, deckId, snap, pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs) {
         const isMin = pal.isLight;
         let skipSig = '';
         for (let s = 0; s < allSecs.length; s++) {
@@ -31632,31 +32602,31 @@ ${info.url}`;
           }
         }
         const loopSig = loopSec ? `${loopSec.start.toFixed(2)}-${loopSec.end.toFixed(2)}` : '';
-        const leadSig = state.skipLeadingSilence ? state.leadingSilenceEnd.toFixed(2) : '';
-        const cacheKey = `${pw}x${ph}|${state.uiTheme}|${state.hasAudio ? 1 : 0}|${dur.toFixed(3)}|${rows}|${waveGain.toFixed(3)}|${state.waveSymmetry ? 1 : 0}|${leadSig}|${loopSig}|${skipSig}|${pyr ? 1 : 0}`;
+        const leadSig = snap.skipLeadingSilence ? (Number(snap.leadingSilenceEnd) || 0).toFixed(2) : '';
+        const cacheKey = `${deckId}|${pw}x${ph}|${state.uiTheme}|${snap.hasAudio ? 1 : 0}|${dur.toFixed(3)}|${rows}|${waveGain.toFixed(3)}|${state.waveSymmetry ? 1 : 0}|${leadSig}|${loopSig}|${skipSig}|${pyr ? 1 : 0}`;
         const now = performance.now();
-        const progressiveStale = Boolean(state.isAnalyzingWave && (now - overviewCache.builtPerf > 480));
+        const progressiveStale = Boolean(snap.isAnalyzingWave && (now - cacheObj.builtPerf > 480));
 
-        if (overviewCache.unplayed && overviewCache.played &&
-            overviewCache.key === cacheKey &&
-            overviewCache.pyrRef === pyr &&
+        if (cacheObj.unplayed && cacheObj.played &&
+            cacheObj.key === cacheKey &&
+            cacheObj.pyrRef === pyr &&
             !progressiveStale) {
           return;
         }
 
-        if (!overviewCache.unplayed) overviewCache.unplayed = document.createElement('canvas');
-        if (!overviewCache.played) overviewCache.played = document.createElement('canvas');
-        if (overviewCache.unplayed.width !== pw || overviewCache.unplayed.height !== ph) {
-          overviewCache.unplayed.width = pw;
-          overviewCache.unplayed.height = ph;
+        if (!cacheObj.unplayed) cacheObj.unplayed = document.createElement('canvas');
+        if (!cacheObj.played) cacheObj.played = document.createElement('canvas');
+        if (cacheObj.unplayed.width !== pw || cacheObj.unplayed.height !== ph) {
+          cacheObj.unplayed.width = pw;
+          cacheObj.unplayed.height = ph;
         }
-        if (overviewCache.played.width !== pw || overviewCache.played.height !== ph) {
-          overviewCache.played.width = pw;
-          overviewCache.played.height = ph;
+        if (cacheObj.played.width !== pw || cacheObj.played.height !== ph) {
+          cacheObj.played.width = pw;
+          cacheObj.played.height = ph;
         }
 
-        const uCtx = overviewCache.unplayed.getContext('2d');
-        const pCtx = overviewCache.played.getContext('2d');
+        const uCtx = cacheObj.unplayed.getContext('2d');
+        const pCtx = cacheObj.played.getContext('2d');
 
         // Draw shared static chrome (bg, timestamps, row tracks, leading-silence / skipped / loop shadings)
         const drawStaticChrome = (c) => {
@@ -31689,9 +32659,9 @@ ${info.url}`;
               c.fillRect(waveX, barTop, waveW, barH);
             }
 
-            if (state.hasAudio && state.skipLeadingSilence && state.leadingSilenceEnd >= 0.25) {
+            if (snap.hasAudio && snap.skipLeadingSilence && (Number(snap.leadingSilenceEnd) || 0) >= 0.25) {
               const ovS = Math.max(rStart, 0);
-              const ovE = Math.min(rEnd, state.leadingSilenceEnd);
+              const ovE = Math.min(rEnd, snap.leadingSilenceEnd);
               if (ovE > ovS) {
                 const sx = waveX + ((ovS - rStart) / rowDur) * waveW;
                 const sw = ((ovE - ovS) / rowDur) * waveW;
@@ -31700,7 +32670,7 @@ ${info.url}`;
               }
             }
 
-            if (state.hasAudio) {
+            if (snap.hasAudio) {
               for (let s = 0; s < allSecs.length; s++) {
                 const sec = allSecs[s];
                 if (!sec.sectionEnabled) {
@@ -31716,7 +32686,7 @@ ${info.url}`;
               }
             }
 
-            if (state.hasAudio && loopSec) {
+            if (snap.hasAudio && loopSec) {
               const ovS = Math.max(rStart, loopSec.start);
               const ovE = Math.min(rEnd, loopSec.end);
               if (ovE > ovS) {
@@ -31733,7 +32703,7 @@ ${info.url}`;
         drawStaticChrome(uCtx);
         pCtx.save();
         pCtx.setTransform(1, 0, 0, 1, 0, 0);
-        pCtx.drawImage(overviewCache.unplayed, 0, 0);
+        pCtx.drawImage(cacheObj.unplayed, 0, 0);
         pCtx.restore();
 
         // Populate both unplayed & played waveform bars in a single pyramid scan pass
@@ -31748,7 +32718,7 @@ ${info.url}`;
           const midY = barTop + barH * 0.5;
           const halfH = barH * 0.46;
 
-          if (state.hasAudio && pyr) {
+          if (snap.hasAudio && pyr) {
             const step = 1.5;
             const colCount = Math.ceil(waveW / step);
             const colDur = (step / waveW) * rowDur;
@@ -31830,7 +32800,7 @@ ${info.url}`;
                 pCtx.fillRect(waveX + px, yTop, colW, yH);
               }
             }
-          } else if (state.hasAudio) {
+          } else if (snap.hasAudio) {
             uCtx.fillStyle = pal.waveEmptyLine;
             uCtx.fillRect(waveX, midY - 1, waveW, 2);
             pCtx.fillStyle = pal.wavePlayed;
@@ -31841,77 +32811,85 @@ ${info.url}`;
         uCtx.restore();
         pCtx.restore();
 
-        overviewCache.key = cacheKey;
-        overviewCache.pyrRef = pyr;
-        overviewCache.builtPerf = now;
+        cacheObj.key = cacheKey;
+        cacheObj.pyrRef = pyr;
+        cacheObj.builtPerf = now;
       }
 
-      function renderOverviewCanvas() {
+      function renderDeckOverviewCanvas(deckId, canvasEl, ctx, cacheObj) {
+        if (!canvasEl || !ctx) return;
         const dpr = window.devicePixelRatio || 1;
-        const rect = overviewCanvas.getBoundingClientRect();
+        const rect = canvasEl.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
         const pw = Math.round(rect.width * dpr);
         const ph = Math.round(rect.height * dpr);
-        if (overviewCanvas.width !== pw || overviewCanvas.height !== ph) {
-          overviewCanvas.width = pw;
-          overviewCanvas.height = ph;
+        if (canvasEl.width !== pw || canvasEl.height !== ph) {
+          canvasEl.width = pw;
+          canvasEl.height = ph;
         }
 
-        const ctx = overviewCtx;
+        const snap = getDeckSnapshotData(deckId);
         const W = rect.width;
         const H = rect.height;
-        const pal = getThemePalette();
+        const pal = getDeckPalette(deckId);
         const isMin = pal.isLight;
 
-        const rows = state.numRows;
-        const labelW = state.duration >= 3600 ? 48 : 38;
+        const rows = snap.numRows || 12;
+        const dur = snap.hasAudio ? Math.max(0.05, Number(snap.duration) || 30) : 120;
+        const labelW = dur >= 3600 ? 48 : 38;
         const waveX = labelW + 5;
         const waveW = Math.max(20, W - waveX - 3);
         const slotH = H / rows;
         const barH = Math.max(6, slotH * 0.74);
 
-        const dur = state.hasAudio ? state.duration : 120;
         const rowDur = dur / rows;
-        const pyr = state.waveformPyramid;
-        const displayTime = getSmoothPlayheadTime();
-        const waveGain = getEffectiveWaveGain();
-        const loopSec = state.sectionRepeat ? getActiveLoopSection() : null;
-        const allSecs = state.hasAudio ? getAllSections() : [];
+        const pyr = snap.waveformPyramid;
+        const displayTime = Number(snap.currentTime) || 0;
+        const waveGain = state.waveGainMode === 'auto'
+          ? Math.max(1.0, Math.min(8.0, Number(snap.autoWaveGain) || 1.0))
+          : Math.max(1.0, Math.min(8.0, Number(state.waveGainMode) || 1.0));
+        const allSecs = snap.hasAudio
+          ? (activeDeck === deckId ? getAllSections() : getDeckSectionsForRender(snap))
+          : [];
+        const loopSec = (snap.hasAudio && snap.sectionRepeat)
+          ? (activeDeck === deckId ? getActiveLoopSection() : getDeckLoopSectionForRender(snap, allSecs))
+          : null;
 
-        ensureOverviewWaveCaches(pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs);
+        ensureOverviewWaveCaches(cacheObj, deckId, snap, pw, ph, dpr, W, H, pal, rows, labelW, waveX, waveW, slotH, barH, dur, rowDur, pyr, waveGain, loopSec, allSecs);
 
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         // 1. Blit full unplayed base in a single GPU call
-        ctx.drawImage(overviewCache.unplayed, 0, 0);
+        ctx.drawImage(cacheObj.unplayed, 0, 0);
 
         // 2. Blit played region cleanly with direct sub-rect drawImage (zero stencil clip overhead)
-        if (state.hasAudio && displayTime > 0) {
+        if (snap.hasAudio && displayTime > 0) {
           const clampedT = Math.min(dur, displayTime);
           const curRow = Math.min(rows - 1, Math.floor(clampedT / rowDur));
           const rowY0 = curRow * slotH * dpr;
           if (curRow > 0 && rowY0 > 0) {
-            ctx.drawImage(overviewCache.played, 0, 0, pw, rowY0, 0, 0, pw, rowY0);
+            ctx.drawImage(cacheObj.played, 0, 0, pw, rowY0, 0, 0, pw, rowY0);
           }
           const rStart = curRow * rowDur;
           const frac = Math.max(0, Math.min(1, (clampedT - rStart) / rowDur));
           const cutX = Math.min(pw, (waveX + frac * waveW) * dpr);
           const rowPxH = Math.min(ph - rowY0, slotH * dpr);
           if (cutX > 0 && rowPxH > 0) {
-            ctx.drawImage(overviewCache.played, 0, rowY0, cutX, rowPxH, 0, rowY0, cutX, rowPxH);
+            ctx.drawImage(cacheObj.played, 0, rowY0, cutX, rowPxH, 0, rowY0, cutX, rowPxH);
           }
         }
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+        const markers = snap.markers || [];
         for (let r = 0; r < rows; r++) {
           const rStart = r * rowDur;
           const rEnd = (r + 1) * rowDur;
           const barTop = r * slotH + (slotH - barH) / 2;
 
           // Confirmed Pins (▼, color-coded) + Marker Names / Memo hint
-          if (state.hasAudio && state.markers.length > 0) {
-            for (const mk of state.markers) {
+          if (snap.hasAudio && markers.length > 0) {
+            for (const mk of markers) {
               const mT = mk.time;
               if (mT >= rStart && mT <= rEnd) {
                 const mx = waveX + ((mT - rStart) / rowDur) * waveW;
@@ -31947,8 +32925,8 @@ ${info.url}`;
           }
 
           // Single Green Temporary Pin (▼, max 1)
-          if (state.hasAudio && state.tempMarker !== null && state.tempMarker >= rStart && state.tempMarker <= rEnd) {
-            const gx = waveX + ((state.tempMarker - rStart) / rowDur) * waveW;
+          if (snap.hasAudio && snap.tempMarker !== null && snap.tempMarker >= rStart && snap.tempMarker <= rEnd) {
+            const gx = waveX + ((snap.tempMarker - rStart) / rowDur) * waveW;
             ctx.fillStyle = pal.pinGreen;
             ctx.strokeStyle = pal.pinGreenStroke;
             ctx.lineWidth = 1;
@@ -31962,7 +32940,7 @@ ${info.url}`;
           }
 
           // Vertical Playhead Bar (sub-pixel smooth, zero shadowBlur frame drops)
-          if (state.hasAudio && displayTime >= rStart && displayTime <= rEnd) {
+          if (snap.hasAudio && displayTime >= rStart && displayTime <= rEnd) {
             const cx = waveX + ((displayTime - rStart) / rowDur) * waveW;
             const headW = isMin ? 2.6 : 3.2;
             ctx.save();
@@ -31976,6 +32954,15 @@ ${info.url}`;
         }
 
         ctx.restore();
+      }
+
+      function renderOverviewCanvas() {
+        renderDeckOverviewCanvas('A', overviewCanvas, overviewCtx, overviewCache);
+      }
+
+      function renderCompareOverviewCanvas() {
+        if (!compareEnabled || !compareOverviewCanvas || !compareOverviewCtx) return;
+        renderDeckOverviewCanvas('B', compareOverviewCanvas, compareOverviewCtx, compareOverviewCache);
       }
 
       // ==================== CANVAS RENDERING: JITTER-FREE TRUE PCM ZOOM WAVEFORM ====================
@@ -32152,7 +33139,7 @@ ${info.url}`;
 
         const W = rect.width;
         const H = rect.height;
-        const pal = getThemePalette();
+        const pal = getDeckPalette(activeDeck);
         const isMin = pal.isLight;
         ctx.fillStyle = pal.zoomBg;
         ctx.fillRect(0, 0, W, H);
@@ -32347,17 +33334,21 @@ ${info.url}`;
       }
 
       function renderAllCanvases() {
-        if (state.isYouTubeMode) {
+        const deckASnap = getDeckSnapshotData('A');
+        if (deckASnap.isYouTubeMode) {
           renderYouTubeOverviewCanvas();
         } else {
           renderOverviewCanvas();
+        }
+        if (compareEnabled) {
+          renderCompareOverviewCanvas();
         }
         renderZoomCanvas();
       }
 
       // ==================== INTERACTIVE TOUCH: OVERVIEW SCRUB, ZOOM MOMENTUM & PINCH ====================
-      function overviewCoordsToTime(clientX, clientY) {
-        const rect = overviewCanvas.getBoundingClientRect();
+      function overviewCoordsToTime(clientX, clientY, targetCanvas = overviewCanvas) {
+        const rect = targetCanvas.getBoundingClientRect();
         const x = clientX - rect.left;
         const y = clientY - rect.top;
         const rows = state.numRows;
@@ -32372,13 +33363,18 @@ ${info.url}`;
         return rIdx * rowDur + frac * rowDur;
       }
 
-      // Home-Screen-Style 3-Page Horizontal Swipe Pager (Left: Metronome / Center: Waveform / Right: Pin List)
-      const UPPER_PAGES = ['kbd', 'metro', 'wave', 'pins', 'transcript'];
+      // Dynamic 5-Page / 6-Page Horizontal Swipe Pager (Compare B appears beside wave ONLY when Compare Mode is ON)
+      function getActiveUpperPages() {
+        return compareEnabled
+          ? ['kbd', 'metro', 'wave', 'compare', 'pins', 'transcript']
+          : ['kbd', 'metro', 'wave', 'pins', 'transcript'];
+      }
 
       const pagerDrag = {
         active: false,
         sourceType: null, // 'touch' | 'mouse'
         startedOnCanvas: false,
+        startedOnCompareCanvas: false,
         startX: 0,
         startY: 0,
         lastX: 0,
@@ -32389,16 +33385,18 @@ ${info.url}`;
       };
 
       function getCurrentPageIndex() {
-        const idx = UPPER_PAGES.indexOf(state.upperPage);
-        return idx >= 0 ? idx : 2;
+        const pages = getActiveUpperPages();
+        const idx = pages.indexOf(state.upperPage);
+        return idx >= 0 ? idx : Math.max(0, pages.indexOf('wave'));
       }
 
       function applyPagerDragOffset(dx) {
+        const pages = getActiveUpperPages();
         const vw = Math.max(1, upperPagerViewport.clientWidth);
-        const maxOffset = -(UPPER_PAGES.length - 1) * vw;
+        const maxOffset = -(pages.length - 1) * vw;
         const baseOffset = -getCurrentPageIndex() * vw;
         let targetPx = baseOffset + dx;
-        // Soft rubber-band resistance past left edge (page 0: metro) or right edge (page 2: pins)
+        // Soft rubber-band resistance past left edge (kbd) or right edge (transcript)
         if (targetPx > 0) {
           targetPx = targetPx * 0.28;
         } else if (targetPx < maxOffset) {
@@ -32420,6 +33418,7 @@ ${info.url}`;
         pagerDrag.active = true;
         pagerDrag.sourceType = sourceType;
         pagerDrag.startedOnCanvas = (targetEl === overviewCanvas);
+        pagerDrag.startedOnCompareCanvas = (targetEl === compareOverviewCanvas);
         pagerDrag.startX = clientX;
         pagerDrag.startY = clientY;
         pagerDrag.lastX = clientX;
@@ -32442,6 +33441,10 @@ ${info.url}`;
             pagerDrag.mode = 'horizontal';
             state.isDraggingOverview = true;
             upperPagerTrack.classList.add('dragging');
+            if (compareEnabled) {
+              renderCompareOverviewCanvas();
+              if (!getDeckSnapshotData('A').isYouTubeMode) renderOverviewCanvas();
+            }
           } else if (absDy > 12 && absDy > absDx * 1.15) {
             pagerDrag.mode = 'vertical';
           }
@@ -32464,6 +33467,7 @@ ${info.url}`;
         const wasHorizontal = pagerDrag.mode === 'horizontal';
         const wasUndecided = pagerDrag.mode === 'undecided';
         const startedOnCanvas = pagerDrag.startedOnCanvas;
+        const startedOnCompareCanvas = pagerDrag.startedOnCompareCanvas;
         const dx = clientX - pagerDrag.startX;
         const dy = clientY - pagerDrag.startY;
         const vel = pagerDrag.velPxPerMs;
@@ -32482,26 +33486,29 @@ ${info.url}`;
 
         if (wasHorizontal) {
           pagerDrag.suppressClickUntil = performance.now() + 260;
+          const pages = getActiveUpperPages();
           const vw = Math.max(1, upperPagerViewport.clientWidth);
           const distThreshold = vw * 0.20;
           const velThreshold = 0.35;
           const curIdx = getCurrentPageIndex();
 
           if (dx < -distThreshold || (dx < -24 && vel < -velThreshold)) {
-            const nextIdx = Math.min(UPPER_PAGES.length - 1, curIdx + 1);
-            setUpperPage(UPPER_PAGES[nextIdx]);
+            const nextIdx = Math.min(pages.length - 1, curIdx + 1);
+            setUpperPage(pages[nextIdx]);
           } else if (dx > distThreshold || (dx > 24 && vel > velThreshold)) {
             const prevIdx = Math.max(0, curIdx - 1);
-            setUpperPage(UPPER_PAGES[prevIdx]);
+            setUpperPage(pages[prevIdx]);
           } else {
             setUpperPage(state.upperPage, { scrollActive: false });
           }
           return;
         }
 
-        // Tap ONLY on the main overview waveform moves the cursor (no seek when dragging!)
+        // Tap ONLY on the main overview waveform (A) or compare waveform (B) moves the cursor (no seek when dragging!)
         if (state.hasAudio && startedOnCanvas && wasUndecided && state.upperPage === 'wave' && Math.hypot(dx, dy) <= 12) {
-          seekTo(overviewCoordsToTime(pagerDrag.startX, pagerDrag.startY), { setGreenPin: true });
+          seekTo(overviewCoordsToTime(pagerDrag.startX, pagerDrag.startY, overviewCanvas), { setGreenPin: true });
+        } else if (state.hasAudio && startedOnCompareCanvas && wasUndecided && state.upperPage === 'compare' && Math.hypot(dx, dy) <= 12) {
+          seekTo(overviewCoordsToTime(pagerDrag.startX, pagerDrag.startY, compareOverviewCanvas), { setGreenPin: true });
         }
       }
 
@@ -33179,10 +34186,15 @@ ${info.url}`;
           // Both Overview (GPU offscreen-cached ~0.2ms) & Zoom run smoothly at full 60/120fps when visible!
           const settingsOpen = settingsModal && !settingsModal.classList.contains('hidden');
           if (!settingsOpen) {
-            if (state.upperPage === 'wave' && (framePerf - lastOverviewPlayDrawPerf >= 32)) {
+            if ((state.upperPage === 'wave' || state.upperPage === 'compare') && (framePerf - lastOverviewPlayDrawPerf >= 32)) {
               lastOverviewPlayDrawPerf = framePerf;
-              if (state.isYouTubeMode) renderYouTubeOverviewCanvas();
-              else renderOverviewCanvas();
+              if (state.upperPage === 'compare') {
+                renderCompareOverviewCanvas();
+              } else if (state.isYouTubeMode) {
+                renderYouTubeOverviewCanvas();
+              } else {
+                renderOverviewCanvas();
+              }
             }
             renderZoomCanvas();
           } else if (framePerf - lastOverviewPlayDrawPerf >= 250) {
@@ -33736,6 +34748,10 @@ ${info.url}`;
         const myToken = ++state.loadToken;
         const isCancelled = () => myToken !== state.loadToken;
 
+        if (compareFilePickMode) {
+          compareFilePickMode = false;
+          showToast('YouTube動画はお手本 A（左の波形ページ）で開きます');
+        }
         closeYouTubeOpenModal();
         closeFavoriteFoldersModal();
         settingsModal.classList.add('hidden');
@@ -34421,6 +35437,7 @@ ${info.url}`;
         const isKbd = state.upperPage === 'kbd';
         const isMetro = state.upperPage === 'metro';
         const isWave = state.upperPage === 'wave';
+        const isCompare = state.upperPage === 'compare';
         const isPins = state.upperPage === 'pins';
         const isTr = state.upperPage === 'transcript';
 
@@ -34428,6 +35445,10 @@ ${info.url}`;
         dotUpperMetro.classList.toggle('active-metro', isMetro);
         dotUpperMetro.classList.toggle('metro-running-hint', !isMetro && state.metroRunning);
         dotUpperWave.classList.toggle('active', isWave);
+        if (dotUpperCompare) {
+          dotUpperCompare.classList.toggle('hidden', !compareEnabled);
+          dotUpperCompare.classList.toggle('active-compare', isCompare);
+        }
         dotUpperPins.classList.toggle('active-pins', isPins);
         if (dotUpperTranscript) {
           dotUpperTranscript.classList.toggle('active-transcript', isTr);
@@ -34437,16 +35458,26 @@ ${info.url}`;
 
       function setUpperPage(page, opts = {}) {
         const prevPage = state.upperPage;
-        const nextPage = UPPER_PAGES.includes(page) ? page : 'wave';
+        const activePages = getActiveUpperPages();
+        const nextPage = activePages.includes(page) ? page : 'wave';
         state.upperPage = nextPage;
+
+        // Swap active A/B audio deck automatically when moving between Deck A ('wave') and Deck B ('compare')
+        if (nextPage === 'compare' && compareEnabled && activeDeck !== 'B') {
+          activateDeck('B');
+        } else if (nextPage === 'wave' && activeDeck !== 'A') {
+          activateDeck('A');
+        }
 
         // Always lock horizontal scrollLeft to 0 so the viewport can never drift sideways
         upperPagerViewport.scrollLeft = 0;
         upperPagerTrack.classList.remove('dragging');
         upperPagerTrack.style.transform = '';
+        upperPagerTrack.classList.toggle('has-compare', compareEnabled);
         upperPagerTrack.classList.toggle('page-kbd', nextPage === 'kbd');
         upperPagerTrack.classList.toggle('page-metro', nextPage === 'metro');
         upperPagerTrack.classList.toggle('page-wave', nextPage === 'wave');
+        upperPagerTrack.classList.toggle('page-compare', nextPage === 'compare');
         upperPagerTrack.classList.toggle('page-pins', nextPage === 'pins');
         upperPagerTrack.classList.toggle('page-transcript', nextPage === 'transcript');
 
@@ -34459,6 +35490,7 @@ ${info.url}`;
         }
         syncKbdImmersiveLayout();
         updateUpperDotsUI();
+        updateCompareUI();
         syncWaveMiniTunerUI();
 
         if (nextPage === 'kbd') {
@@ -34480,8 +35512,12 @@ ${info.url}`;
           if (opts.scrollActive !== false) {
             requestAnimationFrame(() => scrollActiveTranscriptIntoView());
           }
+        } else if (nextPage === 'compare') {
+          renderCompareOverviewCanvas();
+          renderZoomCanvas();
         } else if (nextPage === 'wave') {
           renderOverviewCanvas();
+          renderZoomCanvas();
         }
       }
 
@@ -39016,6 +40052,7 @@ ${info.url}`;
           if (wasHidden !== !shouldShow) {
             requestAnimationFrame(() => {
               if (state.upperPage === 'wave') renderOverviewCanvas();
+        else if (state.upperPage === 'compare') renderCompareOverviewCanvas();
               if (state.zoomVisible) renderZoomCanvas();
             });
           }
@@ -40510,12 +41547,25 @@ ${info.url}`;
           if (item.size > 0 && tr.blob.size === item.size) return true;
           return Boolean(item.origName && (tr.origName || tr.name) === item.origName);
         });
+        const forDeckB = compareFilePickMode;
         if (plIdx >= 0) {
           const hitTr = state.playlist[plIdx];
           if (hitTr && hitTr.blob && hitTr.blob._nativeUri) {
             persistBookmarkNativeUri(hitTr.blob._nativeUri);
           }
           closeBookmarksModal();
+          if (forDeckB && hitTr && hitTr.blob) {
+            enableAndOpenCompareMode({ switchToB: true });
+            await loadAudioBlob(hitTr.blob, hitTr.name || item.title, [], false, null, true, {
+              origName: hitTr.origName || hitTr.name,
+              restoreFromMemory: true,
+              persistSession: false,
+              fileHandle: hitTr.fileHandle || null,
+              folderHint: hitTr.folderHint || item.folderHint || ''
+            });
+            showToast(`比較 B に読み込みました: ${item.title}`);
+            return;
+          }
           if (plIdx === state.currentTrackIndex && state.hasAudio && !state.isYouTubeMode) {
             showToast(`すでに開いています: ${item.title}`);
             return;
@@ -40534,7 +41584,8 @@ ${info.url}`;
             closeBookmarksModal();
             await handlePickedFilesList([nativeResolved.file], {
               fileHandles: nativeResolved.handle ? [nativeResolved.handle] : [],
-              folderHint: item.folderHint || ''
+              folderHint: item.folderHint || '',
+              forCompareDeckB: forDeckB
             });
             return;
           }
@@ -40560,7 +41611,7 @@ ${info.url}`;
               const f = await fh.getFile();
               if (f && f._nativeUri) persistBookmarkNativeUri(f._nativeUri);
               closeBookmarksModal();
-              await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '' });
+              await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '', forCompareDeckB: forDeckB });
               return;
             } catch (err) {
               console.warn('Bookmark FileHandle read failed, trying blob fallback:', err);
@@ -40574,6 +41625,17 @@ ${info.url}`;
           if (cachedBlob) {
             closeBookmarksModal();
             const fName = item.origName || item.title || 'audio.wav';
+            if (forDeckB) {
+              enableAndOpenCompareMode({ switchToB: true });
+              await loadAudioBlob(cachedBlob, item.title || fName, [], false, null, true, {
+                origName: fName,
+                restoreFromMemory: true,
+                persistSession: false,
+                folderHint: item.folderHint || ''
+              });
+              showToast(`比較 B に読み込みました: ${item.title}`);
+              return;
+            }
             const existingIdx = state.playlist.findIndex(tr => !tr.isYouTube && (tr.origName || tr.name) === fName && tr.blob && tr.blob.size === cachedBlob.size);
             if (existingIdx >= 0) {
               state.currentTrackIndex = existingIdx;
@@ -41285,8 +42347,10 @@ ${info.url}`;
         writeFavoriteFolders(store);
       }
 
-      function triggerStandardFilePicker(folderInfo = null) {
-        closeFavoriteFoldersModal();
+      function triggerStandardFilePicker(folderInfo = null, opts = {}) {
+        const forDeckB = Boolean((opts && opts.forCompareDeckB) || compareFilePickMode);
+        closeFavoriteFoldersModal({ keepComparePickMode: forDeckB });
+        compareFilePickMode = forDeckB;
         if (folderInfo && folderInfo.name) {
           const msg = folderInfo.hint
             ? `「${folderInfo.name}」(${folderInfo.hint}) からファイルを選択してください`
@@ -41297,11 +42361,13 @@ ${info.url}`;
           window.AudipoNativeFiles.pickFiles()
             .then(async (picked) => {
               if (picked && picked.length > 0) {
-                await handlePickedFilesList(picked, { folderHint: (folderInfo && folderInfo.name) || '' });
+                await handlePickedFilesList(picked, { folderHint: (folderInfo && folderInfo.name) || '', forCompareDeckB: forDeckB });
+              } else {
+                compareFilePickMode = false;
               }
             })
             .catch((err) => {
-              if (err && err.name === 'AbortError') return;
+              if (err && err.name === 'AbortError') { compareFilePickMode = false; return; }
               console.warn('Native file picker failed, falling back to <input>:', err);
               if (fileInput) { fileInput.value = ''; fileInput.click(); }
             });
@@ -41667,10 +42733,11 @@ ${info.url}`;
         const folderPathHint = (activeBrowsedFolder && Array.isArray(activeBrowsedFolder.stack))
           ? activeBrowsedFolder.stack.map(s => s.name).filter(Boolean).join(' / ')
           : '';
+        const forDeckB = compareFilePickMode;
         try {
           const f = await fileEntry.handle.getFile();
           closeFavoriteFoldersModal();
-          await handlePickedFilesList([f], { fileHandles: [fileEntry.handle], folderHint: folderPathHint });
+          await handlePickedFilesList([f], { fileHandles: [fileEntry.handle], folderHint: folderPathHint, forCompareDeckB: forDeckB });
         } catch (err) {
           console.warn('Single file open failed:', err);
           showToast('ファイルの読み込みに失敗しました');
@@ -41680,6 +42747,7 @@ ${info.url}`;
       async function openAllFilesFromBrowsedFolder() {
         if (!activeBrowsedFolder || !Array.isArray(activeBrowsedFolder.fileEntries) || activeBrowsedFolder.fileEntries.length === 0) return;
         favMetaScanToken++;
+        const forDeckB = compareFilePickMode;
         const entries = getSortedFileEntries(activeBrowsedFolder.fileEntries);
         closeFavoriteFoldersModal();
         const folderPathHint = (activeBrowsedFolder && Array.isArray(activeBrowsedFolder.stack))
@@ -41692,7 +42760,7 @@ ${info.url}`;
             files.push(await entries[i].handle.getFile());
             handles.push(entries[i].handle || null);
           }
-          await handlePickedFilesList(files, { fileHandles: handles, folderHint: folderPathHint });
+          await handlePickedFilesList(files, { fileHandles: handles, folderHint: folderPathHint, forCompareDeckB: forDeckB });
         } catch (err) {
           console.warn('Batch folder open failed:', err);
           showToast('フォルダ内ファイルの読み込みに失敗しました');
@@ -42895,8 +43963,22 @@ ${info.url}`;
           if (item.size > 0 && tr.blob.size === item.size) return true;
           return Boolean(item.origName && (tr.origName || tr.name) === item.origName);
         });
+        const forDeckB = compareFilePickMode;
         if (plIdx >= 0) {
+          const hitTr = state.playlist[plIdx];
           closeFavoriteFoldersModal();
+          if (forDeckB && hitTr && hitTr.blob) {
+            enableAndOpenCompareMode({ switchToB: true });
+            await loadAudioBlob(hitTr.blob, hitTr.name || item.title, [], false, null, true, {
+              origName: hitTr.origName || hitTr.name,
+              restoreFromMemory: true,
+              persistSession: false,
+              fileHandle: hitTr.fileHandle || null,
+              folderHint: hitTr.folderHint || item.folderHint || ''
+            });
+            showToast(`比較 B に読み込みました: ${item.title}`);
+            return;
+          }
           await switchTrack(plIdx, false);
           return;
         }
@@ -42908,7 +43990,8 @@ ${info.url}`;
             closeFavoriteFoldersModal();
             await handlePickedFilesList([nativeResolved.file], {
               fileHandles: nativeResolved.handle ? [nativeResolved.handle] : [],
-              folderHint: item.folderHint || ''
+              folderHint: item.folderHint || '',
+              forCompareDeckB: forDeckB
             });
             return;
           }
@@ -42933,7 +44016,7 @@ ${info.url}`;
               }
               const f = await fh.getFile();
               closeFavoriteFoldersModal();
-              await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '' });
+              await handlePickedFilesList([f], { fileHandles: [fh], folderHint: item.folderHint || '', forCompareDeckB: forDeckB });
               return;
             } catch (err) {
               console.warn('History FileHandle read failed, trying fallbacks:', err);
@@ -42947,6 +44030,17 @@ ${info.url}`;
           if (cachedBlob) {
             closeFavoriteFoldersModal();
             const fName = item.origName || item.title || 'audio.wav';
+            if (forDeckB) {
+              enableAndOpenCompareMode({ switchToB: true });
+              await loadAudioBlob(cachedBlob, item.title || fName, [], false, null, true, {
+                origName: fName,
+                restoreFromMemory: true,
+                persistSession: false,
+                folderHint: item.folderHint || ''
+              });
+              showToast(`比較 B に読み込みました: ${item.title}`);
+              return;
+            }
             state.playlist.push({
               name: item.title || fName,
               origName: fName,
@@ -43535,9 +44629,17 @@ ${info.url}`;
         });
       });
 
-      function openFavoriteFoldersModal(initialTab = 'files') {
+      function openFavoriteFoldersModal(initialTab = 'files', opts = {}) {
+        const forDeckB = Boolean(opts && opts.forCompareDeckB);
+        compareFilePickMode = forDeckB;
+        const favSubEl = document.getElementById('favFoldersSub');
+        if (favSubEl) {
+          favSubEl.textContent = forDeckB
+            ? '比較 B デッキに読み込む音声ファイルを選択'
+            : 'ファイル選択・お気に入りフォルダ';
+        }
         if (!favFoldersModal) {
-          triggerStandardFilePicker();
+          triggerStandardFilePicker(null, { forCompareDeckB: forDeckB });
           return;
         }
         const safeTab = (typeof initialTab === 'string' && OPEN_HUB_TABS.includes(initialTab)) ? initialTab : 'files';
@@ -43556,7 +44658,10 @@ ${info.url}`;
         favFoldersModal.classList.remove('hidden');
       }
 
-      function closeFavoriteFoldersModal() {
+      function closeFavoriteFoldersModal(opts = {}) {
+        if (!(opts && opts.keepComparePickMode)) {
+          compareFilePickMode = false;
+        }
         showFavFoldersMainView();
         if (bmNewFolderBox) bmNewFolderBox.classList.add('hidden');
         if (bmAddYtBox) bmAddYtBox.classList.add('hidden');
@@ -43595,41 +44700,62 @@ ${info.url}`;
 
         settingsModal.classList.add('hidden');
 
+        const loadIntoDeckB = Boolean((extraOpts && extraOpts.forCompareDeckB) || compareFilePickMode);
+        compareFilePickMode = false;
+
         if (audioFiles.length > 0) {
-          if (state.hasAudio) {
-            syncCurrentPlaylistMarkers();
-            saveCurrentFileMemory(true);
-          }
-          let targetIdx = -1;
-          for (let k = 0; k < audioFiles.length; k++) {
-            const f = audioFiles[k];
-            const existingIdx = state.playlist.findIndex(item => (item.origName || item.name) === f.name && item.blob && item.blob.size === f.size);
-            if (existingIdx >= 0) {
-              state.playlist[existingIdx].blob = f;
-              if (pickedHandlesMap.get(f)) state.playlist[existingIdx].fileHandle = pickedHandlesMap.get(f);
-              if (pickedFolderHint) state.playlist[existingIdx].folderHint = pickedFolderHint;
-              if (k === 0) targetIdx = existingIdx;
-            } else {
-              const mem = lookupFileMemory(f.size, null);
-              const newIdx = state.playlist.length;
-              const customTitle = (mem && mem.displayName && mem.displayName !== mem.origName) ? mem.displayName : f.name;
-              state.playlist.push({
-                name: customTitle,
-                origName: f.name,
-                blob: f,
-                fileHandle: pickedHandlesMap.get(f) || null,
-                folderHint: pickedFolderHint,
-                markers: mem ? cloneMarkerList(mem.markers) : [],
-                startSectionEnabled: mem ? (mem.startSectionEnabled !== false) : true
-              });
-              if (k === 0) targetIdx = newIdx;
+          if (loadIntoDeckB) {
+            const firstFile = audioFiles[0];
+            enableAndOpenCompareMode({ switchToB: true });
+            await loadAudioBlob(firstFile, firstFile.name, [], false, null, true, {
+              origName: firstFile.name,
+              restoreFromMemory: true,
+              persistSession: false,
+              fileHandle: pickedHandlesMap.get(firstFile) || null,
+              folderHint: pickedFolderHint
+            });
+            if (pinResult.entries.length === 0) {
+              showToast(`比較 B に読み込みました: ${firstFile.name}`);
             }
-          }
-          state.currentTrackIndex = targetIdx >= 0 ? targetIdx : 0;
-          const firstFile = audioFiles[0];
-          const loadRes = await loadAudioBlob(firstFile, firstFile.name, [], false, null, true, { origName: firstFile.name, restoreFromMemory: true, persistSession: true, fileHandle: pickedHandlesMap.get(firstFile) || null, folderHint: pickedFolderHint });
-          if (pinResult.entries.length === 0 && (!loadRes || !loadRes.restoredFromMem)) {
-            showToast(audioFiles.length > 1 ? `${audioFiles.length}個のローカルファイルを読み込みました` : `読込完了: ${firstFile.name}`);
+          } else {
+            if (activeDeck === 'B') {
+              setUpperPage('wave', { scrollActive: false });
+            }
+            if (state.hasAudio) {
+              syncCurrentPlaylistMarkers();
+              saveCurrentFileMemory(true);
+            }
+            let targetIdx = -1;
+            for (let k = 0; k < audioFiles.length; k++) {
+              const f = audioFiles[k];
+              const existingIdx = state.playlist.findIndex(item => (item.origName || item.name) === f.name && item.blob && item.blob.size === f.size);
+              if (existingIdx >= 0) {
+                state.playlist[existingIdx].blob = f;
+                if (pickedHandlesMap.get(f)) state.playlist[existingIdx].fileHandle = pickedHandlesMap.get(f);
+                if (pickedFolderHint) state.playlist[existingIdx].folderHint = pickedFolderHint;
+                if (k === 0) targetIdx = existingIdx;
+              } else {
+                const mem = lookupFileMemory(f.size, null);
+                const newIdx = state.playlist.length;
+                const customTitle = (mem && mem.displayName && mem.displayName !== mem.origName) ? mem.displayName : f.name;
+                state.playlist.push({
+                  name: customTitle,
+                  origName: f.name,
+                  blob: f,
+                  fileHandle: pickedHandlesMap.get(f) || null,
+                  folderHint: pickedFolderHint,
+                  markers: mem ? cloneMarkerList(mem.markers) : [],
+                  startSectionEnabled: mem ? (mem.startSectionEnabled !== false) : true
+                });
+                if (k === 0) targetIdx = newIdx;
+              }
+            }
+            state.currentTrackIndex = targetIdx >= 0 ? targetIdx : 0;
+            const firstFile = audioFiles[0];
+            const loadRes = await loadAudioBlob(firstFile, firstFile.name, [], false, null, true, { origName: firstFile.name, restoreFromMemory: true, persistSession: true, fileHandle: pickedHandlesMap.get(firstFile) || null, folderHint: pickedFolderHint });
+            if (pinResult.entries.length === 0 && (!loadRes || !loadRes.restoredFromMem)) {
+              showToast(audioFiles.length > 1 ? `${audioFiles.length}個のローカルファイルを読み込みました` : `読込完了: ${firstFile.name}`);
+            }
           }
         }
 
@@ -44315,11 +45441,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v155';
+      const APP_VERSION = 'v156';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v156',
+          verNum: 156,
+          date: '2026/12/21',
+          title: '比較モード（2枚目の波形画面 B）を追加 — お手本 A を保ったまま隣で録音＆聴き比べ',
+          items: [
+            '普段は今までの5ページのままですが、下のバーの「比較」ボタンを押したとき（またはお手本 A を開いたまま「録音」したとき）だけ、波形 A のすぐ右隣に比較用の波形 B（エメラルド色）が動的出現します',
+            'お手本 A（ローカル音源・YouTube公式モード）の再生位置・黄色ピン・区間リピートはそのまま保持され、波形 B では「録り直し」「ファイル読込」「A位置へ揃える」「保存」「比較終了」をワンタップで操作できます',
+            '横スワイプするだけで A と B が切り替わり、下部の拡大波形・再生ボタン・スロー再生・ピッチ・ピン・ミニチューナーが自動で今見ている側に連動します（未保存録音があるまま終了するときは確認画面が表示されます）'
+          ]
+        },
         {
           version: 'v155',
           verNum: 155,
@@ -48313,13 +49450,85 @@ ${info.url}`;
         }
       });
 
+      // Dynamic Compare Mode (Dual Waveform A/B) Listeners
+      if (btnCompareToggle) {
+        btnCompareToggle.addEventListener('click', () => {
+          if (!compareEnabled) {
+            enableAndOpenCompareMode({ switchToB: true });
+            showToast('比較 B 画面を表示しました（お手本 A は左スワイプでいつでも戻れます）');
+          } else if (state.upperPage === 'compare') {
+            setUpperPage('wave');
+          } else {
+            setUpperPage('compare');
+          }
+        });
+      }
+      if (btnWaveDeckABadge) {
+        btnWaveDeckABadge.addEventListener('click', () => {
+          if (compareEnabled) setUpperPage('compare');
+        });
+      }
+      if (btnCompareGoA) {
+        btnCompareGoA.addEventListener('click', () => setUpperPage('wave'));
+      }
+      if (btnCompareRec) {
+        btnCompareRec.addEventListener('click', () => {
+          if (state.isRecording) stopRecording();
+          else startRecording();
+        });
+      }
+      if (btnCompareEmptyRec) {
+        btnCompareEmptyRec.addEventListener('click', () => {
+          if (state.isRecording) stopRecording();
+          else startRecording();
+        });
+      }
+      if (btnCompareOpenFile) {
+        btnCompareOpenFile.addEventListener('click', () => openFavoriteFoldersModal('files', { forCompareDeckB: true }));
+      }
+      if (btnCompareEmptyFile) {
+        btnCompareEmptyFile.addEventListener('click', () => openFavoriteFoldersModal('files', { forCompareDeckB: true }));
+      }
+      if (btnCompareSyncPos) {
+        btnCompareSyncPos.addEventListener('click', syncCompareBToDeckAPos);
+      }
+      if (btnCompareClose) {
+        btnCompareClose.addEventListener('click', () => closeCompareMode('confirm'));
+      }
+      if (btnCompareCloseSave) {
+        btnCompareCloseSave.addEventListener('click', () => {
+          if (compareCloseConfirmModal) compareCloseConfirmModal.classList.add('hidden');
+          pendingCloseCompareAfterSave = true;
+          if (activeDeck !== 'B') setUpperPage('compare', { scrollActive: false });
+          openSaveExportModal('save');
+        });
+      }
+      if (btnCompareCloseDiscard) {
+        btnCompareCloseDiscard.addEventListener('click', () => closeCompareMode('discard'));
+      }
+      if (btnCompareCloseCancel) {
+        btnCompareCloseCancel.addEventListener('click', () => {
+          pendingCloseCompareAfterSave = false;
+          if (compareCloseConfirmModal) compareCloseConfirmModal.classList.add('hidden');
+        });
+      }
+      if (compareCloseConfirmModal) {
+        compareCloseConfirmModal.addEventListener('click', (e) => {
+          if (e.target === compareCloseConfirmModal) {
+            pendingCloseCompareAfterSave = false;
+            compareCloseConfirmModal.classList.add('hidden');
+          }
+        });
+      }
+
       // Zoom Pane Overlay Buttons
       document.getElementById('btnCloseZoom').addEventListener('click', () => {
         state.zoomVisible = false;
         zoomPane.classList.add('hidden');
         zoomCollapsedBar.classList.remove('hidden');
         saveAppPrefs();
-        renderOverviewCanvas();
+        if (state.upperPage === 'compare') renderCompareOverviewCanvas();
+        else renderOverviewCanvas();
       });
       document.getElementById('btnOpenZoom').addEventListener('click', () => {
         state.zoomVisible = true;
@@ -48432,12 +49641,12 @@ ${info.url}`;
           if (state.currentTime > leadStart + 0.35) {
             state.manualLeadingPlay = false;
             seekTo(leadStart, { setGreenPin: false, isAutoSkip: true });
-          } else if (state.playlist.length > 1) {
+          } else if (activeDeck === 'A' && state.playlist.length > 1) {
             switchTrack(state.currentTrackIndex - 1, state.isPlaying);
           } else {
             seekTo(0, { setGreenPin: false });
           }
-        } else if (state.currentTime > 0.05 || state.playlist.length <= 1) {
+        } else if (state.currentTime > 0.05 || activeDeck !== 'A' || state.playlist.length <= 1) {
           seekTo(0, { setGreenPin: false });
         } else {
           switchTrack(state.currentTrackIndex - 1, state.isPlaying);
@@ -48448,7 +49657,7 @@ ${info.url}`;
       document.getElementById('btnForward3').addEventListener('click', () => seekTo(getLivePlayheadTime() + 3, { setGreenPin: false }));
       document.getElementById('btnNextTrack').addEventListener('click', () => {
         if (!state.hasAudio) return;
-        if (state.playlist.length > 1) switchTrack(state.currentTrackIndex + 1, state.isPlaying);
+        if (activeDeck === 'A' && state.playlist.length > 1) switchTrack(state.currentTrackIndex + 1, state.isPlaying);
         else seekTo(state.duration, { setGreenPin: false });
       });
       document.getElementById('btnReverbCycle').addEventListener('click', () => {
@@ -49133,6 +50342,7 @@ ${info.url}`;
           joinAudioModal,
           whatsNewModal,
           metroTempoModal,
+          compareCloseConfirmModal,
           favFoldersModal,
           saveExportModal,
           deletePinConfirmModal,
@@ -49234,6 +50444,10 @@ ${info.url}`;
           return true;
         } else if (metroTempoModal && !metroTempoModal.classList.contains('hidden')) {
           closeMetroTempoModal();
+          return true;
+        } else if (compareCloseConfirmModal && !compareCloseConfirmModal.classList.contains('hidden')) {
+          pendingCloseCompareAfterSave = false;
+          compareCloseConfirmModal.classList.add('hidden');
           return true;
         } else if (favFoldersModal && !favFoldersModal.classList.contains('hidden')) {
           if (activeOpenHubTab === 'files' && favFolderBrowserView && !favFolderBrowserView.classList.contains('hidden')) {
