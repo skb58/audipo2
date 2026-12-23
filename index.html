@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v157">
+  <meta name="app-version" content="v158">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -3750,6 +3750,66 @@
       font-size: 10.5px;
       line-height: 1.45;
       font-weight: 600;
+    }
+
+    .rec-target-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .rec-target-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #d4d4d8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rec-target-seg {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 2.5px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rec-target-btn {
+      height: 29px;
+      padding: 0 6px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a1a1aa;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .rec-target-btn:active {
+      transform: scale(0.96);
+    }
+
+    .rec-target-btn.active-a {
+      background: rgba(66, 165, 245, 0.28);
+      color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.85);
+    }
+
+    .rec-target-btn.active-b {
+      background: rgba(16, 185, 129, 0.30);
+      color: #d1fae5;
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.9);
     }
 
     .rec-controls {
@@ -8963,6 +9023,31 @@
       color: var(--lt-accent-text);
     }
 
+    body.theme-light .rec-target-label {
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .rec-target-seg {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.1);
+    }
+
+    body.theme-light .rec-target-btn {
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .rec-target-btn.active-a {
+      background: var(--lt-accent);
+      color: var(--lt-accent-text);
+      box-shadow: none;
+    }
+
+    body.theme-light .rec-target-btn.active-b {
+      background: #0d9488;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
     body.theme-light .rec-add-marker-btn {
       background: var(--lt-subtle-bg);
       border-color: rgba(17, 17, 17, 0.12);
@@ -11921,6 +12006,13 @@
           <div id="recMeterBar" class="rec-meter-bar"></div>
         </div>
         <canvas id="recLiveWaveCanvas"></canvas>
+        <div class="rec-target-row" role="group" aria-label="録音の保存先デッキ">
+          <span class="rec-target-label">録音先</span>
+          <div class="rec-target-seg">
+            <button id="btnRecTargetA" type="button" class="rec-target-btn active-a">波形 A（メイン）</button>
+            <button id="btnRecTargetB" type="button" class="rec-target-btn">比較 B（Aを保持）</button>
+          </div>
+        </div>
         <div id="recGainHintBox" class="rec-gain-hint">
           <div class="rec-gain-hint-body">
             <div id="recGainHintText" class="rec-gain-hint-text">音量が小さい場合は設定で「入力ゲイン」を上げてください。録音途中も変更できますが、音量変化や操作音が入るためおすすめしません。</div>
@@ -12699,7 +12791,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v157</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v158</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -12932,7 +13024,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v157 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v158 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14444,6 +14536,7 @@
       // ==================== DYNAMIC COMPARE MODE (DUAL WAVEFORM DECK A / B) ====================
       let compareEnabled = false;
       let activeDeck = 'A'; // 'A' (Teacher / Main) | 'B' (Compare / Self-recording)
+      let recTargetDeck = 'A'; // Live selectable recording destination ('A' | 'B')
       let compareFilePickMode = false;
       let pendingCloseCompareAfterSave = false;
 
@@ -14665,8 +14758,9 @@
             compareTrackNameEl.textContent = '空（録音またはファイル読込）';
           }
         }
+        const hideEmptyCardsForRec = Boolean(state.isRecording || state.isFinalizingRecording);
         if (compareEmptyOverlay) {
-          compareEmptyOverlay.classList.toggle('hidden', Boolean(deckBSnap.hasAudio));
+          compareEmptyOverlay.classList.toggle('hidden', Boolean(deckBSnap.hasAudio) || hideEmptyCardsForRec);
         }
         if (btnCompareRec) {
           btnCompareRec.textContent = deckBSnap.hasAudio ? '録り直し' : '録音';
@@ -14675,7 +14769,38 @@
           btnCompareSyncPos.disabled = !(deckASnap.hasAudio && deckBSnap.hasAudio);
         }
         if (startupOverlay) {
-          startupOverlay.classList.toggle('hidden', Boolean(deckASnap.hasAudio));
+          startupOverlay.classList.toggle('hidden', Boolean(deckASnap.hasAudio) || hideEmptyCardsForRec);
+        }
+      }
+
+      function updateRecTargetDeckUI() {
+        const isB = recTargetDeck === 'B';
+        const deckAHasAudio = Boolean(getDeckSnapshotData('A').hasAudio);
+        if (btnRecTargetA) {
+          btnRecTargetA.classList.toggle('active-a', !isB);
+          btnRecTargetA.textContent = '波形 A（メイン）';
+        }
+        if (btnRecTargetB) {
+          btnRecTargetB.classList.toggle('active-b', isB);
+          btnRecTargetB.textContent = deckAHasAudio ? '比較 B（Aを保持）' : '比較 B（2枚目）';
+        }
+        if (recModeTitle) {
+          recModeTitle.textContent = isB ? '比較B 録音中' : '波形A 録音中';
+        }
+      }
+
+      function setRecTargetDeck(deckId, showFeedback = true) {
+        const next = deckId === 'B' ? 'B' : 'A';
+        if (recTargetDeck === next) {
+          updateRecTargetDeckUI();
+          return;
+        }
+        recTargetDeck = next;
+        updateRecTargetDeckUI();
+        if (showFeedback) {
+          showToast(next === 'B'
+            ? '録音先: 比較 B（お手本 A はそのまま残ります）'
+            : '録音先: 波形 A（通常の録音として開きます）');
         }
       }
 
@@ -15019,6 +15144,8 @@
       const btnCompareCloseSave = document.getElementById('btnCompareCloseSave');
       const btnCompareCloseDiscard = document.getElementById('btnCompareCloseDiscard');
       const btnCompareCloseCancel = document.getElementById('btnCompareCloseCancel');
+      const btnRecTargetA = document.getElementById('btnRecTargetA');
+      const btnRecTargetB = document.getElementById('btnRecTargetB');
       const metroLedStrip = document.getElementById('metroLedStrip');
       const metroBpmInput = document.getElementById('metroBpmInput');
       const metroBpmSlider = document.getElementById('metroBpmSlider');
@@ -28798,11 +28925,17 @@ ${info.url}`;
         try {
           if (state.tunerRunning) stopTuner();
           if (state.isPlaying) pausePlayback();
-          // Preserve Teacher / Reference Deck A untouched and automatically record into Compare B when enabled!
-          if (activeDeck === 'A' && state.hasAudio && state.autoRecToCompareB !== false) {
-            compareEnabled = true;
-            setUpperPage('compare', { scrollActive: false });
-          } else if (state.isYouTubeMode) {
+          // Decide initial recording target WITHOUT prematurely switching pages or flashing empty Compare B card!
+          // User can freely toggle between 波形 A and 比較 B right inside the recording screen.
+          const deckAHasAudio = Boolean(getDeckSnapshotData('A').hasAudio);
+          if (activeDeck === 'B') {
+            recTargetDeck = 'B';
+          } else if (deckAHasAudio && state.autoRecToCompareB !== false) {
+            recTargetDeck = 'B';
+          } else {
+            recTargetDeck = 'A';
+          }
+          if (recTargetDeck === 'A' && state.isYouTubeMode) {
             exitYouTubeMode({ showStartup: false });
           }
           stopBgKeepAlive();
@@ -29093,13 +29226,14 @@ ${info.url}`;
             await attachAudioWorkletRecFallback(stream, trackSettings, actualCh);
           }
 
-          if (recModeTitle) recModeTitle.textContent = activeDeck === 'B' ? '比較B 録音中' : '録音中';
+          updateRecTargetDeckUI();
           if (btnRecOpenMicGain) btnRecOpenMicGain.classList.remove('hidden');
           updateRecLiveSpecBadge(state.recChannelCount, stereoDeniedByOs);
           updateRecGainHintUI(false);
           if (recMidGainWarn) recMidGainWarn.classList.remove('hidden');
 
           startupOverlay.classList.add('hidden');
+          if (compareEmptyOverlay) compareEmptyOverlay.classList.add('hidden');
           recOverlay.classList.remove('hidden');
           btnRecordHeader.classList.add('recording');
           recHeaderLabel.textContent = '停止';
@@ -29126,6 +29260,7 @@ ${info.url}`;
             try { state.recAudioCtx.close().catch(() => {}); } catch (_) {}
             state.recAudioCtx = null;
           }
+          updateCompareUI();
           ensureAnimationLoopRunning();
           showToast('マイクの使用が許可されていません');
         }
@@ -29487,13 +29622,20 @@ ${info.url}`;
 
         const wavBlob = encodeWavFromAudioBuffer(recBuffer, state.recBitDepth);
         const title = makeRecordingFilename();
-        const recIntoDeckB = (activeDeck === 'B');
-        if (!recIntoDeckB) {
-          state.playlist.push({ name: title, origName: title, blob: wavBlob, markers: capturedMarkers, startSectionEnabled: true, isUnsavedRecording: true });
-          state.currentTrackIndex = state.playlist.length - 1;
-        }
+        const recIntoDeckB = (recTargetDeck === 'B');
 
         try {
+          if (recIntoDeckB) {
+            compareEnabled = true;
+            setUpperPage('compare', { scrollActive: false });
+          } else {
+            if (activeDeck === 'B') {
+              setUpperPage('wave', { scrollActive: false });
+            }
+            state.playlist.push({ name: title, origName: title, blob: wavBlob, markers: capturedMarkers, startSectionEnabled: true, isUnsavedRecording: true });
+            state.currentTrackIndex = state.playlist.length - 1;
+          }
+
           await loadAudioBlob(wavBlob, title, capturedMarkers, false, recBuffer, true, {
             origName: title,
             restoreFromMemory: false,
@@ -29502,6 +29644,7 @@ ${info.url}`;
           });
         } finally {
           state.isFinalizingRecording = false;
+          updateCompareUI();
         }
         if (state.pendingRestartRecording) {
           state.pendingRestartRecording = false;
@@ -45480,11 +45623,21 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v157';
+      const APP_VERSION = 'v158';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v158',
+          verNum: 158,
+          date: '2026/12/24',
+          title: '録音中に「波形 A / 比較 B」を切り替え可能に＆録音開始時の比較B空ウィンドウ表示を解消',
+          items: [
+            '録音中画面に「録音先：波形 A（メイン）／比較 B（Aを保持）」の切替ボタンを追加し、録音しながらいつでも保存先を選べるようにしました',
+            '録音ボタンを押した直後に比較 B の空カードが一瞬表示されたり、録音中画面の後ろに操作できないまま残っていた問題を修正し、停止後に選択した側へ直接波形化するようにしました'
+          ]
+        },
         {
           version: 'v157',
           verNum: 157,
@@ -49519,6 +49672,12 @@ ${info.url}`;
       }
       if (btnCompareGoA) {
         btnCompareGoA.addEventListener('click', () => setUpperPage('wave'));
+      }
+      if (btnRecTargetA) {
+        btnRecTargetA.addEventListener('click', () => setRecTargetDeck('A', true));
+      }
+      if (btnRecTargetB) {
+        btnRecTargetB.addEventListener('click', () => setRecTargetDeck('B', true));
       }
       if (btnCompareRec) {
         btnCompareRec.addEventListener('click', () => {
