@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v159">
+  <meta name="app-version" content="v160">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -10948,6 +10948,320 @@
       color: #ffffff;
     }
 
+    /* ==================== PIN RESCUE (SAME-FILENAME RECOVERY) ==================== */
+    .pin-rescue-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16) 0%, rgba(16, 185, 129, 0.12) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.62);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .pin-rescue-banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pin-rescue-banner-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.3;
+    }
+
+    .pin-rescue-banner-sub {
+      font-size: 10.5px;
+      color: #d4d4d8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pin-rescue-banner-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #facc15;
+      color: #111113;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pin-rescue-banner-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pin-rescue-modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 100%;
+      background: #1c1c22;
+      border: 1px solid rgba(250, 204, 21, 0.56);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 26px rgba(250, 204, 21, 0.14);
+    }
+
+    .pin-rescue-target-box {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #131318;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .pin-rescue-target-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .pin-rescue-target-meta {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .pin-rescue-rule-note {
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #fde68a;
+      background: rgba(250, 204, 21, 0.09);
+      border: 1px solid rgba(250, 204, 21, 0.30);
+      border-radius: 9px;
+      padding: 7px 9px;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+
+    .pin-rescue-item {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #141419;
+      border: 1px solid rgba(250, 204, 21, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pin-rescue-item.is-applied {
+      border-color: rgba(52, 211, 153, 0.45);
+      opacity: 0.84;
+    }
+
+    .pin-rescue-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pin-rescue-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pin-rescue-badge {
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pin-rescue-badge.exact {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.65);
+      color: #86efac;
+    }
+
+    .pin-rescue-badge.stem {
+      background: rgba(56, 189, 248, 0.20);
+      border: 1px solid rgba(96, 165, 250, 0.60);
+      color: #bae6fd;
+    }
+
+    .pin-rescue-badge.src {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d4d4d8;
+    }
+
+    .pin-rescue-count {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+    }
+
+    .pin-rescue-fname {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-all;
+    }
+
+    .pin-rescue-meta {
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
+    .pin-rescue-preview {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: #e4e4e7;
+      word-break: break-word;
+    }
+
+    .pin-rescue-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .pin-rescue-actions.two-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .pin-rescue-apply-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      border: 1px solid rgba(254, 240, 138, 0.85);
+      color: #111113;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pin-rescue-apply-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pin-rescue-apply-btn.merge {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      border-color: rgba(147, 197, 253, 0.72);
+      color: #ffffff;
+    }
+
+    .pin-rescue-apply-btn.overwrite {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+    }
+
+    body.theme-light .pin-rescue-banner {
+      background: #fffbeb;
+      border-color: rgba(217, 119, 6, 0.48);
+      box-shadow: 0 2px 8px rgba(17, 17, 17, 0.05);
+    }
+
+    body.theme-light .pin-rescue-banner-title {
+      color: #92400e;
+    }
+
+    body.theme-light .pin-rescue-banner-sub {
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .pin-rescue-banner-btn {
+      background: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
+    body.theme-light .pin-rescue-modal-card {
+      background: var(--lt-modal-bg);
+      border: 1px solid var(--lt-border);
+      border-radius: 20px;
+      color: var(--lt-ink);
+      box-shadow: 0 20px 56px rgba(15, 15, 20, 0.16);
+    }
+
+    body.theme-light .pin-rescue-target-box,
+    body.theme-light .pin-rescue-item {
+      background: var(--lt-card);
+      border: 1px solid var(--lt-border);
+      box-shadow: var(--lt-card-shadow);
+    }
+
+    body.theme-light .pin-rescue-target-name,
+    body.theme-light .pin-rescue-fname {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .pin-rescue-rule-note {
+      background: #fffbeb;
+      border-color: rgba(217, 119, 6, 0.35);
+      color: #92400e;
+    }
+
+    body.theme-light .pin-rescue-count {
+      color: #b45309;
+    }
+
+    body.theme-light .pin-rescue-badge.exact {
+      background: #dcfce7;
+      border-color: rgba(22, 163, 74, 0.45);
+      color: #15803d;
+    }
+
+    body.theme-light .pin-rescue-badge.stem {
+      background: #e0f2fe;
+      border-color: rgba(2, 132, 199, 0.42);
+      color: #0369a1;
+    }
+
+    body.theme-light .pin-rescue-badge.src {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border);
+      color: var(--lt-ink-sub);
+    }
+
+    body.theme-light .pin-rescue-preview {
+      background: var(--lt-subtle-bg);
+      border-color: var(--lt-border);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .pin-rescue-apply-btn,
+    body.theme-light .pin-rescue-apply-btn.merge {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
+    body.theme-light .pin-rescue-apply-btn.overwrite {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
     /* ==================== FILE PROPERTIES MODAL & INFO BUTTONS ==================== */
     .props-modal-card {
       width: 100%;
@@ -12761,6 +13075,7 @@
                 <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
                 <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
               </div>
+              <button id="btnOpenPinRescue" type="button" class="step-btn" style="width:100%;margin-bottom:7px;background:rgba(250,204,21,0.16);border-color:rgba(250,204,21,0.62);color:#fef08a;">消えたピンをレスキュー（同ファイル名から復元）</button>
               <button id="btnClearPinMemory" type="button" class="step-btn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
             </div>
 
@@ -12791,7 +13106,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v159</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v160</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -13024,7 +13339,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v159 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v160 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14121,6 +14436,46 @@
           <span>キャンセル</span>
           <small>比較モードのまま続けます</small>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 26. PIN RESCUE MODAL (SAME-FILENAME MATCH REQUIRED) ==================== -->
+  <div id="pinRescueModal" class="modal-backdrop hidden" style="z-index:84;">
+    <div class="pin-rescue-modal-card" role="dialog" aria-modal="true" aria-labelledby="pinRescueTitle">
+      <div class="whats-new-head" style="margin-bottom:10px;">
+        <div class="whats-new-title-wrap">
+          <div class="whats-new-icon" aria-hidden="true" style="background:rgba(250,204,21,0.2);border-color:rgba(250,204,21,0.62);color:#fde047;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="4"/>
+              <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/>
+              <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
+              <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/>
+              <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="pinRescueTitle" class="whats-new-title">ピンのレスキュー（復元）</h3>
+            <p class="whats-new-sub">ファイル名一致の記憶から救出</p>
+          </div>
+        </div>
+        <button id="btnClosePinRescueX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="pin-rescue-target-box">
+        <div id="pinRescueTargetName" class="pin-rescue-target-name">未読込</div>
+        <div id="pinRescueTargetMeta" class="pin-rescue-target-meta mono">---</div>
+      </div>
+
+      <div class="pin-rescue-rule-note">
+        誤復元を防ぐため、<strong>現在の曲とファイル名が一致するピン記憶のみ</strong>を検索して表示します（サイズや再生時間がわずかにズレて別扱いになったデータ・自動退避データを救出できます）。
+      </div>
+
+      <div id="pinRescueListWrap" class="modal-body" style="gap:8px;"></div>
+
+      <div class="whats-new-footer" style="margin-top:11px;">
+        <button id="btnClosePinRescueOk" type="button" class="whats-new-ok-btn" style="height:40px;">閉じる</button>
       </div>
     </div>
   </div>
@@ -15791,32 +16146,89 @@
       const IDB_STORE = 'session_store';
       const IDB_FILE_MEM_KEY = 'file_memory_map_v1';
       const LS_ACTIVE_MEM_SNAPSHOT_KEY = 'audipo2_active_mem_snapshot_v1';
+      const LS_COMPARE_B_TEMP_STATE_KEY = 'audipo2_compare_b_temp_state_v1';
+      const LS_PIN_RESCUE_SHADOW_KEY = 'audipo2_pin_rescue_shadow_v1';
+      const MAX_PIN_RESCUE_SHADOW = 30;
       let fileMemoryCache = null;
+      let fileMemoryIdbReady = false;
+      let fileMemoryInitPromise = null;
+      let fileMemoryPendingWriteBeforeReady = false;
       let fileMemoryIdbQueue = Promise.resolve();
 
-      function loadTempSessionState(size, duration = null) {
+      function readPinRescueShadowList() {
         try {
-          const raw = localStorage.getItem(LS_TEMP_SESSION_STATE_KEY);
-          if (!raw) return null;
-          const rec = JSON.parse(raw);
-          if (!rec || typeof rec !== 'object') return null;
-          if (size && rec.size && Math.abs(rec.size - size) > 64) {
-            return null;
+          const raw = localStorage.getItem(LS_PIN_RESCUE_SHADOW_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.filter(it => it && typeof it === 'object' && Array.isArray(it.markers) && it.markers.length > 0) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function savePinRescueShadowEntry(key, snapshot) {
+        if (!snapshot || !Array.isArray(snapshot.markers) || snapshot.markers.length === 0) return;
+        try {
+          const list = readPinRescueShadowList();
+          const shadowKey = String(key || makeFileFingerprint(snapshot.size || 0, snapshot.duration || 0));
+          const entry = {
+            shadowKey,
+            sourceType: snapshot.sourceType || 'audio',
+            ytVideoId: snapshot.ytVideoId || '',
+            ytUrl: snapshot.ytUrl || '',
+            origName: snapshot.origName || '',
+            displayName: snapshot.displayName || snapshot.origName || '',
+            size: Number(snapshot.size) || 0,
+            duration: Number(snapshot.duration) || 0,
+            markers: cloneMarkerList(snapshot.markers),
+            startSectionEnabled: snapshot.startSectionEnabled !== false,
+            tempMarker: snapshot.tempMarker !== null && snapshot.tempMarker !== undefined ? Number(snapshot.tempMarker) : null,
+            updatedAt: Number(snapshot.updatedAt) || Date.now()
+          };
+          const idx = list.findIndex(it => it.shadowKey === shadowKey);
+          if (idx >= 0) {
+            list[idx] = entry;
+          } else {
+            list.unshift(entry);
           }
-          if (typeof duration === 'number' && duration > 0 && typeof rec.duration === 'number' && rec.duration > 0) {
-            if (Math.abs(rec.duration - duration) > 0.75) {
-              return null;
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          const trimmed = list.slice(0, MAX_PIN_RESCUE_SHADOW);
+          localStorage.setItem(LS_PIN_RESCUE_SHADOW_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+      }
+
+      function loadTempSessionState(size, duration = null, forDeckB = false) {
+        try {
+          const keys = forDeckB
+            ? [LS_COMPARE_B_TEMP_STATE_KEY, LS_TEMP_SESSION_STATE_KEY]
+            : [LS_TEMP_SESSION_STATE_KEY, LS_COMPARE_B_TEMP_STATE_KEY];
+          for (let i = 0; i < keys.length; i++) {
+            const raw = localStorage.getItem(keys[i]);
+            if (!raw) continue;
+            const rec = JSON.parse(raw);
+            if (!rec || typeof rec !== 'object') continue;
+            if (size && rec.size && Math.abs(rec.size - size) > 64) {
+              continue;
             }
+            if (typeof duration === 'number' && duration > 0 && typeof rec.duration === 'number' && rec.duration > 0) {
+              if (Math.abs(rec.duration - duration) > 1.5) {
+                continue;
+              }
+            }
+            return rec;
           }
-          return rec;
+          return null;
         } catch (_) {
           return null;
         }
       }
 
-      function clearTempSessionState() {
+      function clearTempSessionState(forceClear = false) {
+        // Keep temporary recording pin cache intact unless explicitly requested (e.g. full reset)
+        if (!forceClear) return;
         try {
           localStorage.removeItem(LS_TEMP_SESSION_STATE_KEY);
+          localStorage.removeItem(LS_COMPARE_B_TEMP_STATE_KEY);
         } catch (_) {}
       }
 
@@ -15958,22 +16370,63 @@
         return fileMemoryIdbQueue;
       }
 
-      async function initFileMemoryStore() {
-        const legacyMap = readLegacyLocalStorageMemories();
-        const idbMap = await loadFileMemoriesFromIDB();
-        let merged = mergeMemoryMaps(idbMap || {}, legacyMap);
-        if (fileMemoryCache && typeof fileMemoryCache === 'object') {
-          merged = mergeMemoryMaps(merged, fileMemoryCache);
+      function mergeMemoryMapsSafe(baseMap, incomingMap) {
+        const out = { ...(baseMap || {}) };
+        if (!incomingMap || typeof incomingMap !== 'object') return out;
+        for (const k in incomingMap) {
+          const inc = incomingMap[k];
+          if (!inc || typeof inc !== 'object') continue;
+          const cur = out[k];
+          if (!cur) {
+            out[k] = inc;
+            continue;
+          }
+          const curPins = Array.isArray(cur.markers) ? cur.markers.length : 0;
+          const incPins = Array.isArray(inc.markers) ? inc.markers.length : 0;
+          if ((inc.updatedAt || 0) >= (cur.updatedAt || 0)) {
+            // Never let a 0-pin startup snapshot clobber an existing record that has real pins
+            if (incPins === 0 && curPins > 0) {
+              out[k] = {
+                ...inc,
+                markers: cloneMarkerList(cur.markers),
+                startSectionEnabled: cur.startSectionEnabled !== false
+              };
+            } else {
+              out[k] = inc;
+            }
+          }
         }
-        fileMemoryCache = merged;
+        return out;
+      }
 
-        const hadLegacy = Boolean(localStorage.getItem(LS_FILE_MEM_KEY) || localStorage.getItem(LS_ACTIVE_MEM_SNAPSHOT_KEY));
-        if (hadLegacy && Object.keys(merged).length > 0) {
-          await persistFileMemoriesToIDB(merged);
-          try { localStorage.removeItem(LS_ACTIVE_MEM_SNAPSHOT_KEY); } catch (_) {}
+      async function initFileMemoryStore() {
+        if (fileMemoryIdbReady) return fileMemoryCache;
+        if (fileMemoryInitPromise) return fileMemoryInitPromise;
+        fileMemoryInitPromise = (async () => {
+          const legacyMap = readLegacyLocalStorageMemories();
+          const idbMap = await loadFileMemoriesFromIDB();
+          let merged = mergeMemoryMapsSafe(idbMap || {}, legacyMap);
+          if (fileMemoryCache && typeof fileMemoryCache === 'object') {
+            merged = mergeMemoryMapsSafe(merged, fileMemoryCache);
+          }
+          fileMemoryCache = merged;
+          fileMemoryIdbReady = true;
+
+          const hadLegacy = Boolean(localStorage.getItem(LS_FILE_MEM_KEY) || localStorage.getItem(LS_ACTIVE_MEM_SNAPSHOT_KEY));
+          if ((hadLegacy || fileMemoryPendingWriteBeforeReady) && Object.keys(merged).length > 0) {
+            fileMemoryPendingWriteBeforeReady = false;
+            await persistFileMemoriesToIDB(merged);
+            try { localStorage.removeItem(LS_ACTIVE_MEM_SNAPSHOT_KEY); } catch (_) {}
+          }
+          updateMemoryCountBadge();
+          updateStartupLastFileHint();
+          return fileMemoryCache;
+        })();
+        try {
+          return await fileMemoryInitPromise;
+        } finally {
+          fileMemoryInitPromise = null;
         }
-        updateMemoryCountBadge();
-        updateStartupLastFileHint();
       }
 
       function readAllFileMemories() {
@@ -15986,10 +16439,17 @@
       function writeAllFileMemories(map) {
         const nextMap = (map && typeof map === 'object') ? { ...map } : {};
         fileMemoryCache = nextMap;
+        if (!fileMemoryIdbReady) {
+          // CRITICAL GUARD: Never overwrite IndexedDB before initial hydration completes!
+          // initFileMemoryStore() will merge fileMemoryCache with IDB and persist safely once ready.
+          fileMemoryPendingWriteBeforeReady = true;
+          return;
+        }
         persistFileMemoriesToIDB(nextMap);
       }
 
-      // Match audio purely by exact file size + duration (tolerates minor metadata vs PCM decode duration drift <= 0.6s)
+      // Match audio by exact file size + duration (tolerates metadata vs PCM decode duration drift <= 0.65s,
+      // with a secondary <= 3.0s VBR fallback prioritizing records that contain pins).
       // Also seamlessly migrates legacy v24 records that stored exact file size without duration.
       function lookupFileMemoryEntry(size, duration = null) {
         const targetSize = Math.max(0, Math.round(Number(size) || 0));
@@ -16006,6 +16466,8 @@
 
         let bestDurMatch = null;
         let bestDurDiff = Infinity;
+        let bestLooseDurMatch = null;
+        let bestLooseScore = -Infinity;
         let bestLegacySizeMatch = null;
 
         for (const key in map) {
@@ -16019,6 +16481,13 @@
                 bestDurDiff = diff;
                 bestDurMatch = { key, rec };
               }
+            } else if (diff <= 3.0) {
+              const pinBonus = (Array.isArray(rec.markers) && rec.markers.length > 0) ? 1000 : 0;
+              const score = pinBonus - diff * 10;
+              if (score > bestLooseScore) {
+                bestLooseScore = score;
+                bestLooseDurMatch = { key, rec };
+              }
             }
           } else if (!hasDur || !(typeof rec.duration === 'number' && rec.duration > 0)) {
             // Either duration not yet probed (playlist preview) OR legacy pre-v25 record without stored duration
@@ -16028,7 +16497,187 @@
           }
         }
 
-        return bestDurMatch || bestLegacySizeMatch || null;
+        return bestDurMatch || bestLooseDurMatch || bestLegacySizeMatch || null;
+      }
+
+      // ==================== SAME-FILENAME PIN RESCUE ENGINE ====================
+      const RESCUE_AUDIO_EXT_RE = /\.(wav|mp3|m4a|aac|flac|ogg|opus|wma|aif|aiff|caf|webm|mp4|3gp)$/i;
+      const RESCUE_GENERIC_STEMS = new Set(['audio', 'sound', 'track', 'recording', 'voice', 'untitled', 'memo', '前回の音源']);
+
+      function normalizeRescueFileName(rawName) {
+        let s = String(rawName || '');
+        try { s = s.normalize('NFC'); } catch (_) {}
+        s = s.replace(/\\/g, '/');
+        const slashIdx = s.lastIndexOf('/');
+        if (slashIdx >= 0) s = s.slice(slashIdx + 1);
+        return s.trim().toLowerCase();
+      }
+
+      function getRescueFileStem(normName) {
+        if (!normName) return '';
+        return normName.replace(RESCUE_AUDIO_EXT_RE, '').trim();
+      }
+
+      function getCurrentTrackRescueNames() {
+        const names = [];
+        const orig = normalizeRescueFileName(state.currentFileOrigName);
+        if (orig) names.push(orig);
+        const dispRaw = trackTitleEl ? trackTitleEl.textContent.trim() : '';
+        const disp = normalizeRescueFileName(dispRaw);
+        if (disp && disp !== 'audipo風 練習プレイヤー' && !names.includes(disp)) {
+          names.push(disp);
+        }
+        return names;
+      }
+
+      // Strict filename match check (REQUIRED for rescue):
+      // Returns { matchType: 'exact' | 'stem', matchedName: string } or null if filename does NOT match.
+      function matchPinRescueFileName(targetNames, rec) {
+        if (!Array.isArray(targetNames) || targetNames.length === 0 || !rec || typeof rec !== 'object') return null;
+        const recNames = [];
+        const rOrig = normalizeRescueFileName(rec.origName);
+        const rDisp = normalizeRescueFileName(rec.displayName);
+        if (rOrig) recNames.push(rOrig);
+        if (rDisp && !recNames.includes(rDisp)) recNames.push(rDisp);
+        if (recNames.length === 0) return null;
+
+        // 1. Exact full filename match (highest priority)
+        for (let i = 0; i < targetNames.length; i++) {
+          for (let j = 0; j < recNames.length; j++) {
+            if (targetNames[i] === recNames[j]) {
+              return { matchType: 'exact', matchedName: rec.origName || rec.displayName || targetNames[i] };
+            }
+          }
+        }
+
+        // 2. Exact stem match (same filename body, different audio extension e.g. .wav vs .m4a)
+        for (let i = 0; i < targetNames.length; i++) {
+          const tStem = getRescueFileStem(targetNames[i]);
+          if (!tStem || tStem.length < 4 || RESCUE_GENERIC_STEMS.has(tStem)) continue;
+          for (let j = 0; j < recNames.length; j++) {
+            const rStem = getRescueFileStem(recNames[j]);
+            if (rStem && tStem === rStem) {
+              return { matchType: 'stem', matchedName: rec.origName || rec.displayName || recNames[j] };
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function makePinSetSignature(markers) {
+        if (!Array.isArray(markers) || markers.length === 0) return '';
+        return markers
+          .map(m => `${Math.round((Number(m.time) || 0) * 20)}:${String(m.name || '').trim()}:${m.color || 'yellow'}`)
+          .sort()
+          .join('|');
+      }
+
+      function findPinRescueCandidatesForCurrentTrack() {
+        if (!state.hasAudio) return [];
+        const isYt = Boolean(state.isYouTubeMode && state.ytVideoId);
+        const targetNames = getCurrentTrackRescueNames();
+        if (!isYt && targetNames.length === 0) return [];
+
+        const rawSources = [];
+        const map = readAllFileMemories();
+        Object.entries(map).forEach(([k, rec]) => {
+          if (rec && typeof rec === 'object') {
+            rawSources.push({ key: k, rec, sourceLabel: 'ピン記憶' });
+          }
+        });
+
+        try {
+          const rawAct = localStorage.getItem(LS_ACTIVE_MEM_SNAPSHOT_KEY);
+          if (rawAct) {
+            const act = JSON.parse(rawAct);
+            if (act && act.rec && typeof act.rec === 'object') {
+              rawSources.push({ key: act.key || 'active_snapshot', rec: act.rec, sourceLabel: '直前スナップショット' });
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const rawTemp = localStorage.getItem(LS_TEMP_SESSION_STATE_KEY);
+          if (rawTemp) {
+            const rec = JSON.parse(rawTemp);
+            if (rec && typeof rec === 'object') {
+              rawSources.push({ key: 'temp_deck_a', rec, sourceLabel: '未保存録音キャッシュ' });
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const rawTempB = localStorage.getItem(LS_COMPARE_B_TEMP_STATE_KEY);
+          if (rawTempB) {
+            const rec = JSON.parse(rawTempB);
+            if (rec && typeof rec === 'object') {
+              rawSources.push({ key: 'temp_deck_b', rec, sourceLabel: '比較B録音キャッシュ' });
+            }
+          }
+        } catch (_) {}
+
+        readPinRescueShadowList().forEach((rec, idx) => {
+          rawSources.push({ key: rec.shadowKey || `shadow_${idx}`, rec, sourceLabel: '自動退避バックアップ' });
+        });
+
+        const curSig = makePinSetSignature(state.markers);
+        const dedupBySig = new Map();
+
+        for (let i = 0; i < rawSources.length; i++) {
+          const item = rawSources[i];
+          const rec = item.rec;
+          const pins = Array.isArray(rec.markers) ? rec.markers : [];
+          if (pins.length === 0) continue;
+
+          let matchInfo = null;
+          if (isYt) {
+            if (rec.ytVideoId && String(rec.ytVideoId).trim() === String(state.ytVideoId).trim()) {
+              matchInfo = { matchType: 'exact', matchedName: rec.displayName || rec.origName || `YouTube (${rec.ytVideoId})` };
+            } else {
+              matchInfo = matchPinRescueFileName(targetNames, rec);
+            }
+          } else {
+            if (rec.sourceType === 'youtube' || rec.ytVideoId) continue;
+            matchInfo = matchPinRescueFileName(targetNames, rec);
+          }
+          if (!matchInfo) continue;
+
+          const sig = makePinSetSignature(pins);
+          if (!sig) continue;
+
+          const cand = {
+            key: item.key,
+            rec: {
+              ...rec,
+              markers: cloneMarkerList(pins)
+            },
+            sourceLabel: item.sourceLabel,
+            matchType: matchInfo.matchType,
+            matchedName: matchInfo.matchedName,
+            pinCount: pins.length,
+            updatedAt: Number(rec.updatedAt) || 0,
+            alreadyApplied: Boolean(curSig && sig === curSig)
+          };
+
+          const prev = dedupBySig.get(sig);
+          if (!prev) {
+            dedupBySig.set(sig, cand);
+          } else {
+            const prevRank = (prev.matchType === 'exact' ? 2 : 1);
+            const curRank = (cand.matchType === 'exact' ? 2 : 1);
+            if (curRank > prevRank || (curRank === prevRank && cand.updatedAt > prev.updatedAt)) {
+              dedupBySig.set(sig, cand);
+            }
+          }
+        }
+
+        return Array.from(dedupBySig.values()).sort((a, b) => {
+          if (a.alreadyApplied !== b.alreadyApplied) return a.alreadyApplied ? 1 : -1;
+          if (a.matchType !== b.matchType) return a.matchType === 'exact' ? -1 : 1;
+          if (a.pinCount !== b.pinCount) return b.pinCount - a.pinCount;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
       }
 
       function lookupFileMemory(size, duration = null) {
@@ -16110,8 +16759,9 @@
         return [];
       }
 
-      function saveCurrentFileMemory(immediate = false) {
+      function saveCurrentFileMemory(immediate = false, saveOpts = null) {
         if (!state.hasAudio) return;
+        const allowEmptyOverwrite = Boolean(saveOpts && saveOpts.allowEmptyOverwrite);
         const doSave = () => {
           clearTimeout(saveMemTimer);
           saveMemTimer = null;
@@ -16142,9 +16792,17 @@
               updatedAt: Date.now()
             };
             const map = readAllFileMemories();
+            const existingYt = map[ytKey];
+            if (!allowEmptyOverwrite && ytSnapshot.markers.length === 0 && existingYt && Array.isArray(existingYt.markers) && existingYt.markers.length > 0) {
+              ytSnapshot.markers = cloneMarkerList(existingYt.markers);
+              ytSnapshot.startSectionEnabled = existingYt.startSectionEnabled !== false;
+            }
             state.currentMemoryKey = ytKey;
             map[ytKey] = ytSnapshot;
             saveActiveMemoryFallbackSync(ytKey, ytSnapshot);
+            if (ytSnapshot.markers.length > 0) {
+              savePinRescueShadowEntry(ytKey, ytSnapshot);
+            }
             writeAllFileMemories(map);
             updateShareButtonState();
             try {
@@ -16208,18 +16866,31 @@
           };
 
           if (state.isUnsavedRecording) {
-            // Unsaved recording: NEVER use the 1000-file storage; only cache Deck A in the single temporary session slot
-            if (activeDeck === 'A') {
-              try {
-                localStorage.setItem(LS_TEMP_SESSION_STATE_KEY, JSON.stringify(snapshot));
-              } catch (_) {}
+            // Cache unsaved recording pins in dedicated Deck A / Compare B temp slots (plus shadow backup when pins exist)
+            const tempKey = activeDeck === 'B' ? LS_COMPARE_B_TEMP_STATE_KEY : LS_TEMP_SESSION_STATE_KEY;
+            try {
+              localStorage.setItem(tempKey, JSON.stringify(snapshot));
+            } catch (_) {}
+            if (snapshot.markers.length > 0) {
+              savePinRescueShadowEntry(`temp:${activeDeck}:${size}`, snapshot);
             }
             return;
           }
 
-          clearTempSessionState();
           const key = makeFileFingerprint(size, effectiveDur);
           const map = readAllFileMemories();
+
+          // Find any existing record for this file (exact key, active memory key, or zero-duration key)
+          const existingPrevRec = map[key]
+            || (state.currentMemoryKey && map[state.currentMemoryKey] && Number(map[state.currentMemoryKey].size) === size ? map[state.currentMemoryKey] : null)
+            || map[makeFileFingerprint(size, 0)]
+            || null;
+
+          // CRITICAL GUARD: Never overwrite existing pins with 0 pins during automatic saves (e.g. startup/durationchange/visibilitychange)
+          if (!allowEmptyOverwrite && snapshot.markers.length === 0 && existingPrevRec && Array.isArray(existingPrevRec.markers) && existingPrevRec.markers.length > 0) {
+            snapshot.markers = cloneMarkerList(existingPrevRec.markers);
+            snapshot.startSectionEnabled = existingPrevRec.startSectionEnabled !== false;
+          }
 
           // Migrate legacy/zero-duration key or minor duration-refinement key cleanly in place so no duplicate entry remains
           if (state.currentMemoryKey && state.currentMemoryKey !== key && map[state.currentMemoryKey]) {
@@ -16239,6 +16910,9 @@
           state.currentMemoryKey = key;
           map[key] = snapshot;
           saveActiveMemoryFallbackSync(key, snapshot);
+          if (snapshot.markers.length > 0) {
+            savePinRescueShadowEntry(key, snapshot);
+          }
           writeAllFileMemories(map);
           if (effectiveDur > 0 && state.rawBlob) {
             const lm = (typeof state.rawBlob.lastModified === 'number' && state.rawBlob.lastModified > 0) ? state.rawBlob.lastModified : 0;
@@ -23290,6 +23964,13 @@
           let finalTempMarker = typeof opts.initialTempMarker === 'number' ? opts.initialTempMarker : null;
           let restoredFromMem = false;
 
+          if (!fileMemoryIdbReady) {
+            await initFileMemoryStore();
+            if (isCancelled()) {
+              if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+              return { restoredFromMem: false };
+            }
+          }
           let mem = null;
           if (!isUnsavedRec && opts.restoreFromMemory !== false && finalMarkers.length === 0) {
             const hit = lookupFileMemoryEntry(blob.size, durationProbed ? resolvedDuration : null);
@@ -23391,7 +24072,7 @@
               state.duration = d;
               state.durationProbed = true;
               state.numRows = computeRows(d);
-              if (wasUnprobed && !state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
+              if (!state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
                 const lateHit = lookupFileMemoryEntry(state.currentFileSize, d);
                 if (lateHit && lateHit.rec) {
                   state.currentMemoryKey = lateHit.key;
@@ -23541,6 +24222,11 @@
           if (restoredFromMem && !opts.silentRestoreToast) {
             const pinMsg = state.markers.length > 0 ? `黄色ピン ${state.markers.length}個・` : '';
             showToast(`前回の状態を復元しました（${pinMsg}${formatTime(state.currentTime)}）`);
+          } else if (state.markers.length === 0 && !opts.silentRestoreToast) {
+            const rescueCands = findPinRescueCandidatesForCurrentTrack().filter(c => !c.alreadyApplied);
+            if (rescueCands.length > 0) {
+              showToast(`同ファイル名のピン記憶（${rescueCands[0].pinCount}個）が見つかりました（ピン一覧からレスキュー可能）`, 4200);
+            }
           }
 
           if (autoPlay) startPlayback();
@@ -23936,7 +24622,7 @@
           state.durationProbed = true;
           state.numRows = computeRows(state.duration);
         }
-        if (!hadProbed && !state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
+        if (!state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
           const lateHit = lookupFileMemoryEntry(state.currentFileSize, state.duration);
           if (lateHit && lateHit.rec) {
             state.currentMemoryKey = lateHit.key;
@@ -24101,7 +24787,7 @@
           state.durationProbed = true;
           state.numRows = computeRows(state.duration);
         }
-        if (!hadProbed && !state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
+        if (!state.restoredFromMemory && !state.isUnsavedRecording && state.markers.length === 0) {
           const lateHit = lookupFileMemoryEntry(state.currentFileSize, state.duration);
           if (lateHit && lateHit.rec) {
             state.currentMemoryKey = lateHit.key;
@@ -29821,7 +30507,7 @@ ${info.url}`;
           if (idx >= 0) {
             const removed = state.markers.splice(idx, 1)[0];
             state.tempMarker = removed.time;
-            syncCurrentPlaylistMarkers();
+            syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
             updateHeaderSubInfo();
             updatePinButtonsUI();
             updateSectionBarUI();
@@ -29900,7 +30586,7 @@ ${info.url}`;
         const idx = state.markers.findIndex(m => m.id === id);
         if (idx < 0) return false;
         const removed = state.markers.splice(idx, 1)[0];
-        syncCurrentPlaylistMarkers();
+        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -30373,13 +31059,13 @@ ${info.url}`;
         return { start: segStart, end: segEnd };
       }
 
-      function syncCurrentPlaylistMarkers() {
+      function syncCurrentPlaylistMarkers(saveOpts = null) {
         if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
           state.playlist[state.currentTrackIndex].markers = cloneMarkerList(state.markers);
           state.playlist[state.currentTrackIndex].startSectionEnabled = state.startSectionEnabled;
         }
         renderMarkerList();
-        saveCurrentFileMemory(true);
+        saveCurrentFileMemory(true, saveOpts);
       }
 
       function updateHeaderSubInfo() {
@@ -31030,7 +31716,7 @@ ${info.url}`;
         }
 
         seekTo(Math.min(state.duration, spliceTime), { setGreenPin: false });
-        syncCurrentPlaylistMarkers();
+        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -31922,7 +32608,7 @@ ${info.url}`;
         const idx = state.markers.findIndex(m => m.id === editingMarkTarget.markerId);
         if (idx >= 0) {
           const removed = state.markers.splice(idx, 1)[0];
-          syncCurrentPlaylistMarkers();
+          syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
           updateHeaderSubInfo();
           updatePinButtonsUI();
           updateSectionBarUI();
@@ -34981,6 +35667,10 @@ ${info.url}`;
         const pitchSliderEl = document.getElementById('pitchSlider');
         if (pitchSliderEl) pitchSliderEl.value = 0;
 
+        // Ensure IndexedDB pin store is hydrated before looking up saved YouTube pins
+        if (!fileMemoryIdbReady) {
+          await initFileMemoryStore();
+        }
         // Restore saved pins & state for this YouTube video from IndexedDB
         const hit = lookupYouTubeMemory(vid);
         const mem = hit ? hit.rec : null;
@@ -40829,6 +41519,29 @@ ${info.url}`;
         const makePinBadgeSvg = (fillCol) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="${fillCol}" style="vertical-align:-2px;margin-right:7px;"><path d="M6.5 4h11a2 2 0 0 1 2 2v4.8c0 .8-.36 1.56-.98 2.08l-5.2 4.35a2 2 0 0 1-2.64 0l-5.2-4.35A2.7 2.7 0 0 1 4.5 10.8V6a2 2 0 0 1 2-2Z"/></svg>`;
         const skipBadgeSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-right:7px;"><path d="M8 5v14M16 5v14"/></svg>';
 
+        // Same-filename Pin Rescue Banner (shown automatically when current track has 0 pins and matching saved pins exist)
+        if (state.markers.length === 0 && typeof findPinRescueCandidatesForCurrentTrack === 'function') {
+          const rescueCands = findPinRescueCandidatesForCurrentTrack().filter(c => !c.alreadyApplied);
+          if (rescueCands.length > 0) {
+            const topCand = rescueCands[0];
+            const banner = document.createElement('div');
+            banner.className = 'pin-rescue-banner';
+            const body = document.createElement('div');
+            body.className = 'pin-rescue-banner-body';
+            body.innerHTML = `<div class="pin-rescue-banner-title">同ファイル名のピン記憶を発見（${topCand.pinCount}個${rescueCands.length > 1 ? ` 他${rescueCands.length - 1}件` : ''}）</div><div class="pin-rescue-banner-sub">${escapeHtml(topCand.matchedName)}</div>`;
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'pin-rescue-banner-btn';
+            rBtn.textContent = 'レスキュー';
+            rBtn.addEventListener('click', () => {
+              if (typeof openPinRescueModal === 'function') openPinRescueModal();
+            });
+            banner.appendChild(body);
+            banner.appendChild(rBtn);
+            wrap.appendChild(banner);
+          }
+        }
+
         // Row 0: Start of track (0:00) — shown when filter is 'all'
         if (filterKey === 'all') {
           const isStartActive = activeKey === '__start__';
@@ -45636,11 +46349,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v159';
+      const APP_VERSION = 'v160';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v160',
+          verNum: 160,
+          date: '2026/12/27',
+          title: 'ピン消失バグを根本修正＆同ファイル名限定の「ピン レスキュー」機能を追加',
+          items: [
+            '起動直後のデータベース読込完了前に保存が走って既存ピン記憶が上書きされる競合バグ、および再生時間の再確定時に0個で上書きされてしまう不具合を根本修正しました',
+            '意図的な削除操作以外では「既存のピンがある記憶を0個で上書きしない」保護ガードと、ピン1個以上の曲を自動退避するシャドウバックアップを追加しました',
+            'サイズや再生時間のわずかなズレでピンが表示されなくなった場合に救出できる「消えたピンをレスキュー（同ファイル名から復元）」を追加しました（誤復元防止のためファイル名一致を必須条件としています）'
+          ]
+        },
         {
           version: 'v159',
           verNum: 159,
@@ -49491,7 +50215,7 @@ ${info.url}`;
         state.markers = [];
         state.startSectionEnabled = true;
         state.tempMarker = null;
-        syncCurrentPlaylistMarkers();
+        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -50198,12 +50922,178 @@ ${info.url}`;
           localStorage.removeItem(LS_FILE_MEM_KEY);
           localStorage.removeItem(LS_ACTIVE_MEM_SNAPSHOT_KEY);
           localStorage.removeItem(LS_LAST_SESSION_KEY);
+          localStorage.removeItem(LS_PIN_RESCUE_SHADOW_KEY);
+          localStorage.removeItem(LS_TEMP_SESSION_STATE_KEY);
+          localStorage.removeItem(LS_COMPARE_B_TEMP_STATE_KEY);
         } catch (_) {}
         state.currentMemoryKey = null;
         state.ephemeralCutMemoryKey = null;
         updateMemoryCountBadge();
         updateStartupLastFileHint();
         showToast('記憶していたすべてのファイルピン情報を初期化しました');
+      }
+
+      // ==================== PIN RESCUE MODAL CONTROLLER (FILENAME MATCH REQUIRED) ====================
+      const pinRescueModal = document.getElementById('pinRescueModal');
+      const pinRescueTargetName = document.getElementById('pinRescueTargetName');
+      const pinRescueTargetMeta = document.getElementById('pinRescueTargetMeta');
+      const pinRescueListWrap = document.getElementById('pinRescueListWrap');
+      const btnOpenPinRescue = document.getElementById('btnOpenPinRescue');
+      const btnClosePinRescueX = document.getElementById('btnClosePinRescueX');
+      const btnClosePinRescueOk = document.getElementById('btnClosePinRescueOk');
+
+      function closePinRescueModal() {
+        if (pinRescueModal) pinRescueModal.classList.add('hidden');
+      }
+
+      function formatRescueUpdatedAt(ts) {
+        if (!ts || !isFinite(ts)) return '日時不明';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '日時不明';
+        const p2 = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+      }
+
+      function applyPinRescueCandidate(cand, mode = 'replace') {
+        if (!state.hasAudio || !cand || !cand.rec) return;
+        const dur = state.duration > 0 ? state.duration : (cand.rec.duration || 0);
+        const rescuedPins = cloneMarkerList(cand.rec.markers || []).filter(m => m.time > 0.05 && (dur <= 0 || m.time < dur - 0.05));
+        if (rescuedPins.length === 0) {
+          showToast('現在の曲の長さに収まるピンがありませんでした');
+          return;
+        }
+        let nextRec;
+        if (mode === 'merge' && state.markers.length > 0) {
+          const curRec = {
+            origName: state.currentFileOrigName || trackTitleEl.textContent.trim(),
+            displayName: trackTitleEl.textContent.trim(),
+            markers: cloneMarkerList(state.markers),
+            startSectionEnabled: state.startSectionEnabled !== false,
+            tempMarker: state.tempMarker
+          };
+          nextRec = mergePinRecords(curRec, { ...cand.rec, markers: rescuedPins }, dur);
+        } else {
+          nextRec = {
+            ...cand.rec,
+            markers: rescuedPins
+          };
+        }
+        applyPinRecordToLiveTrack(nextRec, false);
+        saveCurrentFileMemory(true);
+        updateMemoryCountBadge();
+        closePinRescueModal();
+        showToast(mode === 'merge'
+          ? `同ファイル名のピンをマージ復元しました（合計 ${state.markers.length}個）`
+          : `同ファイル名のピンを復元しました（黄色ピン ${state.markers.length}個）`);
+      }
+
+      function renderPinRescueModalList() {
+        if (!pinRescueListWrap) return;
+        pinRescueListWrap.innerHTML = '';
+
+        if (!state.hasAudio) {
+          if (pinRescueTargetName) pinRescueTargetName.textContent = '音声ファイルが開かれていません';
+          if (pinRescueTargetMeta) pinRescueTargetMeta.textContent = '先にレスキューしたい曲を開いてから実行してください';
+          pinRescueListWrap.innerHTML = '<div class="tr-empty-box"><strong>先に曲を開いてください</strong><br>レスキューは、現在開いている曲とファイル名が一致するピン記憶だけを対象に復元します。</div>';
+          return;
+        }
+
+        const curOrig = state.currentFileOrigName || trackTitleEl.textContent.trim() || '音声';
+        const curSizeStr = state.isYouTubeMode ? 'YouTube動画' : formatBytesApprox(state.currentFileSize || 0);
+        const curDurStr = state.duration > 0 ? formatTime(state.duration) : '--:--';
+        if (pinRescueTargetName) pinRescueTargetName.textContent = curOrig;
+        if (pinRescueTargetMeta) {
+          pinRescueTargetMeta.textContent = `現在: ${curSizeStr} • ${curDurStr} • 黄色ピン ${state.markers.length}個`;
+        }
+
+        const cands = findPinRescueCandidatesForCurrentTrack();
+        if (cands.length === 0) {
+          pinRescueListWrap.innerHTML = `<div class="tr-empty-box"><strong>ファイル名が一致するピン記憶は見つかりませんでした</strong><br>対象: <span class="mono">${escapeHtml(curOrig)}</span><br><br>別のファイル名で保存していた場合や、別のブラウザ／アプリ側でピンを付けていた場合はここには表示されません。バックアップ（.json）をお持ちの場合は「バックアップファイルから復元」をお試しください。</div>`;
+          return;
+        }
+
+        const hasExistingPins = state.markers.length > 0;
+        cands.forEach((cand) => {
+          const card = document.createElement('div');
+          card.className = 'pin-rescue-item' + (cand.alreadyApplied ? ' is-applied' : '');
+
+          const head = document.createElement('div');
+          head.className = 'pin-rescue-item-head';
+          const matchBadgeCls = cand.matchType === 'exact' ? 'exact' : 'stem';
+          const matchBadgeTxt = cand.matchType === 'exact' ? 'ファイル名完全一致' : '同ファイル名（形式違い）';
+          const appliedTag = cand.alreadyApplied ? '<span class="pin-rescue-badge exact">適用中</span>' : '';
+          head.innerHTML = `<div class="pin-rescue-badges"><span class="pin-rescue-badge ${matchBadgeCls}">${matchBadgeTxt}</span><span class="pin-rescue-badge src">${escapeHtml(cand.sourceLabel)}</span>${appliedTag}</div><span class="pin-rescue-count mono">黄色ピン ${cand.pinCount}個</span>`;
+          card.appendChild(head);
+
+          const fnameEl = document.createElement('div');
+          fnameEl.className = 'pin-rescue-fname';
+          fnameEl.textContent = cand.rec.origName || cand.rec.displayName || cand.matchedName;
+          card.appendChild(fnameEl);
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'pin-rescue-meta mono';
+          const szStr = cand.rec.size > 0 ? formatBytesApprox(cand.rec.size) : 'サイズ不明';
+          const dStr = cand.rec.duration > 0 ? formatTime(cand.rec.duration) : '--:--';
+          metaEl.textContent = `${szStr} • ${dStr} • 保存: ${formatRescueUpdatedAt(cand.updatedAt)}`;
+          card.appendChild(metaEl);
+
+          const prevEl = document.createElement('div');
+          prevEl.className = 'pin-rescue-preview mono';
+          prevEl.textContent = formatPinPreviewList(cand.rec.markers);
+          card.appendChild(prevEl);
+
+          if (!cand.alreadyApplied) {
+            const actWrap = document.createElement('div');
+            actWrap.className = 'pin-rescue-actions' + (hasExistingPins ? ' two-cols' : '');
+            if (hasExistingPins) {
+              const btnMerge = document.createElement('button');
+              btnMerge.type = 'button';
+              btnMerge.className = 'pin-rescue-apply-btn merge';
+              btnMerge.textContent = '既存を残してマージ';
+              btnMerge.addEventListener('click', () => applyPinRescueCandidate(cand, 'merge'));
+              const btnOver = document.createElement('button');
+              btnOver.type = 'button';
+              btnOver.className = 'pin-rescue-apply-btn overwrite';
+              btnOver.textContent = 'このピンで上書き';
+              btnOver.addEventListener('click', () => applyPinRescueCandidate(cand, 'replace'));
+              actWrap.appendChild(btnMerge);
+              actWrap.appendChild(btnOver);
+            } else {
+              const btnApply = document.createElement('button');
+              btnApply.type = 'button';
+              btnApply.className = 'pin-rescue-apply-btn';
+              btnApply.textContent = `このピン（${cand.pinCount}個）を復元する`;
+              btnApply.addEventListener('click', () => applyPinRescueCandidate(cand, 'replace'));
+              actWrap.appendChild(btnApply);
+            }
+            card.appendChild(actWrap);
+          }
+
+          pinRescueListWrap.appendChild(card);
+        });
+      }
+
+      async function openPinRescueModal() {
+        if (!fileMemoryIdbReady) {
+          await initFileMemoryStore();
+        }
+        renderPinRescueModalList();
+        if (pinRescueModal) pinRescueModal.classList.remove('hidden');
+      }
+
+      if (btnOpenPinRescue) {
+        btnOpenPinRescue.addEventListener('click', () => openPinRescueModal());
+      }
+      if (btnClosePinRescueX) {
+        btnClosePinRescueX.addEventListener('click', closePinRescueModal);
+      }
+      if (btnClosePinRescueOk) {
+        btnClosePinRescueOk.addEventListener('click', closePinRescueModal);
+      }
+      if (pinRescueModal) {
+        pinRescueModal.addEventListener('click', (e) => {
+          if (e.target === pinRescueModal) closePinRescueModal();
+        });
       }
 
       document.getElementById('btnClearPinMemory').addEventListener('click', openClearPinMemoryConfirm);
@@ -50575,6 +51465,7 @@ ${info.url}`;
           bmItemActionModal,
           clearPinMemoryConfirmModal,
           settingHelpModal,
+          pinRescueModal,
           openHistoryModal,
           favFileActionModal,
           pinTextImportModal,
@@ -50665,6 +51556,9 @@ ${info.url}`;
           return true;
         } else if (settingHelpModal && !settingHelpModal.classList.contains('hidden')) {
           closeSettingHelpModal();
+          return true;
+        } else if (pinRescueModal && !pinRescueModal.classList.contains('hidden')) {
+          closePinRescueModal();
           return true;
         } else if (openHistoryModal && !openHistoryModal.classList.contains('hidden')) {
           closeOpenHistoryModal();
