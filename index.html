@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v160">
+  <meta name="app-version" content="v161">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -11104,6 +11104,35 @@
       color: #d4d4d8;
     }
 
+    .pin-rescue-badge.trash {
+      background: rgba(244, 63, 94, 0.20);
+      border: 1px solid rgba(251, 113, 133, 0.62);
+      color: #fecdd3;
+    }
+
+    .pin-vault-status-line {
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.10);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    body.theme-light .pin-rescue-badge.trash {
+      background: #ffe4e6;
+      border-color: rgba(225, 29, 72, 0.42);
+      color: #be123c;
+    }
+
+    body.theme-light .pin-vault-status-line {
+      background: #f0fdf4;
+      border-color: rgba(22, 163, 74, 0.34);
+      color: #15803d;
+    }
+
     .pin-rescue-count {
       font-size: 12.5px;
       font-weight: 800;
@@ -13064,9 +13093,10 @@
                 </span>
                 <span id="modalMemoryCount" class="sec-value mono" style="color:#fde047;">0曲 記憶中</span>
               </div>
-              <div class="engine-desc" style="margin-bottom:9px;">
-                再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を端末内データベース（IndexedDB）へ件数制限なく自動記憶します（ファイル名を変えても引き継がれます）。
+              <div class="engine-desc" style="margin-bottom:7px;">
+                再生時間とファイルサイズで音源を判別し、ピン・名前・スキップ設定・再生位置を専用Vault・IndexedDB・OPFS・即時ミラーの4重保存で自動記憶します（ファイル名を変えても引き継がれます）。
               </div>
+              <div id="modalPinVaultStatus" class="pin-vault-status-line mono">4重保護: 専用Vault + IDB + OPFS + 即時ミラー • ゴミ箱 0件</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
                 <button id="btnExportCurrentPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.55);color:#86efac;">この曲のピンを保存</button>
                 <button id="btnExportAllPins" type="button" class="step-btn" style="background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.45);color:#bbf7d0;">全曲のピンを保存</button>
@@ -13075,7 +13105,7 @@
                 <button id="btnImportPinsFile" type="button" class="step-btn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.55);color:#fef08a;">ピンを読込 (ファイル)</button>
                 <button id="btnImportPinsText" type="button" class="step-btn" style="background:rgba(66,165,245,0.14);border-color:rgba(66,165,245,0.52);color:#bae6fd;">テキスト貼付で読込</button>
               </div>
-              <button id="btnOpenPinRescue" type="button" class="step-btn" style="width:100%;margin-bottom:7px;background:rgba(250,204,21,0.16);border-color:rgba(250,204,21,0.62);color:#fef08a;">消えたピンをレスキュー（同ファイル名から復元）</button>
+              <button id="btnOpenPinRescue" type="button" class="step-btn" style="width:100%;margin-bottom:7px;background:rgba(250,204,21,0.16);border-color:rgba(250,204,21,0.62);color:#fef08a;">消えたピンをレスキュー / ゴミ箱から戻す（同ファイル名）</button>
               <button id="btnClearPinMemory" type="button" class="step-btn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45);">全ピン記憶を初期化</button>
             </div>
 
@@ -13106,7 +13136,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v160</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v161</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -13339,7 +13369,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v160 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v161 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14469,7 +14499,7 @@
       </div>
 
       <div class="pin-rescue-rule-note">
-        誤復元を防ぐため、<strong>現在の曲とファイル名が一致するピン記憶のみ</strong>を検索して表示します（サイズや再生時間がわずかにズレて別扱いになったデータ・自動退避データを救出できます）。
+        誤復元を防ぐため、<strong>現在の曲とファイル名が一致するピン記憶・ゴミ箱（削除直前）のみ</strong>を検索して表示します（サイズ・長さのズレ、誤削除、4重ミラー退避データから救出できます）。
       </div>
 
       <div id="pinRescueListWrap" class="modal-body" style="gap:8px;"></div>
@@ -15212,6 +15242,9 @@
         if (state.isPlaying) pausePlayback();
         stopInertia(false);
         hideWaveProgress(0);
+        if (state.hasAudio && typeof saveCurrentFileMemory === 'function') {
+          saveCurrentFileMemory(true);
+        }
 
         captureActiveDeckSnapshot();
 
@@ -16145,15 +16178,327 @@
       const IDB_NAME = 'audipo2_session_db_v1';
       const IDB_STORE = 'session_store';
       const IDB_FILE_MEM_KEY = 'file_memory_map_v1';
+      const PIN_VAULT_IDB_NAME = 'audipo2_pins_vault_v1';
+      const PIN_VAULT_IDB_STORE = 'pins_vault';
+      const PIN_VAULT_IDB_KEY = 'pin_memory_map_v1';
+      const OPFS_PIN_VAULT_FILE = 'audipo2_pins_vault.json';
+      const LS_PINS_COMPACT_MIRROR_KEY = 'audipo2_pins_compact_mirror_v1';
       const LS_ACTIVE_MEM_SNAPSHOT_KEY = 'audipo2_active_mem_snapshot_v1';
       const LS_COMPARE_B_TEMP_STATE_KEY = 'audipo2_compare_b_temp_state_v1';
       const LS_PIN_RESCUE_SHADOW_KEY = 'audipo2_pin_rescue_shadow_v1';
-      const MAX_PIN_RESCUE_SHADOW = 30;
+      const LS_PIN_TRASH_KEY = 'audipo2_pin_trash_v1';
+      const MAX_PIN_RESCUE_SHADOW = 40;
+      const MAX_PIN_TRASH = 25;
       let fileMemoryCache = null;
       let fileMemoryIdbReady = false;
       let fileMemoryInitPromise = null;
       let fileMemoryPendingWriteBeforeReady = false;
       let fileMemoryIdbQueue = Promise.resolve();
+      let pinVaultIdbQueue = Promise.resolve();
+      let pinOpfsWriteQueue = Promise.resolve();
+      const pinVaultHealth = {
+        dedicatedVaultOk: false,
+        opfsOk: false,
+        compactMirrorOk: false,
+        nativeVaultOk: false,
+        storagePersisted: false
+      };
+
+      function openPinVaultDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(PIN_VAULT_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PIN_VAULT_IDB_STORE)) {
+              db.createObjectStore(PIN_VAULT_IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('PinVault IDB open failed'));
+        });
+      }
+
+      function buildCompactMemoryEntry(rec) {
+        if (!rec || typeof rec !== 'object') return null;
+        const out = {
+          origName: String(rec.origName || ''),
+          displayName: String(rec.displayName || rec.origName || ''),
+          size: Number(rec.size) || 0,
+          duration: Number(rec.duration) || 0,
+          markers: Array.isArray(rec.markers) ? cloneMarkerList(rec.markers) : [],
+          startSectionEnabled: rec.startSectionEnabled !== false,
+          tempMarker: (rec.tempMarker !== null && rec.tempMarker !== undefined && isFinite(Number(rec.tempMarker))) ? Number(rec.tempMarker) : null,
+          currentTime: Number(rec.currentTime) || 0,
+          updatedAt: Number(rec.updatedAt) || Date.now()
+        };
+        if (rec.sourceType === 'youtube' || rec.ytVideoId) {
+          out.sourceType = 'youtube';
+          out.ytVideoId = String(rec.ytVideoId || '');
+          out.ytUrl = String(rec.ytUrl || '');
+        }
+        if (typeof rec.playbackRate === 'number' && isFinite(rec.playbackRate) && Math.abs(rec.playbackRate - 1) > 0.001) {
+          out.playbackRate = rec.playbackRate;
+        }
+        if (typeof rec.pitchSemitones === 'number' && rec.pitchSemitones !== 0) {
+          out.pitchSemitones = rec.pitchSemitones;
+        }
+        if (rec.sectionRepeat) out.sectionRepeat = true;
+        if (typeof rec.zoomWindowSeconds === 'number' && isFinite(rec.zoomWindowSeconds)) {
+          out.zoomWindowSeconds = rec.zoomWindowSeconds;
+        }
+        if (typeof rec.intentionalPinEditAt === 'number' && rec.intentionalPinEditAt > 0) {
+          out.intentionalPinEditAt = rec.intentionalPinEditAt;
+        }
+        return out;
+      }
+
+      function writeCompactLocalStorageMirrorSync(mapObj) {
+        if (!mapObj || typeof mapObj !== 'object') return false;
+        try {
+          const allEntries = Object.entries(mapObj)
+            .map(([k, rec]) => [k, buildCompactMemoryEntry(rec)])
+            .filter(([, rec]) => Boolean(rec));
+          // Always prioritize pinned records so 0-pin entries are trimmed first if quota is ever tight
+          const pinned = allEntries
+            .filter(([, r]) => Array.isArray(r.markers) && r.markers.length > 0)
+            .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+          const unpinned = allEntries
+            .filter(([, r]) => !Array.isArray(r.markers) || r.markers.length === 0)
+            .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+
+          // Attempt full write first, then trim unpinned, then oldest pinned only if quota truly exceeded
+          let curUnpinned = unpinned;
+          let curPinned = pinned;
+          for (let attempt = 0; attempt < 12; attempt++) {
+            const combined = Object.fromEntries(curPinned.concat(curUnpinned));
+            try {
+              localStorage.setItem(LS_PINS_COMPACT_MIRROR_KEY, JSON.stringify(combined));
+              pinVaultHealth.compactMirrorOk = true;
+              return true;
+            } catch (_) {
+              if (curUnpinned.length > 0) {
+                curUnpinned = curUnpinned.length <= 10 ? [] : curUnpinned.slice(0, Math.floor(curUnpinned.length * 0.5));
+              } else if (curPinned.length > 1) {
+                curPinned = curPinned.slice(0, Math.max(1, Math.floor(curPinned.length * 0.85)));
+              } else {
+                break;
+              }
+            }
+          }
+        } catch (_) {}
+        pinVaultHealth.compactMirrorOk = false;
+        return false;
+      }
+
+      function readCompactLocalStorageMirror() {
+        try {
+          const raw = localStorage.getItem(LS_PINS_COMPACT_MIRROR_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            pinVaultHealth.compactMirrorOk = true;
+            return parsed;
+          }
+        } catch (_) {}
+        return {};
+      }
+
+      function persistPinVaultToIDB(snapshotObj) {
+        const payload = { ...snapshotObj };
+        pinVaultIdbQueue = pinVaultIdbQueue
+          .catch(() => {})
+          .then(async () => {
+            try {
+              const db = await openPinVaultDB();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(PIN_VAULT_IDB_STORE, 'readwrite');
+                tx.objectStore(PIN_VAULT_IDB_STORE).put(payload, PIN_VAULT_IDB_KEY);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error || new Error('PinVault tx aborted'));
+              });
+              db.close();
+              pinVaultHealth.dedicatedVaultOk = true;
+            } catch (err) {
+              pinVaultHealth.dedicatedVaultOk = false;
+              console.warn('Dedicated PinVault IDB write failed:', err);
+            }
+          });
+        return pinVaultIdbQueue;
+      }
+
+      async function loadPinVaultFromIDB() {
+        try {
+          const db = await openPinVaultDB();
+          const data = await new Promise((resolve, reject) => {
+            const tx = db.transaction(PIN_VAULT_IDB_STORE, 'readonly');
+            const req = tx.objectStore(PIN_VAULT_IDB_STORE).get(PIN_VAULT_IDB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          if (data && typeof data === 'object') {
+            pinVaultHealth.dedicatedVaultOk = true;
+            return data;
+          }
+          return null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function clearPinVaultFromIDB() {
+        pinVaultIdbQueue = pinVaultIdbQueue
+          .catch(() => {})
+          .then(async () => {
+            try {
+              const db = await openPinVaultDB();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(PIN_VAULT_IDB_STORE, 'readwrite');
+                tx.objectStore(PIN_VAULT_IDB_STORE).delete(PIN_VAULT_IDB_KEY);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+              });
+              db.close();
+            } catch (_) {}
+          });
+        return pinVaultIdbQueue;
+      }
+
+      function persistPinVaultToOpfs(snapshotObj) {
+        const jsonStr = (() => {
+          try {
+            return JSON.stringify({ version: 1, updatedAt: Date.now(), map: snapshotObj || {} });
+          } catch (_) {
+            return '';
+          }
+        })();
+        pinOpfsWriteQueue = pinOpfsWriteQueue
+          .catch(() => {})
+          .then(async () => {
+            if (!jsonStr) return;
+            // Optional Android APK native vault bridge hook (no-op on browser/older APK)
+            try {
+              if (window._AudipoAndroidBridge && typeof window._AudipoAndroidBridge.writePinVault === 'function') {
+                const okNative = window._AudipoAndroidBridge.writePinVault(jsonStr);
+                if (okNative !== false) pinVaultHealth.nativeVaultOk = true;
+              }
+            } catch (_) {}
+
+            if (!(navigator.storage && typeof navigator.storage.getDirectory === 'function')) return;
+            try {
+              const root = await navigator.storage.getDirectory();
+              const fh = await root.getFileHandle(OPFS_PIN_VAULT_FILE, { create: true });
+              if (typeof fh.createWritable === 'function') {
+                const writable = await fh.createWritable();
+                await writable.write(jsonStr);
+                await writable.close();
+                pinVaultHealth.opfsOk = true;
+              }
+            } catch (err) {
+              pinVaultHealth.opfsOk = false;
+            }
+          });
+        return pinOpfsWriteQueue;
+      }
+
+      async function loadPinVaultFromOpfs() {
+        let out = null;
+        try {
+          if (window._AudipoAndroidBridge && typeof window._AudipoAndroidBridge.readPinVault === 'function') {
+            const rawNative = window._AudipoAndroidBridge.readPinVault();
+            if (rawNative && typeof rawNative === 'string') {
+              const p = JSON.parse(rawNative);
+              const m = (p && p.map && typeof p.map === 'object') ? p.map : (p && typeof p === 'object' ? p : null);
+              if (m) {
+                pinVaultHealth.nativeVaultOk = true;
+                out = m;
+              }
+            }
+          }
+        } catch (_) {}
+
+        if (navigator.storage && typeof navigator.storage.getDirectory === 'function') {
+          try {
+            const root = await navigator.storage.getDirectory();
+            const fh = await root.getFileHandle(OPFS_PIN_VAULT_FILE);
+            const file = await fh.getFile();
+            const text = await file.text();
+            if (text) {
+              const parsed = JSON.parse(text);
+              const m = (parsed && parsed.map && typeof parsed.map === 'object')
+                ? parsed.map
+                : (parsed && typeof parsed === 'object' ? parsed : null);
+              if (m) {
+                pinVaultHealth.opfsOk = true;
+                out = out ? mergeMemoryMapsSafe(out, m) : m;
+              }
+            }
+          } catch (_) {}
+        }
+        return out;
+      }
+
+      async function clearPinVaultFromOpfs() {
+        pinOpfsWriteQueue = pinOpfsWriteQueue
+          .catch(() => {})
+          .then(async () => {
+            try {
+              if (window._AudipoAndroidBridge && typeof window._AudipoAndroidBridge.writePinVault === 'function') {
+                window._AudipoAndroidBridge.writePinVault(JSON.stringify({ version: 1, updatedAt: Date.now(), map: {} }));
+              }
+            } catch (_) {}
+            if (!(navigator.storage && typeof navigator.storage.getDirectory === 'function')) return;
+            try {
+              const root = await navigator.storage.getDirectory();
+              await root.removeEntry(OPFS_PIN_VAULT_FILE);
+            } catch (_) {}
+          });
+        return pinOpfsWriteQueue;
+      }
+
+      // ==================== PIN TRASH (UNDO DELETED PINS — SAME-FILENAME MATCH) ====================
+      function readPinTrashList() {
+        try {
+          const raw = localStorage.getItem(LS_PIN_TRASH_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed)
+            ? parsed.filter(it => it && typeof it === 'object' && Array.isArray(it.markers) && it.markers.length > 0)
+            : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function pushPinTrashSnapshot(reasonLabel = '削除') {
+        if (!state.hasAudio || !Array.isArray(state.markers) || state.markers.length === 0) return;
+        try {
+          const origName = state.currentFileOrigName || (trackTitleEl ? trackTitleEl.textContent.trim() : '') || 'audio';
+          const displayName = (trackTitleEl ? trackTitleEl.textContent.trim() : '') || origName;
+          const entry = {
+            trashId: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            reason: String(reasonLabel || '削除'),
+            sourceType: state.isYouTubeMode ? 'youtube' : 'audio',
+            ytVideoId: state.isYouTubeMode ? String(state.ytVideoId || '') : '',
+            ytUrl: state.isYouTubeMode ? String(state.ytUrl || '') : '',
+            origName,
+            displayName,
+            size: state.isYouTubeMode ? 0 : (state.currentFileSize || (state.rawBlob ? state.rawBlob.size : 0)),
+            duration: Number(state.duration) || 0,
+            markers: cloneMarkerList(state.markers),
+            startSectionEnabled: state.startSectionEnabled !== false,
+            tempMarker: state.tempMarker !== null ? Number(state.tempMarker) : null,
+            updatedAt: Date.now()
+          };
+          const list = readPinTrashList();
+          list.unshift(entry);
+          const trimmed = list.slice(0, MAX_PIN_TRASH);
+          localStorage.setItem(LS_PIN_TRASH_KEY, JSON.stringify(trimmed));
+          if (typeof updateMemoryCountBadge === 'function') updateMemoryCountBadge();
+        } catch (_) {}
+      }
 
       function readPinRescueShadowList() {
         try {
@@ -16383,17 +16728,29 @@
           }
           const curPins = Array.isArray(cur.markers) ? cur.markers.length : 0;
           const incPins = Array.isArray(inc.markers) ? inc.markers.length : 0;
-          if ((inc.updatedAt || 0) >= (cur.updatedAt || 0)) {
-            // Never let a 0-pin startup snapshot clobber an existing record that has real pins
-            if (incPins === 0 && curPins > 0) {
+          const curUp = Number(cur.updatedAt) || 0;
+          const incUp = Number(inc.updatedAt) || 0;
+          const incIntentional = Number(inc.intentionalPinEditAt) || 0;
+          const curIntentional = Number(cur.intentionalPinEditAt) || 0;
+
+          if (incUp >= curUp) {
+            // Never let a 0-pin or truncated automatic snapshot clobber real pins unless explicitly deleted by the user
+            if (incPins < curPins && incIntentional < curUp) {
               out[k] = {
                 ...inc,
-                markers: cloneMarkerList(cur.markers),
+                markers: incPins === 0 ? cloneMarkerList(cur.markers) : mergePinRecords(cur, inc, Math.max(Number(cur.duration) || 0, Number(inc.duration) || 0)).markers,
                 startSectionEnabled: cur.startSectionEnabled !== false
               };
             } else {
               out[k] = inc;
             }
+          } else if (curPins === 0 && incPins > 0 && curIntentional < incUp) {
+            // Older mirror has pins while newer mirror only has 0 pins from an accidental overwrite -> rescue pins!
+            out[k] = {
+              ...cur,
+              markers: cloneMarkerList(inc.markers),
+              startSectionEnabled: inc.startSectionEnabled !== false
+            };
           }
         }
         return out;
@@ -16404,20 +16761,44 @@
         if (fileMemoryInitPromise) return fileMemoryInitPromise;
         fileMemoryInitPromise = (async () => {
           const legacyMap = readLegacyLocalStorageMemories();
-          const idbMap = await loadFileMemoriesFromIDB();
-          let merged = mergeMemoryMapsSafe(idbMap || {}, legacyMap);
+          const compactMap = readCompactLocalStorageMirror();
+          const [idbMap, vaultMap, opfsMap] = await Promise.all([
+            loadFileMemoriesFromIDB(),
+            loadPinVaultFromIDB(),
+            loadPinVaultFromOpfs()
+          ]);
+          let merged = {};
+          merged = mergeMemoryMapsSafe(merged, idbMap || {});
+          merged = mergeMemoryMapsSafe(merged, vaultMap || {});
+          merged = mergeMemoryMapsSafe(merged, opfsMap || {});
+          merged = mergeMemoryMapsSafe(merged, compactMap || {});
+          merged = mergeMemoryMapsSafe(merged, legacyMap || {});
           if (fileMemoryCache && typeof fileMemoryCache === 'object') {
             merged = mergeMemoryMapsSafe(merged, fileMemoryCache);
           }
           fileMemoryCache = merged;
           fileMemoryIdbReady = true;
 
+          const totalKeys = Object.keys(merged).length;
           const hadLegacy = Boolean(localStorage.getItem(LS_FILE_MEM_KEY) || localStorage.getItem(LS_ACTIVE_MEM_SNAPSHOT_KEY));
-          if ((hadLegacy || fileMemoryPendingWriteBeforeReady) && Object.keys(merged).length > 0) {
+          const vaultMissing = totalKeys > 0 && (!vaultMap || Object.keys(vaultMap).length < totalKeys);
+          const idbMissing = totalKeys > 0 && (!idbMap || Object.keys(idbMap).length < totalKeys);
+          const opfsMissing = totalKeys > 0 && (!opfsMap || Object.keys(opfsMap).length < totalKeys);
+          const compactMissing = totalKeys > 0 && Object.keys(compactMap).length < totalKeys;
+
+          if (totalKeys > 0 && (hadLegacy || fileMemoryPendingWriteBeforeReady || vaultMissing || idbMissing || opfsMissing || compactMissing)) {
             fileMemoryPendingWriteBeforeReady = false;
+            writeCompactLocalStorageMirrorSync(merged);
+            persistPinVaultToIDB(merged);
+            persistPinVaultToOpfs(merged);
             await persistFileMemoriesToIDB(merged);
             try { localStorage.removeItem(LS_ACTIVE_MEM_SNAPSHOT_KEY); } catch (_) {}
           }
+          try {
+            if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+              pinVaultHealth.storagePersisted = Boolean(await navigator.storage.persisted());
+            }
+          } catch (_) {}
           updateMemoryCountBadge();
           updateStartupLastFileHint();
           return fileMemoryCache;
@@ -16431,7 +16812,7 @@
 
       function readAllFileMemories() {
         if (fileMemoryCache === null) {
-          fileMemoryCache = readLegacyLocalStorageMemories();
+          fileMemoryCache = mergeMemoryMapsSafe(readCompactLocalStorageMirror(), readLegacyLocalStorageMemories());
         }
         return { ...fileMemoryCache };
       }
@@ -16440,30 +16821,41 @@
         const nextMap = (map && typeof map === 'object') ? { ...map } : {};
         fileMemoryCache = nextMap;
         if (!fileMemoryIdbReady) {
-          // CRITICAL GUARD: Never overwrite IndexedDB before initial hydration completes!
-          // initFileMemoryStore() will merge fileMemoryCache with IDB and persist safely once ready.
+          // CRITICAL GUARD: Never overwrite IndexedDB/Vault before initial hydration completes!
+          // initFileMemoryStore() will merge fileMemoryCache with all 4 mirrors and persist safely once ready.
           fileMemoryPendingWriteBeforeReady = true;
           return;
         }
+        // 4-Layer Synchronous + Asynchronous Mirror Persistence
+        writeCompactLocalStorageMirrorSync(nextMap);
+        persistPinVaultToIDB(nextMap);
+        persistPinVaultToOpfs(nextMap);
         persistFileMemoriesToIDB(nextMap);
       }
 
       // Match audio by exact file size + duration (tolerates metadata vs PCM decode duration drift <= 0.65s,
       // with a secondary <= 3.0s VBR fallback prioritizing records that contain pins).
-      // Also seamlessly migrates legacy v24 records that stored exact file size without duration.
+      // BUG #2 FIX: Even if an exact-key 0-pin duplicate exists, prefer a same-size record with real pins!
       function lookupFileMemoryEntry(size, duration = null) {
         const targetSize = Math.max(0, Math.round(Number(size) || 0));
         if (targetSize <= 0) return null;
         const map = readAllFileMemories();
         const hasDur = typeof duration === 'number' && isFinite(duration) && duration > 0;
 
+        let exactZeroPinHit = null;
         if (hasDur) {
           const exactKey = makeFileFingerprint(targetSize, duration);
           if (map[exactKey]) {
-            return { key: exactKey, rec: map[exactKey] };
+            const exactPins = Array.isArray(map[exactKey].markers) ? map[exactKey].markers.length : 0;
+            if (exactPins > 0) {
+              return { key: exactKey, rec: map[exactKey] };
+            }
+            exactZeroPinHit = { key: exactKey, rec: map[exactKey] };
           }
         }
 
+        let bestPinnedMatch = null;
+        let bestPinnedScore = -Infinity;
         let bestDurMatch = null;
         let bestDurDiff = Infinity;
         let bestLooseDurMatch = null;
@@ -16473,31 +16865,43 @@
         for (const key in map) {
           const rec = map[key];
           if (!rec || Number(rec.size) !== targetSize) continue;
+          const pinCount = Array.isArray(rec.markers) ? rec.markers.length : 0;
 
           if (hasDur && typeof rec.duration === 'number' && isFinite(rec.duration) && rec.duration > 0) {
             const diff = Math.abs(rec.duration - duration);
+            if (diff <= 3.0 && pinCount > 0) {
+              const score = 10000 - diff * 100 + Math.min(pinCount, 50) * 5;
+              if (score > bestPinnedScore || (Math.abs(score - bestPinnedScore) <= 0.01 && (rec.updatedAt || 0) > (bestPinnedMatch?.rec?.updatedAt || 0))) {
+                bestPinnedScore = score;
+                bestPinnedMatch = { key, rec };
+              }
+            }
             if (diff <= 0.65) {
               if (diff < bestDurDiff - 0.001 || (Math.abs(diff - bestDurDiff) <= 0.001 && (rec.updatedAt || 0) > (bestDurMatch?.rec?.updatedAt || 0))) {
                 bestDurDiff = diff;
                 bestDurMatch = { key, rec };
               }
             } else if (diff <= 3.0) {
-              const pinBonus = (Array.isArray(rec.markers) && rec.markers.length > 0) ? 1000 : 0;
-              const score = pinBonus - diff * 10;
+              const score = (pinCount > 0 ? 1000 : 0) - diff * 10;
               if (score > bestLooseScore) {
                 bestLooseScore = score;
                 bestLooseDurMatch = { key, rec };
               }
             }
           } else if (!hasDur || !(typeof rec.duration === 'number' && rec.duration > 0)) {
-            // Either duration not yet probed (playlist preview) OR legacy pre-v25 record without stored duration
-            if (!bestLegacySizeMatch || (rec.updatedAt || 0) > (bestLegacySizeMatch.rec.updatedAt || 0)) {
+            if (pinCount > 0 && (!bestPinnedMatch || (rec.updatedAt || 0) > (bestPinnedMatch.rec.updatedAt || 0))) {
+              if (bestPinnedScore < 0) {
+                bestPinnedScore = 500;
+                bestPinnedMatch = { key, rec };
+              }
+            }
+            if (!bestLegacySizeMatch || (pinCount > 0 && !(bestLegacySizeMatch.rec.markers && bestLegacySizeMatch.rec.markers.length > 0)) || (rec.updatedAt || 0) > (bestLegacySizeMatch.rec.updatedAt || 0)) {
               bestLegacySizeMatch = { key, rec };
             }
           }
         }
 
-        return bestDurMatch || bestLooseDurMatch || bestLegacySizeMatch || null;
+        return bestPinnedMatch || exactZeroPinHit || bestDurMatch || bestLooseDurMatch || bestLegacySizeMatch || null;
       }
 
       // ==================== SAME-FILENAME PIN RESCUE ENGINE ====================
@@ -16617,6 +17021,11 @@
           }
         } catch (_) {}
 
+        readPinTrashList().forEach((rec, idx) => {
+          const reasonTag = rec.reason ? `ゴミ箱（${rec.reason}直前）` : 'ゴミ箱（削除直前）';
+          rawSources.push({ key: rec.trashId || `trash_${idx}`, rec, sourceLabel: reasonTag, isTrash: true });
+        });
+
         readPinRescueShadowList().forEach((rec, idx) => {
           rawSources.push({ key: rec.shadowKey || `shadow_${idx}`, rec, sourceLabel: '自動退避バックアップ' });
         });
@@ -16653,6 +17062,7 @@
               markers: cloneMarkerList(pins)
             },
             sourceLabel: item.sourceLabel,
+            isTrash: Boolean(item.isTrash),
             matchType: matchInfo.matchType,
             matchedName: matchInfo.matchedName,
             pinCount: pins.length,
@@ -16761,7 +17171,7 @@
 
       function saveCurrentFileMemory(immediate = false, saveOpts = null) {
         if (!state.hasAudio) return;
-        const allowEmptyOverwrite = Boolean(saveOpts && saveOpts.allowEmptyOverwrite);
+        const allowPinDecrease = Boolean(saveOpts && (saveOpts.allowPinDecrease || saveOpts.allowEmptyOverwrite));
         const doSave = () => {
           clearTimeout(saveMemTimer);
           saveMemTimer = null;
@@ -16773,6 +17183,7 @@
             const ytOrig = state.currentFileOrigName || `YouTube (${state.ytVideoId})`;
             const ytDisp = trackTitleEl.textContent.trim() || ytOrig;
             const ytKey = makeYouTubeMemoryKey(state.ytVideoId);
+            const nowMs = Date.now();
             const ytSnapshot = {
               sourceType: 'youtube',
               ytVideoId: state.ytVideoId,
@@ -16789,13 +17200,28 @@
               pitchSemitones: 0,
               sectionRepeat: Boolean(state.sectionRepeat),
               zoomWindowSeconds: state.zoomWindowSeconds,
-              updatedAt: Date.now()
+              updatedAt: nowMs,
+              ...(allowPinDecrease ? { intentionalPinEditAt: nowMs } : {})
             };
             const map = readAllFileMemories();
             const existingYt = map[ytKey];
-            if (!allowEmptyOverwrite && ytSnapshot.markers.length === 0 && existingYt && Array.isArray(existingYt.markers) && existingYt.markers.length > 0) {
-              ytSnapshot.markers = cloneMarkerList(existingYt.markers);
+            const prevYtPins = (existingYt && Array.isArray(existingYt.markers)) ? existingYt.markers.length : 0;
+            if (!allowPinDecrease && prevYtPins > ytSnapshot.markers.length) {
+              ytSnapshot.markers = ytSnapshot.markers.length === 0
+                ? cloneMarkerList(existingYt.markers)
+                : mergePinRecords(existingYt, ytSnapshot, Math.max(ytDur, Number(existingYt.duration) || 0)).markers;
               ytSnapshot.startSectionEnabled = existingYt.startSectionEnabled !== false;
+              // Heal live UI state so screen and DB never diverge
+              state.markers = cloneMarkerList(ytSnapshot.markers);
+              state.startSectionEnabled = ytSnapshot.startSectionEnabled;
+              if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
+                state.playlist[state.currentTrackIndex].markers = cloneMarkerList(state.markers);
+              }
+              renderMarkerList();
+              updateHeaderSubInfo();
+              updatePinButtonsUI();
+              updateSectionBarUI();
+              renderAllCanvases();
             }
             state.currentMemoryKey = ytKey;
             map[ytKey] = ytSnapshot;
@@ -16805,20 +17231,22 @@
             }
             writeAllFileMemories(map);
             updateShareButtonState();
-            try {
-              localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
-                sourceType: 'youtube',
-                ytVideoId: state.ytVideoId,
-                ytUrl: ytSnapshot.ytUrl,
-                origName: ytOrig,
-                displayName: ytDisp,
-                size: 0,
-                duration: ytSnapshot.duration,
-                markerCount: state.markers.length,
-                currentTime: ytSnapshot.currentTime,
-                updatedAt: ytSnapshot.updatedAt
-              }));
-            } catch (_) {}
+            if (activeDeck === 'A') {
+              try {
+                localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
+                  sourceType: 'youtube',
+                  ytVideoId: state.ytVideoId,
+                  ytUrl: ytSnapshot.ytUrl,
+                  origName: ytOrig,
+                  displayName: ytDisp,
+                  size: 0,
+                  duration: ytSnapshot.duration,
+                  markerCount: state.markers.length,
+                  currentTime: ytSnapshot.currentTime,
+                  updatedAt: ytSnapshot.updatedAt
+                }));
+              } catch (_) {}
+            }
             return;
           }
 
@@ -16877,35 +17305,82 @@
             return;
           }
 
+          if (allowPinDecrease) {
+            snapshot.intentionalPinEditAt = snapshot.updatedAt;
+          }
+
           const key = makeFileFingerprint(size, effectiveDur);
           const map = readAllFileMemories();
 
-          // Find any existing record for this file (exact key, active memory key, or zero-duration key)
-          const existingPrevRec = map[key]
-            || (state.currentMemoryKey && map[state.currentMemoryKey] && Number(map[state.currentMemoryKey].size) === size ? map[state.currentMemoryKey] : null)
-            || map[makeFileFingerprint(size, 0)]
-            || null;
+          // Find any existing record for this file: exact key, active memory key, drifted-duration match, or zero-duration key
+          const fuzzyHit = lookupFileMemoryEntry(size, effectiveDur > 0 ? effectiveDur : null);
+          const candidatesPrev = [
+            map[key] ? { key, rec: map[key] } : null,
+            (state.currentMemoryKey && map[state.currentMemoryKey] && Number(map[state.currentMemoryKey].size) === size)
+              ? { key: state.currentMemoryKey, rec: map[state.currentMemoryKey] }
+              : null,
+            fuzzyHit,
+            map[makeFileFingerprint(size, 0)] ? { key: makeFileFingerprint(size, 0), rec: map[makeFileFingerprint(size, 0)] } : null
+          ].filter(Boolean);
 
-          // CRITICAL GUARD: Never overwrite existing pins with 0 pins during automatic saves (e.g. startup/durationchange/visibilitychange)
-          if (!allowEmptyOverwrite && snapshot.markers.length === 0 && existingPrevRec && Array.isArray(existingPrevRec.markers) && existingPrevRec.markers.length > 0) {
-            snapshot.markers = cloneMarkerList(existingPrevRec.markers);
-            snapshot.startSectionEnabled = existingPrevRec.startSectionEnabled !== false;
-          }
-
-          // Migrate legacy/zero-duration key or minor duration-refinement key cleanly in place so no duplicate entry remains
-          if (state.currentMemoryKey && state.currentMemoryKey !== key && map[state.currentMemoryKey]) {
-            const prevRec = map[state.currentMemoryKey];
-            const sameSize = Number(prevRec.size) === size;
-            const legacyNoDur = !(typeof prevRec.duration === 'number' && prevRec.duration > 0);
-            const minorDurDrift = typeof prevRec.duration === 'number' && Math.abs(prevRec.duration - effectiveDur) <= 1.0;
-            if (sameSize && (legacyNoDur || minorDurDrift)) {
-              delete map[state.currentMemoryKey];
+          // Pick the richest existing record (most pins, then newest) so drifted 0-pin duplicates never hide real pins
+          let existingPrevEntry = null;
+          for (let ci = 0; ci < candidatesPrev.length; ci++) {
+            const c = candidatesPrev[ci];
+            if (!c || !c.rec) continue;
+            const cPins = Array.isArray(c.rec.markers) ? c.rec.markers.length : 0;
+            const bestPins = (existingPrevEntry && Array.isArray(existingPrevEntry.rec.markers)) ? existingPrevEntry.rec.markers.length : -1;
+            if (!existingPrevEntry || cPins > bestPins || (cPins === bestPins && (c.rec.updatedAt || 0) > (existingPrevEntry.rec.updatedAt || 0))) {
+              existingPrevEntry = c;
             }
           }
-          const zeroDurKey = makeFileFingerprint(size, 0);
-          if (zeroDurKey !== key && map[zeroDurKey]) {
-            delete map[zeroDurKey];
+          const existingPrevRec = existingPrevEntry ? existingPrevEntry.rec : null;
+
+          // CRITICAL GUARD (Bug #1 & #5): Never reduce or zero-out existing pins during automatic saves (startup/probe/durationchange/visibilitychange)
+          const prevPinCount = (existingPrevRec && Array.isArray(existingPrevRec.markers)) ? existingPrevRec.markers.length : 0;
+          if (!allowPinDecrease && prevPinCount > snapshot.markers.length) {
+            if (snapshot.markers.length === 0) {
+              snapshot.markers = cloneMarkerList(existingPrevRec.markers);
+              snapshot.startSectionEnabled = existingPrevRec.startSectionEnabled !== false;
+            } else {
+              const mergedRec = mergePinRecords(existingPrevRec, snapshot, Math.max(effectiveDur, Number(existingPrevRec.duration) || 0));
+              snapshot.markers = cloneMarkerList(mergedRec.markers);
+            }
+            // Self-heal live screen markers so UI and persistent storage stay 100% in sync!
+            state.markers = cloneMarkerList(snapshot.markers);
+            state.startSectionEnabled = snapshot.startSectionEnabled;
+            const maxHealedT = state.markers.reduce((mx, m) => Math.max(mx, Number(m.time) || 0), 0);
+            if (maxHealedT > state.duration - 0.5) {
+              state.duration = Math.max(state.duration, maxHealedT + 2);
+              state.numRows = computeRows(state.duration);
+            }
+            if (activeDeck === 'A' && state.playlist[state.currentTrackIndex]) {
+              state.playlist[state.currentTrackIndex].markers = cloneMarkerList(state.markers);
+              state.playlist[state.currentTrackIndex].startSectionEnabled = state.startSectionEnabled;
+            }
+            renderMarkerList();
+            updateHeaderSubInfo();
+            updatePinButtonsUI();
+            updateSectionBarUI();
+            renderAllCanvases();
           }
+
+          // Migrate legacy/zero-duration/drifted-duration keys cleanly in place so no duplicate 0-pin keys remain
+          const keysToClean = new Set();
+          if (state.currentMemoryKey && state.currentMemoryKey !== key) keysToClean.add(state.currentMemoryKey);
+          if (existingPrevEntry && existingPrevEntry.key && existingPrevEntry.key !== key) keysToClean.add(existingPrevEntry.key);
+          const zeroDurKey = makeFileFingerprint(size, 0);
+          if (zeroDurKey !== key) keysToClean.add(zeroDurKey);
+          keysToClean.forEach((oldK) => {
+            const prevRec = map[oldK];
+            if (!prevRec) return;
+            const sameSize = Number(prevRec.size) === size;
+            const legacyNoDur = !(typeof prevRec.duration === 'number' && prevRec.duration > 0);
+            const minorDurDrift = typeof prevRec.duration === 'number' && Math.abs(prevRec.duration - effectiveDur) <= 3.0;
+            if (sameSize && (legacyNoDur || minorDurDrift)) {
+              delete map[oldK];
+            }
+          });
 
           state.currentMemoryKey = key;
           map[key] = snapshot;
@@ -16921,19 +17396,21 @@
           saveTranscriptForFile(size, effectiveDur, state.transcriptSegments);
           updateShareButtonState();
 
-          try {
-            localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
-              sourceType: 'audio',
-              origName,
-              displayName,
-              size,
-              duration: snapshot.duration,
-              folderHint: state.currentFileFolderHint || '',
-              markerCount: state.markers.length,
-              currentTime: snapshot.currentTime,
-              updatedAt: snapshot.updatedAt
-            }));
-          } catch (_) {}
+          if (activeDeck === 'A') {
+            try {
+              localStorage.setItem(LS_LAST_SESSION_KEY, JSON.stringify({
+                sourceType: 'audio',
+                origName,
+                displayName,
+                size,
+                duration: snapshot.duration,
+                folderHint: state.currentFileFolderHint || '',
+                markerCount: state.markers.length,
+                currentTime: snapshot.currentTime,
+                updatedAt: snapshot.updatedAt
+              }));
+            } catch (_) {}
+          }
         };
 
         if (immediate) {
@@ -18067,6 +18544,17 @@
         const el = document.getElementById('modalMemoryCount');
         const count = Object.keys(readAllFileMemories()).length;
         if (el) el.textContent = `${count}曲 記憶中`;
+        const statusEl = document.getElementById('modalPinVaultStatus');
+        if (statusEl) {
+          const layers = ['IDB'];
+          if (pinVaultHealth.dedicatedVaultOk) layers.unshift('専用Vault');
+          if (pinVaultHealth.opfsOk) layers.push('OPFS');
+          if (pinVaultHealth.compactMirrorOk) layers.push('即時ミラー');
+          if (pinVaultHealth.nativeVaultOk) layers.push('端末保護');
+          const trashCnt = readPinTrashList().length;
+          const persistTag = pinVaultHealth.storagePersisted ? ' • 永続化済' : '';
+          statusEl.textContent = `${layers.length}重保護: ${layers.join(' + ')} • ゴミ箱 ${trashCnt}件${persistTag}`;
+        }
         updateShareButtonState();
       }
 
@@ -23972,14 +24460,14 @@
             }
           }
           let mem = null;
-          if (!isUnsavedRec && opts.restoreFromMemory !== false && finalMarkers.length === 0) {
+          if (!isUnsavedRec && opts.restoreFromMemory !== false && (finalMarkers.length === 0 || opts.preferMemoryOverPlaylist)) {
             const hit = lookupFileMemoryEntry(blob.size, durationProbed ? resolvedDuration : null);
             if (hit) {
               mem = hit.rec;
               state.currentMemoryKey = hit.key;
             }
           } else if (isUnsavedRec && opts.restoreFromTempCache && finalMarkers.length === 0) {
-            mem = loadTempSessionState(blob.size, durationProbed ? resolvedDuration : null);
+            mem = loadTempSessionState(blob.size, durationProbed ? resolvedDuration : null, activeDeck === 'B');
           }
           if (mem) {
             restoredFromMem = true;
@@ -23987,7 +24475,9 @@
             if (mem.displayName && mem.displayName !== mem.origName) {
               finalDisplayName = mem.displayName;
             }
-            if (Array.isArray(mem.markers)) finalMarkers = cloneMarkerList(mem.markers);
+            if (Array.isArray(mem.markers) && (mem.markers.length > 0 || finalMarkers.length === 0)) {
+              finalMarkers = cloneMarkerList(mem.markers);
+            }
             finalStartSecEnabled = mem.startSectionEnabled !== false;
             if (typeof mem.currentTime === 'number' && isFinite(mem.currentTime)) {
               finalCurrentTime = mem.currentTime;
@@ -24012,11 +24502,13 @@
           }
           state.restoredFromMemory = restoredFromMem;
 
-          // When duration wasn't resolved yet (e.g. Android content:// URI or VBR MP3), expand placeholder span so pins >30s are NEVER clipped!
+          // BUG #1 FIX: Even when probeDuration returned a short/VBR estimate, expand span so tail pins are NEVER clipped or erased!
           const maxPinTime = finalMarkers.reduce((mx, m) => Math.max(mx, Number(m.time) || 0), 0);
-          const safeInitialDuration = durationProbed
-            ? resolvedDuration
-            : Math.max(resolvedDuration, maxPinTime + 5, finalCurrentTime + 5, (finalTempMarker || 0) + 5);
+          const safeInitialDuration = Math.max(
+            resolvedDuration,
+            maxPinTime > 0 ? maxPinTime + 2 : 0,
+            !durationProbed ? Math.max(finalCurrentTime + 5, (finalTempMarker || 0) + 5) : 0
+          );
 
           // Cancel any running transcription for previous track and restore saved transcript if present
           if (state.transcriptRunning) {
@@ -24047,9 +24539,7 @@
           state.lastSyncTime = state.currentTime;
           state.lastSyncPerf = performance.now();
           state.numRows = computeRows(safeInitialDuration);
-          state.markers = durationProbed
-            ? finalMarkers.filter(m => m.time > 0.05 && m.time < safeInitialDuration - 0.05)
-            : finalMarkers.filter(m => m.time > 0.05);
+          state.markers = finalMarkers.filter(m => m.time > 0.05);
           state.startSectionEnabled = finalStartSecEnabled;
           state.tempMarker = (finalTempMarker !== null && finalTempMarker >= 0 && (!durationProbed || finalTempMarker <= safeInitialDuration)) ? finalTempMarker : null;
           state.autoWaveGain = 1.0;
@@ -24078,7 +24568,9 @@
                   state.currentMemoryKey = lateHit.key;
                   state.restoredFromMemory = true;
                   if (Array.isArray(lateHit.rec.markers)) {
-                    state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05 && m.time < d - 0.05);
+                    state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05);
+                    const maxLateT = state.markers.reduce((mx, m) => Math.max(mx, Number(m.time) || 0), 0);
+                    if (maxLateT > state.duration - 0.5) state.duration = Math.max(state.duration, maxLateT + 2);
                   }
                   state.startSectionEnabled = lateHit.rec.startSectionEnabled !== false;
                   if (typeof lateHit.rec.currentTime === 'number' && isFinite(lateHit.rec.currentTime) && state.currentTime <= 0.1) {
@@ -24628,7 +25120,9 @@
             state.currentMemoryKey = lateHit.key;
             state.restoredFromMemory = true;
             if (Array.isArray(lateHit.rec.markers)) {
-              state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05 && m.time < state.duration - 0.05);
+              state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05);
+              const maxLateT = state.markers.reduce((mx, m) => Math.max(mx, Number(m.time) || 0), 0);
+              if (maxLateT > state.duration - 0.5) state.duration = Math.max(state.duration, maxLateT + 2);
             }
             state.startSectionEnabled = lateHit.rec.startSectionEnabled !== false;
             renderMarkerList();
@@ -24793,7 +25287,9 @@
             state.currentMemoryKey = lateHit.key;
             state.restoredFromMemory = true;
             if (Array.isArray(lateHit.rec.markers)) {
-              state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05 && m.time < state.duration - 0.05);
+              state.markers = cloneMarkerList(lateHit.rec.markers).filter(m => m.time > 0.05);
+              const maxLateT = state.markers.reduce((mx, m) => Math.max(mx, Number(m.time) || 0), 0);
+              if (maxLateT > state.duration - 0.5) state.duration = Math.max(state.duration, maxLateT + 2);
             }
             state.startSectionEnabled = lateHit.rec.startSectionEnabled !== false;
             renderMarkerList();
@@ -30505,9 +31001,10 @@ ${info.url}`;
         if (convMode === 'y2g' && nearYellow) {
           const idx = state.markers.findIndex(m => m.id === nearYellow.id);
           if (idx >= 0) {
+            pushPinTrashSnapshot('一時ピン変換');
             const removed = state.markers.splice(idx, 1)[0];
             state.tempMarker = removed.time;
-            syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
+            syncCurrentPlaylistMarkers({ allowPinDecrease: true });
             updateHeaderSubInfo();
             updatePinButtonsUI();
             updateSectionBarUI();
@@ -30585,8 +31082,9 @@ ${info.url}`;
         if (!id) return false;
         const idx = state.markers.findIndex(m => m.id === id);
         if (idx < 0) return false;
+        pushPinTrashSnapshot('1ピン削除');
         const removed = state.markers.splice(idx, 1)[0];
-        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
+        syncCurrentPlaylistMarkers({ allowPinDecrease: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -31456,6 +31954,7 @@ ${info.url}`;
         const wasPlaying = state.isPlaying;
         if (wasPlaying) pausePlayback();
         stopInertia();
+        pushPinTrashSnapshot('区間削除');
 
         // Fast Zero-Copy Blob Slice Cut for Large Streamed WAVs (no AudioBuffer needed!)
         if (!state.audioBuffer && state.wavMeta && state.rawBlob) {
@@ -31716,7 +32215,7 @@ ${info.url}`;
         }
 
         seekTo(Math.min(state.duration, spliceTime), { setGreenPin: false });
-        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
+        syncCurrentPlaylistMarkers({ allowPinDecrease: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -32607,8 +33106,9 @@ ${info.url}`;
         if (!editingMarkTarget || editingMarkTarget.isStart) return;
         const idx = state.markers.findIndex(m => m.id === editingMarkTarget.markerId);
         if (idx >= 0) {
+          pushPinTrashSnapshot('編集画面から削除');
           const removed = state.markers.splice(idx, 1)[0];
-          syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
+          syncCurrentPlaylistMarkers({ allowPinDecrease: true });
           updateHeaderSubInfo();
           updatePinButtonsUI();
           updateSectionBarUI();
@@ -33360,7 +33860,7 @@ ${info.url}`;
         if (item.isYouTube && item.ytVideoId) {
           await loadYouTubeVideo(item.ytVideoId, { autoPlay, fromPlaylist: true, ytUrl: item.ytUrl, displayName: item.name });
         } else {
-          await loadAudioBlob(item.blob, item.name, item.markers || [], autoPlay, null, item.startSectionEnabled !== false, { origName: item.origName || item.name, restoreFromMemory: !item.isUnsavedRecording, persistSession: true, isUnsavedRecording: Boolean(item.isUnsavedRecording), fileHandle: item.fileHandle || null, folderHint: item.folderHint || '' });
+          await loadAudioBlob(item.blob, item.name, item.markers || [], autoPlay, null, item.startSectionEnabled !== false, { origName: item.origName || item.name, restoreFromMemory: !item.isUnsavedRecording, preferMemoryOverPlaylist: !item.isUnsavedRecording, persistSession: true, isUnsavedRecording: Boolean(item.isUnsavedRecording), fileHandle: item.fileHandle || null, folderHint: item.folderHint || '' });
         }
         showToast(`トラック ${safeIdx + 1}/${state.playlist.length}: ${item.name}`);
       }
@@ -46349,11 +46849,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v160';
+      const APP_VERSION = 'v161';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v161',
+          verNum: 161,
+          date: '2026/12/28',
+          title: 'ピン消失対策を徹底強化（4重ミラー専用Vault・残存5バグ修正・削除ピンのゴミ箱復元）',
+          items: [
+            'ピン記憶を音声キャッシュDBから分離した専用Vault（IndexedDB）・OPFSファイル・全曲軽量ミラー（localStorage）・従来IDBの4重保存へ強化し、起動時に永続ストレージ化（storage.persist）を自動要求するようにしました',
+            'VBR音源等の長さ誤判定で後半ピンが切り捨てられるバグ、長さズレによる0個重複キー生成、デッキ切替／アプリ更新時の保存待ち漏れ、曲一覧切替時の古いピン上書き、0個ガード時の画面未同期の5点をすべて修正しました',
+            '1ピン削除・全削除・区間削除の直前状態を自動退避する「ゴミ箱」を追加し、同ファイル名限定のレスキュー画面から1タップで元に戻せるようにしました'
+          ]
+        },
         {
           version: 'v160',
           verNum: 160,
@@ -48700,7 +49211,12 @@ ${info.url}`;
         try {
           saveCurrentFileMemory(true);
           saveAppPrefs();
-          try { await Promise.race([sessionTrackIdbQueue, new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+          try {
+            await Promise.race([
+              Promise.allSettled([fileMemoryIdbQueue, pinVaultIdbQueue, pinOpfsWriteQueue, sessionTrackIdbQueue]),
+              new Promise(r => setTimeout(r, 3000))
+            ]);
+          } catch (_) {}
           appUpdateState.checking = true;
           updateAppUpdateButtonUI();
           appUpdateBtnLabel.textContent = '更新中...';
@@ -50212,10 +50728,11 @@ ${info.url}`;
 
       function executeClearAllMarkers() {
         clearPinsConfirmModal.classList.add('hidden');
+        pushPinTrashSnapshot('全削除');
         state.markers = [];
         state.startSectionEnabled = true;
         state.tempMarker = null;
-        syncCurrentPlaylistMarkers({ allowEmptyOverwrite: true });
+        syncCurrentPlaylistMarkers({ allowPinDecrease: true });
         updateHeaderSubInfo();
         updatePinButtonsUI();
         updateSectionBarUI();
@@ -50918,11 +51435,15 @@ ${info.url}`;
         closeClearPinMemoryModal();
         fileMemoryCache = {};
         clearFileMemoriesFromIDB();
+        clearPinVaultFromIDB();
+        clearPinVaultFromOpfs();
         try {
           localStorage.removeItem(LS_FILE_MEM_KEY);
+          localStorage.removeItem(LS_PINS_COMPACT_MIRROR_KEY);
           localStorage.removeItem(LS_ACTIVE_MEM_SNAPSHOT_KEY);
           localStorage.removeItem(LS_LAST_SESSION_KEY);
           localStorage.removeItem(LS_PIN_RESCUE_SHADOW_KEY);
+          localStorage.removeItem(LS_PIN_TRASH_KEY);
           localStorage.removeItem(LS_TEMP_SESSION_STATE_KEY);
           localStorage.removeItem(LS_COMPARE_B_TEMP_STATE_KEY);
         } catch (_) {}
@@ -50978,8 +51499,11 @@ ${info.url}`;
             markers: rescuedPins
           };
         }
+        if (mode !== 'merge' && state.markers.length > 0) {
+          pushPinTrashSnapshot('レスキュー上書き');
+        }
         applyPinRecordToLiveTrack(nextRec, false);
-        saveCurrentFileMemory(true);
+        saveCurrentFileMemory(true, { allowPinDecrease: mode !== 'merge' });
         updateMemoryCountBadge();
         closePinRescueModal();
         showToast(mode === 'merge'
@@ -51021,8 +51545,9 @@ ${info.url}`;
           head.className = 'pin-rescue-item-head';
           const matchBadgeCls = cand.matchType === 'exact' ? 'exact' : 'stem';
           const matchBadgeTxt = cand.matchType === 'exact' ? 'ファイル名完全一致' : '同ファイル名（形式違い）';
+          const srcBadgeCls = cand.isTrash ? 'trash' : 'src';
           const appliedTag = cand.alreadyApplied ? '<span class="pin-rescue-badge exact">適用中</span>' : '';
-          head.innerHTML = `<div class="pin-rescue-badges"><span class="pin-rescue-badge ${matchBadgeCls}">${matchBadgeTxt}</span><span class="pin-rescue-badge src">${escapeHtml(cand.sourceLabel)}</span>${appliedTag}</div><span class="pin-rescue-count mono">黄色ピン ${cand.pinCount}個</span>`;
+          head.innerHTML = `<div class="pin-rescue-badges"><span class="pin-rescue-badge ${matchBadgeCls}">${matchBadgeTxt}</span><span class="pin-rescue-badge ${srcBadgeCls}">${escapeHtml(cand.sourceLabel)}</span>${appliedTag}</div><span class="pin-rescue-count mono">黄色ピン ${cand.pinCount}個</span>`;
           card.appendChild(head);
 
           const fnameEl = document.createElement('div');
@@ -52290,7 +52815,17 @@ ${info.url}`;
         ensureAnimationLoopRunning();
         setTimeout(() => checkForAppUpdate({ silent: true }), 1800);
 
-        // Hydrate unlimited pin memory from IndexedDB (auto-migrating legacy localStorage records)
+        // Request persistent storage immediately so OS/browser never evicts pin vaults under low storage
+        requestPersistentStorageBestEffort().then(async () => {
+          try {
+            if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+              pinVaultHealth.storagePersisted = Boolean(await navigator.storage.persisted());
+              updateMemoryCountBadge();
+            }
+          } catch (_) {}
+        }).catch(() => {});
+
+        // Hydrate unlimited pin memory from all 4 redundant mirrors (Dedicated Pin Vault IDB + Session IDB + OPFS + Compact Mirror)
         await initFileMemoryStore();
         appBootstrapDone = true;
 
