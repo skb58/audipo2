@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v161">
+  <meta name="app-version" content="v162">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1263,6 +1263,7 @@
 
     /* Full-Screen Landscape Immersive Mode (2-Octave Keyboard + Prominent "縦に戻す" Button) */
     body.kbd-immersive .app-header,
+    body.kbd-immersive #waveMiniMetroBar,
     body.kbd-immersive #waveMiniTunerBar,
     body.kbd-immersive #zoomPane,
     body.kbd-immersive #zoomCollapsedBar,
@@ -3860,6 +3861,390 @@
 
     .rec-stop-btn:active {
       transform: scale(0.96);
+    }
+
+    /* ==================== 2.45 SLIM HORIZONTAL WAVEFORM MINI METRONOME BAR ==================== */
+    .wave-mini-metro {
+      height: 27px;
+      width: 100%;
+      padding: 0 8px;
+      background: #13151b;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .wave-mini-metro.beat-accent {
+      background: rgba(161, 98, 7, 0.24);
+      border-top-color: rgba(250, 204, 21, 0.58);
+    }
+
+    .wave-mini-metro.beat-muted {
+      background: rgba(88, 28, 135, 0.22);
+      border-top-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .wave-mini-metro-info {
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: rgba(66, 165, 245, 0.15);
+      border: 1px solid rgba(66, 165, 245, 0.42);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .wave-mini-metro-info:active {
+      transform: scale(0.94);
+    }
+
+    .wave-mini-metro-beat {
+      color: #fde047;
+      font-weight: 800;
+    }
+
+    .wave-mini-metro-track {
+      position: relative;
+      flex: 1;
+      min-width: 80px;
+      height: 19px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .wave-mini-metro-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(250, 204, 21, 0.50) 0%,
+        rgba(56, 189, 248, 0.30) 50%,
+        rgba(250, 204, 21, 0.50) 100%
+      );
+    }
+
+    .wave-mini-metro-tick {
+      position: absolute;
+      top: 50%;
+      width: 2px;
+      height: 9px;
+      border-radius: 1px;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.32);
+      pointer-events: none;
+    }
+
+    .wave-mini-metro-tick.center {
+      width: 1px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .wave-mini-metro-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 48%, #38bdf8 100%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+      pointer-events: none;
+      will-change: left, transform, box-shadow;
+    }
+
+    .wave-mini-metro-dot.lit-accent {
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, #facc15 100%);
+      box-shadow: 0 0 11px #facc15, 0 0 20px rgba(250, 204, 21, 0.92);
+    }
+
+    .wave-mini-metro-dot.lit-subaccent {
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle, #fff7ed 0%, #fdba74 45%, #fb923c 100%);
+      box-shadow: 0 0 9px #fb923c, 0 0 15px rgba(251, 146, 60, 0.85);
+    }
+
+    .wave-mini-metro-dot.lit-beat {
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle, #ffffff 0%, #bae6fd 45%, #38bdf8 100%);
+      box-shadow: 0 0 10px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.9);
+    }
+
+    .wave-mini-metro-dot.lit-muted {
+      width: 11px;
+      height: 11px;
+      background: radial-gradient(circle, #f3e8ff 0%, #d8b4fe 48%, #a855f7 100%);
+      box-shadow: 0 0 9px rgba(168, 85, 247, 0.85);
+    }
+
+    .wave-mini-metro-stop {
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 5px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: transform 0.08s ease;
+    }
+
+    .wave-mini-metro-stop:active {
+      transform: scale(0.92);
+    }
+
+    /* Quick Speed / Speed Preset / Quick Metronome Compact Modals */
+    .quick-pop-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #1c1c22;
+      border: 1px solid rgba(96, 165, 250, 0.48);
+      border-radius: 18px;
+      padding: 15px 15px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.86), 0 0 24px rgba(66, 165, 245, 0.14);
+    }
+
+    .quick-pop-big-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: #93c5fd;
+      text-align: center;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
+    }
+
+    .quick-chip-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .quick-chip-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .quick-metro-bpm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-metro-bpm-left {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .quick-metro-bpm-input {
+      width: 78px;
+      height: 38px;
+      border-radius: 10px;
+      background: #101014;
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .quick-metro-bpm-input::-webkit-outer-spin-button,
+    .quick-metro-bpm-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .quick-metro-bpm-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .quick-metro-tap-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.58);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: none;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+
+    .quick-metro-tap-btn:active,
+    .quick-metro-tap-btn.tap-flash {
+      transform: scale(0.95);
+      background: rgba(250, 204, 21, 0.36);
+      color: #ffffff;
+    }
+
+    .quick-metro-beats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .quick-metro-toggle-btn {
+      height: 40px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid rgba(34, 197, 94, 0.72);
+      background: rgba(34, 197, 94, 0.22);
+      color: #bbf7d0;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .quick-metro-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .quick-metro-toggle-btn.is-running {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    body.theme-light .wave-mini-metro {
+      background: var(--lt-surface);
+      border-top: 1px solid rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .wave-mini-metro.beat-accent {
+      background: #fffbeb;
+      border-top-color: #d97706;
+    }
+
+    body.theme-light .wave-mini-metro.beat-muted {
+      background: #faf5ff;
+      border-top-color: #a855f7;
+    }
+
+    body.theme-light .wave-mini-metro-info {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.14);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .wave-mini-metro-beat {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .wave-mini-metro-tick {
+      background: rgba(17, 17, 17, 0.28);
+    }
+
+    body.theme-light .wave-mini-metro-tick.center {
+      background: rgba(17, 17, 17, 0.14);
+    }
+
+    body.theme-light .wave-mini-metro-stop {
+      background: #fef2f2;
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #dc2626;
+    }
+
+    body.theme-clean .wave-mini-metro {
+      background: #fff7fa;
+      border-top-color: #f7d6e5;
+    }
+
+    body.theme-clean .wave-mini-metro.beat-accent {
+      background: #fffbeb;
+      border-top-color: #f59e0b;
+    }
+
+    body.theme-light .quick-pop-card {
+      background: var(--lt-modal-bg);
+      border: 1px solid var(--lt-border);
+      border-radius: 20px;
+      color: var(--lt-ink);
+      box-shadow: 0 20px 56px rgba(15, 15, 20, 0.16);
+    }
+
+    body.theme-clean .quick-pop-card {
+      border-radius: 24px;
+      border-color: #f6d1e2;
+      box-shadow: 0 20px 56px rgba(157, 23, 77, 0.14);
+    }
+
+    body.theme-light .quick-pop-big-val {
+      color: var(--lt-accent);
+    }
+
+    body.theme-light .quick-metro-bpm-input {
+      background: var(--lt-input-bg);
+      border-color: var(--lt-border-strong);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .quick-metro-tap-btn {
+      background: var(--lt-card);
+      border-color: rgba(17, 17, 17, 0.15);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .quick-metro-tap-btn.tap-flash {
+      background: var(--lt-accent);
+      border-color: var(--lt-accent);
+      color: var(--lt-accent-text);
+    }
+
+    body.theme-light .quick-metro-toggle-btn {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+
+    body.theme-light .quick-metro-toggle-btn.is-running {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
     }
 
     /* ==================== 2.5 SLIM HORIZONTAL WAVEFORM MINI TUNER BAR ==================== */
@@ -12383,6 +12768,22 @@
       </div>
     </div>
 
+    <!-- Slim Unobtrusive Horizontal Mini Metronome Bar (Gliding Light, toggled by Row 3 Col 5 Metronome button) -->
+    <div id="waveMiniMetroBar" class="wave-mini-metro hidden" role="status" aria-label="スリムメトロノーム">
+      <button id="btnMiniMetroInfo" type="button" class="wave-mini-metro-info mono" title="タップしてテンポ・拍子を変更">
+        <span id="miniMetroBpmText">♩120</span>
+        <span id="miniMetroBeatText" class="wave-mini-metro-beat">4/4</span>
+      </button>
+      <div id="miniMetroTrack" class="wave-mini-metro-track" title="タップしてテンポ・拍子を変更">
+        <div class="wave-mini-metro-line"></div>
+        <span class="wave-mini-metro-tick" style="left:6%;"></span>
+        <span class="wave-mini-metro-tick center" style="left:50%;"></span>
+        <span class="wave-mini-metro-tick" style="left:94%;"></span>
+        <span id="miniMetroDot" class="wave-mini-metro-dot"></span>
+      </div>
+      <button id="btnMiniMetroStop" type="button" class="wave-mini-metro-stop" title="メトロノームを停止">停止</button>
+    </div>
+
     <!-- Slim Unobtrusive Horizontal Mini Tuner Bar (Playback Audio Only, toggled by bottom-right Tuner button) -->
     <div id="waveMiniTunerBar" class="wave-mini-tuner hidden" role="status" aria-label="再生音ミニチューナー">
       <span id="miniTunerBadge" class="wave-mini-tuner-src is-play">再生音</span>
@@ -12549,8 +12950,8 @@
         </svg>
       </button>
 
-      <!-- Col 6: Speed & Pitch Readout -->
-      <button id="btnSpeedPitch" type="button" class="pad-btn" title="速度・ピッチ微調整を開く">
+      <!-- Col 6: Speed Readout (Opens Speed-only Popup) -->
+      <button id="btnSpeedPitch" type="button" class="pad-btn" title="再生速度を変更">
         <span id="speedBadgeText" class="speed-val-text mono">1.00x</span>
         <span id="pitchBadgeText" class="pitch-val-text mono">#:±0</span>
       </button>
@@ -12634,27 +13035,33 @@
       </button>
     </div>
 
-    <!-- ROW 3: Clean Speed Presets, Marker Delete/List, Pro Audio Settings -->
+    <!-- ROW 3: 4 Customizable Speed Presets (Long-press to edit), Quick Metronome (Tap ON/OFF, Long-press settings), Mini Tuner, Settings -->
     <div class="ctrl-row">
-      <button type="button" data-speed="0.30" class="pad-btn pad-btn-sm speed-preset-btn">
+      <button type="button" data-speed-slot="0" data-speed="0.30" class="pad-btn pad-btn-sm speed-preset-btn" title="タップで速度変更／長押しでボタンの速度を変更">
         <span class="speed-dot"></span>
         <span class="pad-sub mono" style="font-size:11px;font-weight:700;">0.30x</span>
       </button>
-      <button type="button" data-speed="0.50" class="pad-btn pad-btn-sm speed-preset-btn">
+      <button type="button" data-speed-slot="1" data-speed="0.50" class="pad-btn pad-btn-sm speed-preset-btn" title="タップで速度変更／長押しでボタンの速度を変更">
         <span class="speed-dot"></span>
         <span class="pad-sub mono" style="font-size:11px;font-weight:700;">0.50x</span>
       </button>
-      <button type="button" data-speed="1.00" class="pad-btn pad-btn-sm speed-preset-btn active-star">
+      <button type="button" data-speed-slot="2" data-speed="1.00" class="pad-btn pad-btn-sm speed-preset-btn active-star" title="タップで速度変更／長押しでボタンの速度を変更">
         <span class="speed-dot"></span>
         <span class="pad-sub mono" style="font-size:11px;font-weight:700;">1.00x</span>
       </button>
-      <button type="button" data-speed="1.35" class="pad-btn pad-btn-sm speed-preset-btn">
+      <button type="button" data-speed-slot="3" data-speed="1.35" class="pad-btn pad-btn-sm speed-preset-btn" title="タップで速度変更／長押しでボタンの速度を変更">
         <span class="speed-dot"></span>
         <span class="pad-sub mono" style="font-size:11px;font-weight:700;">1.35x</span>
       </button>
-      <button type="button" data-speed="1.70" class="pad-btn pad-btn-sm speed-preset-btn">
-        <span class="speed-dot"></span>
-        <span class="pad-sub mono" style="font-size:11px;font-weight:700;">1.70x</span>
+
+      <!-- Col 5: Quick Slim Metronome (Tap: ON/OFF Toggle / Long-press: Tempo & Beat Settings) -->
+      <button id="btnMiniMetroToggle" type="button" class="pad-btn pad-btn-sm" title="タップでメトロノーム ON/OFF／長押しでテンポ・拍子を変更">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 20h13L14.8 4.5a2.88 2.88 0 0 0-5.6 0L5.5 20Z"/>
+          <path d="M12 16 17.5 7.5"/>
+          <circle cx="15.3" cy="10.9" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+        <span id="miniMetroBtnLabel" class="pad-sub-xs">メトロ</span>
       </button>
 
       <!-- Col 6: Waveform Slim Mini Tuner ON/OFF -->
@@ -13136,7 +13543,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v161</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v162</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -13369,7 +13776,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v161 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v162 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -14510,6 +14917,193 @@
     </div>
   </div>
 
+  <!-- ==================== 27. QUICK SPEED-ONLY MODAL ==================== -->
+  <div id="speedQuickModal" class="modal-backdrop hidden" style="z-index:76;">
+    <div class="quick-pop-card" role="dialog" aria-modal="true" aria-labelledby="speedQuickTitle">
+      <div class="modal-header" style="margin-bottom:0;">
+        <h3 id="speedQuickTitle" class="modal-title">再生速度の変更</h3>
+        <button id="btnCloseSpeedQuickX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div id="speedQuickVal" class="quick-pop-big-val mono">1.00x</div>
+
+      <input type="range" id="speedQuickSlider" min="0.25" max="2.00" step="0.01" value="1.00" aria-label="再生速度スライダー">
+
+      <div class="step-row" style="margin-top:0;">
+        <button id="btnSpeedQuickM05" type="button" class="step-btn mono">-0.05x</button>
+        <button id="btnSpeedQuickM01" type="button" class="step-btn mono">-0.01x</button>
+        <button id="btnSpeedQuickReset" type="button" class="step-btn mono" style="color:#42a5f5;">1.00x</button>
+        <button id="btnSpeedQuickP01" type="button" class="step-btn mono">+0.01x</button>
+        <button id="btnSpeedQuickP05" type="button" class="step-btn mono">+0.05x</button>
+      </div>
+
+      <div class="quick-chip-grid-6" role="group" aria-label="よく使う再生速度">
+        <button type="button" data-quick-speed="0.50" class="opt-pill speed-quick-chip mono">0.50x</button>
+        <button type="button" data-quick-speed="0.75" class="opt-pill speed-quick-chip mono">0.75x</button>
+        <button type="button" data-quick-speed="0.85" class="opt-pill speed-quick-chip mono">0.85x</button>
+        <button type="button" data-quick-speed="1.00" class="opt-pill speed-quick-chip mono">1.00x</button>
+        <button type="button" data-quick-speed="1.25" class="opt-pill speed-quick-chip mono">1.25x</button>
+        <button type="button" data-quick-speed="1.50" class="opt-pill speed-quick-chip mono">1.50x</button>
+      </div>
+
+      <button id="btnCloseSpeedQuickOk" type="button" class="modal-footer-btn" style="margin-top:2px;">完了</button>
+    </div>
+  </div>
+
+  <!-- ==================== 28. SPEED PRESET BUTTON EDIT MODAL (LONG-PRESS) ==================== -->
+  <div id="speedPresetEditModal" class="modal-backdrop hidden" style="z-index:77;">
+    <div class="quick-pop-card" role="dialog" aria-modal="true" aria-labelledby="speedPresetEditTitle">
+      <div class="modal-header" style="margin-bottom:0;">
+        <div>
+          <h3 id="speedPresetEditTitle" class="modal-title">速度ボタン #1 の変更</h3>
+          <div id="speedPresetEditSub" class="engine-desc" style="margin-top:2px;">このボタンに割り当てる再生速度を設定します</div>
+        </div>
+        <button id="btnCloseSpeedPresetEditX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div id="speedPresetEditVal" class="quick-pop-big-val mono">0.50x</div>
+
+      <input type="range" id="speedPresetEditSlider" min="0.25" max="2.00" step="0.01" value="0.50" aria-label="ボタン速度スライダー">
+
+      <div class="step-row" style="margin-top:0;flex-wrap:wrap;gap:5px;">
+        <button id="btnSpEditM10" type="button" class="step-btn mono">-0.10</button>
+        <button id="btnSpEditM05" type="button" class="step-btn mono">-0.05</button>
+        <button id="btnSpEditM01" type="button" class="step-btn mono">-0.01</button>
+        <button id="btnSpEditP01" type="button" class="step-btn mono">+0.01</button>
+        <button id="btnSpEditP05" type="button" class="step-btn mono">+0.05</button>
+        <button id="btnSpEditP10" type="button" class="step-btn mono">+0.10</button>
+      </div>
+
+      <div class="quick-chip-grid-4" role="group" aria-label="ボタン速度プリセット候補">
+        <button type="button" data-sp-pick="0.30" class="opt-pill sp-edit-chip mono">0.30x</button>
+        <button type="button" data-sp-pick="0.50" class="opt-pill sp-edit-chip mono">0.50x</button>
+        <button type="button" data-sp-pick="0.65" class="opt-pill sp-edit-chip mono">0.65x</button>
+        <button type="button" data-sp-pick="0.75" class="opt-pill sp-edit-chip mono">0.75x</button>
+        <button type="button" data-sp-pick="0.80" class="opt-pill sp-edit-chip mono">0.80x</button>
+        <button type="button" data-sp-pick="0.90" class="opt-pill sp-edit-chip mono">0.90x</button>
+        <button type="button" data-sp-pick="1.00" class="opt-pill sp-edit-chip mono">1.00x</button>
+        <button type="button" data-sp-pick="1.10" class="opt-pill sp-edit-chip mono">1.10x</button>
+        <button type="button" data-sp-pick="1.25" class="opt-pill sp-edit-chip mono">1.25x</button>
+        <button type="button" data-sp-pick="1.35" class="opt-pill sp-edit-chip mono">1.35x</button>
+        <button type="button" data-sp-pick="1.50" class="opt-pill sp-edit-chip mono">1.50x</button>
+        <button type="button" data-sp-pick="1.75" class="opt-pill sp-edit-chip mono">1.75x</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:4px;">
+        <button id="btnSpEditDefault" type="button" class="step-btn" style="height:38px;padding:0 10px;">初期値</button>
+        <div style="display:flex;gap:7px;flex:1;">
+          <button id="btnSpEditCancel" type="button" class="danger-btn-safe" style="flex:1;height:38px;border-radius:10px;padding:0 10px;">キャンセル</button>
+          <button id="btnSpEditSave" type="button" class="modal-footer-btn" style="flex:1.25;height:38px;border-radius:10px;">この速度に決定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 29. QUICK METRONOME CONTROL MODAL (LONG-PRESS) ==================== -->
+  <div id="metroQuickModal" class="modal-backdrop hidden" style="z-index:78;">
+    <div class="quick-pop-card" role="dialog" aria-modal="true" aria-labelledby="metroQuickTitle">
+      <div class="modal-header" style="margin-bottom:0;">
+        <div>
+          <h3 id="metroQuickTitle" class="modal-title">メトロノーム設定</h3>
+          <div id="metroQuickSub" class="engine-desc mono" style="margin-top:2px;">♩120 • 4/4拍子 • Allegretto</div>
+        </div>
+        <button id="btnCloseMetroQuickX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- Tempo (BPM) + Tap-In -->
+      <div class="modal-section" style="padding:10px;">
+        <div class="quick-metro-bpm-bar" style="margin-bottom:6px;">
+          <div class="quick-metro-bpm-left">
+            <input id="quickMetroBpmInput" type="number" inputmode="numeric" min="20" max="300" step="1" value="120" class="quick-metro-bpm-input mono" aria-label="テンポBPM">
+            <div>
+              <div class="mono" style="font-size:11px;font-weight:800;color:var(--text-sub);">BPM</div>
+              <div id="quickMetroTempoMarking" style="font-size:11px;font-style:italic;color:var(--text-sub);">Allegretto</div>
+            </div>
+          </div>
+          <button id="btnQuickMetroTap" type="button" class="quick-metro-tap-btn">
+            <span id="quickMetroTapLabel">タップイン</span>
+          </button>
+        </div>
+
+        <input id="quickMetroBpmSlider" type="range" min="20" max="300" step="1" value="120" aria-label="テンポスライダー">
+
+        <div class="quick-chip-grid-6" style="margin-top:5px;">
+          <button id="btnQuickMetroM10" type="button" class="opt-pill mono">-10</button>
+          <button id="btnQuickMetroM5" type="button" class="opt-pill mono">-5</button>
+          <button id="btnQuickMetroM1" type="button" class="opt-pill mono">-1</button>
+          <button id="btnQuickMetroP1" type="button" class="opt-pill mono">+1</button>
+          <button id="btnQuickMetroP5" type="button" class="opt-pill mono">+5</button>
+          <button id="btnQuickMetroP10" type="button" class="opt-pill mono">+10</button>
+        </div>
+      </div>
+
+      <!-- Time Signature (Beats) -->
+      <div class="modal-section" style="padding:10px;">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <span class="sec-title">拍子</span>
+          <span id="quickMetroBeatVal" class="sec-value mono" style="color:#fde047;">4/4拍子</span>
+        </div>
+        <div class="quick-metro-beats-grid" role="group" aria-label="拍子選択">
+          <button type="button" data-qmetro-beats="1" class="opt-pill qmetro-beat-btn">等拍</button>
+          <button type="button" data-qmetro-beats="2" class="opt-pill qmetro-beat-btn mono">2/4</button>
+          <button type="button" data-qmetro-beats="3" class="opt-pill qmetro-beat-btn mono">3/4</button>
+          <button type="button" data-qmetro-beats="4" class="opt-pill qmetro-beat-btn mono active-blue">4/4</button>
+          <button type="button" data-qmetro-beats="5" class="opt-pill qmetro-beat-btn mono">5/4</button>
+          <button type="button" data-qmetro-beats="6" class="opt-pill qmetro-beat-btn mono">6/8</button>
+          <button type="button" data-qmetro-beats="7" class="opt-pill qmetro-beat-btn mono">7/8</button>
+          <button type="button" data-qmetro-beats="9" class="opt-pill qmetro-beat-btn mono">9/8</button>
+          <button type="button" data-qmetro-beats="12" class="opt-pill qmetro-beat-btn mono">12/8</button>
+          <div style="display:flex;gap:3px;">
+            <button id="btnQuickMetroBeatDec" type="button" class="opt-pill mono" style="flex:1;padding:0;" aria-label="拍を減らす">−</button>
+            <button id="btnQuickMetroBeatInc" type="button" class="opt-pill mono" style="flex:1;padding:0;" aria-label="拍を増やす">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subdivision & Sound & Volume -->
+      <div class="modal-section" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+        <div>
+          <div class="sec-head" style="margin-bottom:5px;">
+            <span class="sec-title">音符分割</span>
+            <span id="quickMetroSubdivVal" class="sec-value" style="font-size:11px;">4分</span>
+          </div>
+          <div class="opt-grid-5">
+            <button type="button" data-qmetro-subdiv="1" class="opt-pill qmetro-subdiv-btn active-blue">4分</button>
+            <button type="button" data-qmetro-subdiv="2" class="opt-pill qmetro-subdiv-btn">8分</button>
+            <button type="button" data-qmetro-subdiv="3" class="opt-pill qmetro-subdiv-btn">3連符</button>
+            <button type="button" data-qmetro-subdiv="4" class="opt-pill qmetro-subdiv-btn">16分</button>
+            <button type="button" data-qmetro-subdiv="off8" class="opt-pill qmetro-subdiv-btn">裏拍</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:5px;">
+            <span class="sec-title">音色</span>
+            <span id="quickMetroSoundVal" class="sec-value" style="font-size:11px;">機械式</span>
+          </div>
+          <div class="opt-grid-5">
+            <button type="button" data-qmetro-sound="mechanical" class="opt-pill qmetro-sound-btn active-blue">機械式</button>
+            <button type="button" data-qmetro-sound="woodblock" class="opt-pill qmetro-sound-btn">ウッド</button>
+            <button type="button" data-qmetro-sound="digital" class="opt-pill qmetro-sound-btn">電子音</button>
+            <button type="button" data-qmetro-sound="rim" class="opt-pill qmetro-sound-btn">リム</button>
+            <button type="button" data-qmetro-sound="hihat" class="opt-pill qmetro-sound-btn">ハット</button>
+          </div>
+        </div>
+
+        <div class="metro-vol-row" style="padding-top:2px;">
+          <span style="font-size:11px;font-weight:700;color:var(--text-sub);white-space:nowrap;">音量</span>
+          <input id="quickMetroVolSlider" type="range" min="0" max="100" step="1" value="90" aria-label="メトロノーム音量">
+          <span id="quickMetroVolVal" class="mono" style="font-size:11px;font-weight:700;min-width:34px;text-align:right;">90%</span>
+        </div>
+      </div>
+
+      <div class="modal-footer-row" style="margin-top:2px;">
+        <button id="btnQuickMetroToggleRun" type="button" class="quick-metro-toggle-btn">メトロノーム開始</button>
+        <button id="btnCloseMetroQuickOk" type="button" class="modal-footer-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="toast-banner"></div>
 
@@ -15564,6 +16158,40 @@
       const tunerCard = document.getElementById('tunerCard');
       const btnTunerToggle = document.getElementById('btnTunerToggle');
       const tunerToggleLabel = document.getElementById('tunerToggleLabel');
+      const waveMiniMetroBar = document.getElementById('waveMiniMetroBar');
+      const btnMiniMetroInfo = document.getElementById('btnMiniMetroInfo');
+      const miniMetroBpmText = document.getElementById('miniMetroBpmText');
+      const miniMetroBeatText = document.getElementById('miniMetroBeatText');
+      const miniMetroTrack = document.getElementById('miniMetroTrack');
+      const miniMetroDot = document.getElementById('miniMetroDot');
+      const btnMiniMetroStop = document.getElementById('btnMiniMetroStop');
+      const btnMiniMetroToggle = document.getElementById('btnMiniMetroToggle');
+      const miniMetroBtnLabel = document.getElementById('miniMetroBtnLabel');
+
+      const speedQuickModal = document.getElementById('speedQuickModal');
+      const speedQuickVal = document.getElementById('speedQuickVal');
+      const speedQuickSlider = document.getElementById('speedQuickSlider');
+
+      const speedPresetEditModal = document.getElementById('speedPresetEditModal');
+      const speedPresetEditTitle = document.getElementById('speedPresetEditTitle');
+      const speedPresetEditSub = document.getElementById('speedPresetEditSub');
+      const speedPresetEditVal = document.getElementById('speedPresetEditVal');
+      const speedPresetEditSlider = document.getElementById('speedPresetEditSlider');
+
+      const metroQuickModal = document.getElementById('metroQuickModal');
+      const metroQuickSub = document.getElementById('metroQuickSub');
+      const quickMetroBpmInput = document.getElementById('quickMetroBpmInput');
+      const quickMetroTempoMarking = document.getElementById('quickMetroTempoMarking');
+      const quickMetroBpmSlider = document.getElementById('quickMetroBpmSlider');
+      const btnQuickMetroTap = document.getElementById('btnQuickMetroTap');
+      const quickMetroTapLabel = document.getElementById('quickMetroTapLabel');
+      const quickMetroBeatVal = document.getElementById('quickMetroBeatVal');
+      const quickMetroSubdivVal = document.getElementById('quickMetroSubdivVal');
+      const quickMetroSoundVal = document.getElementById('quickMetroSoundVal');
+      const quickMetroVolSlider = document.getElementById('quickMetroVolSlider');
+      const quickMetroVolVal = document.getElementById('quickMetroVolVal');
+      const btnQuickMetroToggleRun = document.getElementById('btnQuickMetroToggleRun');
+
       const waveMiniTunerBar = document.getElementById('waveMiniTunerBar');
       const miniTunerNote = document.getElementById('miniTunerNote');
       const miniTunerDot = document.getElementById('miniTunerDot');
@@ -15779,6 +16407,8 @@
         currentTime: 0,
         playbackRate: 1.0,
         pitchSemitones: 0,
+        customSpeedPresets: [0.30, 0.50, 1.00, 1.35],
+        customYtSpeedPresets: [0.25, 0.50, 1.00, 1.25],
         uiTheme: 'dark', // 'dark' | 'clean' | 'monotone'
         vocoderTone: 'natural', // 'natural' | 'crisp' | 'balanced' | 'smooth'
         lpfLevel: 'off', // 'off' | 'light' | 'normal' | 'strong'
@@ -17454,6 +18084,8 @@
             metroBeats: state.metroBeats,
             metroSubdiv: state.metroSubdiv,
             metroMutePattern: state.metroMutePattern,
+            customSpeedPresets: Array.isArray(state.customSpeedPresets) ? state.customSpeedPresets.slice(0, 4) : [0.30, 0.50, 1.00, 1.35],
+            customYtSpeedPresets: Array.isArray(state.customYtSpeedPresets) ? state.customYtSpeedPresets.slice(0, 4) : [0.25, 0.50, 1.00, 1.25],
             metroVolume: state.metroVolume,
             metroVolDefaultV2: true,
             tunerA4: state.tunerA4,
@@ -17568,6 +18200,18 @@
           }
           if (typeof p.zoomWindowSeconds === 'number' && isFinite(p.zoomWindowSeconds)) {
             setZoomSpan(p.zoomWindowSeconds);
+          }
+          if (Array.isArray(p.customSpeedPresets) && p.customSpeedPresets.length >= 4) {
+            state.customSpeedPresets = p.customSpeedPresets.slice(0, 4).map((v, i) => {
+              const n = Number(v);
+              return isFinite(n) ? Math.max(0.25, Math.min(2.0, Math.round(n * 100) / 100)) : [0.30, 0.50, 1.00, 1.35][i];
+            });
+          }
+          if (Array.isArray(p.customYtSpeedPresets) && p.customYtSpeedPresets.length >= 4) {
+            state.customYtSpeedPresets = p.customYtSpeedPresets.slice(0, 4).map((v, i) => {
+              const n = Number(v);
+              return isFinite(n) ? Math.max(0.25, Math.min(2.0, Math.round(n * 4) / 4)) : [0.25, 0.50, 1.00, 1.25][i];
+            });
           }
           if (typeof p.metroBpm === 'number' && isFinite(p.metroBpm)) {
             state.metroBpm = Math.max(20, Math.min(300, Math.round(p.metroBpm)));
@@ -33759,12 +34403,25 @@ ${info.url}`;
         }
       }
 
-      const LOCAL_SPEED_PRESETS = [0.30, 0.50, 1.00, 1.35, 1.70];
-      const YT_SPEED_PRESETS = [0.25, 0.50, 1.00, 1.25, 1.75];
+      const DEFAULT_LOCAL_SPEED_PRESETS = [0.30, 0.50, 1.00, 1.35];
+      const DEFAULT_YT_SPEED_PRESETS = [0.25, 0.50, 1.00, 1.25];
+
+      function getActiveSpeedPresets() {
+        if (state.isYouTubeMode) {
+          if (!Array.isArray(state.customYtSpeedPresets) || state.customYtSpeedPresets.length < 4) {
+            state.customYtSpeedPresets = DEFAULT_YT_SPEED_PRESETS.slice();
+          }
+          return state.customYtSpeedPresets;
+        }
+        if (!Array.isArray(state.customSpeedPresets) || state.customSpeedPresets.length < 4) {
+          state.customSpeedPresets = DEFAULT_LOCAL_SPEED_PRESETS.slice();
+        }
+        return state.customSpeedPresets;
+      }
 
       function updateSpeedPresetsUI(rate = state.playbackRate) {
         const clamped = Math.max(0.25, Math.min(2.0, Math.round((Number(rate) || 1.0) * 100) / 100));
-        const presets = state.isYouTubeMode ? YT_SPEED_PRESETS : LOCAL_SPEED_PRESETS;
+        const presets = getActiveSpeedPresets();
         const txt = `${clamped.toFixed(2)}x`;
         speedBadgeText.textContent = txt;
         const modalValEl = document.getElementById('modalSpeedVal');
@@ -33774,6 +34431,15 @@ ${info.url}`;
           sliderEl.step = state.isYouTubeMode ? '0.25' : '0.01';
           sliderEl.value = clamped;
         }
+        if (speedQuickVal) speedQuickVal.textContent = txt;
+        if (speedQuickSlider) {
+          speedQuickSlider.step = state.isYouTubeMode ? '0.25' : '0.01';
+          speedQuickSlider.value = clamped;
+        }
+        document.querySelectorAll('.speed-quick-chip').forEach((chip) => {
+          const v = parseFloat(chip.dataset.quickSpeed);
+          chip.classList.toggle('active-blue', Math.abs(v - clamped) < 0.005);
+        });
 
         const btns = document.querySelectorAll('.speed-preset-btn');
         btns.forEach((btn, idx) => {
@@ -33783,6 +34449,72 @@ ${info.url}`;
           if (lblEl) lblEl.textContent = `${presetVal.toFixed(2)}x`;
           btn.classList.toggle('active-star', Math.abs(presetVal - clamped) < 0.005);
         });
+      }
+
+      function openSpeedQuickModal() {
+        updateSpeedPresetsUI(state.playbackRate);
+        if (speedQuickModal) speedQuickModal.classList.remove('hidden');
+      }
+
+      function closeSpeedQuickModal() {
+        if (speedQuickModal) speedQuickModal.classList.add('hidden');
+      }
+
+      let editingSpeedSlotIdx = -1;
+      let editingSpeedSlotVal = 1.0;
+
+      function syncSpeedPresetEditModalUI() {
+        const isYt = Boolean(state.isYouTubeMode);
+        const clamped = isYt
+          ? Math.max(0.25, Math.min(2.0, Math.round(editingSpeedSlotVal * 4) / 4))
+          : Math.max(0.25, Math.min(2.0, Math.round(editingSpeedSlotVal * 100) / 100));
+        editingSpeedSlotVal = clamped;
+        if (speedPresetEditVal) speedPresetEditVal.textContent = `${clamped.toFixed(2)}x`;
+        if (speedPresetEditSlider) {
+          speedPresetEditSlider.step = isYt ? '0.25' : '0.01';
+          speedPresetEditSlider.value = clamped.toFixed(2);
+        }
+        document.querySelectorAll('.sp-edit-chip').forEach((chip) => {
+          const v = parseFloat(chip.dataset.spPick);
+          chip.classList.toggle('active-blue', Math.abs(v - clamped) < 0.005);
+        });
+      }
+
+      function openSpeedPresetEditModal(slotIdx) {
+        if (slotIdx < 0 || slotIdx > 3) return;
+        editingSpeedSlotIdx = slotIdx;
+        const presets = getActiveSpeedPresets();
+        editingSpeedSlotVal = presets[slotIdx] || DEFAULT_LOCAL_SPEED_PRESETS[slotIdx] || 1.0;
+        if (speedPresetEditTitle) {
+          speedPresetEditTitle.textContent = `速度ボタン #${slotIdx + 1} の変更`;
+        }
+        if (speedPresetEditSub) {
+          speedPresetEditSub.textContent = state.isYouTubeMode
+            ? 'YouTubeモード用のボタン速度（0.25x刻み）を設定します'
+            : 'このボタンに割り当てる再生速度を設定します（0.25x〜2.00x）';
+        }
+        syncSpeedPresetEditModalUI();
+        if (speedPresetEditModal) speedPresetEditModal.classList.remove('hidden');
+      }
+
+      function closeSpeedPresetEditModal() {
+        editingSpeedSlotIdx = -1;
+        if (speedPresetEditModal) speedPresetEditModal.classList.add('hidden');
+      }
+
+      function commitSpeedPresetEdit() {
+        if (editingSpeedSlotIdx < 0 || editingSpeedSlotIdx > 3) {
+          closeSpeedPresetEditModal();
+          return;
+        }
+        const presets = getActiveSpeedPresets();
+        presets[editingSpeedSlotIdx] = editingSpeedSlotVal;
+        saveAppPrefs();
+        updateSpeedPresetsUI(state.playbackRate);
+        const savedSlot = editingSpeedSlotIdx + 1;
+        const savedVal = editingSpeedSlotVal;
+        closeSpeedPresetEditModal();
+        showToast(`速度ボタン #${savedSlot} を ${savedVal.toFixed(2)}x に変更しました`);
       }
 
       function setPlaybackSpeed(rate) {
@@ -36876,6 +37608,7 @@ ${info.url}`;
         syncKbdImmersiveLayout();
         updateUpperDotsUI();
         updateCompareUI();
+        syncWaveMiniMetroUI();
         syncWaveMiniTunerUI();
 
         if (nextPage === 'kbd') {
@@ -40284,8 +41017,15 @@ ${info.url}`;
           const phase = Math.max(0, Math.min(1, elapsed / beatDur));
           // Exact simple harmonic motion between -32deg and +32deg synced to every beat click
           const dir = (cur.seqIdx % 2 === 0) ? 1 : -1;
-          const angle = dir * (-Math.cos(Math.PI * phase)) * 32;
+          const normPos = dir * (-Math.cos(Math.PI * phase)); // -1 (left) .. +1 (right)
+          const angle = normPos * 32;
           setPendulumAngle(angle);
+
+          // Glide optical light orb smoothly left <-> right on the slim horizontal mini metronome bar
+          if (miniMetroDot && waveMiniMetroBar && !waveMiniMetroBar.classList.contains('hidden')) {
+            const pct = 50 + normPos * 44; // 6% .. 94%
+            miniMetroDot.style.left = `${pct.toFixed(2)}%`;
+          }
 
           // Drive beat counter (1/4 -> 2/4 -> 3/4 -> 4/4) & LEDs directly from exact audioCtx beat clock
           if (elapsed >= -0.015) {
@@ -40348,6 +41088,43 @@ ${info.url}`;
             }
           } else {
             metroBeatCounter.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
+          }
+        }
+        // Sync slim horizontal mini metronome bar beat counter & light orb flash
+        if (waveMiniMetroBar && miniMetroDot) {
+          if (state.metroRunning) {
+            const dispBeat = (counterBeatIdx !== null && counterBeatIdx >= 0)
+              ? counterBeatIdx
+              : (activeLedIdx >= 0 ? activeLedIdx : metro.activeDisplayBeat);
+            const isFlashing = activeLedIdx >= 0;
+            const accentLvl = (isFlashing && !isMutedBar) ? getMetroBeatAccentLevel(activeLedIdx, count) : -1;
+            waveMiniMetroBar.classList.toggle('beat-accent', Boolean(isFlashing && !isMutedBar && accentLvl === 2));
+            waveMiniMetroBar.classList.toggle('beat-muted', Boolean(isMutedBar));
+            miniMetroDot.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat', 'lit-muted');
+            if (isMutedBar) {
+              if (isFlashing) miniMetroDot.classList.add('lit-muted');
+            } else if (isFlashing) {
+              if (accentLvl === 2) miniMetroDot.classList.add('lit-accent');
+              else if (accentLvl === 1) miniMetroDot.classList.add('lit-subaccent');
+              else miniMetroDot.classList.add('lit-beat');
+            }
+            if (miniMetroBeatText) {
+              if (dispBeat >= 0 && count > 1) {
+                const clampedBeat = dispBeat % count;
+                miniMetroBeatText.textContent = isMutedBar ? `無音 ${clampedBeat + 1}/${count}` : `${clampedBeat + 1}/${count}`;
+              } else if (count === 1) {
+                miniMetroBeatText.textContent = isMutedBar ? '無音' : '等拍';
+              } else {
+                miniMetroBeatText.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
+              }
+            }
+          } else {
+            waveMiniMetroBar.classList.remove('beat-accent', 'beat-muted');
+            miniMetroDot.classList.remove('lit-accent', 'lit-subaccent', 'lit-beat', 'lit-muted');
+            miniMetroDot.style.left = '50%';
+            if (miniMetroBeatText) {
+              miniMetroBeatText.textContent = METRO_BEAT_SHORT[count] || `${count}拍`;
+            }
           }
         }
       }
@@ -40704,6 +41481,7 @@ ${info.url}`;
         document.querySelectorAll('.metro-subdiv-btn').forEach(btn => {
           btn.classList.toggle('active-blue', btn.dataset.metroSubdiv === subKey);
         });
+        syncQuickMetroModalUI();
         saveAppPrefs();
       }
 
@@ -40758,6 +41536,8 @@ ${info.url}`;
           metroTempoMarking.textContent = getItalianTempoMarking(clamped);
         }
         updatePendulumWeightPosition();
+        syncWaveMiniMetroUI();
+        syncQuickMetroModalUI();
         if (save) saveAppPrefs();
       }
 
@@ -40768,6 +41548,7 @@ ${info.url}`;
         document.querySelectorAll('.metro-sound-btn').forEach(btn => {
           btn.classList.toggle('active-blue', btn.dataset.metroSound === soundKey);
         });
+        syncQuickMetroModalUI();
         saveAppPrefs();
         if (preview && !state.metroRunning) {
           initAudioGraph();
@@ -40796,6 +41577,8 @@ ${info.url}`;
           setMetroExtraBeatsOpen(true);
         }
         renderMetroLeds(-1);
+        syncWaveMiniMetroUI();
+        syncQuickMetroModalUI();
         saveAppPrefs();
       }
 
@@ -40807,6 +41590,7 @@ ${info.url}`;
         if (audioCtx && metro.masterGain) {
           metro.masterGain.gain.setTargetAtTime(state.metroVolume * 3.6, audioCtx.currentTime, 0.015);
         }
+        syncQuickMetroModalUI();
         saveAppPrefs();
       }
 
@@ -40817,8 +41601,12 @@ ${info.url}`;
         metro.lastTapPerf = now;
 
         btnMetroTap.classList.add('tap-flash');
+        if (btnQuickMetroTap) btnQuickMetroTap.classList.add('tap-flash');
         clearTimeout(metro.tapFlashTimer);
-        metro.tapFlashTimer = setTimeout(() => btnMetroTap.classList.remove('tap-flash'), 100);
+        metro.tapFlashTimer = setTimeout(() => {
+          btnMetroTap.classList.remove('tap-flash');
+          if (btnQuickMetroTap) btnQuickMetroTap.classList.remove('tap-flash');
+        }, 100);
 
         if (!state.metroRunning) {
           initAudioGraph();
@@ -40839,6 +41627,7 @@ ${info.url}`;
         metro.tapResetTimer = setTimeout(() => {
           metro.tapTimes = [];
           metroTapLabel.textContent = 'タップイン';
+          if (quickMetroTapLabel) quickMetroTapLabel.textContent = 'タップイン';
         }, 2300);
 
         if (metro.tapTimes.length >= 2) {
@@ -40852,9 +41641,11 @@ ${info.url}`;
             setMetroBpm(bpm, true);
             metroBpmInput.value = String(bpm);
             metroTapLabel.textContent = `TAP ${bpm}`;
+            if (quickMetroTapLabel) quickMetroTapLabel.textContent = `TAP ${bpm}`;
           }
         } else {
           metroTapLabel.textContent = 'もう一度タップ';
+          if (quickMetroTapLabel) quickMetroTapLabel.textContent = 'もう一度';
         }
       }
 
@@ -40893,6 +41684,94 @@ ${info.url}`;
         metroIconStop.classList.toggle('hidden', !state.metroRunning);
         metroToggleLabel.textContent = state.metroRunning ? 'ストップ' : 'スタート';
         if (!state.metroRunning) renderMetroLeds(-1);
+        syncWaveMiniMetroUI();
+        syncQuickMetroModalUI();
+      }
+
+      function syncWaveMiniMetroUI() {
+        const isRunning = Boolean(state.metroRunning);
+        if (btnMiniMetroToggle) {
+          btnMiniMetroToggle.classList.toggle('active-blue', isRunning);
+        }
+        if (miniMetroBtnLabel) {
+          miniMetroBtnLabel.textContent = isRunning ? `♩${state.metroBpm}` : 'メトロ';
+          miniMetroBtnLabel.classList.toggle('mono', isRunning);
+        }
+        if (miniMetroBpmText) {
+          miniMetroBpmText.textContent = `♩${state.metroBpm}`;
+        }
+        if (miniMetroBeatText && !isRunning) {
+          miniMetroBeatText.textContent = METRO_BEAT_SHORT[state.metroBeats] || `${state.metroBeats}拍`;
+        }
+        if (waveMiniMetroBar) {
+          const shouldShow = Boolean(isRunning && state.upperPage !== 'metro');
+          const wasHidden = waveMiniMetroBar.classList.contains('hidden');
+          waveMiniMetroBar.classList.toggle('hidden', !shouldShow);
+          if (wasHidden !== !shouldShow) {
+            requestAnimationFrame(() => {
+              if (state.upperPage === 'wave') renderOverviewCanvas();
+              else if (state.upperPage === 'compare') renderCompareOverviewCanvas();
+              if (state.zoomVisible) renderZoomCanvas();
+            });
+          }
+        }
+      }
+
+      function syncQuickMetroModalUI() {
+        if (quickMetroBpmInput && document.activeElement !== quickMetroBpmInput) {
+          quickMetroBpmInput.value = String(state.metroBpm);
+        }
+        if (quickMetroBpmSlider) quickMetroBpmSlider.value = String(state.metroBpm);
+        const marking = getItalianTempoMarking(state.metroBpm);
+        if (quickMetroTempoMarking) quickMetroTempoMarking.textContent = marking;
+        const beatLabel = METRO_BEAT_LABELS[state.metroBeats] || `${state.metroBeats}拍子`;
+        const beatShort = METRO_BEAT_SHORT[state.metroBeats] || `${state.metroBeats}拍`;
+        if (metroQuickSub) {
+          metroQuickSub.textContent = `♩${state.metroBpm} • ${beatShort} • ${marking}`;
+        }
+        if (quickMetroBeatVal) quickMetroBeatVal.textContent = beatLabel;
+        document.querySelectorAll('.qmetro-beat-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', parseInt(btn.dataset.qmetroBeats, 10) === state.metroBeats);
+        });
+        if (quickMetroSubdivVal) {
+          quickMetroSubdivVal.textContent = METRO_SUBDIV_LABELS[state.metroSubdiv] || '4分';
+        }
+        document.querySelectorAll('.qmetro-subdiv-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', btn.dataset.qmetroSubdiv === state.metroSubdiv);
+        });
+        if (quickMetroSoundVal) {
+          quickMetroSoundVal.textContent = METRO_SOUND_NAMES[state.metroSound] || '機械式';
+        }
+        document.querySelectorAll('.qmetro-sound-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', btn.dataset.qmetroSound === state.metroSound);
+        });
+        const volPct = Math.round(state.metroVolume * 100);
+        if (quickMetroVolSlider) quickMetroVolSlider.value = String(volPct);
+        if (quickMetroVolVal) quickMetroVolVal.textContent = `${volPct}%`;
+        if (btnQuickMetroToggleRun) {
+          btnQuickMetroToggleRun.classList.toggle('is-running', Boolean(state.metroRunning));
+          btnQuickMetroToggleRun.textContent = state.metroRunning ? 'メトロノーム停止' : 'メトロノーム開始';
+        }
+      }
+
+      function openMetroQuickModal() {
+        syncQuickMetroModalUI();
+        if (metroQuickModal) metroQuickModal.classList.remove('hidden');
+      }
+
+      function closeMetroQuickModal() {
+        if (metroQuickModal) metroQuickModal.classList.add('hidden');
+      }
+
+      function handleMiniMetroButtonClick() {
+        if (!state.metroRunning) {
+          startMetronome();
+          const beatShort = METRO_BEAT_SHORT[state.metroBeats] || `${state.metroBeats}拍`;
+          showToast(`メトロノーム ON (♩${state.metroBpm} • ${beatShort}) — 長押しでテンポ・拍子変更`);
+        } else {
+          stopMetronome();
+          showToast('メトロノーム OFF');
+        }
       }
 
       // ==================== PRECISION CHROMATIC TUNER (YIN PITCH DETECTOR) ====================
@@ -46849,11 +47728,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v161';
+      const APP_VERSION = 'v162';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v162',
+          verNum: 162,
+          date: '2026/12/30',
+          title: '速度ボタン専用ポップアップ・長押しカスタマイズ・スリム左右ライトメトロノーム追加',
+          items: [
+            '右上の再生速度ボタン（1.00x）を押した際、設定メニューではなく「再生速度変更」専用ポップアップだけが開くようにしました',
+            '左下の速度プリセットボタン（4個）を長押しすると、各ボタンに割り当てる速度（0.25x〜2.00x）を自由にカスタマイズして記憶できるようにしました',
+            '1.70xボタンを「メトロノーム」ボタンに変更しました。タップでON/OFF切替（波形下のスリムバーで光が左右に往復）、長押し（またはスリムバーをタップ）でテンポ・拍子・音符分割・音色・音量をその場で変更できます'
+          ]
+        },
         {
           version: 'v161',
           verNum: 161,
@@ -51089,7 +51979,7 @@ ${info.url}`;
         toggleYellowPinAtCurrent();
       });
       document.getElementById('btnNextYellow').addEventListener('click', jumpNextYellowPin);
-      document.getElementById('btnSpeedPitch').addEventListener('click', () => openSettingsModal('playback'));
+      document.getElementById('btnSpeedPitch').addEventListener('click', () => openSpeedQuickModal());
 
       // Row 2: Section Repeat, Transport & Reverb
       btnSectionRepeat.addEventListener('click', toggleSectionRepeat);
@@ -51150,9 +52040,53 @@ ${info.url}`;
         applyReverb(nextIdx);
       });
 
-      // Row 3: Speed Presets, Marker Delete/List, Settings
-      document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+      // Row 3: 4 Customizable Speed Presets (Tap = apply speed, Long-press = edit button speed), Quick Metronome (Tap = ON/OFF, Long-press = settings), Mini Tuner, Settings
+      document.querySelectorAll('.speed-preset-btn').forEach((btn, idx) => {
+        const slotIdx = parseInt(btn.dataset.speedSlot, 10);
+        const resolvedSlot = isFinite(slotIdx) ? slotIdx : idx;
+        let lpTimer = null;
+        let suppressClick = false;
+        let suppressClearTimer = null;
+        let downX = 0;
+        let downY = 0;
+
+        const cancelLp = () => {
+          if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          suppressClick = false;
+          if (suppressClearTimer) { clearTimeout(suppressClearTimer); suppressClearTimer = null; }
+          downX = e.clientX;
+          downY = e.clientY;
+          cancelLp();
+          lpTimer = setTimeout(() => {
+            lpTimer = null;
+            suppressClick = true;
+            suppressClearTimer = setTimeout(() => { suppressClick = false; suppressClearTimer = null; }, 700);
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+            openSpeedPresetEditModal(resolvedSlot);
+          }, 460);
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (!lpTimer) return;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) {
+            cancelLp();
+          }
+        });
+
+        btn.addEventListener('pointerup', cancelLp);
+        btn.addEventListener('pointercancel', cancelLp);
+        btn.addEventListener('pointerleave', cancelLp);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
         btn.addEventListener('click', () => {
+          if (suppressClick) { suppressClick = false; return; }
           const spd = parseFloat(btn.dataset.speed);
           setPlaybackSpeed(spd);
           const applied = state.playbackRate;
@@ -51163,6 +52097,203 @@ ${info.url}`;
           }
         });
       });
+
+      if (btnMiniMetroToggle) {
+        let metroLpTimer = null;
+        let metroSuppressClick = false;
+        let metroSuppressClearTimer = null;
+        let metroDownX = 0;
+        let metroDownY = 0;
+
+        const cancelMetroLp = () => {
+          if (metroLpTimer) {
+            clearTimeout(metroLpTimer);
+            metroLpTimer = null;
+          }
+        };
+
+        btnMiniMetroToggle.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          metroSuppressClick = false;
+          if (metroSuppressClearTimer) { clearTimeout(metroSuppressClearTimer); metroSuppressClearTimer = null; }
+          metroDownX = e.clientX;
+          metroDownY = e.clientY;
+          cancelMetroLp();
+          metroLpTimer = setTimeout(() => {
+            metroLpTimer = null;
+            metroSuppressClick = true;
+            metroSuppressClearTimer = setTimeout(() => { metroSuppressClick = false; metroSuppressClearTimer = null; }, 700);
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+            openMetroQuickModal();
+          }, 460);
+        });
+
+        btnMiniMetroToggle.addEventListener('pointermove', (e) => {
+          if (!metroLpTimer) return;
+          if (Math.hypot(e.clientX - metroDownX, e.clientY - metroDownY) > 12) {
+            cancelMetroLp();
+          }
+        });
+
+        btnMiniMetroToggle.addEventListener('pointerup', cancelMetroLp);
+        btnMiniMetroToggle.addEventListener('pointercancel', cancelMetroLp);
+        btnMiniMetroToggle.addEventListener('pointerleave', cancelMetroLp);
+        btnMiniMetroToggle.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        btnMiniMetroToggle.addEventListener('click', () => {
+          if (metroSuppressClick) { metroSuppressClick = false; return; }
+          handleMiniMetroButtonClick();
+        });
+      }
+      if (btnMiniMetroInfo) {
+        btnMiniMetroInfo.addEventListener('click', () => openMetroQuickModal());
+      }
+      if (miniMetroTrack) {
+        miniMetroTrack.addEventListener('click', () => openMetroQuickModal());
+      }
+      if (btnMiniMetroStop) {
+        btnMiniMetroStop.addEventListener('click', (e) => {
+          e.stopPropagation();
+          stopMetronome();
+          showToast('メトロノーム OFF');
+        });
+      }
+
+      // Quick Speed-Only Modal Listeners
+      if (speedQuickSlider) {
+        speedQuickSlider.addEventListener('input', (e) => setPlaybackSpeed(parseFloat(e.target.value)));
+      }
+      document.getElementById('btnSpeedQuickM05').addEventListener('click', () => setPlaybackSpeed(state.playbackRate - (state.isYouTubeMode ? 0.25 : 0.05)));
+      document.getElementById('btnSpeedQuickM01').addEventListener('click', () => setPlaybackSpeed(state.playbackRate - (state.isYouTubeMode ? 0.25 : 0.01)));
+      document.getElementById('btnSpeedQuickReset').addEventListener('click', () => setPlaybackSpeed(1.0));
+      document.getElementById('btnSpeedQuickP01').addEventListener('click', () => setPlaybackSpeed(state.playbackRate + (state.isYouTubeMode ? 0.25 : 0.01)));
+      document.getElementById('btnSpeedQuickP05').addEventListener('click', () => setPlaybackSpeed(state.playbackRate + (state.isYouTubeMode ? 0.25 : 0.05)));
+      document.querySelectorAll('.speed-quick-chip').forEach((chip) => {
+        chip.addEventListener('click', () => setPlaybackSpeed(parseFloat(chip.dataset.quickSpeed)));
+      });
+      document.getElementById('btnCloseSpeedQuickX').addEventListener('click', closeSpeedQuickModal);
+      document.getElementById('btnCloseSpeedQuickOk').addEventListener('click', closeSpeedQuickModal);
+      if (speedQuickModal) {
+        speedQuickModal.addEventListener('click', (e) => {
+          if (e.target === speedQuickModal) closeSpeedQuickModal();
+        });
+      }
+
+      // Speed Preset Long-Press Edit Modal Listeners
+      if (speedPresetEditSlider) {
+        speedPresetEditSlider.addEventListener('input', (e) => {
+          editingSpeedSlotVal = parseFloat(e.target.value);
+          syncSpeedPresetEditModalUI();
+        });
+      }
+      document.getElementById('btnSpEditM10').addEventListener('click', () => {
+        editingSpeedSlotVal -= (state.isYouTubeMode ? 0.25 : 0.10);
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnSpEditM05').addEventListener('click', () => {
+        editingSpeedSlotVal -= (state.isYouTubeMode ? 0.25 : 0.05);
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnSpEditM01').addEventListener('click', () => {
+        editingSpeedSlotVal -= (state.isYouTubeMode ? 0.25 : 0.01);
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnSpEditP01').addEventListener('click', () => {
+        editingSpeedSlotVal += (state.isYouTubeMode ? 0.25 : 0.01);
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnSpEditP05').addEventListener('click', () => {
+        editingSpeedSlotVal += (state.isYouTubeMode ? 0.25 : 0.05);
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnSpEditP10').addEventListener('click', () => {
+        editingSpeedSlotVal += (state.isYouTubeMode ? 0.25 : 0.10);
+        syncSpeedPresetEditModalUI();
+      });
+      document.querySelectorAll('.sp-edit-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          editingSpeedSlotVal = parseFloat(chip.dataset.spPick);
+          syncSpeedPresetEditModalUI();
+        });
+      });
+      document.getElementById('btnSpEditDefault').addEventListener('click', () => {
+        if (editingSpeedSlotIdx < 0 || editingSpeedSlotIdx > 3) return;
+        const defs = state.isYouTubeMode ? DEFAULT_YT_SPEED_PRESETS : DEFAULT_LOCAL_SPEED_PRESETS;
+        editingSpeedSlotVal = defs[editingSpeedSlotIdx] || 1.0;
+        syncSpeedPresetEditModalUI();
+      });
+      document.getElementById('btnCloseSpeedPresetEditX').addEventListener('click', closeSpeedPresetEditModal);
+      document.getElementById('btnSpEditCancel').addEventListener('click', closeSpeedPresetEditModal);
+      document.getElementById('btnSpEditSave').addEventListener('click', commitSpeedPresetEdit);
+      if (speedPresetEditModal) {
+        speedPresetEditModal.addEventListener('click', (e) => {
+          if (e.target === speedPresetEditModal) closeSpeedPresetEditModal();
+        });
+      }
+
+      // Quick Metronome Control Modal Listeners
+      if (quickMetroBpmSlider) {
+        quickMetroBpmSlider.addEventListener('input', (e) => setMetroBpm(e.target.value, false));
+        quickMetroBpmSlider.addEventListener('change', (e) => setMetroBpm(e.target.value, true));
+      }
+      if (quickMetroBpmInput) {
+        const commitQuickBpm = () => {
+          setMetroBpm(quickMetroBpmInput.value, true);
+          quickMetroBpmInput.value = String(state.metroBpm);
+        };
+        quickMetroBpmInput.addEventListener('change', commitQuickBpm);
+        quickMetroBpmInput.addEventListener('blur', commitQuickBpm);
+        quickMetroBpmInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { commitQuickBpm(); quickMetroBpmInput.blur(); }
+        });
+      }
+      document.getElementById('btnQuickMetroM10').addEventListener('click', () => setMetroBpm(state.metroBpm - 10, true));
+      document.getElementById('btnQuickMetroM5').addEventListener('click', () => setMetroBpm(state.metroBpm - 5, true));
+      document.getElementById('btnQuickMetroM1').addEventListener('click', () => setMetroBpm(state.metroBpm - 1, true));
+      document.getElementById('btnQuickMetroP1').addEventListener('click', () => setMetroBpm(state.metroBpm + 1, true));
+      document.getElementById('btnQuickMetroP5').addEventListener('click', () => setMetroBpm(state.metroBpm + 5, true));
+      document.getElementById('btnQuickMetroP10').addEventListener('click', () => setMetroBpm(state.metroBpm + 10, true));
+      if (btnQuickMetroTap) {
+        btnQuickMetroTap.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleMetroTapTempo();
+        });
+      }
+      document.querySelectorAll('.qmetro-beat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMetroBeats(btn.dataset.qmetroBeats));
+      });
+      document.getElementById('btnQuickMetroBeatDec').addEventListener('click', () => setMetroBeats(Math.max(1, state.metroBeats - 1)));
+      document.getElementById('btnQuickMetroBeatInc').addEventListener('click', () => setMetroBeats(Math.min(12, state.metroBeats + 1)));
+      document.querySelectorAll('.qmetro-subdiv-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMetroSubdiv(btn.dataset.qmetroSubdiv));
+      });
+      document.querySelectorAll('.qmetro-sound-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMetroSound(btn.dataset.qmetroSound, true));
+      });
+      if (quickMetroVolSlider) {
+        quickMetroVolSlider.addEventListener('input', (e) => setMetroVolume(e.target.value));
+      }
+      if (btnQuickMetroToggleRun) {
+        btnQuickMetroToggleRun.addEventListener('click', () => {
+          if (state.metroRunning) {
+            stopMetronome();
+            showToast('メトロノーム OFF');
+          } else {
+            startMetronome();
+            const beatShort = METRO_BEAT_SHORT[state.metroBeats] || `${state.metroBeats}拍`;
+            showToast(`メトロノーム ON (♩${state.metroBpm} • ${beatShort})`);
+          }
+          syncQuickMetroModalUI();
+        });
+      }
+      document.getElementById('btnCloseMetroQuickX').addEventListener('click', closeMetroQuickModal);
+      document.getElementById('btnCloseMetroQuickOk').addEventListener('click', closeMetroQuickModal);
+      if (metroQuickModal) {
+        metroQuickModal.addEventListener('click', (e) => {
+          if (e.target === metroQuickModal) closeMetroQuickModal();
+        });
+      }
+
       if (btnMiniTunerToggle) {
         btnMiniTunerToggle.addEventListener('click', toggleWaveMiniTuner);
       }
@@ -52003,6 +53134,9 @@ ${info.url}`;
           deletePinConfirmModal,
           clearPinsConfirmModal,
           cutConfirmModal,
+          metroQuickModal,
+          speedPresetEditModal,
+          speedQuickModal,
           markEditModal,
           playlistModal,
           settingsModal
@@ -52131,6 +53265,15 @@ ${info.url}`;
         } else if (!cutConfirmModal.classList.contains('hidden')) {
           pendingCutSection = null;
           cutConfirmModal.classList.add('hidden');
+          return true;
+        } else if (metroQuickModal && !metroQuickModal.classList.contains('hidden')) {
+          closeMetroQuickModal();
+          return true;
+        } else if (speedPresetEditModal && !speedPresetEditModal.classList.contains('hidden')) {
+          closeSpeedPresetEditModal();
+          return true;
+        } else if (speedQuickModal && !speedQuickModal.classList.contains('hidden')) {
+          closeSpeedQuickModal();
           return true;
         } else if (!markEditModal.classList.contains('hidden')) {
           closeMarkEditModal();
@@ -52803,6 +53946,7 @@ ${info.url}`;
         clearTunerVisuals('OFF');
         renderTunerPitchGraph();
         renderTunerHarmonicsSpectrum(0);
+        updateSpeedPresetsUI(state.playbackRate);
         updateMetroUI();
         updateKeyboardUI();
         setUpperPage('wave', { scrollActive: false });
