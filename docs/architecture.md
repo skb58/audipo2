@@ -1,6 +1,6 @@
-# Audipo2 設計・仕様リファレンス (`v167` 時点)
+# Audipo2 設計・仕様リファレンス (`v168` 時点)
 
-本書は `index.html`（単一 HTML アプリ / 約 56,250 行 / 2.40MB）の全体構成、操作仕様、データ永続化、音声処理、コード上の主要セクション位置をまとめた引き継ぎ用リファレンスです。
+本書は `index.html`（単一 HTML アプリ / 約 56,370 行 / 2.40MB）の全体構成、操作仕様、データ永続化、音声処理、コード上の主要セクション位置をまとめた引き継ぎ用リファレンスです。
 
 ---
 
@@ -11,7 +11,7 @@
    - 録音 / 開く（統合オープンハブ） / 保存 / お気に入りブックマーク / シェア
 2. **上部スワイプワークスペース (`.upper-pager-viewport`)** — 通常 5 ページ / 比較モード時 6 ページ
    - **Page 0 (最左)**: 鍵盤（縦 1 オクターブ / 横画面全画面 2 オクターブ・ピアノ/電子音/フルート/バイオリン・移調・A4基準・持続）
-   - **Page 1 (左)**: **上端固定クイックジャンプバー (`#page1QuickNav`・スクロール連動＆稼働ドット付)** ＋ 2大ゾーン枠（**PITCH 音程ツール `#page1ZoneTuner`**: マイク専用クロマチックチューナー＋ドローン基準音カード `#droneCard`〔12音タップ即発音・再タップ停止、オクターブ・ハーモニー直接操作、音色・音名表記・音量はメニュー内、基準ピッチはチューナーと自動連動〕 ／ **区切りディバイダー** ／ **RHYTHM メトロノーム `#page1ZoneMetro`**: 振り子・拍子・音符分割・無音小節・音色・音量）
+   - **Page 1 (左)**: **上端固定クイックジャンプバー (`#page1QuickNav`・スクロール連動＆稼働ドット付)** ＋ 2大ゾーン枠（**PITCH 音程ツール `#page1ZoneTuner`**: マイク専用クロマチックチューナー＋ドローン基準音カード `#droneCard`〔12音タップ即発音・再タップ停止、Oct 3〜6、複数同時選択和音（単音/純正3度/純正5度/Oct）、音量スライダー直接配置、音色ボタンから音色・音名表記メニュー、A4はチューナーと自動連動〕 ／ **区切りディバイダー** ／ **RHYTHM メトロノーム `#page1ZoneMetro`**: 振り子・拍子・音符分割・無音小節・音色・音量）
    - **Page 2 (中央・デフォルト)**: 全体マルチ行波形（`#overviewCanvas`） / YouTube 公式 IFrame 練習モード（`#ytStageWrap`） / 起動画面
    - **Page 2.5 (動的・比較モードON時のみ)**: 比較 B 波形（Deck B・自分の録音や別音源をお手本 A と聴き比べ）
    - **Page 3 (右)**: ピン一覧（色絞り込み・曲の始まり/終わり自動検出・編集・全削除）
@@ -70,7 +70,7 @@
    - `audipo2_pin_trash_v1`（削除・区間削除・上書き直前のゴミ箱）
 
 ### その他の主な `localStorage` キー
-- `audipo2_app_prefs_v1`: アプリ設定（テーマ・エンジン・メトロノーム・チューナー・ドローン基準音 `droneNote` / `droneOctave` / `droneInterval` / `droneTimbre` / `droneNotation` / `droneVolume`・カスタム速度プリセット `customSpeedPresets` / `customYtSpeedPresets` 等）
+- `audipo2_app_prefs_v1`: アプリ設定（テーマ・エンジン・メトロノーム・チューナー・ドローン基準音 `droneNote` / `droneOctave` / `droneHarmonies` / `droneTimbre` / `droneNotation` / `droneVolume`・カスタム速度プリセット `customSpeedPresets` / `customYtSpeedPresets` 等）
 - `audipo2_last_session_v1` / `audipo2_temp_session_state_v1` / `audipo2_compare_b_temp_state_v1`: 前回セッション復元
 - `audipo2_fav_folders_v1` / `audipo2_open_history_v1` / `audipo2_bookmarks_v1` / `audipo2_native_uri_map_v1`: 開くハブ・履歴・ブックマーク・Android SAF URI マップ
 - `audipo2_gemini_api_key_v1` / `audipo2_gemini_usage_v1` / `audipo2_transcripts_v1`: 文字起こし関連
