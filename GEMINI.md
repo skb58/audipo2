@@ -43,3 +43,4 @@
    python3 .agents/skills/audipo-update/scripts/verify_audipo.py index.html
    ```
 3. 画面構成・ストレージ構造・主要機能に変更があった場合は、`docs/architecture.md` もあわせて更新する。
+4. 検証にパスしたら、作業ブランチから PR を作成して `main` にマージし、GitHub Pages（`pages-build-deployment`）のビルド完了を確認して `https://skb58.github.io/audipo2/` から最新版へアクセスできる状態まで反映する。
