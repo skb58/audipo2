@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v168">
+  <meta name="app-version" content="v169">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -13259,7 +13259,7 @@
                   <div class="drone-inline-row">
                     <span class="drone-inline-label">和音</span>
                     <div class="drone-inline-grid-4" role="group" aria-label="ドローン和音（複数選択可）">
-                      <button type="button" data-drone-harmony="root" class="drone-opt-btn drone-harmony-btn">単音</button>
+                      <button type="button" data-drone-harmony="root" class="drone-opt-btn drone-harmony-btn active">単音</button>
                       <button type="button" data-drone-harmony="third" class="drone-opt-btn drone-harmony-btn">3度</button>
                       <button type="button" data-drone-harmony="fifth" class="drone-opt-btn drone-harmony-btn active">5度</button>
                       <button type="button" data-drone-harmony="oct" class="drone-opt-btn drone-harmony-btn">Oct</button>
@@ -14639,7 +14639,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v168</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v169</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -14872,7 +14872,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v168 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v169 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -16269,7 +16269,7 @@
             <span id="quickDroneIntervalVal" class="sec-value" style="font-size:11px;">＋5度 (3:2)</span>
           </div>
           <div class="opt-grid-4" role="group" aria-label="ドローン和音（複数選択可）">
-            <button type="button" data-qdrone-harmony="root" class="opt-pill qdrone-harmony-btn">単音</button>
+            <button type="button" data-qdrone-harmony="root" class="opt-pill qdrone-harmony-btn active-blue">単音</button>
             <button type="button" data-qdrone-harmony="third" class="opt-pill qdrone-harmony-btn">3度</button>
             <button type="button" data-qdrone-harmony="fifth" class="opt-pill qdrone-harmony-btn active-blue">5度</button>
             <button type="button" data-qdrone-harmony="oct" class="opt-pill qdrone-harmony-btn">Oct</button>
@@ -17724,7 +17724,7 @@
         tunerSpecVisible: true,
         droneNote: 9, // 0..11 (9 = A)
         droneOctave: 3, // 3..6 (3 = A3 220Hz)
-        droneHarmonies: { third: false, fifth: true, oct: false }, // Multi-select just-intonation intervals (all false = mono/root)
+        droneHarmonies: { root: true, third: false, fifth: true, oct: false }, // Multi-select just-intonation voices (at least 1 active)
         droneTimbre: 'warm', // 'sine' | 'warm' | 'cello' | 'tanpura'
         droneNotation: 'en', // 'en' | 'solfege' | 'de' | 'jp'
         droneVolume: 0.45, // 0..1
@@ -19340,6 +19340,7 @@
             droneNote: state.droneNote,
             droneOctave: state.droneOctave,
             droneHarmonies: {
+              root: Boolean(state.droneHarmonies ? state.droneHarmonies.root !== false : true),
               third: Boolean(state.droneHarmonies && state.droneHarmonies.third),
               fifth: Boolean(state.droneHarmonies && state.droneHarmonies.fifth),
               oct: Boolean(state.droneHarmonies && state.droneHarmonies.oct)
@@ -19507,14 +19508,20 @@
             state.droneOctave = Math.max(3, Math.min(6, Math.round(p.droneOctave)));
           }
           if (p.droneHarmonies && typeof p.droneHarmonies === 'object') {
-            state.droneHarmonies = {
+            const loadedH = {
+              root: p.droneHarmonies.root === undefined ? true : Boolean(p.droneHarmonies.root),
               third: Boolean(p.droneHarmonies.third),
               fifth: Boolean(p.droneHarmonies.fifth),
               oct: Boolean(p.droneHarmonies.oct)
             };
+            if (!loadedH.root && !loadedH.third && !loadedH.fifth && !loadedH.oct) {
+              loadedH.root = true;
+            }
+            state.droneHarmonies = loadedH;
           } else if (['root', 'fifth', 'oct', 'fifthOct'].includes(p.droneInterval)) {
             // Migrate legacy single-choice droneInterval to multi-select droneHarmonies
             state.droneHarmonies = {
+              root: true,
               third: false,
               fifth: p.droneInterval === 'fifth' || p.droneInterval === 'fifthOct',
               oct: p.droneInterval === 'oct' || p.droneInterval === 'fifthOct'
@@ -43791,18 +43798,29 @@ ${info.url}`;
 
       function getDroneHarmonyState() {
         const h = (state.droneHarmonies && typeof state.droneHarmonies === 'object') ? state.droneHarmonies : {};
-        return {
+        const res = {
+          root: h.root === undefined ? true : Boolean(h.root),
           third: Boolean(h.third),
           fifth: Boolean(h.fifth),
           oct: Boolean(h.oct)
         };
+        if (!res.root && !res.third && !res.fifth && !res.oct) {
+          res.root = true;
+        }
+        return res;
       }
 
       function getDroneHarmonySummary() {
         const h = getDroneHarmonyState();
-        const isMono = !h.third && !h.fifth && !h.oct;
         const rootLbl = getDroneRootNoteLabel();
-        if (isMono) {
+        const rootMidi = getDroneRootMidi();
+        const midiLabel = (m) => {
+          const idx = ((m % 12) + 12) % 12;
+          const oct = Math.floor(m / 12) - 1;
+          return `${getDroneNoteMainName(idx)}${oct}`;
+        };
+        const isMonoOnly = h.root && !h.third && !h.fifth && !h.oct;
+        if (isMonoOnly) {
           return {
             isMono: true,
             short: '単音',
@@ -43812,13 +43830,12 @@ ${info.url}`;
         }
         const shortParts = [];
         const fullParts = [];
-        const noteNames = [rootLbl];
-        const rootMidi = getDroneRootMidi();
-        const midiLabel = (m) => {
-          const idx = ((m % 12) + 12) % 12;
-          const oct = Math.floor(m / 12) - 1;
-          return `${getDroneNoteMainName(idx)}${oct}`;
-        };
+        const noteNames = [];
+        if (h.root) {
+          shortParts.push('単音');
+          fullParts.push('単音(1:1)');
+          noteNames.push(rootLbl);
+        }
         if (h.third) {
           shortParts.push('3度');
           fullParts.push('3度(5:4)');
@@ -43834,20 +43851,25 @@ ${info.url}`;
           fullParts.push('Oct(2:1)');
           noteNames.push(midiLabel(rootMidi + 12));
         }
+        const extraShort = shortParts.filter((p) => p !== '単音');
         return {
           isMono: false,
-          short: `+${shortParts.join('+')}`,
-          full: `＋${fullParts.join(' + ')}`,
-          display: `${rootLbl} +${shortParts.join('+')} (${noteNames.slice(1).join('・')})`
+          short: h.root ? `+${extraShort.join('+')}` : shortParts.join('+'),
+          full: fullParts.join(' + '),
+          display: h.root
+            ? `${rootLbl} +${extraShort.join('+')} (${noteNames.slice(1).join('・')})`
+            : `${rootLbl}基準 ${shortParts.join('+')} (${noteNames.join('・')})`
         };
       }
 
       function getDroneVoiceSpecs() {
         const h = getDroneHarmonyState();
-        const raw = [{ ratio: 1.0, weight: 1.0 }];
-        if (h.third) raw.push({ ratio: 1.25, weight: 0.50 }); // Just major 3rd (5:4)
-        if (h.fifth) raw.push({ ratio: 1.5, weight: 0.58 });  // Just perfect 5th (3:2)
-        if (h.oct) raw.push({ ratio: 2.0, weight: 0.42 });    // Pure octave (2:1)
+        const raw = [];
+        if (h.root) raw.push({ ratio: 1.0, weight: 1.0 });    // Root (1:1)
+        if (h.third) raw.push({ ratio: 1.25, weight: 0.54 }); // Just major 3rd (5:4)
+        if (h.fifth) raw.push({ ratio: 1.5, weight: 0.60 });  // Just perfect 5th (3:2)
+        if (h.oct) raw.push({ ratio: 2.0, weight: 0.45 });    // Pure octave (2:1)
+        if (raw.length === 0) raw.push({ ratio: 1.0, weight: 1.0 });
         let energy = 0;
         for (let i = 0; i < raw.length; i++) energy += raw[i].weight * raw[i].weight;
         const norm = 1 / Math.sqrt(Math.max(1, energy));
@@ -44036,18 +44058,19 @@ ${info.url}`;
       }
 
       function toggleDroneHarmony(part) {
+        if (!['root', 'third', 'fifth', 'oct'].includes(part)) return;
         const h = getDroneHarmonyState();
-        if (part === 'root') {
-          state.droneHarmonies = { third: false, fifth: false, oct: false };
-        } else if (part === 'third' || part === 'fifth' || part === 'oct') {
-          state.droneHarmonies = {
-            third: part === 'third' ? !h.third : h.third,
-            fifth: part === 'fifth' ? !h.fifth : h.fifth,
-            oct: part === 'oct' ? !h.oct : h.oct
-          };
-        } else {
+        const next = {
+          root: part === 'root' ? !h.root : h.root,
+          third: part === 'third' ? !h.third : h.third,
+          fifth: part === 'fifth' ? !h.fifth : h.fifth,
+          oct: part === 'oct' ? !h.oct : h.oct
+        };
+        if (!next.root && !next.third && !next.fifth && !next.oct) {
+          showToast('和音は最低1つ選択してください');
           return;
         }
+        state.droneHarmonies = next;
         if (state.droneRunning) {
           spawnDroneVoiceGroup(0.075);
         }
@@ -44124,7 +44147,7 @@ ${info.url}`;
         });
         document.querySelectorAll('.drone-harmony-btn').forEach((btn) => {
           const part = btn.dataset.droneHarmony;
-          const active = part === 'root' ? hInfo.isMono : Boolean(h[part]);
+          const active = Boolean(h[part]);
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
@@ -44157,7 +44180,7 @@ ${info.url}`;
         if (quickDroneIntervalVal) quickDroneIntervalVal.textContent = hInfo.full;
         document.querySelectorAll('.qdrone-harmony-btn').forEach((btn) => {
           const part = btn.dataset.qdroneHarmony;
-          const active = part === 'root' ? hInfo.isMono : Boolean(h[part]);
+          const active = Boolean(h[part]);
           btn.classList.toggle('active-blue', active);
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
@@ -49658,11 +49681,20 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v168';
+      const APP_VERSION = 'v169';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v169',
+          verNum: 169,
+          date: '2026/12/31',
+          title: 'ドローン和音の「単音・3度・5度・Oct」4ボタンすべてを独立して複数同時選択できるよう修正',
+          items: [
+            'ドローン和音の「単音」ボタンが他の和音（3度・5度・Oct）を自動解除してしまい「単音＋3度」等の複数選択ができなかった不具合を修正し、4ボタンすべてを独立してON/OFF複数選択できるようにしました（最低1つは選択を維持）'
+          ]
+        },
         {
           version: 'v168',
           verNum: 168,
