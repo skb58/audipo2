@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v163">
+  <meta name="app-version" content="v164">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1264,6 +1264,7 @@
     /* Full-Screen Landscape Immersive Mode (2-Octave Keyboard + Prominent "縦に戻す" Button) */
     body.kbd-immersive .app-header,
     body.kbd-immersive #waveMiniMetroBar,
+    body.kbd-immersive #waveMiniDroneBar,
     body.kbd-immersive #waveMiniTunerBar,
     body.kbd-immersive #zoomPane,
     body.kbd-immersive #zoomCollapsedBar,
@@ -4197,6 +4198,475 @@
     body.theme-clean .wave-mini-metro.beat-accent {
       background: #fffbeb;
       border-top-color: #f59e0b;
+    }
+
+    /* ===== DRONE REFERENCE TONE CARD, 12-NOTE GRID & SLIM BAR ===== */
+    .drone-card {
+      background: #151c1d;
+      border: 1px solid #263638;
+      border-radius: 13px;
+      padding: 7px 9px 8px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .drone-card.is-running {
+      background: rgba(13, 148, 136, 0.14);
+      border-color: rgba(45, 212, 191, 0.62);
+      box-shadow: 0 0 14px rgba(20, 184, 166, 0.18);
+    }
+
+    .drone-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .drone-title-block {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .drone-title-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ccfbf1;
+      letter-spacing: 0.01em;
+    }
+
+    .drone-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #52525b;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .drone-card.is-running .drone-live-dot {
+      background: #2dd4bf;
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.85);
+      animation: dronePulseGlow 1.9s ease-in-out infinite;
+    }
+
+    .drone-status-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #99f6e4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drone-card:not(.is-running) .drone-status-sub {
+      color: var(--text-sub);
+    }
+
+    .drone-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .drone-settings-pill {
+      height: 29px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d4d4d8;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      max-width: 152px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .drone-settings-pill:active {
+      transform: scale(0.96);
+    }
+
+    .drone-toggle-btn {
+      height: 29px;
+      min-width: 64px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #1f3334 0%, #172526 100%);
+      border: 1.5px solid rgba(45, 212, 191, 0.42);
+      color: #ccfbf1;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .drone-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .drone-toggle-btn.on {
+      background: linear-gradient(180deg, #0d9488 0%, #0f766e 100%);
+      border-color: #2dd4bf;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(20, 184, 166, 0.36);
+    }
+
+    .drone-note-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .drone-note-btn {
+      height: 29px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #e4e4e7;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .drone-note-btn.is-accidental {
+      background: rgba(0, 0, 0, 0.28);
+      color: #a1a1aa;
+    }
+
+    .drone-note-btn:active {
+      transform: scale(0.94);
+    }
+
+    .drone-note-btn.active {
+      background: rgba(20, 184, 166, 0.28);
+      border-color: #2dd4bf;
+      color: #f0fdfa;
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.24);
+    }
+
+    .drone-card.is-running .drone-note-btn.active {
+      background: #0d9488;
+      border-color: #5eead4;
+      color: #ffffff;
+    }
+
+    .wave-mini-drone {
+      height: 27px;
+      flex-shrink: 0;
+      background: #10191a;
+      border-top: 1px solid rgba(45, 212, 191, 0.34);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .wave-mini-drone-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.42);
+      color: #ccfbf1;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .wave-mini-drone-info:active {
+      transform: scale(0.96);
+    }
+
+    .wave-mini-drone-freq {
+      color: #5eead4;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .wave-mini-drone-track {
+      flex: 1;
+      min-width: 40px;
+      height: 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .wave-mini-drone-wave {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.22) 0%, rgba(45, 212, 191, 0.92) 50%, rgba(20, 184, 166, 0.22) 100%);
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.42);
+      animation: dronePulseGlow 2.1s ease-in-out infinite;
+    }
+
+    .wave-mini-drone-stop {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .wave-mini-drone-stop:active {
+      transform: scale(0.95);
+    }
+
+    .quick-drone-a4-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .quick-drone-a4-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @keyframes dronePulseGlow {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 1; }
+    }
+
+    body.theme-light .drone-card {
+      background: var(--lt-card);
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      border-radius: 18px;
+      box-shadow: 0 2px 8px rgba(17, 17, 17, 0.045);
+    }
+
+    body.theme-light .drone-card.is-running {
+      background: #f0fdfa;
+      border-color: #0d9488;
+      box-shadow: 0 2px 12px rgba(13, 148, 136, 0.16);
+    }
+
+    body.theme-light .drone-title-line {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .drone-status-sub {
+      color: #0f766e;
+    }
+
+    body.theme-light .drone-card:not(.is-running) .drone-status-sub {
+      color: var(--lt-ink-muted);
+    }
+
+    body.theme-light .drone-settings-pill {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.12);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .drone-toggle-btn {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(13, 148, 136, 0.36);
+      color: #0f766e;
+    }
+
+    body.theme-light .drone-toggle-btn.on {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    body.theme-light .drone-note-btn {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.10);
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .drone-note-btn.is-accidental {
+      background: rgba(17, 17, 17, 0.06);
+      color: var(--lt-ink);
+    }
+
+    body.theme-light .drone-note-btn.active {
+      background: rgba(13, 148, 136, 0.14);
+      border-color: #0d9488;
+      color: #0f766e;
+      box-shadow: none;
+    }
+
+    body.theme-light .drone-card.is-running .drone-note-btn.active {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+    }
+
+    body.theme-light .wave-mini-drone {
+      background: #f0fdfa;
+      border-top: 1px solid rgba(13, 148, 136, 0.25);
+    }
+
+    body.theme-light .wave-mini-drone-info {
+      background: #ffffff;
+      border-color: rgba(13, 148, 136, 0.32);
+      color: #0f766e;
+    }
+
+    body.theme-light .wave-mini-drone-freq {
+      color: #0d9488;
+    }
+
+    body.theme-light .wave-mini-drone-wave {
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.18) 0%, rgba(13, 148, 136, 0.85) 50%, rgba(13, 148, 136, 0.18) 100%);
+      box-shadow: none;
+    }
+
+    body.theme-light .wave-mini-drone-stop {
+      background: #fef2f2;
+      border-color: rgba(220, 38, 38, 0.35);
+      color: #dc2626;
+    }
+
+    body.theme-clean .drone-card.is-running {
+      background: #fff5f9;
+      border-color: #f472b6;
+      box-shadow: 0 2px 12px rgba(244, 114, 182, 0.18);
+    }
+
+    body.theme-clean .drone-card.is-running .drone-live-dot {
+      background: #ec4899;
+      box-shadow: 0 0 8px rgba(236, 72, 153, 0.72);
+    }
+
+    body.theme-clean .drone-status-sub {
+      color: #be185d;
+    }
+
+    body.theme-clean .drone-toggle-btn {
+      border-color: rgba(236, 72, 153, 0.35);
+      color: #be185d;
+    }
+
+    body.theme-clean .drone-toggle-btn.on {
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(244, 114, 182, 0.34);
+    }
+
+    body.theme-clean .drone-note-btn.active {
+      background: rgba(244, 114, 182, 0.16);
+      border-color: #ec4899;
+      color: #be185d;
+    }
+
+    body.theme-clean .drone-card.is-running .drone-note-btn.active {
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    body.theme-clean .wave-mini-drone {
+      background: #fff7fa;
+      border-top-color: #f7d6e5;
+    }
+
+    body.theme-clean .wave-mini-drone-info {
+      background: #ffffff;
+      border-color: #f5bdd7;
+      color: #be185d;
+    }
+
+    body.theme-clean .wave-mini-drone-freq {
+      color: #db2777;
+    }
+
+    body.theme-clean .wave-mini-drone-wave {
+      background: linear-gradient(90deg, rgba(244, 114, 182, 0.20) 0%, rgba(236, 72, 153, 0.85) 50%, rgba(244, 114, 182, 0.20) 100%);
+    }
+
+    body.theme-monotone .drone-card.is-running {
+      background: #f4f4f5;
+      border-color: #18181b;
+      box-shadow: 0 2px 10px rgba(24, 24, 27, 0.12);
+    }
+
+    body.theme-monotone .drone-card.is-running .drone-live-dot {
+      background: #18181b;
+      box-shadow: none;
+    }
+
+    body.theme-monotone .drone-status-sub {
+      color: #27272a;
+    }
+
+    body.theme-monotone .drone-toggle-btn {
+      border-color: rgba(24, 24, 27, 0.32);
+      color: #18181b;
+    }
+
+    body.theme-monotone .drone-toggle-btn.on,
+    body.theme-monotone .drone-card.is-running .drone-note-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    body.theme-monotone .drone-note-btn.active {
+      background: rgba(24, 24, 27, 0.12);
+      border-color: #18181b;
+      color: #18181b;
+    }
+
+    body.theme-monotone .wave-mini-drone {
+      background: #f4f4f5;
+      border-top-color: rgba(24, 24, 27, 0.18);
+    }
+
+    body.theme-monotone .wave-mini-drone-info {
+      background: #ffffff;
+      border-color: rgba(24, 24, 27, 0.24);
+      color: #18181b;
+    }
+
+    body.theme-monotone .wave-mini-drone-freq {
+      color: #52525b;
+    }
+
+    body.theme-monotone .wave-mini-drone-wave {
+      background: linear-gradient(90deg, rgba(24, 24, 27, 0.16) 0%, rgba(24, 24, 27, 0.78) 50%, rgba(24, 24, 27, 0.16) 100%);
     }
 
     body.theme-light .quick-pop-card {
@@ -12212,6 +12682,42 @@
                 </button>
               </div>
 
+              <!-- Drone Reference Tone Card (Continuous pitch & pure 5th harmony training) -->
+              <div id="droneCard" class="drone-card">
+                <div class="drone-top-row">
+                  <div class="drone-title-block">
+                    <div class="drone-title-line">
+                      <span class="drone-live-dot" aria-hidden="true"></span>
+                      <span>ドローン基準音</span>
+                    </div>
+                    <span id="droneStatusSummary" class="drone-status-sub mono">A3 +純正5度 (E4) • 220.0Hz</span>
+                  </div>
+                  <div class="drone-top-actions">
+                    <button id="btnDroneSettings" type="button" class="drone-settings-pill" title="オクターブ・純正5度・音色・音量を変更">
+                      <span id="droneSettingsText">Oct3 • +5度 • オルガン</span>
+                      <span aria-hidden="true">▾</span>
+                    </button>
+                    <button id="btnDroneToggle" type="button" class="drone-toggle-btn" title="ドローン基準音を鳴らす/停止">
+                      <span id="droneToggleLabel">鳴らす</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="droneNoteGrid" class="drone-note-grid" role="group" aria-label="ドローン基準音の音名">
+                  <button type="button" data-drone-note="0" class="drone-note-btn mono">C</button>
+                  <button type="button" data-drone-note="1" class="drone-note-btn is-accidental mono">C#</button>
+                  <button type="button" data-drone-note="2" class="drone-note-btn mono">D</button>
+                  <button type="button" data-drone-note="3" class="drone-note-btn is-accidental mono">Eb</button>
+                  <button type="button" data-drone-note="4" class="drone-note-btn mono">E</button>
+                  <button type="button" data-drone-note="5" class="drone-note-btn mono">F</button>
+                  <button type="button" data-drone-note="6" class="drone-note-btn is-accidental mono">F#</button>
+                  <button type="button" data-drone-note="7" class="drone-note-btn mono">G</button>
+                  <button type="button" data-drone-note="8" class="drone-note-btn is-accidental mono">Ab</button>
+                  <button type="button" data-drone-note="9" class="drone-note-btn mono active">A</button>
+                  <button type="button" data-drone-note="10" class="drone-note-btn is-accidental mono">Bb</button>
+                  <button type="button" data-drone-note="11" class="drone-note-btn mono">B</button>
+                </div>
+              </div>
+
               <!-- Middle: 2-Column Hero Card (Left: Pendulum Needle / Right: BPM & -5 -1 +1 +5 Controls) -->
               <div class="metro-hero-card">
                 <div class="metro-hero-grid">
@@ -12786,6 +13292,18 @@
         <span id="miniMetroDot" class="wave-mini-metro-dot"></span>
       </div>
       <button id="btnMiniMetroStop" type="button" class="wave-mini-metro-stop" title="メトロノームを停止">停止</button>
+    </div>
+
+    <!-- Slim Unobtrusive Horizontal Mini Drone Bar (shown while Drone Reference Tone is playing outside Page 1) -->
+    <div id="waveMiniDroneBar" class="wave-mini-drone hidden" role="status" aria-label="ドローン基準音バー">
+      <button id="btnMiniDroneInfo" type="button" class="wave-mini-drone-info mono" title="タップしてドローン基準音の音名・完全5度・音色を変更">
+        <span id="miniDroneNoteText">ドローン A3 +5度</span>
+        <span id="miniDroneFreqText" class="wave-mini-drone-freq">220.0Hz</span>
+      </button>
+      <div id="miniDroneTrack" class="wave-mini-drone-track" title="タップしてドローン設定を開く">
+        <div class="wave-mini-drone-wave"></div>
+      </div>
+      <button id="btnMiniDroneStop" type="button" class="wave-mini-drone-stop" title="ドローン基準音を停止">停止</button>
     </div>
 
     <!-- Slim Unobtrusive Horizontal Mini Tuner Bar (Playback Audio Only, toggled by bottom-right Tuner button) -->
@@ -13547,7 +14065,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v163</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v164</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -13780,7 +14298,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v163 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v164 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -15108,6 +15626,103 @@
     </div>
   </div>
 
+  <!-- ==================== 30. QUICK DRONE REFERENCE TONE MODAL ==================== -->
+  <div id="droneQuickModal" class="modal-backdrop modal-center hidden" style="z-index:79;">
+    <div class="quick-pop-card" role="dialog" aria-modal="true" aria-labelledby="droneQuickTitle">
+      <div class="modal-header" style="margin-bottom:0;">
+        <div>
+          <h3 id="droneQuickTitle" class="modal-title">ドローン基準音</h3>
+          <div id="droneQuickSub" class="engine-desc mono" style="margin-top:2px;">A3 + 純正5度 (E4) • 220.0Hz • A=440Hz</div>
+        </div>
+        <button id="btnCloseDroneQuickX" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- 12-Tone Pitch Selector -->
+      <div class="modal-section" style="padding:10px;">
+        <div class="sec-head" style="margin-bottom:6px;">
+          <span class="sec-title">基準音（調）</span>
+          <span id="quickDroneNoteVal" class="sec-value mono">A3 (220.0Hz)</span>
+        </div>
+        <div id="quickDroneNoteGrid" class="drone-note-grid" role="group" aria-label="ドローン音名選択">
+          <button type="button" data-qdrone-note="0" class="drone-note-btn qdrone-note-btn mono">C</button>
+          <button type="button" data-qdrone-note="1" class="drone-note-btn qdrone-note-btn is-accidental mono">C#</button>
+          <button type="button" data-qdrone-note="2" class="drone-note-btn qdrone-note-btn mono">D</button>
+          <button type="button" data-qdrone-note="3" class="drone-note-btn qdrone-note-btn is-accidental mono">Eb</button>
+          <button type="button" data-qdrone-note="4" class="drone-note-btn qdrone-note-btn mono">E</button>
+          <button type="button" data-qdrone-note="5" class="drone-note-btn qdrone-note-btn mono">F</button>
+          <button type="button" data-qdrone-note="6" class="drone-note-btn qdrone-note-btn is-accidental mono">F#</button>
+          <button type="button" data-qdrone-note="7" class="drone-note-btn qdrone-note-btn mono">G</button>
+          <button type="button" data-qdrone-note="8" class="drone-note-btn qdrone-note-btn is-accidental mono">Ab</button>
+          <button type="button" data-qdrone-note="9" class="drone-note-btn qdrone-note-btn mono active">A</button>
+          <button type="button" data-qdrone-note="10" class="drone-note-btn qdrone-note-btn is-accidental mono">Bb</button>
+          <button type="button" data-qdrone-note="11" class="drone-note-btn qdrone-note-btn mono">B</button>
+        </div>
+      </div>
+
+      <!-- Octave & Harmony & Timbre & Volume -->
+      <div class="modal-section" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+        <div>
+          <div class="sec-head" style="margin-bottom:5px;">
+            <span class="sec-title">オクターブ</span>
+            <span id="quickDroneOctVal" class="sec-value mono" style="font-size:11px;">Oct 3</span>
+          </div>
+          <div class="opt-grid-4" role="group" aria-label="ドローンオクターブ">
+            <button type="button" data-qdrone-oct="2" class="opt-pill qdrone-oct-btn mono">Oct 2</button>
+            <button type="button" data-qdrone-oct="3" class="opt-pill qdrone-oct-btn mono active-blue">Oct 3</button>
+            <button type="button" data-qdrone-oct="4" class="opt-pill qdrone-oct-btn mono">Oct 4</button>
+            <button type="button" data-qdrone-oct="5" class="opt-pill qdrone-oct-btn mono">Oct 5</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:5px;">
+            <span class="sec-title">ハーモニー（純正律）</span>
+            <span id="quickDroneIntervalVal" class="sec-value" style="font-size:11px;">＋純正5度 (3:2)</span>
+          </div>
+          <div class="opt-grid-4" role="group" aria-label="ドローンハーモニー">
+            <button type="button" data-qdrone-interval="root" class="opt-pill qdrone-interval-btn">単音</button>
+            <button type="button" data-qdrone-interval="fifth" class="opt-pill qdrone-interval-btn active-blue">＋純正5度</button>
+            <button type="button" data-qdrone-interval="oct" class="opt-pill qdrone-interval-btn">＋Oct</button>
+            <button type="button" data-qdrone-interval="fifthOct" class="opt-pill qdrone-interval-btn">5度+Oct</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:5px;">
+            <span class="sec-title">音色</span>
+            <span id="quickDroneTimbreVal" class="sec-value" style="font-size:11px;">オルガン</span>
+          </div>
+          <div class="opt-grid-4" role="group" aria-label="ドローン音色">
+            <button type="button" data-qdrone-timbre="sine" class="opt-pill qdrone-timbre-btn">純音</button>
+            <button type="button" data-qdrone-timbre="warm" class="opt-pill qdrone-timbre-btn active-blue">オルガン</button>
+            <button type="button" data-qdrone-timbre="cello" class="opt-pill qdrone-timbre-btn">チェロ</button>
+            <button type="button" data-qdrone-timbre="tanpura" class="opt-pill qdrone-timbre-btn">倍音</button>
+          </div>
+        </div>
+
+        <div class="metro-vol-row" style="padding-top:2px;">
+          <span style="font-size:11px;font-weight:700;color:var(--text-sub);white-space:nowrap;">音量</span>
+          <input id="quickDroneVolSlider" type="range" min="0" max="100" step="1" value="45" aria-label="ドローン音量">
+          <span id="quickDroneVolVal" class="mono" style="font-size:11px;font-weight:700;min-width:34px;text-align:right;">45%</span>
+        </div>
+
+        <div class="quick-drone-a4-row">
+          <span style="font-size:11px;font-weight:700;color:var(--text-sub);">基準ピッチ（チューナー・鍵盤連動）</span>
+          <div class="tuner-a4-ctrl quick-drone-a4-ctrl">
+            <button id="btnQuickDroneA4Down" type="button" class="tuner-a4-btn" aria-label="基準ピッチを下げる">-</button>
+            <span id="quickDroneA4Val" class="tuner-a4-val mono">A=440</span>
+            <button id="btnQuickDroneA4Up" type="button" class="tuner-a4-btn" aria-label="基準ピッチを上げる">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-row" style="margin-top:2px;">
+        <button id="btnQuickDroneToggleRun" type="button" class="quick-metro-toggle-btn">ドローン開始</button>
+        <button id="btnCloseDroneQuickOk" type="button" class="modal-footer-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="toast-banner"></div>
 
@@ -16196,6 +16811,30 @@
       const quickMetroVolVal = document.getElementById('quickMetroVolVal');
       const btnQuickMetroToggleRun = document.getElementById('btnQuickMetroToggleRun');
 
+      const droneCard = document.getElementById('droneCard');
+      const droneStatusSummary = document.getElementById('droneStatusSummary');
+      const btnDroneSettings = document.getElementById('btnDroneSettings');
+      const droneSettingsText = document.getElementById('droneSettingsText');
+      const btnDroneToggle = document.getElementById('btnDroneToggle');
+      const droneToggleLabel = document.getElementById('droneToggleLabel');
+      const droneNoteGrid = document.getElementById('droneNoteGrid');
+      const waveMiniDroneBar = document.getElementById('waveMiniDroneBar');
+      const btnMiniDroneInfo = document.getElementById('btnMiniDroneInfo');
+      const miniDroneNoteText = document.getElementById('miniDroneNoteText');
+      const miniDroneFreqText = document.getElementById('miniDroneFreqText');
+      const miniDroneTrack = document.getElementById('miniDroneTrack');
+      const btnMiniDroneStop = document.getElementById('btnMiniDroneStop');
+      const droneQuickModal = document.getElementById('droneQuickModal');
+      const droneQuickSub = document.getElementById('droneQuickSub');
+      const quickDroneNoteVal = document.getElementById('quickDroneNoteVal');
+      const quickDroneOctVal = document.getElementById('quickDroneOctVal');
+      const quickDroneIntervalVal = document.getElementById('quickDroneIntervalVal');
+      const quickDroneTimbreVal = document.getElementById('quickDroneTimbreVal');
+      const quickDroneVolSlider = document.getElementById('quickDroneVolSlider');
+      const quickDroneVolVal = document.getElementById('quickDroneVolVal');
+      const quickDroneA4Val = document.getElementById('quickDroneA4Val');
+      const btnQuickDroneToggleRun = document.getElementById('btnQuickDroneToggleRun');
+
       const waveMiniTunerBar = document.getElementById('waveMiniTunerBar');
       const miniTunerNote = document.getElementById('miniTunerNote');
       const miniTunerDot = document.getElementById('miniTunerDot');
@@ -16488,6 +17127,12 @@
         tunerSource: 'mic', // 'mic' | 'playback'
         tunerGraphVisible: true,
         tunerSpecVisible: true,
+        droneNote: 9, // 0..11 (9 = A)
+        droneOctave: 3, // 2..5 (3 = A3 220Hz)
+        droneInterval: 'fifth', // 'root' | 'fifth' | 'oct' | 'fifthOct'
+        droneTimbre: 'warm', // 'sine' | 'warm' | 'cello' | 'tanpura'
+        droneVolume: 0.45, // 0..1
+        droneRunning: false,
         pinColorFilter: 'all',
         pinAutoNumber: true,
         confirmPinDelete: true,
@@ -18096,6 +18741,11 @@
             tunerSource: state.tunerSource,
             tunerGraphVisible: Boolean(state.tunerGraphVisible),
             tunerSpecVisible: Boolean(state.tunerSpecVisible),
+            droneNote: state.droneNote,
+            droneOctave: state.droneOctave,
+            droneInterval: state.droneInterval,
+            droneTimbre: state.droneTimbre,
+            droneVolume: state.droneVolume,
             pinAutoNumber: Boolean(state.pinAutoNumber),
             confirmPinDelete: state.confirmPinDelete !== false,
             kbdInst: state.kbdInst,
@@ -18248,6 +18898,21 @@
           }
           if (typeof p.tunerSpecVisible === 'boolean') {
             state.tunerSpecVisible = p.tunerSpecVisible;
+          }
+          if (typeof p.droneNote === 'number' && isFinite(p.droneNote)) {
+            state.droneNote = ((Math.round(p.droneNote) % 12) + 12) % 12;
+          }
+          if (typeof p.droneOctave === 'number' && isFinite(p.droneOctave)) {
+            state.droneOctave = Math.max(2, Math.min(5, Math.round(p.droneOctave)));
+          }
+          if (['root', 'fifth', 'oct', 'fifthOct'].includes(p.droneInterval)) {
+            state.droneInterval = p.droneInterval;
+          }
+          if (['sine', 'warm', 'cello', 'tanpura'].includes(p.droneTimbre)) {
+            state.droneTimbre = p.droneTimbre;
+          }
+          if (typeof p.droneVolume === 'number' && isFinite(p.droneVolume)) {
+            state.droneVolume = Math.max(0, Math.min(1, p.droneVolume));
           }
           if (typeof p.pinAutoNumber === 'boolean') {
             state.pinAutoNumber = p.pinAutoNumber;
@@ -30780,7 +31445,7 @@ ${info.url}`;
           stopBgKeepAlive();
           syncVocoderConnection();
           // Suspend idle playback AudioContext while recording so playback DSP never competes with mic capture
-          if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning) {
+          if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning && !state.droneRunning) {
             try { await audioCtx.suspend(); } catch (_) {}
           }
 
@@ -37613,6 +38278,7 @@ ${info.url}`;
         updateUpperDotsUI();
         updateCompareUI();
         syncWaveMiniMetroUI();
+        syncWaveMiniDroneUI();
         syncWaveMiniTunerUI();
 
         if (nextPage === 'kbd') {
@@ -42300,12 +42966,419 @@ ${info.url}`;
       function updateTunerA4UI() {
         if (tunerA4Text) tunerA4Text.textContent = `A=${state.tunerA4}`;
         if (kbdA4Val) kbdA4Val.textContent = `${state.tunerA4}Hz`;
+        if (quickDroneA4Val) quickDroneA4Val.textContent = `A=${state.tunerA4}`;
       }
 
       function setTunerA4(hz) {
         state.tunerA4 = Math.max(430, Math.min(450, Math.round(Number(hz) || 440)));
         updateTunerA4UI();
+        if (state.droneRunning) {
+          updateDronePitchSmooth();
+        }
+        updateDroneUI();
         saveAppPrefs();
+      }
+
+      // ==================== DRONE REFERENCE TONE SYNTHESIZER (JUST INTONATION 5TH) ====================
+      const DRONE_INTERVAL_LABELS = {
+        root: '単音',
+        fifth: '＋純正5度 (3:2)',
+        oct: '＋オクターブ (2:1)',
+        fifthOct: '5度＋Oct (3:2 + 2:1)'
+      };
+      const DRONE_INTERVAL_SHORT = {
+        root: '単音',
+        fifth: '+5度',
+        oct: '+Oct',
+        fifthOct: '5度+Oct'
+      };
+      const DRONE_TIMBRE_LABELS = {
+        sine: '純音',
+        warm: 'オルガン',
+        cello: 'チェロ',
+        tanpura: '倍音'
+      };
+      const drone = {
+        masterGain: null,
+        toneFilter: null,
+        limiter: null,
+        waveCacheCtx: null,
+        waveCache: {},
+        activeGroup: null
+      };
+
+      function getDroneRootMidi() {
+        return (state.droneOctave + 1) * 12 + state.droneNote;
+      }
+
+      function getDroneRootFreq() {
+        return state.tunerA4 * Math.pow(2, (getDroneRootMidi() - 69) / 12);
+      }
+
+      function getDroneFifthNoteLabel() {
+        const fifthMidi = getDroneRootMidi() + 7;
+        const idx = ((fifthMidi % 12) + 12) % 12;
+        const oct = Math.floor(fifthMidi / 12) - 1;
+        return `${TUNER_NOTE_NAMES[idx]}${oct}`;
+      }
+
+      function getDroneRootNoteLabel() {
+        return `${TUNER_NOTE_NAMES[state.droneNote] || 'A'}${state.droneOctave}`;
+      }
+
+      function getDroneTargetGain() {
+        const v = Math.max(0, Math.min(1, Number(state.droneVolume) || 0));
+        return Math.pow(v, 1.35) * 0.46;
+      }
+
+      function getDroneFilterCutoff(timbre) {
+        if (timbre === 'sine') return 2800;
+        if (timbre === 'cello') return 1550;
+        if (timbre === 'tanpura') return 3400;
+        return 1900; // warm organ
+      }
+
+      function getDronePeriodicWave(ctx, timbre) {
+        if (!ctx || timbre === 'sine') return null;
+        if (drone.waveCacheCtx !== ctx) {
+          drone.waveCacheCtx = ctx;
+          drone.waveCache = {};
+        }
+        if (drone.waveCache[timbre]) return drone.waveCache[timbre];
+
+        let amps;
+        if (timbre === 'cello') {
+          amps = [0, 1.0, 0.56, 0.34, 0.22, 0.14, 0.09, 0.055, 0.032, 0.018];
+        } else if (timbre === 'tanpura') {
+          amps = [0, 1.0, 0.62, 0.46, 0.34, 0.26, 0.20, 0.15, 0.11, 0.085, 0.06, 0.04, 0.025];
+        } else {
+          // warm organ
+          amps = [0, 1.0, 0.38, 0.17, 0.08, 0.035, 0.015];
+        }
+        const real = new Float32Array(amps.length);
+        const imag = new Float32Array(amps.length);
+        for (let i = 1; i < amps.length; i++) {
+          imag[i] = amps[i];
+        }
+        const pw = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+        drone.waveCache[timbre] = pw;
+        return pw;
+      }
+
+      function ensureDroneAudioBus() {
+        initAudioGraph();
+        if (!audioCtx) return null;
+        if (drone.masterGain && drone.masterGain.context === audioCtx) {
+          return drone.masterGain;
+        }
+        const master = audioCtx.createGain();
+        master.gain.value = getDroneTargetGain();
+
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = getDroneFilterCutoff(state.droneTimbre);
+        lp.Q.value = 0.6;
+
+        const lim = audioCtx.createDynamicsCompressor();
+        lim.threshold.value = -4.0;
+        lim.knee.value = 8.0;
+        lim.ratio.value = 10.0;
+        lim.attack.value = 0.004;
+        lim.release.value = 0.12;
+
+        master.connect(lp);
+        lp.connect(lim);
+        lim.connect(audioCtx.destination);
+
+        drone.masterGain = master;
+        drone.toneFilter = lp;
+        drone.limiter = lim;
+        return master;
+      }
+
+      function fadeOutDroneGroup(group, fadeSec = 0.09) {
+        if (!group) return;
+        const ctx = group.ctx;
+        const g = group.gainNode;
+        const oscs = group.oscs || [];
+        try {
+          if (ctx && g) {
+            const now = ctx.currentTime;
+            g.gain.cancelScheduledValues(now);
+            const cur = Math.max(0.0001, g.gain.value);
+            g.gain.setValueAtTime(cur, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+            const stopAt = now + fadeSec + 0.03;
+            for (let i = 0; i < oscs.length; i++) {
+              try { oscs[i].osc.stop(stopAt); } catch (_) {}
+            }
+            setTimeout(() => {
+              try { g.disconnect(); } catch (_) {}
+              for (let i = 0; i < oscs.length; i++) {
+                try { oscs[i].osc.disconnect(); } catch (_) {}
+                if (oscs[i].gain) {
+                  try { oscs[i].gain.disconnect(); } catch (_) {}
+                }
+              }
+            }, Math.round((fadeSec + 0.08) * 1000));
+            return;
+          }
+        } catch (_) {}
+        for (let i = 0; i < oscs.length; i++) {
+          try { oscs[i].osc.stop(); } catch (_) {}
+          try { oscs[i].osc.disconnect(); } catch (_) {}
+        }
+        if (g) {
+          try { g.disconnect(); } catch (_) {}
+        }
+      }
+
+      function getDroneVoiceSpecs() {
+        const iv = state.droneInterval;
+        if (iv === 'root') return [{ ratio: 1.0, gain: 1.0 }];
+        if (iv === 'oct') return [{ ratio: 1.0, gain: 0.84 }, { ratio: 2.0, gain: 0.44 }];
+        if (iv === 'fifthOct') return [{ ratio: 1.0, gain: 0.78 }, { ratio: 1.5, gain: 0.48 }, { ratio: 2.0, gain: 0.34 }];
+        return [{ ratio: 1.0, gain: 0.84 }, { ratio: 1.5, gain: 0.54 }]; // 'fifth' (just intonation 3:2)
+      }
+
+      function spawnDroneVoiceGroup(fadeInSec = 0.09) {
+        const master = ensureDroneAudioBus();
+        if (!master || !audioCtx) return false;
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime;
+        master.gain.setTargetAtTime(getDroneTargetGain(), now, 0.02);
+        if (drone.toneFilter) {
+          drone.toneFilter.frequency.setTargetAtTime(getDroneFilterCutoff(state.droneTimbre), now, 0.03);
+        }
+
+        const prevGroup = drone.activeGroup;
+        drone.activeGroup = null;
+        if (prevGroup) {
+          fadeOutDroneGroup(prevGroup, 0.075);
+        }
+
+        const groupGain = audioCtx.createGain();
+        groupGain.gain.setValueAtTime(0.0001, now);
+        groupGain.gain.exponentialRampToValueAtTime(1.0, now + fadeInSec);
+        groupGain.connect(master);
+
+        const rootFreq = getDroneRootFreq();
+        const specs = getDroneVoiceSpecs();
+        const timbre = state.droneTimbre;
+        const pWave = getDronePeriodicWave(audioCtx, timbre);
+        const detunes = (timbre === 'cello') ? [-2.2, 2.2] : (timbre === 'tanpura' ? [-1.0, 1.0] : [0]);
+        const detuneScale = 1 / Math.sqrt(detunes.length);
+        const oscEntries = [];
+
+        for (let i = 0; i < specs.length; i++) {
+          const sp = specs[i];
+          for (let d = 0; d < detunes.length; d++) {
+            const osc = audioCtx.createOscillator();
+            if (pWave) {
+              osc.setPeriodicWave(pWave);
+            } else {
+              osc.type = 'sine';
+            }
+            osc.frequency.setValueAtTime(rootFreq * sp.ratio, now);
+            if (detunes[d] !== 0) {
+              osc.detune.setValueAtTime(detunes[d], now);
+            }
+            const vg = audioCtx.createGain();
+            vg.gain.value = sp.gain * detuneScale;
+            osc.connect(vg);
+            vg.connect(groupGain);
+            osc.start(now);
+            oscEntries.push({ osc, gain: vg, ratio: sp.ratio });
+          }
+        }
+
+        drone.activeGroup = { ctx: audioCtx, gainNode: groupGain, oscs: oscEntries };
+        return true;
+      }
+
+      function updateDronePitchSmooth() {
+        if (!state.droneRunning || !drone.activeGroup || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const rootFreq = getDroneRootFreq();
+        const oscs = drone.activeGroup.oscs || [];
+        for (let i = 0; i < oscs.length; i++) {
+          try {
+            oscs[i].osc.frequency.setTargetAtTime(rootFreq * oscs[i].ratio, now, 0.025);
+          } catch (_) {}
+        }
+      }
+
+      function startDrone() {
+        state.droneRunning = true;
+        spawnDroneVoiceGroup(0.09);
+        updateDroneUI();
+      }
+
+      function stopDrone() {
+        state.droneRunning = false;
+        if (drone.activeGroup) {
+          fadeOutDroneGroup(drone.activeGroup, 0.09);
+          drone.activeGroup = null;
+        }
+        updateDroneUI();
+      }
+
+      function toggleDrone() {
+        if (state.droneRunning) {
+          stopDrone();
+          showToast('ドローン基準音 OFF');
+        } else {
+          startDrone();
+          const rootLbl = getDroneRootNoteLabel();
+          const ivShort = DRONE_INTERVAL_SHORT[state.droneInterval] || '';
+          showToast(`ドローン基準音 ON (${rootLbl}${ivShort !== '単音' ? ' ' + ivShort : ''})`);
+        }
+      }
+
+      function setDroneNote(noteIdx) {
+        const clamped = ((Math.round(Number(noteIdx) || 0) % 12) + 12) % 12;
+        state.droneNote = clamped;
+        if (state.droneRunning) {
+          updateDronePitchSmooth();
+        }
+        updateDroneUI();
+        saveAppPrefs();
+      }
+
+      function setDroneOctave(oct) {
+        state.droneOctave = Math.max(2, Math.min(5, Math.round(Number(oct) || 3)));
+        if (state.droneRunning) {
+          updateDronePitchSmooth();
+        }
+        updateDroneUI();
+        saveAppPrefs();
+      }
+
+      function setDroneInterval(iv) {
+        if (!['root', 'fifth', 'oct', 'fifthOct'].includes(iv)) return;
+        if (state.droneInterval === iv) return;
+        state.droneInterval = iv;
+        if (state.droneRunning) {
+          spawnDroneVoiceGroup(0.075);
+        }
+        updateDroneUI();
+        saveAppPrefs();
+      }
+
+      function setDroneTimbre(timbre) {
+        if (!['sine', 'warm', 'cello', 'tanpura'].includes(timbre)) return;
+        if (state.droneTimbre === timbre) return;
+        state.droneTimbre = timbre;
+        if (state.droneRunning) {
+          spawnDroneVoiceGroup(0.075);
+        }
+        updateDroneUI();
+        saveAppPrefs();
+      }
+
+      function setDroneVolume(pct, persist = true) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        state.droneVolume = clamped / 100;
+        if (drone.masterGain && audioCtx) {
+          drone.masterGain.gain.setTargetAtTime(getDroneTargetGain(), audioCtx.currentTime, 0.02);
+        }
+        updateDroneUI();
+        if (persist) saveAppPrefs();
+      }
+
+      function syncWaveMiniDroneUI() {
+        if (!waveMiniDroneBar) return;
+        const shouldShow = Boolean(state.droneRunning && state.upperPage !== 'metro');
+        const wasHidden = waveMiniDroneBar.classList.contains('hidden');
+        waveMiniDroneBar.classList.toggle('hidden', !shouldShow);
+        if (wasHidden !== !shouldShow) {
+          requestAnimationFrame(() => {
+            if (state.upperPage === 'wave') renderOverviewCanvas();
+            else if (state.upperPage === 'compare') renderCompareOverviewCanvas();
+            if (state.zoomVisible) renderZoomCanvas();
+          });
+        }
+      }
+
+      function updateDroneUI() {
+        const isRunning = Boolean(state.droneRunning);
+        const rootLbl = getDroneRootNoteLabel();
+        const freq = getDroneRootFreq();
+        const freqStr = `${freq.toFixed(1)}Hz`;
+        const ivShort = DRONE_INTERVAL_SHORT[state.droneInterval] || '単音';
+        const ivFull = DRONE_INTERVAL_LABELS[state.droneInterval] || '単音';
+        const timbreLbl = DRONE_TIMBRE_LABELS[state.droneTimbre] || 'オルガン';
+        const volPct = Math.round(state.droneVolume * 100);
+        const fifthNote = getDroneFifthNoteLabel();
+
+        let harmonySummary = rootLbl;
+        if (state.droneInterval === 'fifth') harmonySummary = `${rootLbl} +純正5度 (${fifthNote})`;
+        else if (state.droneInterval === 'oct') harmonySummary = `${rootLbl} +Oct (${TUNER_NOTE_NAMES[state.droneNote]}${state.droneOctave + 1})`;
+        else if (state.droneInterval === 'fifthOct') harmonySummary = `${rootLbl} +5度(${fifthNote})+Oct`;
+
+        if (droneCard) droneCard.classList.toggle('is-running', isRunning);
+        if (droneStatusSummary) {
+          droneStatusSummary.textContent = `${harmonySummary} • ${freqStr}`;
+        }
+        if (droneSettingsText) {
+          droneSettingsText.textContent = `Oct${state.droneOctave} • ${ivShort} • ${timbreLbl}`;
+        }
+        if (btnDroneToggle) btnDroneToggle.classList.toggle('on', isRunning);
+        if (droneToggleLabel) droneToggleLabel.textContent = isRunning ? '停止' : '鳴らす';
+
+        if (droneNoteGrid) {
+          droneNoteGrid.querySelectorAll('.drone-note-btn').forEach((btn) => {
+            btn.classList.toggle('active', parseInt(btn.dataset.droneNote, 10) === state.droneNote);
+          });
+        }
+
+        if (miniDroneNoteText) {
+          miniDroneNoteText.textContent = `ドローン ${rootLbl}${ivShort !== '単音' ? ' ' + ivShort : ''}`;
+        }
+        if (miniDroneFreqText) {
+          miniDroneFreqText.textContent = freqStr;
+        }
+        syncWaveMiniDroneUI();
+
+        if (droneQuickSub) {
+          droneQuickSub.textContent = `${harmonySummary} • ${freqStr} • A=${state.tunerA4}Hz`;
+        }
+        if (quickDroneNoteVal) {
+          quickDroneNoteVal.textContent = `${rootLbl} (${freqStr})`;
+        }
+        document.querySelectorAll('.qdrone-note-btn').forEach((btn) => {
+          btn.classList.toggle('active', parseInt(btn.dataset.qdroneNote, 10) === state.droneNote);
+        });
+        if (quickDroneOctVal) quickDroneOctVal.textContent = `Oct ${state.droneOctave}`;
+        document.querySelectorAll('.qdrone-oct-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', parseInt(btn.dataset.qdroneOct, 10) === state.droneOctave);
+        });
+        if (quickDroneIntervalVal) quickDroneIntervalVal.textContent = ivFull;
+        document.querySelectorAll('.qdrone-interval-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', btn.dataset.qdroneInterval === state.droneInterval);
+        });
+        if (quickDroneTimbreVal) quickDroneTimbreVal.textContent = timbreLbl;
+        document.querySelectorAll('.qdrone-timbre-btn').forEach((btn) => {
+          btn.classList.toggle('active-blue', btn.dataset.qdroneTimbre === state.droneTimbre);
+        });
+        if (quickDroneVolSlider) quickDroneVolSlider.value = String(volPct);
+        if (quickDroneVolVal) quickDroneVolVal.textContent = `${volPct}%`;
+        if (quickDroneA4Val) quickDroneA4Val.textContent = `A=${state.tunerA4}`;
+        if (btnQuickDroneToggleRun) {
+          btnQuickDroneToggleRun.classList.toggle('is-running', isRunning);
+          btnQuickDroneToggleRun.textContent = isRunning ? 'ドローン停止' : 'ドローン開始';
+        }
+      }
+
+      function openDroneQuickModal() {
+        updateDroneUI();
+        if (droneQuickModal) droneQuickModal.classList.remove('hidden');
+      }
+
+      function closeDroneQuickModal() {
+        if (droneQuickModal) droneQuickModal.classList.add('hidden');
       }
 
       function syncWaveMiniTunerUI() {
@@ -47732,11 +48805,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v163';
+      const APP_VERSION = 'v164';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v164',
+          verNum: 164,
+          date: '2026/12/31',
+          title: '音程練習用「ドローン基準音（持続音・純正完全5度）」機能を追加',
+          items: [
+            'チューナー画面のすぐ下に「ドローン基準音」カードを追加し、12音（C〜B）をワンタップで切り替えながら持続基準音を鳴らして音程練習できるようにしました',
+            '純正律の完全5度（3:2）・オクターブ・5度＋オクターブのハーモニーと、4種類の音色（純音／オルガン／チェロ／倍音）、オクターブ（Oct 2〜5）、音量、基準ピッチ（A=430〜450Hz、チューナー・鍵盤と連動）を中央ポップアップから調整・自動記憶できます',
+            'ドローンを鳴らしたまま波形画面など他ページへ移動したときは、波形下にスリムなドローンバーを表示し、設定変更やワンタップ停止ができるようにしました（3テーマ完全対応）'
+          ]
+        },
         {
           version: 'v163',
           verNum: 163,
@@ -52307,6 +53391,69 @@ ${info.url}`;
         });
       }
 
+      // Drone Reference Tone Controls (Page 1 Card + Slim Bar + Quick Settings Modal)
+      if (btnDroneToggle) {
+        btnDroneToggle.addEventListener('click', toggleDrone);
+      }
+      if (btnDroneSettings) {
+        btnDroneSettings.addEventListener('click', openDroneQuickModal);
+      }
+      if (droneNoteGrid) {
+        droneNoteGrid.querySelectorAll('.drone-note-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setDroneNote(btn.dataset.droneNote);
+          });
+        });
+      }
+      if (btnMiniDroneInfo) {
+        btnMiniDroneInfo.addEventListener('click', openDroneQuickModal);
+      }
+      if (miniDroneTrack) {
+        miniDroneTrack.addEventListener('click', openDroneQuickModal);
+      }
+      if (btnMiniDroneStop) {
+        btnMiniDroneStop.addEventListener('click', () => {
+          if (state.droneRunning) {
+            stopDrone();
+            showToast('ドローン基準音 OFF');
+          }
+        });
+      }
+      document.querySelectorAll('.qdrone-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setDroneNote(btn.dataset.qdroneNote));
+      });
+      document.querySelectorAll('.qdrone-oct-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setDroneOctave(btn.dataset.qdroneOct));
+      });
+      document.querySelectorAll('.qdrone-interval-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setDroneInterval(btn.dataset.qdroneInterval));
+      });
+      document.querySelectorAll('.qdrone-timbre-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setDroneTimbre(btn.dataset.qdroneTimbre));
+      });
+      if (quickDroneVolSlider) {
+        quickDroneVolSlider.addEventListener('input', (e) => setDroneVolume(e.target.value, false));
+        quickDroneVolSlider.addEventListener('change', (e) => setDroneVolume(e.target.value, true));
+      }
+      document.getElementById('btnQuickDroneA4Down').addEventListener('click', () => setTunerA4(state.tunerA4 - 1));
+      document.getElementById('btnQuickDroneA4Up').addEventListener('click', () => setTunerA4(state.tunerA4 + 1));
+      if (quickDroneA4Val) {
+        quickDroneA4Val.addEventListener('click', () => {
+          setTunerA4(440);
+          showToast('基準ピッチを A=440Hz にリセットしました');
+        });
+      }
+      if (btnQuickDroneToggleRun) {
+        btnQuickDroneToggleRun.addEventListener('click', toggleDrone);
+      }
+      document.getElementById('btnCloseDroneQuickX').addEventListener('click', closeDroneQuickModal);
+      document.getElementById('btnCloseDroneQuickOk').addEventListener('click', closeDroneQuickModal);
+      if (droneQuickModal) {
+        droneQuickModal.addEventListener('click', (e) => {
+          if (e.target === droneQuickModal) closeDroneQuickModal();
+        });
+      }
+
       if (btnMiniTunerToggle) {
         btnMiniTunerToggle.addEventListener('click', toggleWaveMiniTuner);
       }
@@ -53147,6 +54294,7 @@ ${info.url}`;
           deletePinConfirmModal,
           clearPinsConfirmModal,
           cutConfirmModal,
+          droneQuickModal,
           metroQuickModal,
           speedPresetEditModal,
           speedQuickModal,
@@ -53279,6 +54427,9 @@ ${info.url}`;
           pendingCutSection = null;
           cutConfirmModal.classList.add('hidden');
           return true;
+        } else if (droneQuickModal && !droneQuickModal.classList.contains('hidden')) {
+          closeDroneQuickModal();
+          return true;
         } else if (metroQuickModal && !metroQuickModal.classList.contains('hidden')) {
           closeMetroQuickModal();
           return true;
@@ -53370,7 +54521,7 @@ ${info.url}`;
                 syncVocoderConnection();
                 releaseVocoderWorkletBuffer();
                 // Suspend idle Web Audio thread so Android sees a pure native <audio> session with minimal CPU/RAM
-                if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning && !state.isRecording) {
+                if (audioCtx && audioCtx.state === 'running' && !state.metroRunning && !state.tunerRunning && !state.droneRunning && !state.isRecording) {
                   audioCtx.suspend().catch(() => {});
                 }
                 syncMediaSessionState({ positionOnly: true });
@@ -53566,7 +54717,7 @@ ${info.url}`;
             if (state.recAudioCtx && state.recAudioCtx.state !== 'running') {
               state.recAudioCtx.resume().catch(() => {});
             }
-          } else if (!state.metroRunning && !state.tunerRunning && audioCtx && audioCtx.state === 'running') {
+          } else if (!state.metroRunning && !state.tunerRunning && !state.droneRunning && audioCtx && audioCtx.state === 'running') {
             // Suspend idle AudioContext in background so Android doesn't penalize background CPU/battery
             audioCtx.suspend().catch(() => {});
           }
@@ -53961,6 +55112,7 @@ ${info.url}`;
         renderTunerHarmonicsSpectrum(0);
         updateSpeedPresetsUI(state.playbackRate);
         updateMetroUI();
+        updateDroneUI();
         updateKeyboardUI();
         setUpperPage('wave', { scrollActive: false });
         updateSectionBarUI();
