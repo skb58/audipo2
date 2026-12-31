@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v164">
+  <meta name="app-version" content="v165">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -1326,7 +1326,8 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
-      padding: 6px 9px 18px;
+      padding: 0 9px 18px;
+      scroll-behavior: smooth;
     }
 
     .metro-panel {
@@ -1335,7 +1336,368 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 5.5px;
+      gap: 0;
+    }
+
+    /* ===== PAGE 1 STICKY QUICK-JUMP BAR & 2 DISTINCT ZONES (PITCH vs METRONOME) ===== */
+    .page1-quick-nav {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      margin: 0 -9px 7px;
+      padding: 6px 9px;
+      background: rgba(17, 17, 19, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .page1-quick-nav-inner {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .page1-jump-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #a1a1aa;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.07s ease;
+    }
+
+    .page1-jump-btn:active {
+      transform: scale(0.97);
+    }
+
+    .page1-jump-btn.is-active-tuner {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #dcfce7;
+      box-shadow: 0 1px 8px rgba(34, 197, 94, 0.18);
+    }
+
+    .page1-jump-btn.is-active-metro {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: rgba(96, 165, 250, 0.48);
+      color: #dbeafe;
+      box-shadow: 0 1px 8px rgba(59, 130, 246, 0.20);
+    }
+
+    .page1-jump-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(161, 161, 170, 0.35);
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .page1-jump-dot.is-live-tuner {
+      background: #4ade80;
+      box-shadow: 0 0 7px rgba(74, 222, 128, 0.9);
+    }
+
+    .page1-jump-dot.is-live-metro {
+      background: #60a5fa;
+      box-shadow: 0 0 7px rgba(96, 165, 250, 0.9);
+    }
+
+    .page1-jump-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .page1-zone {
+      border-radius: 16px;
+      padding: 8px 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1.5px solid transparent;
+    }
+
+    .page1-zone-tuner {
+      background: rgba(20, 42, 34, 0.42);
+      border-color: rgba(34, 197, 94, 0.30);
+      border-top: 3px solid #22c55e;
+    }
+
+    .page1-zone-metro {
+      background: rgba(22, 31, 52, 0.46);
+      border-color: rgba(96, 165, 250, 0.30);
+      border-top: 3px solid #3b82f6;
+    }
+
+    .page1-zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 3px 1px;
+    }
+
+    .page1-zone-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .page1-zone-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .page1-zone-tuner .page1-zone-tag {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.36);
+    }
+
+    .page1-zone-metro .page1-zone-tag {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.38);
+    }
+
+    .page1-zone-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e4e4e7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page1-zone-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .page1-zone-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 11px 2px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .page1-zone-divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+    }
+
+    .page1-zone-divider-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.30);
+      padding: 2.5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .page1-zone-divider-pill:active {
+      transform: scale(0.96);
+    }
+
+    body.theme-light .page1-quick-nav {
+      background: rgba(247, 247, 248, 0.94);
+      border-bottom-color: rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .page1-quick-nav-inner {
+      background: var(--lt-subtle-bg);
+      border-color: rgba(17, 17, 17, 0.09);
+    }
+
+    body.theme-light .page1-jump-btn {
+      color: var(--lt-ink-muted);
+    }
+
+    body.theme-light .page1-jump-btn.is-active-tuner {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.24);
+    }
+
+    body.theme-light .page1-jump-btn.is-active-metro {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24);
+    }
+
+    body.theme-light .page1-jump-btn.is-active-tuner .page1-jump-dot.is-live-tuner,
+    body.theme-light .page1-jump-btn.is-active-metro .page1-jump-dot.is-live-metro {
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+    }
+
+    body.theme-light .page1-zone-tuner {
+      background: #f1fbf5;
+      border-color: rgba(22, 163, 74, 0.26);
+      border-top-color: #16a34a;
+    }
+
+    body.theme-light .page1-zone-metro {
+      background: #f2f7ff;
+      border-color: rgba(37, 99, 235, 0.24);
+      border-top-color: #2563eb;
+    }
+
+    body.theme-light .page1-zone-tuner .page1-zone-tag {
+      background: rgba(22, 163, 74, 0.14);
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.28);
+    }
+
+    body.theme-light .page1-zone-metro .page1-zone-tag {
+      background: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    body.theme-light .page1-zone-title {
+      color: var(--lt-ink-strong);
+    }
+
+    body.theme-light .page1-zone-meta {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--lt-ink);
+      border: 1px solid rgba(17, 17, 17, 0.08);
+    }
+
+    body.theme-light .page1-zone-divider-line {
+      background: rgba(17, 17, 17, 0.14);
+    }
+
+    body.theme-light .page1-zone-divider-pill {
+      background: #eff6ff;
+      border-color: rgba(37, 99, 235, 0.26);
+      color: #1d4ed8;
+    }
+
+    body.theme-clean .page1-quick-nav {
+      background: rgba(255, 246, 250, 0.95);
+      border-bottom-color: #f6d5e4;
+    }
+
+    body.theme-clean .page1-quick-nav-inner {
+      background: #fcecf3;
+      border-color: #f5cde0;
+    }
+
+    body.theme-clean .page1-jump-btn.is-active-metro {
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(244, 114, 182, 0.30);
+    }
+
+    body.theme-clean .page1-jump-dot.is-live-metro {
+      background: #ec4899;
+      box-shadow: 0 0 7px rgba(236, 72, 153, 0.75);
+    }
+
+    body.theme-clean .page1-zone-metro {
+      background: #fff2f8;
+      border-color: rgba(244, 114, 182, 0.34);
+      border-top-color: #ec4899;
+    }
+
+    body.theme-clean .page1-zone-metro .page1-zone-tag {
+      background: rgba(236, 72, 153, 0.14);
+      color: #be185d;
+      border-color: rgba(236, 72, 153, 0.28);
+    }
+
+    body.theme-clean .page1-zone-divider-line {
+      background: rgba(236, 72, 153, 0.22);
+    }
+
+    body.theme-clean .page1-zone-divider-pill {
+      background: #fff0f6;
+      border-color: #f5bdd7;
+      color: #be185d;
+    }
+
+    body.theme-monotone .page1-quick-nav {
+      background: rgba(244, 244, 245, 0.95);
+      border-bottom-color: rgba(24, 24, 27, 0.12);
+    }
+
+    body.theme-monotone .page1-jump-btn.is-active-tuner,
+    body.theme-monotone .page1-jump-btn.is-active-metro {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    body.theme-monotone .page1-jump-dot.is-live-tuner,
+    body.theme-monotone .page1-jump-dot.is-live-metro {
+      background: #18181b;
+      box-shadow: none;
+    }
+
+    body.theme-monotone .page1-zone-tuner {
+      background: #ffffff;
+      border-color: rgba(24, 24, 27, 0.20);
+      border-top-color: #18181b;
+    }
+
+    body.theme-monotone .page1-zone-metro {
+      background: #fafafa;
+      border-color: rgba(24, 24, 27, 0.24);
+      border-top-color: #3f3f46;
+    }
+
+    body.theme-monotone .page1-zone-tuner .page1-zone-tag,
+    body.theme-monotone .page1-zone-metro .page1-zone-tag {
+      background: #f4f4f5;
+      color: #18181b;
+      border-color: rgba(24, 24, 27, 0.24);
+    }
+
+    body.theme-monotone .page1-zone-divider-pill {
+      background: #ffffff;
+      border-color: rgba(24, 24, 27, 0.24);
+      color: #18181b;
     }
 
     /* ===== TOP CHROMATIC TUNER BAR (Inspired by Soundcorset, matched to dark pro theme) ===== */
@@ -12628,9 +12990,34 @@
             </div>
           </div>
 
-          <!-- Page 1 (Left): Chromatic Tuner + Pendulum Metronome -->
+          <!-- Page 1 (Left): Chromatic Tuner + Drone Reference Tone + Pendulum Metronome -->
           <div id="upperPageMetro" class="upper-page upper-page-metro">
+            <!-- Sticky Quick-Jump Bar (1-tap jump between Pitch Tools and Metronome + live indicators) -->
+            <div id="page1QuickNav" class="page1-quick-nav" role="navigation" aria-label="チューナーとメトロノームのクイック移動">
+              <div class="page1-quick-nav-inner">
+                <button id="btnPage1JumpTuner" type="button" class="page1-jump-btn is-active-tuner" title="チューナー・ドローン基準音へ移動">
+                  <span id="page1JumpTunerDot" class="page1-jump-dot" aria-hidden="true"></span>
+                  <span>チューナー・基準音</span>
+                </button>
+                <button id="btnPage1JumpMetro" type="button" class="page1-jump-btn" title="メトロノームへ移動">
+                  <span id="page1JumpMetroDot" class="page1-jump-dot" aria-hidden="true"></span>
+                  <span>メトロノーム</span>
+                  <span id="page1JumpMetroBpm" class="page1-jump-sub mono">♩120</span>
+                </button>
+              </div>
+            </div>
+
             <div class="metro-panel">
+              <!-- ZONE 1: PITCH TOOLS (Chromatic Tuner + Drone Reference Tone) -->
+              <section id="page1ZoneTuner" class="page1-zone page1-zone-tuner" aria-label="音程ツール">
+                <div class="page1-zone-head">
+                  <div class="page1-zone-title-wrap">
+                    <span class="page1-zone-tag mono">PITCH</span>
+                    <span class="page1-zone-title">音程ツール（チューナー・基準音）</span>
+                  </div>
+                  <span id="page1ZoneA4Badge" class="page1-zone-meta mono">A=440Hz</span>
+                </div>
+
               <!-- Top: Chromatic Tuner Bar (Microphone Only — Pitch Graph & Harmonics Spectrum) -->
               <div id="tunerCard" class="tuner-card">
                 <div class="tuner-top-row">
@@ -12717,6 +13104,24 @@
                   <button type="button" data-drone-note="11" class="drone-note-btn mono">B</button>
                 </div>
               </div>
+              </section>
+
+              <!-- Explicit Visual Divider between Pitch Tools and Metronome -->
+              <div class="page1-zone-divider" aria-label="メトロノーム区切り">
+                <span class="page1-zone-divider-line" aria-hidden="true"></span>
+                <button id="btnPage1DividerJumpMetro" type="button" class="page1-zone-divider-pill" title="メトロノームの先頭へ移動">▼ ここからメトロノーム</button>
+                <span class="page1-zone-divider-line" aria-hidden="true"></span>
+              </div>
+
+              <!-- ZONE 2: METRONOME (Pendulum, BPM, Beats, Subdivision, Sound & Volume) -->
+              <section id="page1ZoneMetro" class="page1-zone page1-zone-metro" aria-label="メトロノーム">
+                <div class="page1-zone-head">
+                  <div class="page1-zone-title-wrap">
+                    <span class="page1-zone-tag mono">RHYTHM</span>
+                    <span class="page1-zone-title">メトロノーム</span>
+                  </div>
+                  <span id="page1ZoneMetroBadge" class="page1-zone-meta mono">♩120 • 4/4</span>
+                </div>
 
               <!-- Middle: 2-Column Hero Card (Left: Pendulum Needle / Right: BPM & -5 -1 +1 +5 Controls) -->
               <div class="metro-hero-card">
@@ -12902,6 +13307,7 @@
                 <input id="metroVolSlider" type="range" min="0" max="100" step="1" value="90" aria-label="メトロノーム音量">
                 <span id="metroVolVal" class="mono" style="font-size:11px;color:#d4d4d8;min-width:34px;text-align:right;">90%</span>
               </div>
+              </section>
             </div>
           </div>
 
@@ -14065,7 +14471,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v164</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v165</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -14298,7 +14704,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v164 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v165 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -16834,6 +17240,19 @@
       const quickDroneVolVal = document.getElementById('quickDroneVolVal');
       const quickDroneA4Val = document.getElementById('quickDroneA4Val');
       const btnQuickDroneToggleRun = document.getElementById('btnQuickDroneToggleRun');
+
+      const upperPageMetro = document.getElementById('upperPageMetro');
+      const page1QuickNav = document.getElementById('page1QuickNav');
+      const btnPage1JumpTuner = document.getElementById('btnPage1JumpTuner');
+      const page1JumpTunerDot = document.getElementById('page1JumpTunerDot');
+      const btnPage1JumpMetro = document.getElementById('btnPage1JumpMetro');
+      const page1JumpMetroDot = document.getElementById('page1JumpMetroDot');
+      const page1JumpMetroBpm = document.getElementById('page1JumpMetroBpm');
+      const page1ZoneTuner = document.getElementById('page1ZoneTuner');
+      const page1ZoneA4Badge = document.getElementById('page1ZoneA4Badge');
+      const btnPage1DividerJumpMetro = document.getElementById('btnPage1DividerJumpMetro');
+      const page1ZoneMetro = document.getElementById('page1ZoneMetro');
+      const page1ZoneMetroBadge = document.getElementById('page1ZoneMetroBadge');
 
       const waveMiniTunerBar = document.getElementById('waveMiniTunerBar');
       const miniTunerNote = document.getElementById('miniTunerNote');
@@ -38285,7 +38704,9 @@ ${info.url}`;
           updateKeyboardUI();
         } else if (nextPage === 'metro') {
           updateTunerSourceUI();
+          updatePage1ZoneNavUI();
           requestAnimationFrame(() => {
+            syncPage1JumpScrollSpy();
             renderTunerPitchGraph();
             renderTunerHarmonicsSpectrum((state.tunerRunning && state.tunerSource === 'mic') ? tuner.lastDetectedFreq : 0);
           });
@@ -42356,6 +42777,7 @@ ${info.url}`;
         if (!state.metroRunning) renderMetroLeds(-1);
         syncWaveMiniMetroUI();
         syncQuickMetroModalUI();
+        updatePage1ZoneNavUI();
       }
 
       function syncWaveMiniMetroUI() {
@@ -42486,6 +42908,7 @@ ${info.url}`;
           tunerToggleLabel.textContent = isMicRunning ? 'チューナー停止' : 'チューナー開始';
         }
         syncWaveMiniTunerUI();
+        updatePage1ZoneNavUI();
       }
 
       function updateTunerGraphUI() {
@@ -42967,6 +43390,7 @@ ${info.url}`;
         if (tunerA4Text) tunerA4Text.textContent = `A=${state.tunerA4}`;
         if (kbdA4Val) kbdA4Val.textContent = `${state.tunerA4}Hz`;
         if (quickDroneA4Val) quickDroneA4Val.textContent = `A=${state.tunerA4}`;
+        if (page1ZoneA4Badge) page1ZoneA4Badge.textContent = `A=${state.tunerA4}Hz`;
       }
 
       function setTunerA4(hz) {
@@ -43370,6 +43794,7 @@ ${info.url}`;
           btnQuickDroneToggleRun.classList.toggle('is-running', isRunning);
           btnQuickDroneToggleRun.textContent = isRunning ? 'ドローン停止' : 'ドローン開始';
         }
+        updatePage1ZoneNavUI();
       }
 
       function openDroneQuickModal() {
@@ -43379,6 +43804,57 @@ ${info.url}`;
 
       function closeDroneQuickModal() {
         if (droneQuickModal) droneQuickModal.classList.add('hidden');
+      }
+
+      // ==================== PAGE 1 STICKY QUICK-JUMP BAR & SCROLL SPY ====================
+      let page1JumpLockUntilPerf = 0;
+      let page1ScrollSpyRaf = 0;
+
+      function setPage1JumpActive(which) {
+        const isMetro = which === 'metro';
+        if (btnPage1JumpTuner) btnPage1JumpTuner.classList.toggle('is-active-tuner', !isMetro);
+        if (btnPage1JumpMetro) btnPage1JumpMetro.classList.toggle('is-active-metro', isMetro);
+      }
+
+      function updatePage1ZoneNavUI() {
+        const pitchLive = Boolean((state.tunerRunning && state.tunerSource === 'mic') || state.droneRunning);
+        const metroLive = Boolean(state.metroRunning);
+        if (page1JumpTunerDot) page1JumpTunerDot.classList.toggle('is-live-tuner', pitchLive);
+        if (page1JumpMetroDot) page1JumpMetroDot.classList.toggle('is-live-metro', metroLive);
+        if (page1JumpMetroBpm) page1JumpMetroBpm.textContent = `♩${state.metroBpm}`;
+        if (page1ZoneA4Badge) page1ZoneA4Badge.textContent = `A=${state.tunerA4}Hz`;
+        if (page1ZoneMetroBadge) {
+          const beatShort = METRO_BEAT_SHORT[state.metroBeats] || `${state.metroBeats}拍`;
+          page1ZoneMetroBadge.textContent = `♩${state.metroBpm} • ${beatShort}`;
+        }
+      }
+
+      function syncPage1JumpScrollSpy() {
+        if (!upperPageMetro || !page1ZoneMetro) return;
+        if (performance.now() < page1JumpLockUntilPerf) return;
+        const navH = page1QuickNav ? page1QuickNav.offsetHeight : 42;
+        const contRect = upperPageMetro.getBoundingClientRect();
+        const metroRect = page1ZoneMetro.getBoundingClientRect();
+        const relTop = metroRect.top - contRect.top;
+        const atBottom = (upperPageMetro.scrollTop + upperPageMetro.clientHeight) >= (upperPageMetro.scrollHeight - 10);
+        const isMetro = (relTop <= navH + 36) || (atBottom && upperPageMetro.scrollTop > 40);
+        setPage1JumpActive(isMetro ? 'metro' : 'tuner');
+      }
+
+      function jumpToPage1Zone(target) {
+        if (!upperPageMetro) return;
+        const isMetro = target === 'metro';
+        page1JumpLockUntilPerf = performance.now() + 360;
+        setPage1JumpActive(isMetro ? 'metro' : 'tuner');
+        if (!isMetro || !page1ZoneMetro) {
+          upperPageMetro.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const navH = page1QuickNav ? page1QuickNav.offsetHeight : 42;
+        const contRect = upperPageMetro.getBoundingClientRect();
+        const metroRect = page1ZoneMetro.getBoundingClientRect();
+        const destTop = Math.max(0, Math.round(upperPageMetro.scrollTop + (metroRect.top - contRect.top) - navH - 6));
+        upperPageMetro.scrollTo({ top: destTop, behavior: 'smooth' });
       }
 
       function syncWaveMiniTunerUI() {
@@ -48805,11 +49281,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v164';
+      const APP_VERSION = 'v165';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v165',
+          verNum: 165,
+          date: '2026/12/31',
+          title: 'チューナー・基準音とメトロノームを2大ゾーン枠で明確分離＆上端クイックジャンプバー追加',
+          items: [
+            '左ページ（チューナー＆メトロノーム画面）を「PITCH 音程ツール（チューナー・ドローン基準音）」と「RHYTHM メトロノーム」の2つの色別ゾーン枠＋明確な区切り線（▼ ここからメトロノーム）に整理し、境目を一目で判別できるようにしました',
+            '画面上端に固定のクイックジャンプバーを追加し、ページ分割なしで「チューナー・基準音」と「メトロノーム」を1タップで往復できるようにしました（スクロール位置連動・稼働中ドット・現在BPM表示つき）',
+            'ダーク／ミルキーピンク／モノトーンの3テーマすべてに調和する配色へ調整しました'
+          ]
+        },
         {
           version: 'v164',
           verNum: 164,
@@ -53452,6 +53939,26 @@ ${info.url}`;
         droneQuickModal.addEventListener('click', (e) => {
           if (e.target === droneQuickModal) closeDroneQuickModal();
         });
+      }
+
+      // Page 1 Sticky Quick-Jump Bar & Scroll-Spy Listeners
+      if (btnPage1JumpTuner) {
+        btnPage1JumpTuner.addEventListener('click', () => jumpToPage1Zone('tuner'));
+      }
+      if (btnPage1JumpMetro) {
+        btnPage1JumpMetro.addEventListener('click', () => jumpToPage1Zone('metro'));
+      }
+      if (btnPage1DividerJumpMetro) {
+        btnPage1DividerJumpMetro.addEventListener('click', () => jumpToPage1Zone('metro'));
+      }
+      if (upperPageMetro) {
+        upperPageMetro.addEventListener('scroll', () => {
+          if (page1ScrollSpyRaf) return;
+          page1ScrollSpyRaf = requestAnimationFrame(() => {
+            page1ScrollSpyRaf = 0;
+            syncPage1JumpScrollSpy();
+          });
+        }, { passive: true });
       }
 
       if (btnMiniTunerToggle) {
