@@ -49,6 +49,8 @@ python3 .agents/skills/audipo-update/scripts/verify_audipo.py index.html
 
 検証エラーが出た場合は修正し、**PASS するまで完了報告しないこと**。
 
-## 5. ドキュメント同期＆報告
+## 5. ドキュメント同期・公開＆報告
 - 画面構成・操作仕様・永続化キー・重要ロジックが変わった場合は `docs/architecture.md` を最新化する。
-- ユーザーには変更内容（日本語・箇条書き）と検証結果（バージョン・サイズ・検証項目）を簡潔に報告する。
+- `verify_audipo.py` にパスしたら、作業ブランチをプッシュして PR を作成し、`main` へマージする（`--squash --delete-branch`）。
+- `gh run list` / `gh api repos/skb58/audipo2/pages/builds/latest` で GitHub Pages（`pages-build-deployment`）のデプロイ成功を確認し、公開 URL（`https://skb58.github.io/audipo2/`）が最新コミットになったことを確かめる。
+- ユーザーには変更内容（日本語・箇条書き）、検証結果（バージョン・サイズ・検証項目）、および `https://skb58.github.io/audipo2/` への反映完了を簡潔に報告する。
