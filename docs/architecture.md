@@ -1,6 +1,6 @@
-# Audipo2 設計・仕様リファレンス (`v169` 時点)
+# Audipo2 設計・仕様リファレンス (`v171` 時点)
 
-本書は `index.html`（単一 HTML アプリ / 約 56,400 行 / 2.41MB）の全体構成、操作仕様、データ永続化、音声処理、コード上の主要セクション位置をまとめた引き継ぎ用リファレンスです。
+本書は `index.html`（単一 HTML アプリ / 約 56,600 行 / 2.42MB）の全体構成、操作仕様、データ永続化、音声処理、コード上の主要セクション位置をまとめた引き継ぎ用リファレンスです。
 
 ---
 
@@ -45,8 +45,8 @@
 - **YouTube 公式モード**: YouTube IFrame API + 透過ジェスチャーシールド（スワイプ移動と動画タップの両立）。
 
 ### 録音エンジン
-- **Direct TrackProcessor Worker (`REC_DIRECT_WORKER_CODE`)** または **AudioWorklet (`REC_WORKLET_CODE`)** による高音質 Raw PCM（16bit / 24bit WAV、デフォルト 24bit・入力ゲイン 1.0x）。
-- 録音中に保存先デッキ（波形 A / 比較 B）を選択可能。
+- **Direct TrackProcessor Worker (`REC_DIRECT_WORKER_CODE`)** または **AudioWorklet (`REC_WORKLET_CODE`)** による高音質 Raw PCM（16bit / 24bit WAV、デフォルト 24bit・入力ゲイン 1.0x）。直結 Worker は起動完了（`ready`）後に Blob URL を解放し、エラー・無フレーム監視（900ms）で AudioWorklet へ自動フォールバック、停止時は末尾バッファを即時フラッシュする。
+- 録音先のデフォルトは **波形 A（メイン）**。録音中画面または設定から 波形 A / 比較 B を切り替えると `lastRecTargetDeck` として記憶され、次回以降の録音にも引き継がれる。
 
 ### 区間削除・無劣化結合
 - **区間削除 (`executeCutYellowSection`)**: 削除前状態をゴミ箱へ退避し、後半削除時は前半ピンを維持、前半削除時は後半ピンを削除長ぶん自動シフト。元ファイルのピン記憶は保持し、エクスポート保存時に新ファイルへ調整後ピンを紐づけ。

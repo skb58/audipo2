@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Audipo2">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="app-version" content="v170">
+  <meta name="app-version" content="v171">
   <link rel="manifest" href="./manifest.json">
   <title>Audipo風 練習プレイヤー＆レコーダー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b2030'/%3E%3Cstop offset='100%25' stop-color='%230d0f15'/%3E%3C/linearGradient%3E%3ClinearGradient id='wv' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5ff'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='1' y='1' width='62' height='62' rx='15' fill='none' stroke='%233b82f6' stroke-opacity='0.3' stroke-width='2'/%3E%3Cg fill='url(%23wv)'%3E%3Crect x='10' y='28' width='4.5' height='12' rx='2.25' opacity='0.6'/%3E%3Crect x='18' y='22' width='4.5' height='24' rx='2.25' opacity='0.85'/%3E%3Crect x='26' y='15' width='4.5' height='36' rx='2.25'/%3E%3Crect x='34' y='21' width='4.5' height='25' rx='2.25' opacity='0.9'/%3E%3Crect x='42' y='26' width='4.5' height='16' rx='2.25' opacity='0.75'/%3E%3Crect x='50' y='30' width='4.5' height='9' rx='2.25' opacity='0.5'/%3E%3C/g%3E%3Cpath d='M36.25 10.5c0-1.4 1.1-2.5 2.5-2.5h5.5c1.4 0 2.5 1.1 2.5 2.5v2.4c0 .8-.3 1.5-.9 2.1l-3.2 3.1c-.6.6-1.6.6-2.2 0l-3.2-3.1c-.6-.6-.9-1.3-.9-2.1v-2.4z' fill='%23facc15'/%3E%3C/svg%3E">
@@ -14431,14 +14431,14 @@
             <div class="modal-section">
               <div class="sec-head" style="margin-bottom:4px;">
                 <span class="sec-title">録音先の記憶（波形 A / 比較 B）</span>
-                <span id="modalAutoRecCompareBVal" class="sec-value mono" style="color:#86efac;">比較 B</span>
+                <span id="modalAutoRecCompareBVal" class="sec-value mono" style="color:#93c5fd;">波形 A</span>
               </div>
               <div class="toggle-row" style="margin-top:4px;padding-top:6px;">
                 <div>
-                  <div class="sec-title" style="font-size:11.5px;">次回の録音先を比較 B にする（前回の選択を記憶）</div>
-                  <div id="autoRecCompareBStatusText" class="engine-desc">比較 B（録音中画面のA/B切替と自動で連動します）</div>
+                  <div class="sec-title" style="font-size:11.5px;">次回の録音先（初期値: 波形 A・変更すると記憶）</div>
+                  <div id="autoRecCompareBStatusText" class="engine-desc">波形 A（通常の録音として波形 A へ録音・前回の選択を記憶）</div>
                 </div>
-                <button id="btnToggleAutoRecCompareB" type="button" class="toggle-pill on">比較 B</button>
+                <button id="btnToggleAutoRecCompareB" type="button" class="toggle-pill">波形 A</button>
               </div>
             </div>
 
@@ -14639,7 +14639,7 @@
             <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
                 <div class="sec-title">バージョン情報</div>
-                <div id="settingsVersionLabel" class="engine-desc mono">現在: v170</div>
+                <div id="settingsVersionLabel" class="engine-desc mono">現在: v171</div>
               </div>
               <button id="btnShowReleaseHistory" type="button" class="step-btn" style="color:#93c5fd;border-color:rgba(66,165,245,0.45);">更新履歴を見る</button>
             </div>
@@ -14872,7 +14872,7 @@
           </div>
           <div>
             <h3 id="whatsNewTitle" class="whats-new-title">アップデートのお知らせ</h3>
-            <p id="whatsNewSub" class="whats-new-sub mono">v170 に更新されました</p>
+            <p id="whatsNewSub" class="whats-new-sub mono">v171 に更新されました</p>
           </div>
         </div>
         <button id="btnCloseWhatsNewX" type="button" class="modal-close" aria-label="閉じる">✕</button>
@@ -17749,8 +17749,8 @@
         micGain: 1.0, // Default 0dB pure uncompressed capture
         recBitDepth: 24, // 24 (high-res PCM default) | 16 (TPDF dithered)
         recAutoNormalize: false, // Default OFF for raw untouched PCM
-        autoRecToCompareB: true, // Synced with lastRecTargetDeck ('B' -> true, 'A' -> false)
-        lastRecTargetDeck: 'B', // Persisted last selected recording deck ('A' | 'B')
+        autoRecToCompareB: false, // Synced with lastRecTargetDeck ('B' -> true, 'A' -> false; default 'A')
+        lastRecTargetDeck: 'A', // Persisted last selected recording deck ('A' | 'B'; default 'A')
         exportFormat: 'wav', // 'wav' | 'm4a' | 'ogg' | 'orig'
         exportQualityByFormat: { wav: '24bit', m4a: '192', ogg: '128', orig: 'copy' },
         saveDestMode: 'download', // 'download' | 'fav' | 'custom'
@@ -17812,6 +17812,10 @@
         recSilentGain: null,
         recCaptureMode: 'none',
         recStreamWorker: null,
+        recStreamWorkerUrl: '',
+        recWatchdogTimer: null,
+        recCaptureSessionId: 0,
+        recReceivedFrames: 0,
         recDirectReader: null,
         recDirectAbort: false,
         recDirectGainCur: 1.0,
@@ -19318,8 +19322,9 @@
             recBitDepth: state.recBitDepth,
             recBitDepthDefaultV2: true,
             recAutoNormalize: state.recAutoNormalize,
-            autoRecToCompareB: state.autoRecToCompareB !== false,
-            lastRecTargetDeck: state.lastRecTargetDeck === 'A' ? 'A' : 'B',
+            autoRecToCompareB: state.lastRecTargetDeck === 'B',
+            lastRecTargetDeck: state.lastRecTargetDeck === 'B' ? 'B' : 'A',
+            recTargetDefaultAV1: true,
             micDeviceId: state.micDeviceId,
             reverbIndex: state.reverbIndex,
             zoomVisible: state.zoomVisible,
@@ -19430,12 +19435,13 @@
             state.recBitDepth = 24;
           }
           if (typeof p.recAutoNormalize === 'boolean') state.recAutoNormalize = p.recAutoNormalize;
-          if (p.lastRecTargetDeck === 'A' || p.lastRecTargetDeck === 'B') {
+          if (p.recTargetDefaultAV1 && (p.lastRecTargetDeck === 'A' || p.lastRecTargetDeck === 'B')) {
             state.lastRecTargetDeck = p.lastRecTargetDeck;
             state.autoRecToCompareB = (p.lastRecTargetDeck === 'B');
-          } else if (typeof p.autoRecToCompareB === 'boolean') {
-            state.autoRecToCompareB = p.autoRecToCompareB;
-            state.lastRecTargetDeck = p.autoRecToCompareB ? 'B' : 'A';
+          } else {
+            // Migrate legacy default ('B') to default 'A' once; any subsequent user switch is remembered
+            state.lastRecTargetDeck = 'A';
+            state.autoRecToCompareB = false;
           }
           recTargetDeck = state.lastRecTargetDeck;
           updateAutoRecCompareBUI();
@@ -31282,6 +31288,7 @@ ${info.url}`;
         let gainTarget = 1.0;
         let running = false;
         let stopping = false;
+        let doneSent = false;
         let reader = null;
         let tmpL = null;
         let tmpR = null;
@@ -31312,6 +31319,13 @@ ${info.url}`;
           pos = 0;
         }
 
+        function finishAndNotify() {
+          if (doneSent) return;
+          doneSent = true;
+          flushChunk(true);
+          self.postMessage({ type: 'done' });
+        }
+
         function extractAudioDataToFloat(ad) {
           const n = ad.numberOfFrames || 0;
           const ch = Math.min(2, Math.max(1, ad.numberOfChannels || 1));
@@ -31321,76 +31335,86 @@ ${info.url}`;
           const lView = tmpL.subarray(0, n);
           const rView = ch > 1 ? tmpR.subarray(0, n) : null;
 
-          // Fast path: ask WebCodecs to copy directly as f32-planar
+          const fmt = String(ad.format || '');
+          // Direct zero-conversion path only when source format is already f32-planar
+          if (fmt === 'f32-planar') {
+            try {
+              ad.copyTo(lView, { planeIndex: 0 });
+              if (ch > 1) ad.copyTo(rView, { planeIndex: 1 });
+              return { n, ch, l: lView, r: rView };
+            } catch (_) {}
+          }
+
+          // Native format decoder (handles f32 / s16 / s32 / u8, both planar and interleaved deterministically)
           try {
+            const effFmt = fmt || 'f32-planar';
+            const totalCh = Math.max(1, ad.numberOfChannels || 1);
+            const isPlanar = effFmt.endsWith('-planar');
+            const baseFmt = isPlanar ? effFmt.slice(0, -7) : effFmt;
+            const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
+
+            if (isPlanar) {
+              const bytes = n * bpe;
+              if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
+              const decodePlane = (planeIdx, dst) => {
+                const slice = new Uint8Array(tmpRaw, 0, bytes);
+                ad.copyTo(slice, { planeIndex: planeIdx });
+                if (baseFmt === 'f32') {
+                  dst.set(new Float32Array(tmpRaw, 0, n));
+                } else if (baseFmt === 's16') {
+                  const a = new Int16Array(tmpRaw, 0, n);
+                  for (let i = 0; i < n; i++) dst[i] = a[i] / 32768;
+                } else if (baseFmt === 's32') {
+                  const a = new Int32Array(tmpRaw, 0, n);
+                  for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648;
+                } else {
+                  for (let i = 0; i < n; i++) dst[i] = (slice[i] - 128) / 128;
+                }
+              };
+              decodePlane(0, lView);
+              if (ch > 1) decodePlane(1, rView);
+            } else {
+              const totalSamples = n * totalCh;
+              const bytes = totalSamples * bpe;
+              if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
+              const slice = new Uint8Array(tmpRaw, 0, bytes);
+              ad.copyTo(slice, { planeIndex: 0 });
+              if (baseFmt === 'f32') {
+                const a = new Float32Array(tmpRaw, 0, totalSamples);
+                for (let i = 0; i < n; i++) {
+                  const base = i * totalCh;
+                  lView[i] = a[base];
+                  if (ch > 1) rView[i] = a[base + 1];
+                }
+              } else if (baseFmt === 's16') {
+                const a = new Int16Array(tmpRaw, 0, totalSamples);
+                for (let i = 0; i < n; i++) {
+                  const base = i * totalCh;
+                  lView[i] = a[base] / 32768;
+                  if (ch > 1) rView[i] = a[base + 1] / 32768;
+                }
+              } else if (baseFmt === 's32') {
+                const a = new Int32Array(tmpRaw, 0, totalSamples);
+                for (let i = 0; i < n; i++) {
+                  const base = i * totalCh;
+                  lView[i] = a[base] / 2147483648;
+                  if (ch > 1) rView[i] = a[base + 1] / 2147483648;
+                }
+              } else {
+                for (let i = 0; i < n; i++) {
+                  const base = i * totalCh;
+                  lView[i] = (slice[base] - 128) / 128;
+                  if (ch > 1) rView[i] = (slice[base + 1] - 128) / 128;
+                }
+              }
+            }
+            return { n, ch, l: lView, r: rView };
+          } catch (_) {
+            // Last-resort WebCodecs format conversion fallback
             ad.copyTo(lView, { planeIndex: 0, format: 'f32-planar' });
             if (ch > 1) ad.copyTo(rView, { planeIndex: 1, format: 'f32-planar' });
             return { n, ch, l: lView, r: rView };
-          } catch (_) {}
-
-          // Native format fallback (f32 / s16 / s32 / u8, planar or interleaved)
-          const fmt = String(ad.format || 'f32-planar');
-          const totalCh = Math.max(1, ad.numberOfChannels || 1);
-          const isPlanar = fmt.endsWith('-planar');
-          const baseFmt = isPlanar ? fmt.slice(0, -7) : fmt;
-          const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
-
-          if (isPlanar) {
-            const bytes = n * bpe;
-            if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
-            const decodePlane = (planeIdx, dst) => {
-              const slice = new Uint8Array(tmpRaw, 0, bytes);
-              ad.copyTo(slice, { planeIndex: planeIdx });
-              if (baseFmt === 'f32') {
-                dst.set(new Float32Array(tmpRaw, 0, n));
-              } else if (baseFmt === 's16') {
-                const a = new Int16Array(tmpRaw, 0, n);
-                for (let i = 0; i < n; i++) dst[i] = a[i] / 32768;
-              } else if (baseFmt === 's32') {
-                const a = new Int32Array(tmpRaw, 0, n);
-                for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648;
-              } else {
-                for (let i = 0; i < n; i++) dst[i] = (slice[i] - 128) / 128;
-              }
-            };
-            decodePlane(0, lView);
-            if (ch > 1) decodePlane(1, rView);
-          } else {
-            const totalSamples = n * totalCh;
-            const bytes = totalSamples * bpe;
-            if (!tmpRaw || tmpRaw.byteLength < bytes) tmpRaw = new ArrayBuffer(bytes);
-            const slice = new Uint8Array(tmpRaw, 0, bytes);
-            ad.copyTo(slice, { planeIndex: 0 });
-            if (baseFmt === 'f32') {
-              const a = new Float32Array(tmpRaw, 0, totalSamples);
-              for (let i = 0; i < n; i++) {
-                const base = i * totalCh;
-                lView[i] = a[base];
-                if (ch > 1) rView[i] = a[base + 1];
-              }
-            } else if (baseFmt === 's16') {
-              const a = new Int16Array(tmpRaw, 0, totalSamples);
-              for (let i = 0; i < n; i++) {
-                const base = i * totalCh;
-                lView[i] = a[base] / 32768;
-                if (ch > 1) rView[i] = a[base + 1] / 32768;
-              }
-            } else if (baseFmt === 's32') {
-              const a = new Int32Array(tmpRaw, 0, totalSamples);
-              for (let i = 0; i < n; i++) {
-                const base = i * totalCh;
-                lView[i] = a[base] / 2147483648;
-                if (ch > 1) rView[i] = a[base + 1] / 2147483648;
-              }
-            } else {
-              for (let i = 0; i < n; i++) {
-                const base = i * totalCh;
-                lView[i] = (slice[base] - 128) / 128;
-                if (ch > 1) rView[i] = (slice[base + 1] - 128) / 128;
-              }
-            }
           }
-          return { n, ch, l: lView, r: rView };
         }
 
         function ingestSamples(inL, inR, n, sr) {
@@ -31478,9 +31502,11 @@ ${info.url}`;
               const ad = res.value;
               if (!ad) continue;
               try {
-                const ex = extractAudioDataToFloat(ad);
-                if (ex.n > 0 && ex.l) {
-                  ingestSamples(ex.l, ex.r, ex.n, ad.sampleRate || 0);
+                if (!stopping) {
+                  const ex = extractAudioDataToFloat(ad);
+                  if (ex.n > 0 && ex.l) {
+                    ingestSamples(ex.l, ex.r, ex.n, ad.sampleRate || 0);
+                  }
                 }
               } finally {
                 try { ad.close(); } catch (_) {}
@@ -31494,8 +31520,7 @@ ${info.url}`;
             running = false;
             try { if (reader) await reader.cancel(); } catch (_) {}
             reader = null;
-            flushChunk(true);
-            self.postMessage({ type: 'done' });
+            finishAndNotify();
           }
         }
 
@@ -31506,19 +31531,21 @@ ${info.url}`;
             gainCur = Number(d.gain) || 1.0;
             gainTarget = gainCur;
             stopping = false;
+            doneSent = false;
             pump(d.readable);
           } else if (d.cmd === 'setGain') {
             gainTarget = Math.max(1, Math.min(6, Number(d.gain) || 1));
           } else if (d.cmd === 'flush') {
             stopping = true;
+            running = false;
+            // Flush all buffered samples immediately so stopRecording never loses tail audio if reader.cancel() stalls
+            finishAndNotify();
             if (reader) {
               try { reader.cancel().catch(() => {}); } catch (_) {}
-            } else {
-              flushChunk(true);
-              self.postMessage({ type: 'done' });
             }
           }
         };
+        self.postMessage({ type: 'ready' });
       `;
 
       // Tier-3 Fallback AudioWorklet (16-slot zero-GC pool + built-in meter -> ZERO AnalyserNode graph locks!)
@@ -31695,47 +31722,56 @@ ${info.url}`;
         if (n <= 0) return { n: 0, ch, l: null, r: null };
         const l = new Float32Array(n);
         const r = ch > 1 ? new Float32Array(n) : null;
+        const fmt = String(ad.format || '');
+        if (fmt === 'f32-planar') {
+          try {
+            ad.copyTo(l, { planeIndex: 0 });
+            if (r) ad.copyTo(r, { planeIndex: 1 });
+            return { n, ch, l, r };
+          } catch (_) {}
+        }
         try {
+          const effFmt = fmt || 'f32-planar';
+          const totalCh = Math.max(1, ad.numberOfChannels || 1);
+          const isPlanar = effFmt.endsWith('-planar');
+          const baseFmt = isPlanar ? effFmt.slice(0, -7) : effFmt;
+          const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
+          if (isPlanar) {
+            const decodeP = (pIdx, dst) => {
+              const ab = new ArrayBuffer(n * bpe);
+              const u8 = new Uint8Array(ab);
+              ad.copyTo(u8, { planeIndex: pIdx });
+              if (baseFmt === 'f32') dst.set(new Float32Array(ab));
+              else if (baseFmt === 's16') { const a = new Int16Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 32768; }
+              else if (baseFmt === 's32') { const a = new Int32Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648; }
+              else { for (let i = 0; i < n; i++) dst[i] = (u8[i] - 128) / 128; }
+            };
+            decodeP(0, l);
+            if (r) decodeP(1, r);
+          } else {
+            const totalSamples = n * totalCh;
+            const ab = new ArrayBuffer(totalSamples * bpe);
+            const u8 = new Uint8Array(ab);
+            ad.copyTo(u8, { planeIndex: 0 });
+            if (baseFmt === 'f32') {
+              const a = new Float32Array(ab);
+              for (let i = 0; i < n; i++) { l[i] = a[i * totalCh]; if (r) r[i] = a[i * totalCh + 1]; }
+            } else if (baseFmt === 's16') {
+              const a = new Int16Array(ab);
+              for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 32768; if (r) r[i] = a[i * totalCh + 1] / 32768; }
+            } else if (baseFmt === 's32') {
+              const a = new Int32Array(ab);
+              for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 2147483648; if (r) r[i] = a[i * totalCh + 1] / 2147483648; }
+            } else {
+              for (let i = 0; i < n; i++) { l[i] = (u8[i * totalCh] - 128) / 128; if (r) r[i] = (u8[i * totalCh + 1] - 128) / 128; }
+            }
+          }
+          return { n, ch, l, r };
+        } catch (_) {
           ad.copyTo(l, { planeIndex: 0, format: 'f32-planar' });
           if (r) ad.copyTo(r, { planeIndex: 1, format: 'f32-planar' });
           return { n, ch, l, r };
-        } catch (_) {}
-        const fmt = String(ad.format || 'f32-planar');
-        const totalCh = Math.max(1, ad.numberOfChannels || 1);
-        const isPlanar = fmt.endsWith('-planar');
-        const baseFmt = isPlanar ? fmt.slice(0, -7) : fmt;
-        const bpe = baseFmt === 'u8' ? 1 : (baseFmt === 's16' ? 2 : 4);
-        if (isPlanar) {
-          const decodeP = (pIdx, dst) => {
-            const ab = new ArrayBuffer(n * bpe);
-            const u8 = new Uint8Array(ab);
-            ad.copyTo(u8, { planeIndex: pIdx });
-            if (baseFmt === 'f32') dst.set(new Float32Array(ab));
-            else if (baseFmt === 's16') { const a = new Int16Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 32768; }
-            else if (baseFmt === 's32') { const a = new Int32Array(ab); for (let i = 0; i < n; i++) dst[i] = a[i] / 2147483648; }
-            else { for (let i = 0; i < n; i++) dst[i] = (u8[i] - 128) / 128; }
-          };
-          decodeP(0, l);
-          if (r) decodeP(1, r);
-        } else {
-          const totalSamples = n * totalCh;
-          const ab = new ArrayBuffer(totalSamples * bpe);
-          const u8 = new Uint8Array(ab);
-          ad.copyTo(u8, { planeIndex: 0 });
-          if (baseFmt === 'f32') {
-            const a = new Float32Array(ab);
-            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh]; if (r) r[i] = a[i * totalCh + 1]; }
-          } else if (baseFmt === 's16') {
-            const a = new Int16Array(ab);
-            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 32768; if (r) r[i] = a[i * totalCh + 1] / 32768; }
-          } else if (baseFmt === 's32') {
-            const a = new Int32Array(ab);
-            for (let i = 0; i < n; i++) { l[i] = a[i * totalCh] / 2147483648; if (r) r[i] = a[i * totalCh + 1] / 2147483648; }
-          } else {
-            for (let i = 0; i < n; i++) { l[i] = (u8[i * totalCh] - 128) / 128; if (r) r[i] = (u8[i * totalCh + 1] - 128) / 128; }
-          }
         }
-        return { n, ch, l, r };
       }
 
       // Surgical Digital Dropout & Click Auto-Repair (ONLY fixes clear OS-driver zero-holes & isolated digital clicks; preserves 100% of musical attacks!)
@@ -31902,14 +31938,31 @@ ${info.url}`;
       async function attachAudioWorkletRecFallback(stream, trackSettings, actualCh) {
         const RecCtxCtor = window.AudioContext || window.webkitAudioContext;
         let recCtx = null;
+        let src = null;
         const nativeMicSr = Number(trackSettings.sampleRate) || 0;
+        const createCtxWithStream = async (withCustomSr) => {
+          let ctx = null;
+          try {
+            const opts = { latencyHint: 'playback' };
+            if (withCustomSr && nativeMicSr >= 16000 && nativeMicSr <= 192000) opts.sampleRate = nativeMicSr;
+            ctx = new RecCtxCtor(opts);
+          } catch (_) {
+            try { ctx = new RecCtxCtor({ latencyHint: 'playback' }); }
+            catch (__) { ctx = new RecCtxCtor(); }
+          }
+          const mediaSrc = ctx.createMediaStreamSource(stream);
+          return { ctx, mediaSrc };
+        };
         try {
-          const opts = { latencyHint: 'playback' };
-          if (nativeMicSr >= 16000 && nativeMicSr <= 192000) opts.sampleRate = nativeMicSr;
-          recCtx = new RecCtxCtor(opts);
-        } catch (_) {
-          try { recCtx = new RecCtxCtor({ latencyHint: 'playback' }); }
-          catch (__) { recCtx = new RecCtxCtor(); }
+          const r = await createCtxWithStream(true);
+          recCtx = r.ctx;
+          src = r.mediaSrc;
+        } catch (srErr) {
+          // Firefox throws NotSupportedError if AudioContext sampleRate differs from MediaStream rate -> retry with default OS rate
+          if (recCtx) { try { recCtx.close().catch(() => {}); } catch (_) {} }
+          const r = await createCtxWithStream(false);
+          recCtx = r.ctx;
+          src = r.mediaSrc;
         }
         recCtx.onstatechange = () => {
           if (state.isRecording && state.recAudioCtx === recCtx && (recCtx.state === 'suspended' || recCtx.state === 'interrupted')) {
@@ -31922,7 +31975,6 @@ ${info.url}`;
           } catch (_) {}
         }
 
-        const src = recCtx.createMediaStreamSource(stream);
         src.channelCountMode = 'max';
         src.channelInterpretation = 'discrete';
 
@@ -31976,12 +32028,14 @@ ${info.url}`;
             const d = ev.data;
             if (!d || d.done) return;
             if (d.meter) {
+              state.recReceivedFrames++;
               state.recMeterRms = d.rms || 0;
               state.recMeterWave = d.wave || null;
               state.recMeterSeq++;
               return;
             }
             if (d.meta) {
+              state.recReceivedFrames++;
               const liveCh = d.channels >= 2 ? 2 : 1;
               state.recChannelCount = liveCh;
               if (d.stereoDiff) state.recHasTrueStereoDiff = true;
@@ -31991,6 +32045,7 @@ ${info.url}`;
             const recycleMsg = {};
             const transferBack = [];
             if (d.l) {
+              state.recReceivedFrames++;
               state.recBuffersL.push(d.final ? d.l : new Float32Array(d.l));
               if (!d.final && d.l.buffer) {
                 recycleMsg.recycleL = d.l;
@@ -32021,6 +32076,7 @@ ${info.url}`;
           processor = recCtx.createScriptProcessor(16384, spCh, 1);
           processor.onaudioprocess = (ev) => {
             if (!state.isRecording) return;
+            state.recReceivedFrames++;
             const inL = ev.inputBuffer.getChannelData(0);
             state.recBuffersL.push(new Float32Array(inL));
             if (ev.inputBuffer.numberOfChannels > 1) {
@@ -32052,7 +32108,7 @@ ${info.url}`;
         try {
           if (state.tunerRunning) stopTuner();
           if (state.isPlaying) pausePlayback();
-          // Restore the last user-selected recording deck ('A' or 'B') instead of forcing B every time.
+          // Restore the last user-selected recording deck ('A' default, or 'B' if user switched).
           // Explicit Compare-B page buttons pass { targetDeck: 'B' }, and users can still switch live during recording.
           const forcedTarget = (opts && (opts.targetDeck === 'A' || opts.targetDeck === 'B')) ? opts.targetDeck : null;
           if (forcedTarget) {
@@ -32142,8 +32198,10 @@ ${info.url}`;
             } catch (_) {}
           }
 
-          // If auto-mic mode is active and default mic was forced to 1ch, probe other non-BT audio inputs for a stereo-capable mic
-          if (!state.micDeviceId && (!trackSettings.channelCount || trackSettings.channelCount < 2) && navigator.mediaDevices.enumerateDevices) {
+          // Android-only: If auto-mic mode is active and default mic was forced to 1ch, probe other built-in audio inputs for a stereo-capable mic.
+          // Skip on desktop/iOS browsers so virtual cables, Stereo Mix, webcams, or unplugged line-in inputs never hijack the user's real default mic.
+          const isAndroidUa = /Android/i.test(navigator.userAgent || '');
+          if (isAndroidUa && !state.micDeviceId && (!trackSettings.channelCount || trackSettings.channelCount < 2) && navigator.mediaDevices.enumerateDevices) {
             try {
               const allDevs = await navigator.mediaDevices.enumerateDevices();
               const altInputs = allDevs.filter(d =>
@@ -32152,7 +32210,7 @@ ${info.url}`;
                 d.deviceId !== 'default' &&
                 d.deviceId !== 'communications' &&
                 d.deviceId !== trackSettings.deviceId &&
-                !/bluetooth|hands-?free|headset|earpiece|telephony/i.test(d.label || '')
+                !/bluetooth|hands-?free|headset|earpiece|telephony|virtual|monitor|loopback|stereo\s*mix|line[\s-]*in/i.test(d.label || '')
               );
               for (const dev of altInputs) {
                 try {
@@ -32167,7 +32225,7 @@ ${info.url}`;
                   });
                   const pTrack = probeStream.getAudioTracks()[0];
                   const pSet = (pTrack && pTrack.getSettings) ? pTrack.getSettings() : {};
-                  if (pSet.channelCount >= 2) {
+                  if (pTrack && pTrack.readyState === 'live' && pSet.channelCount >= 2) {
                     stream.getTracks().forEach(t => t.stop());
                     stream = probeStream;
                     track = pTrack;
@@ -32182,6 +32240,15 @@ ${info.url}`;
             } catch (_) {}
           }
 
+          // Guard: if probing or applyConstraints ended the audio track on a single-session HAL, re-acquire cleanly
+          if (!track || track.readyState !== 'live') {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            stream = await navigator.mediaDevices.getUserMedia({ audio: makeRawAudioConstraints(null, state.micDeviceId, false) })
+              .catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
+            track = stream.getAudioTracks()[0];
+            trackSettings = (track && track.getSettings) ? track.getSettings() : {};
+          }
+
           const reportedCh = Number(trackSettings.channelCount) || 1;
           const actualCh = Math.min(2, Math.max(1, reportedCh));
           const stereoDeniedByOs = actualCh < 2 && !stereoExplicitSucceeded;
@@ -32190,6 +32257,15 @@ ${info.url}`;
             : 48000;
 
           stopAnimationLoop();
+          const sessionId = ++state.recCaptureSessionId;
+          if (state.recWatchdogTimer) {
+            clearTimeout(state.recWatchdogTimer);
+            state.recWatchdogTimer = null;
+          }
+          if (state.recStreamWorkerUrl) {
+            try { URL.revokeObjectURL(state.recStreamWorkerUrl); } catch (_) {}
+            state.recStreamWorkerUrl = '';
+          }
           state.isRecording = true;
           state.recAudioCtx = null;
           state.recStream = stream;
@@ -32197,6 +32273,7 @@ ${info.url}`;
           state.recStreamWorker = null;
           state.recDirectReader = null;
           state.recDirectAbort = false;
+          state.recReceivedFrames = 0;
           state.recDirectGainCur = state.micGain;
           state.recDirectGainTarget = state.micGain;
           state.recMeterRms = 0;
@@ -32217,6 +32294,46 @@ ${info.url}`;
           state.recLastDecentLevelPerf = state.recStartPerf;
           state.recLowLevelAlertActive = false;
 
+          let fallbackTriggered = false;
+          const clearRecWatchdog = () => {
+            if (state.recWatchdogTimer) {
+              clearTimeout(state.recWatchdogTimer);
+              state.recWatchdogTimer = null;
+            }
+          };
+          const revokeWorkerUrlSafely = () => {
+            if (state.recStreamWorkerUrl) {
+              try { URL.revokeObjectURL(state.recStreamWorkerUrl); } catch (_) {}
+              state.recStreamWorkerUrl = '';
+            }
+          };
+          const fallbackToWorkletIfStalled = async (reason) => {
+            if (fallbackTriggered || !state.isRecording || state.recCaptureSessionId !== sessionId) return;
+            if (state.recReceivedFrames > 0) return;
+            fallbackTriggered = true;
+            clearRecWatchdog();
+            console.warn('Direct PCM capture fallback to AudioWorklet:', reason);
+            if (state.recStreamWorker) {
+              try { state.recStreamWorker.terminate(); } catch (_) {}
+              state.recStreamWorker = null;
+            }
+            revokeWorkerUrlSafely();
+            if (state.recDirectReader) {
+              state.recDirectAbort = true;
+              try { state.recDirectReader.cancel().catch(() => {}); } catch (_) {}
+              state.recDirectReader = null;
+            }
+            if (!state.isRecording || state.recCaptureSessionId !== sessionId) return;
+            try {
+              await attachAudioWorkletRecFallback(stream, trackSettings, actualCh);
+              if (state.isRecording && state.recCaptureSessionId === sessionId) {
+                updateRecLiveSpecBadge(state.recChannelCount, stereoDeniedByOs);
+              }
+            } catch (fbErr) {
+              console.error('AudioWorklet recording fallback failed:', fbErr);
+            }
+          };
+
           // TIER 1: Direct MediaStreamTrackProcessor -> Dedicated Web Worker
           // Bypasses AudioContext & speaker output clock completely -> eliminates Android input/output FIFO dropout clicks!
           let directCaptureStarted = false;
@@ -32227,21 +32344,34 @@ ${info.url}`;
               if (readable) {
                 let workerStarted = false;
                 if (typeof Worker === 'function') {
+                  let recWorker = null;
+                  let wUrl = '';
                   try {
                     const wBlob = new Blob([REC_DIRECT_WORKER_CODE], { type: 'application/javascript' });
-                    const wUrl = URL.createObjectURL(wBlob);
-                    const recWorker = new Worker(wUrl);
-                    URL.revokeObjectURL(wUrl);
+                    wUrl = URL.createObjectURL(wBlob);
+                    recWorker = new Worker(wUrl);
+                    // IMPORTANT: Do NOT revoke wUrl synchronously! Modern browsers fetch Worker scripts asynchronously;
+                    // revoking immediately breaks Worker startup in Chrome/Edge/Safari. Revoke only on 'ready' or teardown.
+                    state.recStreamWorkerUrl = wUrl;
                     recWorker.onmessage = (ev) => {
+                      if (state.recCaptureSessionId !== sessionId) return;
                       const d = ev.data;
                       if (!d) return;
+                      if (d.type === 'ready') {
+                        revokeWorkerUrlSafely();
+                        return;
+                      }
                       if (d.type === 'meter') {
+                        state.recReceivedFrames++;
+                        clearRecWatchdog();
                         state.recMeterRms = d.rms || 0;
                         state.recMeterWave = d.wave || null;
                         state.recMeterSeq++;
                         return;
                       }
                       if (d.type === 'meta') {
+                        state.recReceivedFrames++;
+                        clearRecWatchdog();
                         const liveCh = d.channels >= 2 ? 2 : 1;
                         state.recChannelCount = liveCh;
                         if (d.sampleRate >= 16000 && d.sampleRate <= 192000) state.recSampleRate = d.sampleRate;
@@ -32250,6 +32380,8 @@ ${info.url}`;
                         return;
                       }
                       if (d.type === 'chunk') {
+                        state.recReceivedFrames++;
+                        clearRecWatchdog();
                         if (d.l) state.recBuffersL.push(d.l);
                         if (d.stereo && d.r) {
                           state.recChannelCount = 2;
@@ -32259,7 +32391,15 @@ ${info.url}`;
                       }
                       if (d.type === 'error') {
                         console.warn('Direct rec worker stream error:', d.message);
+                        fallbackToWorkletIfStalled(`worker_stream_error:${d.message || ''}`);
                       }
+                    };
+                    recWorker.onerror = (errEv) => {
+                      console.warn('Direct rec worker failed to start/run:', errEv && errEv.message);
+                      fallbackToWorkletIfStalled('worker_onerror');
+                    };
+                    recWorker.onmessageerror = () => {
+                      fallbackToWorkletIfStalled('worker_onmessageerror');
                     };
                     recWorker.postMessage({ cmd: 'start', readable, gain: state.micGain }, [readable]);
                     state.recStreamWorker = recWorker;
@@ -32267,6 +32407,10 @@ ${info.url}`;
                     workerStarted = true;
                     directCaptureStarted = true;
                   } catch (transferErr) {
+                    if (recWorker) {
+                      try { recWorker.terminate(); } catch (_) {}
+                    }
+                    revokeWorkerUrlSafely();
                     console.warn('Transferable ReadableStream unavailable, falling back to async direct reader:', transferErr);
                   }
                 }
@@ -32290,7 +32434,7 @@ ${info.url}`;
                     let lastMeterP = 0;
                     const tmpWave = new Int8Array(128);
                     try {
-                      while (state.isRecording && !state.recDirectAbort) {
+                      while (state.isRecording && !state.recDirectAbort && state.recCaptureSessionId === sessionId) {
                         const res = await reader.read();
                         if (res.done) break;
                         const ad = res.value;
@@ -32298,6 +32442,8 @@ ${info.url}`;
                         try {
                           const ex = extractAudioDataMainFallback(ad);
                           if (ex.n > 0 && ex.l) {
+                            state.recReceivedFrames++;
+                            clearRecWatchdog();
                             if (ad.sampleRate >= 16000 && ad.sampleRate <= 192000 && ad.sampleRate !== state.recSampleRate) {
                               state.recSampleRate = ad.sampleRate;
                               updateRecLiveSpecBadge(ex.ch, ex.ch < 2);
@@ -32337,8 +32483,20 @@ ${info.url}`;
                           try { ad.close(); } catch (_) {}
                         }
                       }
-                    } catch (_) {}
+                    } catch (mainReadErr) {
+                      if (state.isRecording && !state.recDirectAbort && state.recCaptureSessionId === sessionId && state.recReceivedFrames === 0) {
+                        fallbackToWorkletIfStalled(`direct_main_err:${mainReadErr && mainReadErr.message}`);
+                      }
+                    }
                   })();
+                }
+
+                // Liveness watchdog: if Tier 1/2 yields zero audio frames within 900ms, seamlessly switch to AudioWorklet fallback
+                if (directCaptureStarted) {
+                  state.recWatchdogTimer = setTimeout(() => {
+                    state.recWatchdogTimer = null;
+                    fallbackToWorkletIfStalled('no_frames_watchdog_900ms');
+                  }, 900);
                 }
               }
             } catch (procErr) {
@@ -32378,9 +32536,22 @@ ${info.url}`;
         } catch (err) {
           console.error('Recording start failed:', err);
           state.isRecording = false;
+          state.recCaptureSessionId++;
+          if (state.recWatchdogTimer) {
+            clearTimeout(state.recWatchdogTimer);
+            state.recWatchdogTimer = null;
+          }
           if (state.recStreamWorker) {
             try { state.recStreamWorker.terminate(); } catch (_) {}
             state.recStreamWorker = null;
+          }
+          if (state.recStreamWorkerUrl) {
+            try { URL.revokeObjectURL(state.recStreamWorkerUrl); } catch (_) {}
+            state.recStreamWorkerUrl = '';
+          }
+          if (state.recStream) {
+            try { state.recStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            state.recStream = null;
           }
           if (state.recAudioCtx) {
             try { state.recAudioCtx.close().catch(() => {}); } catch (_) {}
@@ -32388,7 +32559,8 @@ ${info.url}`;
           }
           updateCompareUI();
           ensureAnimationLoopRunning();
-          showToast('マイクの使用が許可されていません');
+          const isPermDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.message === 'getUserMedia failed');
+          showToast(isPermDenied ? 'マイクの使用が許可されていません' : '録音の開始に失敗しました（マイク設定を確認してください）');
         }
       }
 
@@ -32531,6 +32703,10 @@ ${info.url}`;
         state.recDirectAbort = true;
         state.isFinalizingRecording = true;
         state.pendingRestartRecording = false;
+        if (state.recWatchdogTimer) {
+          clearTimeout(state.recWatchdogTimer);
+          state.recWatchdogTimer = null;
+        }
         if (state.recAnimId) {
           cancelAnimationFrame(state.recAnimId);
           state.recAnimId = null;
@@ -32541,7 +32717,7 @@ ${info.url}`;
         if (state.recStreamWorker) {
           const w = state.recStreamWorker;
           await new Promise((resolve) => {
-            const timeout = setTimeout(resolve, 350);
+            const timeout = setTimeout(resolve, 500);
             const prevHandler = w.onmessage;
             w.onmessage = (ev) => {
               if (prevHandler) prevHandler(ev);
@@ -32554,12 +32730,21 @@ ${info.url}`;
           });
           try { w.terminate(); } catch (_) {}
           state.recStreamWorker = null;
+          if (state.recStreamWorkerUrl) {
+            try { URL.revokeObjectURL(state.recStreamWorkerUrl); } catch (_) {}
+            state.recStreamWorkerUrl = '';
+          }
         } else if (state.recDirectReader) {
-          try { await state.recDirectReader.cancel(); } catch (_) {}
+          try {
+            await Promise.race([
+              state.recDirectReader.cancel().catch(() => {}),
+              new Promise((r) => setTimeout(r, 300))
+            ]);
+          } catch (_) {}
           state.recDirectReader = null;
         } else if (state.recWorkletNode) {
           await new Promise((resolve) => {
-            const timeout = setTimeout(resolve, 220);
+            const timeout = setTimeout(resolve, 350);
             const prevHandler = state.recWorkletNode.port.onmessage;
             state.recWorkletNode.port.onmessage = (ev) => {
               if (prevHandler) prevHandler(ev);
@@ -32571,6 +32756,7 @@ ${info.url}`;
             try { state.recWorkletNode.port.postMessage('flush'); } catch (_) { clearTimeout(timeout); resolve(); }
           });
         }
+        state.recCaptureSessionId++;
 
         const chunksL = state.recBuffersL;
         const chunksR = state.recBuffersR;
@@ -49713,11 +49899,22 @@ ${info.url}`;
       document.addEventListener('webkitfullscreenchange', onFullscreenStateChanged);
 
       // ==================== GITHUB / PWA SOFTWARE UPDATE CHECK & APPLY ====================
-      const APP_VERSION = 'v170';
+      const APP_VERSION = 'v171';
 
       // Ordered newest-first; each release appends a new object at the top.
       // Users who skip multiple versions automatically see ALL unseen versions between lastSeen and current.
       const APP_RELEASE_NOTES = [
+        {
+          version: 'v171',
+          verNum: 171,
+          date: '2027/01/01',
+          title: 'ブラウザ版録音の不具合を修正＆録音先の初期値を「波形 A」に変更（変更内容を自動記憶）',
+          items: [
+            'ブラウザ版で録音Worker起動直後にBlob URLが破棄されて音声が取り込めなくなる不具合や、録音停止時の末尾フラッシュ取りこぼしを修正し、直結録音でエラー・無信号が起きた際も自動でAudioWorklet録音へフォールバックするよう強化しました',
+            'デスクトップ等のブラウザでステレオ探索が標準マイク以外（仮想入力等）へ誤切替してしまう問題や、Firefoxでのサンプルレート不一致エラーを解消しました',
+            '録音先の初期デフォルトを「波形 A（メイン）」に変更しました（波形 A／比較 B を切り替えると次回以降もその選択を記憶します）'
+          ]
+        },
         {
           version: 'v170',
           verNum: 170,
